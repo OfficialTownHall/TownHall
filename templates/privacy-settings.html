@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy &mdash; WebHosting.coop</title>
+  <meta name="description" content="Manage your TownHall privacy preferences: profile visibility, personal information, and voting activity." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+  <!-- Settings pages: no gap between the settings layout and the footer.
+       The shared footer partial carries mt-16; this page-scoped override
+       removes it here only, so the grey settings sidebar meets the footer.
+       (Kept in the page head so it survives tools/assemble.js, which
+       re-injects the shared footer block from partials/footer.html.) -->
+  <style>
+    footer.footer-bg { margin-top: 0; }
+  </style>
+</head>
+<body class="bg-white font-sans antialiased">
+<!-- ============ Top bar ============ -->
+<div class="topbar-bg text-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-3 px-4 py-3 lg:justify-between">
+    <nav class="hidden items-center gap-4 text-[15px] md:gap-6 md:text-base lg:flex" aria-label="Utility">
+      <!-- Wording kept as drawn in the mockup ("Coopertive") -->
+      <a href="cooperative-webhosting.html" class="hover:underline">Coopertive Web Hosting</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="how-townhall-works.html" class="hover:underline">How TownHall Works</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="about-us.html" class="hover:underline">About Us</a>
+    </nav>
+    <nav class="flex items-center gap-4 text-[15px] md:gap-6 md:text-base" aria-label="Account">
+      <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="member-profile.html" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg>
+        My Profile
+      </a>
+      <div class="relative" id="brian-menu-wrap">
+        <button type="button" id="brian-menu-btn" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 focus:outline-none">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/25" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg></span>
+          Brian
+          <span aria-hidden="true" class="text-xs">▼</span>
+        </button>
+        <div id="brian-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
+          <a href="account-settings.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
+          <a href="login.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ Main nav ============ -->
+<div class="border-t-4 border-b-4 border-[#80b0dc] bg-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+    <a href="index.html" aria-label="WebHosting.coop home">
+      <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-16 w-auto" />
+    </a>
+    <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+    <nav class="hidden flex-wrap items-center gap-6 text-lg md:gap-10 md:text-xl lg:flex" aria-label="Main">
+      <a href="index.html" data-nav="Home" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Home</a>
+      <a href="townhall.html" data-nav="TownHall" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">TownHall</a>
+      <a href="blog.html" data-nav="Blog" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Blog</a>
+      <a href="board-meetings.html" data-nav="Meetings" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Meetings</a>
+      <a href="forum.html" data-nav="Forums" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Forums</a>
+      <a href="inverted-project-management-system.html" data-nav="Projects" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Projects</a>
+      <button type="button" data-modal-open="new-petition" class="hidden rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker lg:inline-block">Submit Petition</button>
+    </nav>
+  </div>
+</div>
+<!-- Mobile nav menu (below lg): same destinations as the top bar + main nav -->
+<div id="mobile-nav-menu" class="hidden border-b-4 border-[#80b0dc] bg-white lg:hidden">
+  <nav class="mx-auto flex max-w-7xl flex-col px-4 py-2" aria-label="Mobile">
+    <a href="index.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Home</a>
+    <a href="townhall.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">TownHall</a>
+    <a href="blog.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Blog</a>
+    <a href="board-meetings.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Meetings</a>
+    <a href="forum.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Forums</a>
+    <a href="inverted-project-management-system.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Projects</a>
+    <a href="cooperative-webhosting.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Cooperative Web Hosting</a>
+    <a href="how-townhall-works.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">How TownHall Works</a>
+    <a href="about-us.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">About Us</a>
+    <button type="button" data-modal-open="new-petition" class="mt-3 rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Submit Petition</button>
+  </nav>
+</div>
+<!-- ============ /Header ============ -->
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ============ Hero ============ -->
+<section class="hex-bg text-white">
+  <div class="mx-auto max-w-7xl px-4 py-14">
+    <h1 class="text-4xl font-medium md:text-5xl">Account Settings</h1>
+    <p class="mt-3 text-xl font-light italic md:text-2xl">Manage account settings, vote history, notifications, security, and privacy.</p>
+  </div>
+</section>
+<!-- ============ Breadcrumb ============ -->
+<div class="border-b border-gray-200 bg-[#ededed]">
+  <div class="px-4 py-3 text-lg text-gray-600 sm:px-8 lg:px-28">
+    <a href="index.html" class="hover:underline">Home</a> &raquo; <a href="account-settings.html" class="hover:underline">Settings</a> &raquo; <a href="privacy-settings.html" class="dashed-link font-semibold">Privacy</a>
+  </div>
+</div>
+<!-- ============ Settings layout ============ -->
+<div class="flex flex-col md:flex-row">
+  <!-- Sidebar -->
+  <aside class="w-full shrink-0 bg-[#f2f2f2] md:w-[31%] md:max-w-[590px]">
+    <nav aria-label="Account settings">
+      <a href="account-settings.html" class="flex gap-4 border-b border-gray-300 px-5 py-5 hover:bg-white">
+        <img src="images/uploaded/Account Settings/account-settings.svg" alt="" class="mt-1 h-8 w-8 shrink-0" aria-hidden="true" />
+        <span>
+          <span class="block text-lg font-bold text-black">Account Settings</span>
+          <span class="block text-[15px] leading-snug text-gray-600">Manage your personal information, profile, membership, and expertise.</span>
+        </span>
+      </a>
+      <a href="vote-history.html" class="flex gap-4 border-b border-gray-300 px-5 py-5 hover:bg-white">
+        <img src="images/uploaded/Account Settings/vote-history.svg" alt="" class="mt-1 h-8 w-8 shrink-0" aria-hidden="true" />
+        <span>
+          <span class="block text-lg font-bold text-black">Vote History</span>
+          <span class="block text-[15px] leading-snug text-gray-600">Review your votes, petition participation, and cooperative decisions.</span>
+        </span>
+      </a>
+      <a href="notifications.html" class="flex gap-4 border-b border-gray-300 px-5 py-5 hover:bg-white">
+        <img src="images/uploaded/Account Settings/notifications.svg" alt="" class="mt-1 h-8 w-8 shrink-0" aria-hidden="true" />
+        <span>
+          <span class="block text-lg font-bold text-black">Notifications</span>
+          <span class="block text-[15px] leading-snug text-gray-600">Manage alerts for petitions, comments, votes, meetings, and updates.</span>
+        </span>
+      </a>
+      <a href="security.html" class="flex gap-4 border-b border-gray-300 px-5 py-5 hover:bg-white">
+        <img src="images/uploaded/Account Settings/security.svg" alt="" class="mt-1 h-8 w-8 shrink-0" aria-hidden="true" />
+        <span>
+          <span class="block text-lg font-bold text-black">Security</span>
+          <span class="block text-[15px] leading-snug text-gray-600">Manage passwords, two-factor auth, login activity, and devices.</span>
+        </span>
+      </a>
+      <span class="flex gap-4 border-b border-gray-300 bg-white px-5 py-5" aria-current="page">
+        <img src="images/uploaded/Account Settings/privacy.svg" alt="" class="mt-1 h-8 w-8 shrink-0" aria-hidden="true" />
+        <span>
+          <span class="block text-lg font-bold text-black">Privacy</span>
+          <span class="block text-[15px] leading-snug text-gray-600">Control profile visibility, personal information, and voting activity.</span>
+        </span>
+      </span>
+      <a href="account-deactivation.html" class="flex gap-4 border-b border-gray-300 px-5 py-5 hover:bg-white">
+        <img src="images/uploaded/Account Settings/deactivate-account.svg" alt="" class="mt-1 h-8 w-8 shrink-0" aria-hidden="true" />
+        <span>
+          <span class="block text-lg font-bold text-black">Account Deactivation</span>
+          <span class="block text-[15px] leading-snug text-gray-600">Temporarily deactivate your account or request permanent closure.</span>
+        </span>
+      </a>
+    </nav>
+  </aside>
+  <!-- Main content -->
+  <main class="min-w-0 flex-1 px-6 py-8 md:px-12 md:py-10">
+      <h2 class="text-3xl font-bold text-brand md:text-4xl">Privacy</h2>
+      <p class="mt-4 text-lg leading-relaxed text-gray-600">Manage your privacy preferences to control what profile information is visible, how members interact with you, and what activity is shared publicly.</p>
+
+      <section aria-label="Visibility" class="mt-8">
+        <h3 class="flex items-center gap-3 text-2xl font-bold text-gray-600">
+          Visibility
+          <span class="tip-wrap group relative inline-flex align-middle">
+            <button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg transition hover:bg-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About visibility settings"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button>
+            <span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">Control who can see your profile and activity. Public means anyone, Members Only means signed-in members, and Private means only you. The switches below show or hide individual details on your profile.<span class="absolute left-1/2 top-full -translate-x-1/2 border-8 border-transparent border-t-navy"></span></span>
+          </span>
+        </h3>
+        <div class="mt-4 border-t border-dashed border-gray-400"></div>
+
+        <!-- Toggles and radios are front-end only (js/preference-toggles.js
+             for the switches; radios are native); nothing is saved yet. -->
+        <ul class="mt-8 space-y-9">
+          <li class="flex items-start gap-5">
+            <div class="flex w-24 shrink-0 justify-center">
+              <svg viewBox="0 0 24 24" fill="currentColor" class="h-20 w-20 text-[#155282]" aria-hidden="true"><path d="M12 1 4 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-8-4Zm-1.2 14.6-3.2-3.2 1.4-1.4 1.8 1.8 4.2-4.2 1.4 1.4-5.6 5.6Z"/></svg>
+            </div>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Public Visibility <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About public visibility"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">Who can see your member profile. Public: anyone, including visitors who are not signed in. Members Only: signed-in members. Private: only you. This works together with the display switches below.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Control whether your profile is visible to the public or only selected members.</p>
+              <fieldset class="mt-3">
+                <legend class="sr-only">Public Visibility</legend>
+                <div class="flex flex-wrap gap-8">
+                  <label class="flex cursor-pointer items-center gap-2 text-lg text-gray-600"><input type="radio" name="public-visibility" value="public" checked class="h-5 w-5 accent-[#155282]" /> Public</label>
+                  <label class="flex cursor-pointer items-center gap-2 text-lg text-gray-600"><input type="radio" name="public-visibility" value="members-only" class="h-5 w-5 accent-[#155282]" /> Members Only</label>
+                  <label class="flex cursor-pointer items-center gap-2 text-lg text-gray-600"><input type="radio" name="public-visibility" value="private" class="h-5 w-5 accent-[#155282]" /> Private</label>
+                </div>
+              </fieldset>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <div class="flex w-24 shrink-0 justify-center pt-1">
+              <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 rounded-full bg-[#155282] hover:bg-brand-darker transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="true" aria-label="Display Real Name"><span class="toggle-knob absolute left-8 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            </div>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Display Real Name <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About displaying your real name"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: your first and last name from Account Settings are shown on your profile. Off: members see your username instead.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Choose whether your name is displayed on your public profile.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <div class="flex w-24 shrink-0 justify-center pt-1">
+              <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 rounded-full bg-[#155282] hover:bg-brand-darker transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="true" aria-label="Display Email Address"><span class="toggle-knob absolute left-8 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            </div>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Display Email Address <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About displaying your email address"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: other members can see the email address from your Personal Information. Off: it stays private and is used only for sign-in and notifications.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Control whether your email address is visible to other members.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <div class="flex w-24 shrink-0 justify-center pt-1">
+              <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 rounded-full bg-gray-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="false" aria-label="Display Location"><span class="toggle-knob absolute left-1 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            </div>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Display Location <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About displaying your location"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: your location is shown on your member profile. Off: it is hidden from other members.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Choose whether your location is displayed on your profile.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <div class="flex w-24 shrink-0 justify-center pt-1">
+              <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 rounded-full bg-gray-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="false" aria-label="Display Website"><span class="toggle-knob absolute left-1 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            </div>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Display Website <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About displaying your website"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: the Website URL from Member Experience is linked from your profile. Off: the link is hidden, but the address stays saved in Account Settings.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Control whether your personal or professional website link is visible.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <div class="flex w-24 shrink-0 justify-center pt-1">
+              <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 rounded-full bg-[#155282] hover:bg-brand-darker transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="true" aria-label="Display Biography"><span class="toggle-knob absolute left-8 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            </div>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Display Biography <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About displaying your biography"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: your About text from Member Experience is shown on your profile. Off: your biography is hidden from other members.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Choose whether your biography and personal introduction are publicly displayed.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <div class="flex w-24 shrink-0 justify-center">
+              <svg viewBox="0 0 24 24" fill="currentColor" class="h-20 w-20 text-[#155282]" aria-hidden="true"><path d="M5 3h14a1 1 0 0 1 1 1v3H4V4a1 1 0 0 1 1-1Zm-1 5h16v3H4v-3Zm2 5h12a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Zm2 2v1h2v-1H8Zm4 0v1h2v-1h-2Z"/></svg>
+            </div>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Display Vote History <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About displaying your vote history"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">Who can see the petitions you voted on and how you voted. Public: anyone. Members Only: signed-in members. Private: only you.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Control whether other members can view your previous votes and voting activity.</p>
+              <fieldset class="mt-3">
+                <legend class="sr-only">Display Vote History</legend>
+                <div class="flex flex-wrap gap-8">
+                  <label class="flex cursor-pointer items-center gap-2 text-lg text-gray-600"><input type="radio" name="vote-history-visibility" value="public" checked class="h-5 w-5 accent-[#155282]" /> Public</label>
+                  <label class="flex cursor-pointer items-center gap-2 text-lg text-gray-600"><input type="radio" name="vote-history-visibility" value="members-only" class="h-5 w-5 accent-[#155282]" /> Members Only</label>
+                  <label class="flex cursor-pointer items-center gap-2 text-lg text-gray-600"><input type="radio" name="vote-history-visibility" value="private" class="h-5 w-5 accent-[#155282]" /> Private</label>
+                </div>
+              </fieldset>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <div class="flex w-24 shrink-0 justify-center pt-1">
+              <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 rounded-full bg-[#155282] hover:bg-brand-darker transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="true" aria-label="Display Online Status"><span class="toggle-knob absolute left-8 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            </div>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Display Online Status <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About displaying your online status"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: members can see when you are signed in and active on TownHall. Off: you appear offline even while you are using the site.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Choose whether members can see when you are online.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <div class="flex w-24 shrink-0 justify-center">
+              <svg viewBox="0 0 64 56" class="h-20 w-20 text-[#155282]" fill="currentColor" aria-hidden="true"><rect x="2" y="4" width="38" height="26" rx="6"/><polygon points="10,30 10,44 24,30"/><rect x="24" y="22" width="38" height="26" rx="6" opacity="0.85"/><polygon points="54,48 54,56 42,48" opacity="0.85"/></svg>
+            </div>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Allow Member Messages <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About allowing member messages"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">Who may send you private messages. Public: any member. Members Only: signed-in members. Private: no one can start a new message to you.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Enable or restrict private messages from other members.</p>
+              <fieldset class="mt-3">
+                <legend class="sr-only">Allow Member Messages</legend>
+                <div class="flex flex-wrap gap-8">
+                  <label class="flex cursor-pointer items-center gap-2 text-lg text-gray-600"><input type="radio" name="member-messages" value="public" checked class="h-5 w-5 accent-[#155282]" /> Public</label>
+                  <label class="flex cursor-pointer items-center gap-2 text-lg text-gray-600"><input type="radio" name="member-messages" value="members-only" class="h-5 w-5 accent-[#155282]" /> Members Only</label>
+                  <label class="flex cursor-pointer items-center gap-2 text-lg text-gray-600"><input type="radio" name="member-messages" value="private" class="h-5 w-5 accent-[#155282]" /> Private</label>
+                </div>
+              </fieldset>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <div class="flex w-24 shrink-0 justify-center pt-1">
+              <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 rounded-full bg-[#155282] hover:bg-brand-darker transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="true" aria-label="Allow Profile Comments"><span class="toggle-knob absolute left-8 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            </div>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Allow Profile Comments <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About allowing profile comments"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: members can comment on your profile and public posts. Off: new profile comments are blocked; comments you have already made stay visible.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Allow or restrict comments on your profile and public posts.</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+  </main>
+</div>
+<!-- ============ Footer ============ -->
+<footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
+  <div class="mx-auto max-w-7xl px-4 py-12">
+    <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
+      <img src="images/uploaded/Header-Footer/logo-footer.svg" alt="WebHosting.coop — Internet Cooperative Association" class="mx-auto h-16 w-auto md:mx-0" />
+      <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
+        <a href="townhall.html" class="hover:underline">TownHall</a>
+        <a href="blog.html" class="hover:underline">Blog</a>
+        <a href="board-meetings.html" class="hover:underline">Meetings</a>
+        <a href="forum.html" class="hover:underline">Forums</a>
+        <a href="about-us.html" class="hover:underline">About Us</a>
+        <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
+        <a href="support.html" class="hover:underline">Support</a>
+      </nav>
+    </div>
+    <hr class="mt-10 border-white/40" />
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
+      <p class="text-center md:text-left">Copyright © 2026 WebHosting.coop</p>
+      <nav class="flex justify-center gap-8 md:justify-start" aria-label="Legal">
+        <a href="privacy.html" class="hover:underline">Privacy Policy</a>
+        <a href="terms-of-service.html" class="hover:underline">Terms of Service</a>
+        <a href="cookie-policy.html" class="hover:underline">Cookie Policy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="modal-root"></div>
+<script src="js/site.js"></script>
+<script src="js/modals.js"></script>
+<script src="js/preference-toggles.js"></script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Should Website Statistics Be Added To The Homepage? — WebHosting.coop Forums</title>
+  <meta name="description" content="Adding website statistics to the homepage of a web hosting control panel is a great way to give customers immediate access to important information about their websites." />
+  <meta property="og:title" content="Should Website Statistics Be Added To The Homepage? — WebHosting.coop Forums" />
+  <meta property="og:description" content="Connect, share ideas, ask questions, and shape the future of WebHosting.coop." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Should Website Statistics Be Added To The Homepage? — WebHosting.coop Forums" />
+  <meta name="twitter:description" content="Connect, share ideas, ask questions, and shape the future of WebHosting.coop." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="bg-white font-sans antialiased">
+<!-- ============ Top bar ============ -->
+<div class="topbar-bg text-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-3 px-4 py-3 lg:justify-between">
+    <nav class="hidden items-center gap-4 text-[15px] md:gap-6 md:text-base lg:flex" aria-label="Utility">
+      <!-- Wording kept as drawn in the mockup ("Coopertive") -->
+      <a href="cooperative-webhosting.html" class="hover:underline">Coopertive Web Hosting</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="how-townhall-works.html" class="hover:underline">How TownHall Works</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="about-us.html" class="hover:underline">About Us</a>
+    </nav>
+    <nav class="flex items-center gap-4 text-[15px] md:gap-6 md:text-base" aria-label="Account">
+      <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="member-profile.html" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg>
+        My Profile
+      </a>
+      <div class="relative" id="brian-menu-wrap">
+        <button type="button" id="brian-menu-btn" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 focus:outline-none">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/25" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg></span>
+          Brian
+          <span aria-hidden="true" class="text-xs">▼</span>
+        </button>
+        <div id="brian-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
+          <a href="account-settings.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
+          <a href="login.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ Main nav ============ -->
+<div class="border-t-4 border-b-4 border-[#80b0dc] bg-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+    <a href="index.html" aria-label="WebHosting.coop home">
+      <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-16 w-auto" />
+    </a>
+    <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+    <nav class="hidden flex-wrap items-center gap-6 text-lg md:gap-10 md:text-xl lg:flex" aria-label="Main">
+      <a href="index.html" data-nav="Home" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Home</a>
+      <a href="townhall.html" data-nav="TownHall" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">TownHall</a>
+      <a href="blog.html" data-nav="Blog" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Blog</a>
+      <a href="board-meetings.html" data-nav="Meetings" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Meetings</a>
+      <a aria-current="page" href="forum.html" data-nav="Forums" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block border-b-4 border-brand font-medium">Forums</a>
+      <a href="inverted-project-management-system.html" data-nav="Projects" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Projects</a>
+      <button type="button" data-modal-open="new-petition" class="hidden rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker lg:inline-block">Submit Petition</button>
+    </nav>
+  </div>
+</div>
+<!-- Mobile nav menu (below lg): same destinations as the top bar + main nav -->
+<div id="mobile-nav-menu" class="hidden border-b-4 border-[#80b0dc] bg-white lg:hidden">
+  <nav class="mx-auto flex max-w-7xl flex-col px-4 py-2" aria-label="Mobile">
+    <a href="index.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Home</a>
+    <a href="townhall.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">TownHall</a>
+    <a href="blog.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Blog</a>
+    <a href="board-meetings.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Meetings</a>
+    <a href="forum.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Forums</a>
+    <a href="inverted-project-management-system.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Projects</a>
+    <a href="cooperative-webhosting.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Cooperative Web Hosting</a>
+    <a href="how-townhall-works.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">How TownHall Works</a>
+    <a href="about-us.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">About Us</a>
+    <button type="button" data-modal-open="new-petition" class="mt-3 rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Submit Petition</button>
+  </nav>
+</div>
+<!-- ============ /Header ============ -->
+
+
+<!-- ============ Page hero banner (sub-page header, as on forum.html) ============ -->
+<section class="hex-bg text-white">
+  <div class="mx-auto max-w-7xl px-4 py-10 md:py-14">
+    <h1 class="text-4xl font-medium md:text-5xl">Forums</h1>
+    <p class="mt-3 text-lg font-light italic md:text-2xl">Connect, share ideas, ask questions, and shape the future of WebHosting.coop.</p>
+  </div>
+</section>
+
+<!-- ============ Breadcrumb ============ -->
+<nav class="border-b border-gray-200 bg-[#f3f4f5]" aria-label="Breadcrumb">
+  <div class="mx-auto max-w-7xl px-4 py-3 text-base md:text-lg">
+    <a href="index.html" class="hover:underline">Home</a>
+    <span aria-hidden="true"> &raquo; </span>
+    <a href="blog.html" class="hover:underline">Blog</a>
+    <span aria-hidden="true"> &raquo; </span>
+    <a href="forum.html" class="hover:underline">Forums</a>
+    <span aria-hidden="true"> &raquo; </span>
+    <a href="forum.html" class="hover:underline" data-breadcrumb-category>Shared Web Hosting</a>
+    <span aria-hidden="true"> &raquo; </span>
+    <span class="dashed-link font-semibold" aria-current="page" data-breadcrumb-title>Should Website Statistics Be Added to the Homepage?</span>
+  </div>
+</nav>
+
+<main class="mx-auto max-w-7xl px-4 py-8">
+  <p id="thread-status" class="mb-6 hidden rounded-md border border-[#b9d4ea] bg-[#e9f2f8] px-4 py-3 text-brand-dark" role="status"></p>
+
+  <!-- ============ Initial thread post ============ -->
+  <article aria-label="Forum thread">
+    <div class="flex items-center gap-4">
+      <svg viewBox="0 0 100 100" class="h-14 w-14 shrink-0 text-[#35648c]" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="6"/><circle cx="50" cy="38" r="15" fill="currentColor"/><path d="M20 84c5-17 16-25 30-25s25 8 30 25c-9 7-19 11-30 11s-21-4-30-11Z" fill="currentColor"/></svg>
+      <p class="text-xl font-bold text-[#35648c] md:text-2xl" data-thread-author>Brian Modansky</p>
+    </div>
+
+    <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div class="flex items-center gap-0.5" role="radiogroup" aria-label="Rate this post" id="star-rating">
+        <button type="button" class="star-btn" role="radio" aria-checked="false" aria-label="Rate 1 star" data-star="1"><svg viewBox="0 0 24 24" fill="currentColor" class="h-7 w-7" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></button>
+        <button type="button" class="star-btn" role="radio" aria-checked="false" aria-label="Rate 2 stars" data-star="2"><svg viewBox="0 0 24 24" fill="currentColor" class="h-7 w-7" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></button>
+        <button type="button" class="star-btn" role="radio" aria-checked="false" aria-label="Rate 3 stars" data-star="3"><svg viewBox="0 0 24 24" fill="currentColor" class="h-7 w-7" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></button>
+        <button type="button" class="star-btn" role="radio" aria-checked="false" aria-label="Rate 4 stars" data-star="4"><svg viewBox="0 0 24 24" fill="currentColor" class="h-7 w-7" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></button>
+        <button type="button" class="star-btn" role="radio" aria-checked="false" aria-label="Rate 5 stars" data-star="5"><svg viewBox="0 0 24 24" fill="currentColor" class="h-7 w-7" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9Z"/></svg></button>
+      </div>
+    </div>
+    <p id="rating-status" class="mt-1 hidden text-sm text-gray-600" role="status"></p>
+    <h2 class="mt-3 text-xl font-normal md:text-2xl" data-thread-title>Should Website Statistics Be Added To The Homepage?</h2>
+    <p class="mt-1 font-semibold" data-thread-date data-posted-at="2009-06-15T12:00:00Z">17 years ago &middot; June 15, 2009</p>
+
+    <div class="mt-5 space-y-6 text-lg leading-relaxed" data-thread-body>
+      <p>Adding website statistics to the homepage of a web hosting control panel is a great way to give customers immediate access to important information about their websites without requiring them to navigate through multiple sections. When customers log in, they should be able to quickly see how their websites are performing, including visitor traffic, page views, bandwidth usage, storage consumption, and other important metrics. Displaying this information directly on the homepage creates a more convenient and user-friendly experience while helping customers stay informed about their website activity.</p>
+      <p>Website statistics also help customers make better decisions about managing and improving their websites. By providing a quick overview of traffic trends, visitor activity, and resource consumption, customers can identify potential problems, recognize growth opportunities, and determine whether they need to upgrade their hosting resources. For example, an increase in traffic could indicate growing popularity, while unusually high bandwidth or storage usage could alert customers to potential hosting limitations.</p>
+      <p>Ultimately, incorporating website statistics into the homepage makes the control panel more informative, transparent, and valuable. Rather than simply serving as a place to manage hosting accounts, the homepage becomes a central dashboard where customers can monitor website performance, understand their hosting usage, and make informed decisions. It also encourages customers to engage with their websites more frequently because the information they need is immediately visi-</p>
+    </div>
+
+    <p class="mt-6 font-semibold text-gray-600"><span id="helpful-count">11</span> people found this helpful</p>
+
+    <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4">
+      <button type="button" id="helpful-btn" aria-pressed="false" class="rounded-md bg-[#1f639e] px-10 py-3 text-lg font-semibold text-white transition hover:bg-brand-darker">Helpful</button>
+      <button type="button" id="comments-toggle" aria-expanded="true" aria-controls="comments-section" class="flex items-center gap-2 font-bold text-[#35648c] hover:underline">
+        <span id="comments-count-label">6 comments</span>
+        <span id="comments-arrow" class="inline-block transition-transform duration-300" aria-hidden="true"><svg viewBox="0 0 12 8" fill="currentColor" class="h-2.5 w-3.5"><path d="M0 0h12L6 8Z"/></svg></span>
+      </button>
+      <a href="#" data-reply-toggle="thread-reply-form" aria-expanded="false" aria-controls="thread-reply-form" class="border-l border-dashed border-[#35648c] pl-6 font-bold text-[#35648c] hover:underline">Leave a Reply</a>
+      <a href="#" data-modal-open="report-abuse" data-report-abuse data-report-target="thread" class="border-l border-dashed border-[#35648c] pl-6 font-bold text-[#35648c] hover:underline">Report Abuse</a>
+    </div>
+
+    <div id="thread-reply-form" data-reply-form data-reply-kind="thread" class="mt-4 hidden">
+      <label for="thread-reply-text" class="sr-only">Leave a reply to this thread</label>
+      <textarea id="thread-reply-text" rows="4" placeholder="Leave a reply..." class="w-full rounded-lg border border-gray-400 px-4 py-3 text-lg leading-relaxed focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40"></textarea>
+      <p data-reply-error class="mt-2 hidden font-semibold text-[#a11d21]" role="alert"></p>
+      <div class="mt-3 flex justify-end">
+        <button type="button" data-reply-submit class="rounded-md bg-[#1f639e] px-10 py-3 text-lg font-semibold text-white transition hover:bg-brand-darker">Reply</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- ============ Comments ============ -->
+  <section id="comments-section" class="mt-10" aria-label="Comments">
+    <p id="showing-count" class="text-lg">Showing 1 Comment</p>
+    <hr class="mt-3 border-t border-dashed border-[#35648c]" />
+
+    <div id="comments-list">
+      <article class="forum-comment" data-comment>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <svg viewBox="0 0 100 100" class="h-14 w-14 shrink-0 text-[#35648c]" fill="none" aria-hidden="true"><circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="6"/><circle cx="50" cy="38" r="15" fill="currentColor"/><path d="M20 84c5-17 16-25 30-25s25 8 30 25c-9 7-19 11-30 11s-21-4-30-11Z" fill="currentColor"/></svg>
+          <p class="text-xl font-bold text-[#35648c] md:text-2xl">John Smith</p>
+          <span class="forum-comment-chip">Comment</span>
+          <p class="text-lg text-gray-600" data-comment-date data-posted-at="2003-06-15T12:00:00Z">23 years ago</p>
+          <a href="#" data-modal-open="report-abuse" data-report-abuse class="ml-auto font-bold text-[#35648c] hover:underline">Report Abuse</a>
+        </div>
+        <div class="mt-4 space-y-6 text-lg leading-relaxed">
+          <p>I think adding website statistics to the homepage is an excellent idea. When members log into their hosting control panel, they should immediately be able to see how their websites are performing without having to navigate through several different sections. Having visitor traffic, page views, bandwidth usage, and storage statistics readily available would make the control panel much more useful and convenient.</p>
+          <p>It would also give members greater insight into their website's growth and help them identify potential issues before they become problems. Website statistics are valuable information, and making them accessible directly from the homepage would improve the overall user experience. I believe the homepage should serve as a central dashboard that provides members with the most important information about their hosting accounts at a glance.</p>
+        </div>
+        <p class="mt-3">
+          <a href="#" data-reply-toggle="comment-1-reply-form" aria-expanded="false" aria-controls="comment-1-reply-form" class="dashed-link font-bold">Leave a Reply</a>
+          <span class="ml-1 inline-block align-middle text-[#35648c]" aria-hidden="true"><svg viewBox="0 0 12 8" fill="currentColor" class="h-2 w-3"><path d="M0 0h12L6 8Z"/></svg></span>
+        </p>
+        <div id="comment-1-reply-form" data-reply-form data-reply-kind="comment" class="mt-4 hidden">
+          <label for="comment-1-reply-text" class="sr-only">Leave a reply to John Smith</label>
+          <textarea id="comment-1-reply-text" rows="4" placeholder="Leave a reply..." class="w-full rounded-lg border border-gray-400 px-4 py-3 text-lg leading-relaxed focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40"></textarea>
+          <p data-reply-error class="mt-2 hidden font-semibold text-[#a11d21]" role="alert"></p>
+          <div class="mt-3 flex justify-end">
+            <button type="button" data-reply-submit class="rounded-md bg-[#1f639e] px-10 py-3 text-lg font-semibold text-white transition hover:bg-brand-darker">Reply</button>
+          </div>
+        </div>
+        <div data-replies class="mt-2"></div>
+      </article>
+    </div>
+    <hr class="border-t border-dashed border-[#35648c]" />
+  </section>
+
+  <!-- ============ Leave a Reply (bottom) ============ -->
+  <section class="mt-8" aria-label="Leave a Reply">
+    <h3 class="text-2xl font-bold text-[#35648c]">Leave a Reply</h3>
+    <label for="bottom-reply-text" class="sr-only">Leave a reply to the initial thread</label>
+    <textarea id="bottom-reply-text" rows="8" placeholder="Leave a reply to the initial thread here..." class="mt-4 w-full rounded-lg border border-gray-400 px-4 py-3 text-lg leading-relaxed focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40"></textarea>
+    <p id="bottom-reply-error" class="mt-2 hidden font-semibold text-[#a11d21]" role="alert"></p>
+    <div class="mt-4 flex justify-end">
+      <button type="button" id="bottom-reply-submit" class="rounded-md bg-[#1f639e] px-10 py-3 text-lg font-semibold text-white transition hover:bg-brand-darker">Leave a Reply</button>
+    </div>
+  </section>
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
+  <div class="mx-auto max-w-7xl px-4 py-12">
+    <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
+      <img src="images/uploaded/Header-Footer/logo-footer.svg" alt="WebHosting.coop — Internet Cooperative Association" class="mx-auto h-16 w-auto md:mx-0" />
+      <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
+        <a href="townhall.html" class="hover:underline">TownHall</a>
+        <a href="blog.html" class="hover:underline">Blog</a>
+        <a href="board-meetings.html" class="hover:underline">Meetings</a>
+        <a href="forum.html" class="hover:underline">Forums</a>
+        <a href="about-us.html" class="hover:underline">About Us</a>
+        <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
+        <a href="support.html" class="hover:underline">Support</a>
+      </nav>
+    </div>
+    <hr class="mt-10 border-white/40" />
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
+      <p class="text-center md:text-left">Copyright © 2026 WebHosting.coop</p>
+      <nav class="flex justify-center gap-8 md:justify-start" aria-label="Legal">
+        <a href="privacy.html" class="hover:underline">Privacy Policy</a>
+        <a href="terms-of-service.html" class="hover:underline">Terms of Service</a>
+        <a href="cookie-policy.html" class="hover:underline">Cookie Policy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+
+<div id="modal-root"></div>
+<script src="js/site.js"></script>
+<script src="js/modals.js"></script>
+<script src="js/forum-thread.js"></script>
+</body>
+</html>

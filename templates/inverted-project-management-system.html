@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects Dashboard — WebHosting.coop TownHall</title>
+  <meta name="description" content="Follow board-approved projects, sprints, and progress on the TownHall project dashboard." />
+  <meta property="og:title" content="Projects Dashboard — WebHosting.coop TownHall" />
+  <meta property="og:description" content="Follow board-approved projects, sprints, and progress on the TownHall project dashboard." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="images/hero-nextjs.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Projects Dashboard — WebHosting.coop TownHall" />
+  <meta name="twitter:description" content="Follow board-approved projects, sprints, and progress on the TownHall project dashboard." />
+  <meta name="twitter:image" content="images/hero-nextjs.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="bg-white font-sans antialiased">
+<!-- ============ Top bar ============ -->
+<div class="topbar-bg text-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-3 px-4 py-3 lg:justify-between">
+    <nav class="hidden items-center gap-4 text-[15px] md:gap-6 md:text-base lg:flex" aria-label="Utility">
+      <!-- Wording kept as drawn in the mockup ("Coopertive") -->
+      <a href="cooperative-webhosting.html" class="hover:underline">Coopertive Web Hosting</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="how-townhall-works.html" class="hover:underline">How TownHall Works</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="about-us.html" class="hover:underline">About Us</a>
+    </nav>
+    <nav class="flex items-center gap-4 text-[15px] md:gap-6 md:text-base" aria-label="Account">
+      <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="member-profile.html" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg>
+        My Profile
+      </a>
+      <div class="relative" id="brian-menu-wrap">
+        <button type="button" id="brian-menu-btn" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 focus:outline-none">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/25" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg></span>
+          Brian
+          <span aria-hidden="true" class="text-xs">▼</span>
+        </button>
+        <div id="brian-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
+          <a href="account-settings.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
+          <a href="login.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ Main nav ============ -->
+<div class="border-t-4 border-b-4 border-[#80b0dc] bg-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+    <a href="index.html" aria-label="WebHosting.coop home">
+      <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-16 w-auto" />
+    </a>
+    <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+    <nav class="hidden flex-wrap items-center gap-6 text-lg md:gap-10 md:text-xl lg:flex" aria-label="Main">
+      <a href="index.html" data-nav="Home" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Home</a>
+      <a href="townhall.html" data-nav="TownHall" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">TownHall</a>
+      <a href="blog.html" data-nav="Blog" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Blog</a>
+      <a href="board-meetings.html" data-nav="Meetings" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Meetings</a>
+      <a href="forum.html" data-nav="Forums" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Forums</a>
+      <a aria-current="page" href="inverted-project-management-system.html" data-nav="Projects" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block border-b-4 border-brand font-medium">Projects</a>
+      <button type="button" data-modal-open="new-petition" class="hidden rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker lg:inline-block">Submit Petition</button>
+    </nav>
+  </div>
+</div>
+<!-- Mobile nav menu (below lg): same destinations as the top bar + main nav -->
+<div id="mobile-nav-menu" class="hidden border-b-4 border-[#80b0dc] bg-white lg:hidden">
+  <nav class="mx-auto flex max-w-7xl flex-col px-4 py-2" aria-label="Mobile">
+    <a href="index.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Home</a>
+    <a href="townhall.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">TownHall</a>
+    <a href="blog.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Blog</a>
+    <a href="board-meetings.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Meetings</a>
+    <a href="forum.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Forums</a>
+    <a href="inverted-project-management-system.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Projects</a>
+    <a href="cooperative-webhosting.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Cooperative Web Hosting</a>
+    <a href="how-townhall-works.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">How TownHall Works</a>
+    <a href="about-us.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">About Us</a>
+    <button type="button" data-modal-open="new-petition" class="mt-3 rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Submit Petition</button>
+  </nav>
+</div>
+<!-- ============ /Header ============ -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ============ Hero (as drawn in the mockup) ============ -->
+<section class="hex-bg text-white">
+  <div class="mx-auto max-w-7xl px-4 py-14">
+    <h1 class="text-4xl font-medium md:text-5xl">Project Management System</h1>
+    <p class="mt-3 text-xl font-light italic md:text-2xl">Members can follow, contribute to, and comment on board-approved petitions.</p>
+  </div>
+</section>
+
+<!-- ============ Breadcrumb ============ -->
+<nav class="bg-[#f1f1f1] px-4 py-4 text-xl" aria-label="Breadcrumb">
+  <div class="mx-auto max-w-7xl">
+    <a href="index.html" class="text-black hover:text-brand">Home</a>
+    <span class="mx-1 text-black" aria-hidden="true">&raquo;</span>
+    <span class="text-black">Projects</span>
+    <span class="mx-1 text-black" aria-hidden="true">&raquo;</span>
+    <span class="font-semibold text-[#6798c5]" aria-current="page">Active Sprints</span>
+  </div>
+</nav>
+
+<main class="mx-auto max-w-7xl px-4 py-8">
+  <div class="flex flex-col gap-8">
+    <!-- ============ Tabs (full-width tag row, account-settings tag style) ============ -->
+    <nav aria-label="Project sections" class="flex w-full flex-wrap gap-4">
+      <a href="inverted-project-management-system-backlogs.html" class="inline-flex items-center gap-2 rounded-md bg-[#f0f0f0] px-5 py-2.5 text-lg font-semibold text-gray-600 transition hover:bg-[#e4e4e4]">Backlog</a>
+      <span class="inline-flex items-center gap-2 rounded-md bg-brand-dark px-5 py-2.5 text-lg font-semibold text-white" aria-current="page">Active Sprints</span>
+      <a href="inverted-project-management-system-releases.html" class="inline-flex items-center gap-2 rounded-md bg-[#f0f0f0] px-5 py-2.5 text-lg font-semibold text-gray-600 transition hover:bg-[#e4e4e4]">Releases</a>
+      <a href="inverted-project-management-system-reports.html" class="inline-flex items-center gap-2 rounded-md bg-[#f0f0f0] px-5 py-2.5 text-lg font-semibold text-gray-600 transition hover:bg-[#e4e4e4]">Reports</a>
+    </nav>
+
+    <!-- ============ Board ============ -->
+    <section class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h2 class="flex flex-wrap items-center gap-4 text-3xl font-bold">
+          All Sprints
+          <!-- Switch Sprint dropdown (site.js generic dropdown; options are placeholders for now) -->
+          <span class="relative">
+            <button type="button" data-dropdown-btn class="text-xl font-semibold text-[#1d8bd1] hover:underline" aria-haspopup="true">Switch Sprint <span aria-hidden="true" class="text-sm">&#9660;</span></button>
+            <span data-dropdown-menu class="absolute left-0 z-50 mt-2 hidden w-56 rounded-lg bg-white py-2 shadow-xl ring-1 ring-black/10">
+              <button type="button" class="block w-full px-4 py-2 text-left text-base font-normal text-black hover:bg-gray-100">Release 1.1</button>
+              <button type="button" class="block w-full px-4 py-2 text-left text-base font-normal text-black hover:bg-gray-100">Release 1.2</button>
+              <button type="button" class="block w-full px-4 py-2 text-left text-base font-normal text-black hover:bg-gray-100">Release 1.3</button>
+              <hr class="my-1 border-gray-200" />
+              <!-- "New Sprint" (Round 9): inserts a placeholder sprint section
+                   below the current one — see the page script at the bottom. -->
+              <button type="button" id="new-sprint-btn" class="block w-full px-4 py-2 text-left text-base font-semibold text-[#1d8bd1] hover:bg-gray-100">+ New Sprint</button>
+            </span>
+          </span>
+          <!-- TEMPORARY placeholder (Round 9): active sprint name/date reused
+               from the Switch Sprint options and the Releases page
+               (Release 1.2, dated 12/01/2026). Replace with live sprint data
+               when the board is wired to a backend. -->
+          <span class="text-xl font-semibold text-gray-600">Active Sprint: Release 1.6 &middot; 12/13/2026</span>
+        </h2>
+        <!-- Eye dropdown: view level (placeholder — no view switching wired yet) -->
+        <div class="relative">
+          <button type="button" data-dropdown-btn class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-400 bg-white px-4 py-2" aria-haspopup="true" aria-label="Change view level">
+            <img src="images/uploaded/Project%20Managment/view-dropdown.svg" alt="" class="h-8 w-auto" />
+            <span aria-hidden="true" class="text-sm text-[#155282]">&#9660;</span>
+          </button>
+          <div data-dropdown-menu class="absolute right-0 z-50 mt-2 hidden w-80 rounded-lg bg-white p-2 shadow-xl ring-1 ring-black/10">
+            <button type="button" class="block w-full cursor-pointer rounded-md px-3 py-2 text-left hover:bg-gray-100">
+              <span class="block text-lg font-semibold">Beginner</span>
+              <span class="block text-sm text-gray-600">Simplified view with fewer details.</span>
+            </button>
+            <button type="button" class="block w-full cursor-pointer rounded-md px-3 py-2 text-left hover:bg-gray-100">
+              <span class="block text-lg font-semibold">Intermediate</span>
+              <span class="block text-sm text-gray-600">Standard view with full issue details.</span>
+            </button>
+            <button type="button" class="block w-full cursor-pointer rounded-md px-3 py-2 text-left hover:bg-gray-100">
+              <span class="block text-lg font-semibold">Advanced</span>
+              <span class="block text-sm text-gray-600">Full view with all fields and filters.</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <hr class="mt-4 border-t-2 border-dashed border-gray-400" />
+
+      <!-- Status counts -->
+      <div class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div class="border border-gray-400 bg-white text-center">
+          <div class="h-2 bg-[#155282]"></div>
+          <p class="py-4 text-2xl"><span class="font-bold">12</span> To Do</p>
+        </div>
+        <div class="border border-gray-400 bg-white text-center">
+          <div class="h-2 bg-[#d13438]"></div>
+          <p class="py-4 text-2xl"><span class="font-bold">4</span> in Progress</p>
+        </div>
+        <div class="border border-gray-400 bg-white text-center">
+          <div class="h-2 bg-[#2e9e44]"></div>
+          <p class="py-4 text-2xl"><span class="font-bold">1</span> Code Review</p>
+        </div>
+        <div class="border border-gray-400 bg-white text-center">
+          <div class="h-2 bg-gradient-to-r from-[#f28c28] to-[#e23b2e]"></div>
+          <p class="py-4 text-2xl"><span class="font-bold">7</span> Done</p>
+        </div>
+      </div>
+
+      <!-- Board content (pagination target; pages 1-4 re-render this same content as a placeholder) -->
+      <div id="board-list">
+        <h3 class="mt-10 text-2xl font-bold">Current Projects <span class="font-normal text-[#1d8bd1]">(16 Issues)</span></h3>
+        <!-- TEMPORARY placeholder date (Round 9): random relevant date; replace
+             with the real last-updated date when the board is wired to a backend. -->
+        <p class="mt-1 text-lg text-gray-600">Last updated: December 8, 2026</p>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <article class="border border-gray-400 border-l-[10px] border-l-[#2e9e44] bg-white p-4">
+            <h4 class="text-xl font-bold text-[#1d8bd1]">TIS-37 <span class="font-semibold">(In Progess)</span></h4>
+            <p class="mt-2 text-lg leading-snug">Add website Statistics to the homepage</p>
+            <p class="mt-5"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" /><path d="m13.5 6.5 3 3" /></svg>Read Details</a></p>
+            <p class="mt-1"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6 shrink-0" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>GitHub</a></p>
+          </article>
+          <article class="border border-gray-400 border-l-[10px] border-l-[#d13438] bg-white p-4">
+            <h4 class="text-xl font-bold text-[#1d8bd1]">BRI-11 <span class="font-semibold">(In Progess)</span></h4>
+            <p class="mt-2 text-lg leading-snug">Add global DNS redundancy 100% Uptime</p>
+            <p class="mt-5"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" /><path d="m13.5 6.5 3 3" /></svg>Read Details</a></p>
+            <p class="mt-1"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6 shrink-0" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>GitHub</a></p>
+          </article>
+          <article class="border border-gray-400 border-l-[10px] border-l-[#f28c28] bg-white p-4">
+            <h4 class="text-xl font-bold text-[#1d8bd1]">SUM-77 <span class="font-semibold">(In Progess)</span></h4>
+            <p class="mt-2 text-lg leading-snug">Build TownHall in Next.js and React,.js</p>
+            <p class="mt-5"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" /><path d="m13.5 6.5 3 3" /></svg>Read Details</a></p>
+            <p class="mt-1"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6 shrink-0" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>GitHub</a></p>
+          </article>
+          <article class="border border-gray-400 border-l-[10px] border-l-[#e8590c] bg-white p-4">
+            <h4 class="text-xl font-bold text-[#1d8bd1]">PRO-37 <span class="font-semibold">(In Progess)</span></h4>
+            <p class="mt-2 text-lg leading-snug">Make TOS into an understandable video.</p>
+            <p class="mt-5"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" /><path d="m13.5 6.5 3 3" /></svg>Read Details</a></p>
+            <p class="mt-1"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6 shrink-0" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>GitHub</a></p>
+          </article>
+        </div>
+
+        <h3 class="mt-10 text-2xl font-bold">Backlog <span class="font-normal text-[#1d8bd1]">(20 Issues)</span></h3>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <article class="border border-gray-400 border-l-[10px] border-l-[#2e9e44] bg-white p-4">
+            <h4 class="text-xl font-bold text-[#1d8bd1]">TIS-37 <span class="font-semibold">(In Progess)</span></h4>
+            <p class="mt-2 text-lg leading-snug">Add website Statistics to the homepage</p>
+            <p class="mt-5"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" /><path d="m13.5 6.5 3 3" /></svg>Read Details</a></p>
+            <p class="mt-1"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6 shrink-0" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>GitHub</a></p>
+          </article>
+          <article class="border border-gray-400 border-l-[10px] border-l-[#d13438] bg-white p-4">
+            <h4 class="text-xl font-bold text-[#1d8bd1]">BRI-11 <span class="font-semibold">(In Progess)</span></h4>
+            <p class="mt-2 text-lg leading-snug">Add global DNS redundancy 100% Uptime</p>
+            <p class="mt-5"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" /><path d="m13.5 6.5 3 3" /></svg>Read Details</a></p>
+            <p class="mt-1"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6 shrink-0" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>GitHub</a></p>
+          </article>
+          <article class="border border-gray-400 border-l-[10px] border-l-[#f28c28] bg-white p-4">
+            <h4 class="text-xl font-bold text-[#1d8bd1]">SUM-77 <span class="font-semibold">(In Progess)</span></h4>
+            <p class="mt-2 text-lg leading-snug">Build TownHall in Next.js and React,.js</p>
+            <p class="mt-5"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" /><path d="m13.5 6.5 3 3" /></svg>Read Details</a></p>
+            <p class="mt-1"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6 shrink-0" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>GitHub</a></p>
+          </article>
+          <article class="border border-gray-400 border-l-[10px] border-l-[#e8590c] bg-white p-4">
+            <h4 class="text-xl font-bold text-[#1d8bd1]">PRO-37 <span class="font-semibold">(In Progess)</span></h4>
+            <p class="mt-2 text-lg leading-snug">Make TOS into an understandable video.</p>
+            <p class="mt-5"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" /><path d="m13.5 6.5 3 3" /></svg>Read Details</a></p>
+            <p class="mt-1"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6 shrink-0" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>GitHub</a></p>
+          </article>
+        </div>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <article class="border border-gray-400 border-l-[10px] border-l-[#2e9e44] bg-white p-4">
+            <h4 class="text-xl font-bold text-[#1d8bd1]">TIS-37 <span class="font-semibold">(In Progess)</span></h4>
+            <p class="mt-2 text-lg leading-snug">Add website Statistics to the homepage</p>
+            <p class="mt-5"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" /><path d="m13.5 6.5 3 3" /></svg>Read Details</a></p>
+            <p class="mt-1"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6 shrink-0" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>GitHub</a></p>
+          </article>
+          <article class="border border-gray-400 border-l-[10px] border-l-[#d13438] bg-white p-4">
+            <h4 class="text-xl font-bold text-[#1d8bd1]">BRI-11 <span class="font-semibold">(In Progess)</span></h4>
+            <p class="mt-2 text-lg leading-snug">Add global DNS redundancy 100% Uptime</p>
+            <p class="mt-5"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" /><path d="m13.5 6.5 3 3" /></svg>Read Details</a></p>
+            <p class="mt-1"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6 shrink-0" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>GitHub</a></p>
+          </article>
+          <article class="border border-gray-400 border-l-[10px] border-l-[#f28c28] bg-white p-4">
+            <h4 class="text-xl font-bold text-[#1d8bd1]">SUM-77 <span class="font-semibold">(In Progess)</span></h4>
+            <p class="mt-2 text-lg leading-snug">Build TownHall in Next.js and React,.js</p>
+            <p class="mt-5"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" /><path d="m13.5 6.5 3 3" /></svg>Read Details</a></p>
+            <p class="mt-1"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6 shrink-0" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>GitHub</a></p>
+          </article>
+          <article class="border border-gray-400 border-l-[10px] border-l-[#e8590c] bg-white p-4">
+            <h4 class="text-xl font-bold text-[#1d8bd1]">PRO-37 <span class="font-semibold">(In Progess)</span></h4>
+            <p class="mt-2 text-lg leading-snug">Make TOS into an understandable video.</p>
+            <p class="mt-5"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" /><path d="m13.5 6.5 3 3" /></svg>Read Details</a></p>
+            <p class="mt-1"><a href="#" class="dashed-link flex items-center gap-2 text-lg"><svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6 shrink-0" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>GitHub</a></p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Pagination (site.js re-renders #board-list with the same content as a placeholder) -->
+      <nav class="pagination mt-10 flex justify-end gap-2" data-target="#board-list" aria-label="Board pages">
+        <button type="button" class="transition page-btn flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] bg-[#155282] hover:bg-brand-darker text-lg font-semibold text-white" data-page="1" aria-current="page">1</button>
+        <button type="button" class="page-btn flex h-11 w-11 items-center justify-center rounded-md border border-gray-400 bg-white text-lg text-black" data-page="2">2</button>
+        <button type="button" class="page-btn flex h-11 w-11 items-center justify-center rounded-md border border-gray-400 bg-white text-lg text-black" data-page="3">3</button>
+        <button type="button" class="page-btn flex h-11 w-11 items-center justify-center rounded-md border border-gray-400 bg-white text-lg text-black" data-page="4">4</button>
+        <button type="button" class="flex h-11 w-11 items-center justify-center rounded-md border border-gray-400 bg-white text-lg text-[#155282]" data-page-next aria-label="Next page"><svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7" /></svg></button>
+      </nav>
+    </section>
+  </div>
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
+  <div class="mx-auto max-w-7xl px-4 py-12">
+    <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
+      <img src="images/uploaded/Header-Footer/logo-footer.svg" alt="WebHosting.coop — Internet Cooperative Association" class="mx-auto h-16 w-auto md:mx-0" />
+      <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
+        <a href="townhall.html" class="hover:underline">TownHall</a>
+        <a href="blog.html" class="hover:underline">Blog</a>
+        <a href="board-meetings.html" class="hover:underline">Meetings</a>
+        <a href="forum.html" class="hover:underline">Forums</a>
+        <a href="about-us.html" class="hover:underline">About Us</a>
+        <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
+        <a href="support.html" class="hover:underline">Support</a>
+      </nav>
+    </div>
+    <hr class="mt-10 border-white/40" />
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
+      <p class="text-center md:text-left">Copyright © 2026 WebHosting.coop</p>
+      <nav class="flex justify-center gap-8 md:justify-start" aria-label="Legal">
+        <a href="privacy.html" class="hover:underline">Privacy Policy</a>
+        <a href="terms-of-service.html" class="hover:underline">Terms of Service</a>
+        <a href="cookie-policy.html" class="hover:underline">Cookie Policy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="modal-root"></div>
+<script>
+  /* Round 9 — "New Sprint" (front-end only, TEMPORARY placeholder data):
+   * clicking "+ New Sprint" in the Switch Sprint dropdown inserts a new
+   * sprint section below the current board (#board-list). The sprint name,
+   * date and issues below are placeholders — replace with real sprint data
+   * when the board is wired to a backend. */
+  document.addEventListener("DOMContentLoaded", function () {
+    var btn = document.getElementById("new-sprint-btn");
+    var board = document.getElementById("board-list");
+    if (!btn || !board) return;
+    btn.addEventListener("click", function () {
+      var existing = document.getElementById("new-sprint-section");
+      if (existing) {
+        if (existing.scrollIntoView) existing.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      var pencil = '<svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" /><path d="m13.5 6.5 3 3" /></svg>';
+      var github = '<svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6 shrink-0" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>';
+      var section = document.createElement("div");
+      section.id = "new-sprint-section";
+      section.innerHTML =
+        '<!-- TEMPORARY placeholder sprint (Round 9): inserted by the "New Sprint" control; placeholder name, date and issues. -->' +
+        '<h3 class="mt-10 text-2xl font-bold">Release 1.3 <span class="font-normal text-[#1d8bd1]">(2 Issues)</span></h3>' +
+        '<p class="mt-1 text-lg text-gray-600">Sprint dates: 12/15/2026 &ndash; 12/29/2026</p>' +
+        '<div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">' +
+        '<article class="border border-gray-400 border-l-[10px] border-l-[#2e9e44] bg-white p-4">' +
+        '<h4 class="text-xl font-bold text-[#1d8bd1]">TIS-38 <span class="font-semibold">(To Do)</span></h4>' +
+        '<p class="mt-2 text-lg leading-snug">Review homepage statistics layout</p>' +
+        '<p class="mt-5"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg">' + pencil + 'Read Details</a></p>' +
+        '<p class="mt-1"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg">' + github + 'GitHub</a></p>' +
+        '</article>' +
+        '<article class="border border-gray-400 border-l-[10px] border-l-[#2e9e44] bg-white p-4">' +
+        '<h4 class="text-xl font-bold text-[#1d8bd1]">PRO-38 <span class="font-semibold">(To Do)</span></h4>' +
+        '<p class="mt-2 text-lg leading-snug">Draft video script for terms of service</p>' +
+        '<p class="mt-5"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg">' + pencil + 'Read Details</a></p>' +
+        '<p class="mt-1"><a href="project-management-individual-page.html" class="dashed-link flex items-center gap-2 text-lg">' + github + 'GitHub</a></p>' +
+        '</article>' +
+        '</div>';
+      board.insertAdjacentElement("afterend", section);
+      if (section.scrollIntoView) section.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+</script>
+<script src="js/site.js"></script>
+<script src="js/modals.js"></script>
+</body>
+</html>

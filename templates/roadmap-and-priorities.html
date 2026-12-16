@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roadmap &amp; Priority Voting &mdash; WebHosting.coop</title>
+  <meta name="description" content="WebHosting.coop Roadmap — vote on project priorities and see what is in production." />
+  <meta property="og:title" content="Roadmap &amp; Priority Voting &mdash; WebHosting.coop" />
+  <meta property="og:description" content="WebHosting.coop Roadmap — vote on project priorities and see what is in production." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="images/hero-nextjs.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Roadmap &amp; Priority Voting &mdash; WebHosting.coop" />
+  <meta name="twitter:description" content="WebHosting.coop Roadmap — vote on project priorities and see what is in production." />
+  <meta name="twitter:image" content="images/hero-nextjs.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="bg-white font-sans antialiased">
+<!-- ============ Top bar ============ -->
+<div class="topbar-bg text-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-3 px-4 py-3 lg:justify-between">
+    <nav class="hidden items-center gap-4 text-[15px] md:gap-6 md:text-base lg:flex" aria-label="Utility">
+      <!-- Wording kept as drawn in the mockup ("Coopertive") -->
+      <a href="cooperative-webhosting.html" class="hover:underline">Coopertive Web Hosting</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="how-townhall-works.html" class="hover:underline">How TownHall Works</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="about-us.html" class="hover:underline">About Us</a>
+    </nav>
+    <nav class="flex items-center gap-4 text-[15px] md:gap-6 md:text-base" aria-label="Account">
+      <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="member-profile.html" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg>
+        My Profile
+      </a>
+      <div class="relative" id="brian-menu-wrap">
+        <button type="button" id="brian-menu-btn" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 focus:outline-none">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/25" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg></span>
+          Brian
+          <span aria-hidden="true" class="text-xs">▼</span>
+        </button>
+        <div id="brian-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
+          <a href="account-settings.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
+          <a href="login.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ Main nav ============ -->
+<div class="border-t-4 border-b-4 border-[#80b0dc] bg-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+    <a href="index.html" aria-label="WebHosting.coop home">
+      <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-16 w-auto" />
+    </a>
+    <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+    <nav class="hidden flex-wrap items-center gap-6 text-lg md:gap-10 md:text-xl lg:flex" aria-label="Main">
+      <a href="index.html" data-nav="Home" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Home</a>
+      <a href="townhall.html" data-nav="TownHall" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">TownHall</a>
+      <a href="blog.html" data-nav="Blog" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Blog</a>
+      <a href="board-meetings.html" data-nav="Meetings" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Meetings</a>
+      <a href="forum.html" data-nav="Forums" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Forums</a>
+      <a aria-current="page" href="inverted-project-management-system.html" data-nav="Projects" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block border-b-4 border-brand font-medium">Projects</a>
+      <button type="button" data-modal-open="new-petition" class="hidden rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker lg:inline-block">Submit Petition</button>
+    </nav>
+  </div>
+</div>
+<!-- Mobile nav menu (below lg): same destinations as the top bar + main nav -->
+<div id="mobile-nav-menu" class="hidden border-b-4 border-[#80b0dc] bg-white lg:hidden">
+  <nav class="mx-auto flex max-w-7xl flex-col px-4 py-2" aria-label="Mobile">
+    <a href="index.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Home</a>
+    <a href="townhall.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">TownHall</a>
+    <a href="blog.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Blog</a>
+    <a href="board-meetings.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Meetings</a>
+    <a href="forum.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Forums</a>
+    <a href="inverted-project-management-system.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Projects</a>
+    <a href="cooperative-webhosting.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Cooperative Web Hosting</a>
+    <a href="how-townhall-works.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">How TownHall Works</a>
+    <a href="about-us.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">About Us</a>
+    <button type="button" data-modal-open="new-petition" class="mt-3 rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Submit Petition</button>
+  </nav>
+</div>
+<!-- ============ /Header ============ -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ============ Hero ============ -->
+<section class="hex-bg text-white" aria-label="Roadmap and priority voting introduction">
+  <div class="mx-auto max-w-7xl px-4 py-14">
+    <h1 class="text-4xl font-medium md:text-5xl">Roadmap &amp; Priority Voting</h1>
+    <p class="mt-3 text-xl font-light italic md:text-2xl">Your Vote. Your Priorities. Your Voice in the Future of WebHosting.coop.</p>
+  </div>
+</section>
+
+<!-- ============ Breadcrumb ============ -->
+<nav class="bg-[#efefef] py-3 text-lg" aria-label="Breadcrumb">
+  <div class="mx-auto max-w-7xl px-4">
+    <a href="index.html" class="hover:underline">Home</a>
+    <span aria-hidden="true"> &raquo; </span>
+    <a href="roadmap-and-priorities.html" class="dashed-link">Roadmap</a>
+  </div>
+</nav>
+
+<!-- ============ Main content ============ -->
+<div class="mx-auto max-w-7xl px-4 py-10">
+  <div class="grid gap-12 lg:grid-cols-3">
+    <div class="lg:col-span-2">
+      <section aria-label="WebHosting.coop Roadmap">
+        <h2 class="flex items-center gap-3 text-3xl font-bold md:text-4xl">
+          WebHosting.coop Roadmap
+          <span class="tip-wrap group relative inline-flex align-middle">
+            <button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg transition hover:bg-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About the roadmap"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button>
+            <span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">The cooperative's plans for the future, in priority order. Vote for the project you think should come next — the most-voted projects rise to the top for the board to consider.<span class="absolute left-1/2 top-full -translate-x-1/2 border-8 border-transparent border-t-navy"></span></span>
+          </span>
+        </h2>
+        <div class="mt-4 border-t border-dashed border-gray-400"></div>
+
+        <!-- Vote displays are READONLY on this page: the thumbs buttons are
+             disabled and the counts cannot change (per the build brief). -->
+        <ol id="roadmap-list">
+          <li class="petition petition-readonly flex gap-4 border-b border-dashed border-gray-400 py-8 md:gap-5" data-votes="134" data-user-vote="">
+            <span class="shrink-0 pt-2 text-4xl font-bold md:text-5xl" aria-hidden="true">1.</span>
+            <div class="flex shrink-0 flex-col items-center gap-2">
+              <button type="button" disabled class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50 focus:outline-none" data-vote="up" aria-pressed="false" aria-label="Votes for project 1"><svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4.2-7.1a2 2 0 0 1 3.7 1.5L13.5 9H19a2 2 0 0 1 2 2.4l-1.3 6.5a2 2 0 0 1-2 1.6H7"/></svg></button>
+              <button type="button" disabled class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50 focus:outline-none" data-vote="down" aria-pressed="false" aria-label="Votes against project 1"><svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3Zm0 0-4.2 7.1a2 2 0 0 1-3.7-1.5L10.5 15H5a2 2 0 0 1-2-2.4l1.3-6.5a2 2 0 0 1 2-1.6H17"/></svg></button>
+              <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="dashed-link mt-2 flex items-center gap-1.5 text-base"><svg viewBox="0 0 16 16" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>Visit GitHub</a>
+              <a href="#" class="dashed-link flex items-center gap-1.5 text-base"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h4M7 3h8l4 4v14H7V3Z"/></svg>Read Full Project</a>
+            </div>
+            <div class="flex w-24 shrink-0 flex-col overflow-hidden rounded-sm text-center md:w-28">
+              <div class="bg-brand-light px-2 py-3 text-white"><div class="vote-count text-4xl font-bold leading-none">134</div><div class="mt-1 text-sm tracking-wide">VOTES</div></div>
+              <div class="bg-brand-dark py-2 text-sm font-bold text-white">IN PROGRESS</div>
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">Add website statistics to the homepage</a></h3>
+              <p class="mt-2 text-base leading-relaxed md:text-lg"><strong class="text-brand">Objective:</strong> Make it easy to access website traffic reports from the homepage</p>
+              <p class="mt-4 text-base leading-relaxed md:text-lg"><strong class="text-brand">Project Length:</strong> <strong>4 Weeks</strong><br /><strong class="text-brand">Project Status:</strong> <strong>In Progress</strong><br /><strong class="text-brand">Expected Release:</strong> <strong>12/03/2026</strong></p>
+            </div>
+          </li>
+          <li class="petition petition-readonly flex gap-4 border-b border-dashed border-gray-400 py-8 md:gap-5" data-votes="122" data-user-vote="">
+            <span class="shrink-0 pt-2 text-4xl font-bold md:text-5xl" aria-hidden="true">2.</span>
+            <div class="flex shrink-0 flex-col items-center gap-2">
+              <button type="button" disabled class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50 focus:outline-none" data-vote="up" aria-pressed="false" aria-label="Votes for project 2"><svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4.2-7.1a2 2 0 0 1 3.7 1.5L13.5 9H19a2 2 0 0 1 2 2.4l-1.3 6.5a2 2 0 0 1-2 1.6H7"/></svg></button>
+              <button type="button" disabled class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50 focus:outline-none" data-vote="down" aria-pressed="false" aria-label="Votes against project 2"><svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3Zm0 0-4.2 7.1a2 2 0 0 1-3.7-1.5L10.5 15H5a2 2 0 0 1-2-2.4l1.3-6.5a2 2 0 0 1 2-1.6H17"/></svg></button>
+              <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="dashed-link mt-2 flex items-center gap-1.5 text-base"><svg viewBox="0 0 16 16" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>Visit GitHub</a>
+              <a href="#" class="dashed-link flex items-center gap-1.5 text-base"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h4M7 3h8l4 4v14H7V3Z"/></svg>Read Full Project</a>
+            </div>
+            <div class="flex w-24 shrink-0 flex-col overflow-hidden rounded-sm text-center md:w-28">
+              <div class="bg-brand-light px-2 py-3 text-white"><div class="vote-count text-4xl font-bold leading-none">122</div><div class="mt-1 text-sm tracking-wide">VOTES</div></div>
+              <div class="bg-brand-dark py-2 text-sm font-bold text-white">IN PROGRESS</div>
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">Upgrade RAM on all servers</a></h3>
+              <p class="mt-2 text-base leading-relaxed md:text-lg"><strong class="text-brand">Objective:</strong> Reinvest funds to make server archetecture faster and more redundant.</p>
+              <p class="mt-4 text-base leading-relaxed md:text-lg"><strong class="text-brand">Project Length:</strong> <strong>1 Week</strong><br /><strong class="text-brand">Project Status:</strong> <strong>In Progress</strong><br /><strong class="text-brand">Expected Release:</strong> <strong>12/03/2026</strong></p>
+            </div>
+          </li>
+          <li class="petition petition-readonly flex gap-4 border-b border-dashed border-gray-400 py-8 md:gap-5" data-votes="111" data-user-vote="">
+            <span class="shrink-0 pt-2 text-4xl font-bold md:text-5xl" aria-hidden="true">3.</span>
+            <div class="flex shrink-0 flex-col items-center gap-2">
+              <button type="button" disabled class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50 focus:outline-none" data-vote="up" aria-pressed="false" aria-label="Votes for project 3"><svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4.2-7.1a2 2 0 0 1 3.7 1.5L13.5 9H19a2 2 0 0 1 2 2.4l-1.3 6.5a2 2 0 0 1-2 1.6H7"/></svg></button>
+              <button type="button" disabled class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50 focus:outline-none" data-vote="down" aria-pressed="false" aria-label="Votes against project 3"><svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3Zm0 0-4.2 7.1a2 2 0 0 1-3.7-1.5L10.5 15H5a2 2 0 0 1-2-2.4l1.3-6.5a2 2 0 0 1 2-1.6H17"/></svg></button>
+              <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="dashed-link mt-2 flex items-center gap-1.5 text-base"><svg viewBox="0 0 16 16" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>Visit GitHub</a>
+              <a href="#" class="dashed-link flex items-center gap-1.5 text-base"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h4M7 3h8l4 4v14H7V3Z"/></svg>Read Full Project</a>
+            </div>
+            <div class="flex w-24 shrink-0 flex-col overflow-hidden rounded-sm text-center md:w-28">
+              <div class="bg-brand-light px-2 py-3 text-white"><div class="vote-count text-4xl font-bold leading-none">111</div><div class="mt-1 text-sm tracking-wide">VOTES</div></div>
+              <div class="bg-gray-200 py-2 text-sm font-bold text-gray-600">BACKLOG</div>
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">Update to the TOS</a></h3>
+              <p class="mt-2 text-base leading-relaxed md:text-lg"><strong class="text-brand">Objective:</strong> Terms of service has been approved to be able to make it ito an understandable video.</p>
+              <p class="mt-4 text-base leading-relaxed md:text-lg"><strong class="text-brand">Project Length:</strong> <strong>1 Weeks</strong><br /><strong class="text-brand">Project Status:</strong> <strong>Backlog</strong><br /><strong class="text-brand">Expected Release:</strong> <strong>12/03/2026</strong></p>
+            </div>
+          </li>
+          <li class="petition petition-readonly flex gap-4 border-b border-dashed border-gray-400 py-8 md:gap-5" data-votes="60" data-user-vote="">
+            <span class="shrink-0 pt-2 text-4xl font-bold md:text-5xl" aria-hidden="true">4.</span>
+            <div class="flex shrink-0 flex-col items-center gap-2">
+              <button type="button" disabled class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50 focus:outline-none" data-vote="up" aria-pressed="false" aria-label="Votes for project 4"><svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4.2-7.1a2 2 0 0 1 3.7 1.5L13.5 9H19a2 2 0 0 1 2 2.4l-1.3 6.5a2 2 0 0 1-2 1.6H7"/></svg></button>
+              <button type="button" disabled class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50 focus:outline-none" data-vote="down" aria-pressed="false" aria-label="Votes against project 4"><svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3Zm0 0-4.2 7.1a2 2 0 0 1-3.7-1.5L10.5 15H5a2 2 0 0 1-2-2.4l1.3-6.5a2 2 0 0 1 2-1.6H17"/></svg></button>
+              <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="dashed-link mt-2 flex items-center gap-1.5 text-base"><svg viewBox="0 0 16 16" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>Visit GitHub</a>
+              <a href="#" class="dashed-link flex items-center gap-1.5 text-base"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h4M7 3h8l4 4v14H7V3Z"/></svg>Read Full Project</a>
+            </div>
+            <div class="flex w-24 shrink-0 flex-col overflow-hidden rounded-sm text-center md:w-28">
+              <div class="bg-brand-light px-2 py-3 text-white"><div class="vote-count text-4xl font-bold leading-none">60</div><div class="mt-1 text-sm tracking-wide">VOTES</div></div>
+              <div class="bg-gray-200 py-2 text-sm font-bold text-gray-600">BACKLOG</div>
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">Infrasctructure and Financial Reporting</a></h3>
+              <p class="mt-2 text-base leading-relaxed md:text-lg"><strong class="text-brand">Objective:</strong> Create detailed reports with diagrams explaining the network as well as its capital.</p>
+              <p class="mt-4 text-base leading-relaxed md:text-lg"><strong class="text-brand">Project Length:</strong> <strong>1 Week</strong><br /><strong class="text-brand">Project Status:</strong> <strong>Backlog</strong><br /><strong class="text-brand">Expected Release:</strong> <strong>12/03/2026</strong></p>
+            </div>
+          </li>
+        </ol>
+
+        <nav aria-label="Roadmap pages" class="pagination mt-8 flex justify-end gap-2" data-target="#roadmap-list">
+          <button type="button" class="page-btn h-11 w-11 rounded-md border border-[#155282] bg-[#155282] hover:bg-brand-darker text-lg font-semibold text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-page="1" aria-current="page">1</button>
+          <button type="button" class="page-btn h-11 w-11 rounded-md border border-gray-400 bg-white text-lg text-black transition hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-page="2">2</button>
+          <button type="button" class="page-btn h-11 w-11 rounded-md border border-gray-400 bg-white text-lg text-black transition hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-page="3">3</button>
+          <button type="button" class="page-btn h-11 w-11 rounded-md border border-gray-400 bg-white text-lg text-black transition hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-page="4">4</button>
+          <button type="button" data-page-next aria-label="Next page" class="h-11 w-11 rounded-md border border-gray-400 bg-white text-xl text-brand transition hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">&rsaquo;</button>
+        </nav>
+      </section>
+    </div>
+
+    <!-- ===== Sidebar ===== -->
+    <aside class="space-y-8">
+      <section aria-label="Current Production" class="rounded-xl border border-gray-300 bg-[#efefef] p-6">
+        <h2 class="flex items-center gap-3 text-2xl font-bold">
+          Current Production
+          <span class="tip-wrap group relative inline-flex align-middle">
+            <button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg transition hover:bg-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About current production"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button>
+            <span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">The project members voted the top priority — it is currently being built. Select Read Full Project for the details, goals, and discussion.<span class="absolute left-1/2 top-full -translate-x-1/2 border-8 border-transparent border-t-navy"></span></span>
+          </span>
+        </h2>
+        <img src="images/roadmap-and-priorities-production.png" alt="A laptop showing website traffic charts" class="mx-auto mt-6 w-full max-w-xs" />
+        <h3 class="mt-6 text-2xl font-semibold leading-snug text-[#4a86c8]"><a href="#" class="dashed-link">Add website statistics to the homepage</a></h3>
+        <p class="mt-3 text-lg leading-relaxed">Make it easy to access website traffic reports from the homepage. This feature was voted in by the members and approved by the board. Members have also decided to make this project the top priority.</p>
+        <p class="mt-4"><a href="#" class="dashed-link text-lg">Read Full Project</a></p>
+      </section>
+
+      <section aria-label="Vote On Project Priority" class="rounded-xl border border-gray-300 bg-[#efefef] p-6">
+        <h2 class="flex items-center gap-3 text-2xl font-bold">
+          Vote On Project Priority
+          <span class="tip-wrap group relative inline-flex align-middle">
+            <button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg transition hover:bg-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About voting on project priority"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button>
+            <span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">Cast your vote for the project you think should come next. Votes set the order of the roadmap, with the most-voted projects at the top.<span class="absolute left-1/2 top-full -translate-x-1/2 border-8 border-transparent border-t-navy"></span></span>
+          </span>
+        </h2>
+        <img src="images/roadmap-and-priorities-ballot.png" alt="A ballot box with a vote slip" class="mx-auto mt-6 w-full max-w-[220px]" />
+        <p class="mt-6 text-lg leading-relaxed">WebHosting.coop members can vote on the development priorities of projects proposed through member petitions and approved by the Board of Directors, ensuring the community has a voice in</p>
+        <!-- Placeholder link: no priority-voting destination exists yet -->
+        <a href="#" class="mt-6 block rounded-lg bg-[#155282] px-6 py-4 text-center text-xl font-semibold text-white transition hover:bg-brand-darker focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">Vote on Priority</a>
+      </section>
+    </aside>
+  </div>
+</div>
+<!-- ============ Footer ============ -->
+<footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
+  <div class="mx-auto max-w-7xl px-4 py-12">
+    <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
+      <img src="images/uploaded/Header-Footer/logo-footer.svg" alt="WebHosting.coop — Internet Cooperative Association" class="mx-auto h-16 w-auto md:mx-0" />
+      <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
+        <a href="townhall.html" class="hover:underline">TownHall</a>
+        <a href="blog.html" class="hover:underline">Blog</a>
+        <a href="board-meetings.html" class="hover:underline">Meetings</a>
+        <a href="forum.html" class="hover:underline">Forums</a>
+        <a href="about-us.html" class="hover:underline">About Us</a>
+        <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
+        <a href="support.html" class="hover:underline">Support</a>
+      </nav>
+    </div>
+    <hr class="mt-10 border-white/40" />
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
+      <p class="text-center md:text-left">Copyright © 2026 WebHosting.coop</p>
+      <nav class="flex justify-center gap-8 md:justify-start" aria-label="Legal">
+        <a href="privacy.html" class="hover:underline">Privacy Policy</a>
+        <a href="terms-of-service.html" class="hover:underline">Terms of Service</a>
+        <a href="cookie-policy.html" class="hover:underline">Cookie Policy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="modal-root"></div>
+<script src="js/site.js"></script>
+<script src="js/modals.js"></script>
+</body>
+</html>

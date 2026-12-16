@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Service — WebHosting.coop</title>
+  <meta name="description" content="The terms for using TownHall, including membership, voting, content, and acceptable use." />
+  <meta property="og:title" content="Terms of Service — WebHosting.coop" />
+  <meta property="og:description" content="The terms for using TownHall, including membership, voting, content, and acceptable use." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="images/hero-nextjs.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Terms of Service — WebHosting.coop" />
+  <meta name="twitter:description" content="The terms for using TownHall, including membership, voting, content, and acceptable use." />
+  <meta name="twitter:image" content="images/hero-nextjs.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="bg-white font-sans antialiased">
+<!-- ============ Top bar ============ -->
+<div class="topbar-bg text-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-3 px-4 py-3 lg:justify-between">
+    <nav class="hidden items-center gap-4 text-[15px] md:gap-6 md:text-base lg:flex" aria-label="Utility">
+      <!-- Wording kept as drawn in the mockup ("Coopertive") -->
+      <a href="cooperative-webhosting.html" class="hover:underline">Coopertive Web Hosting</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="how-townhall-works.html" class="hover:underline">How TownHall Works</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="about-us.html" class="hover:underline">About Us</a>
+    </nav>
+    <nav class="flex items-center gap-4 text-[15px] md:gap-6 md:text-base" aria-label="Account">
+      <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="member-profile.html" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg>
+        My Profile
+      </a>
+      <div class="relative" id="brian-menu-wrap">
+        <button type="button" id="brian-menu-btn" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 focus:outline-none">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/25" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg></span>
+          Brian
+          <span aria-hidden="true" class="text-xs">▼</span>
+        </button>
+        <div id="brian-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
+          <a href="account-settings.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
+          <a href="login.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ Main nav ============ -->
+<div class="border-t-4 border-b-4 border-[#80b0dc] bg-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+    <a href="index.html" aria-label="WebHosting.coop home">
+      <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-16 w-auto" />
+    </a>
+    <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+    <nav class="hidden flex-wrap items-center gap-6 text-lg md:gap-10 md:text-xl lg:flex" aria-label="Main">
+      <a href="index.html" data-nav="Home" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Home</a>
+      <a href="townhall.html" data-nav="TownHall" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">TownHall</a>
+      <a href="blog.html" data-nav="Blog" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Blog</a>
+      <a href="board-meetings.html" data-nav="Meetings" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Meetings</a>
+      <a href="forum.html" data-nav="Forums" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Forums</a>
+      <a href="inverted-project-management-system.html" data-nav="Projects" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Projects</a>
+      <button type="button" data-modal-open="new-petition" class="hidden rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker lg:inline-block">Submit Petition</button>
+    </nav>
+  </div>
+</div>
+<!-- Mobile nav menu (below lg): same destinations as the top bar + main nav -->
+<div id="mobile-nav-menu" class="hidden border-b-4 border-[#80b0dc] bg-white lg:hidden">
+  <nav class="mx-auto flex max-w-7xl flex-col px-4 py-2" aria-label="Mobile">
+    <a href="index.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Home</a>
+    <a href="townhall.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">TownHall</a>
+    <a href="blog.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Blog</a>
+    <a href="board-meetings.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Meetings</a>
+    <a href="forum.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Forums</a>
+    <a href="inverted-project-management-system.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Projects</a>
+    <a href="cooperative-webhosting.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Cooperative Web Hosting</a>
+    <a href="how-townhall-works.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">How TownHall Works</a>
+    <a href="about-us.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">About Us</a>
+    <button type="button" data-modal-open="new-petition" class="mt-3 rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Submit Petition</button>
+  </nav>
+</div>
+<!-- ============ /Header ============ -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ============ Page hero banner ============ -->
+<section class="hex-bg text-white">
+  <div class="mx-auto max-w-7xl px-4 py-14">
+    <h1 class="text-4xl font-medium md:text-5xl">Terms of Service</h1>
+    <p class="mt-3 text-xl font-light italic md:text-2xl">The rules that keep TownHall fair, open, and member-led.</p>
+  </div>
+</section>
+
+<!-- ============ Breadcrumb ============ -->
+<nav class="border-b border-gray-200" aria-label="Breadcrumb">
+  <div class="mx-auto max-w-7xl px-4 py-3 text-lg">
+    <a href="index.html" class="hover:underline">Home</a>
+    <span aria-hidden="true"> &raquo; </span>
+    <a href="terms-of-service.html" class="dashed-link" aria-current="page">Terms of Service</a>
+  </div>
+</nav>
+
+<main class="mx-auto max-w-4xl px-4 py-10">
+  <p class="text-lg leading-relaxed text-gray-600">Last updated: December 8, 2026</p>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">These Terms of Service govern your use of TownHall, the member platform of WebHosting.coop. By creating an account or using TownHall, you agree to these terms.</p>
+  <section class="mt-10">
+    <h2 class="text-2xl font-bold text-brand md:text-3xl">1. Acceptance of These Terms</h2>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">TownHall is provided by WebHosting.coop, a member-owned internet cooperative. If you do not agree to these terms, please do not use TownHall. We may update these terms from time to time; the current version is always posted on this page.</p>
+  </section>  <section class="mt-10">
+    <h2 class="text-2xl font-bold text-brand md:text-3xl">2. Membership and Your Account</h2>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">TownHall accounts are for members of WebHosting.coop. You are responsible for keeping your login details safe, for everything done under your account, and for keeping your account information accurate. Tell us promptly if you believe your account has been used without your permission.</p>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">You may manage your account in <a href="account-settings.html" class="text-brand underline">Account Settings</a>, and you may deactivate it at any time from the <a href="account-deactivation.html" class="text-brand underline">Account Deactivation</a> page.</p>
+  </section>  <section class="mt-10">
+    <h2 class="text-2xl font-bold text-brand md:text-3xl">3. Petitions and Voting</h2>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">Members may submit petitions, comment on proposals, and vote on the issues put before the cooperative. Votes are cast in your own name as a member, and voting records form part of the cooperative’s record of its decisions. Do not vote on behalf of another member, misrepresent support for a petition, or try to manipulate a vote.</p>
+  </section>  <section class="mt-10">
+    <h2 class="text-2xl font-bold text-brand md:text-3xl">4. Member Content and Conduct</h2>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">You may post petitions, comments, and profile content that is lawful and respectful of other members. You must not post content that is harassing, hateful, defamatory, or unlawful, impersonate another member, or use TownHall to spam, advertise, or disrupt the platform.</p>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">You keep ownership of the content you post. By posting it on TownHall, you give WebHosting.coop permission to display it to members and visitors as part of running the platform.</p>
+  </section>  <section class="mt-10">
+    <h2 class="text-2xl font-bold text-brand md:text-3xl">5. Board Meetings and Decisions</h2>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">Board meetings, agendas, and minutes published on TownHall are the cooperative’s record of its governance. Meeting outcomes and votes recorded here are decided under the cooperative’s rules, including Robert’s Rules of Order where they apply. Nothing on TownHall overrides the cooperative’s bylaws or a decision properly made by the board or the membership.</p>
+  </section>  <section class="mt-10">
+    <h2 class="text-2xl font-bold text-brand md:text-3xl">6. Intellectual Property</h2>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">The TownHall name, design, and content published by WebHosting.coop belong to the cooperative or its licensors. You may use TownHall for your own membership purposes, but you may not copy, reproduce, or redistribute the site’s content or branding without permission.</p>
+  </section>  <section class="mt-10">
+    <h2 class="text-2xl font-bold text-brand md:text-3xl">7. Third-Party Links and Services</h2>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">TownHall may link to third-party sites and services, such as our public code repository and embedded video content. We are not responsible for the content, privacy practices, or availability of those third-party sites.</p>
+  </section>  <section class="mt-10">
+    <h2 class="text-2xl font-bold text-brand md:text-3xl">8. Availability and Liability</h2>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">TownHall is provided “as is” and “as available”. We work to keep it running, but we do not guarantee that it will always be available or error-free. To the fullest extent allowed by law, WebHosting.coop is not liable for any loss arising from your use of TownHall, including loss of data or interruption to the service.</p>
+  </section>  <section class="mt-10">
+    <h2 class="text-2xl font-bold text-brand md:text-3xl">9. Termination</h2>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">We may suspend or close an account that breaks these terms or misuses TownHall, after giving the member a fair chance to respond where that is practical. You may end your membership and deactivate your account at any time. Sections of these terms that should reasonably survive — including those on content, liability, and the cooperative’s records — continue to apply after termination.</p>
+  </section>  <section class="mt-10">
+    <h2 class="text-2xl font-bold text-brand md:text-3xl">10. Changes to These Terms</h2>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">We may update these terms when TownHall or the cooperative changes. We will post the new version here and update the date above, and we will let members know through TownHall when a change is important.</p>
+  </section>  <section class="mt-10">
+    <h2 class="text-2xl font-bold text-brand md:text-3xl">11. Contact Us</h2>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">If you have questions about these terms, contact WebHosting.coop through TownHall or the cooperative’s website.</p>
+  </section>
+</main>
+<!-- ============ Footer ============ -->
+<footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
+  <div class="mx-auto max-w-7xl px-4 py-12">
+    <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
+      <img src="images/uploaded/Header-Footer/logo-footer.svg" alt="WebHosting.coop — Internet Cooperative Association" class="mx-auto h-16 w-auto md:mx-0" />
+      <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
+        <a href="townhall.html" class="hover:underline">TownHall</a>
+        <a href="blog.html" class="hover:underline">Blog</a>
+        <a href="board-meetings.html" class="hover:underline">Meetings</a>
+        <a href="forum.html" class="hover:underline">Forums</a>
+        <a href="about-us.html" class="hover:underline">About Us</a>
+        <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
+        <a href="support.html" class="hover:underline">Support</a>
+      </nav>
+    </div>
+    <hr class="mt-10 border-white/40" />
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
+      <p class="text-center md:text-left">Copyright © 2026 WebHosting.coop</p>
+      <nav class="flex justify-center gap-8 md:justify-start" aria-label="Legal">
+        <a href="privacy.html" class="hover:underline">Privacy Policy</a>
+        <a href="terms-of-service.html" class="hover:underline">Terms of Service</a>
+        <a href="cookie-policy.html" class="hover:underline">Cookie Policy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="modal-root"></div>
+<script src="js/site.js"></script>
+<script src="js/modals.js"></script>
+</body>
+</html>

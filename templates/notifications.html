@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifications &mdash; WebHosting.coop</title>
+  <meta name="description" content="Manage your TownHall notification preferences for petitions, comments, votes, meetings, and updates." />
+  <meta property="og:title" content="Notifications &mdash; WebHosting.coop" />
+  <meta property="og:description" content="Manage your TownHall notification preferences for petitions, comments, votes, meetings, and updates." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="images/hero-nextjs.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Notifications &mdash; WebHosting.coop" />
+  <meta name="twitter:description" content="Manage your TownHall notification preferences for petitions, comments, votes, meetings, and updates." />
+  <meta name="twitter:image" content="images/hero-nextjs.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+  <!-- Settings pages: no gap between the settings layout and the footer.
+       The shared footer partial carries mt-16; this page-scoped override
+       removes it here only, so the grey settings sidebar meets the footer.
+       (Kept in the page head so it survives tools/assemble.js, which
+       re-injects the shared footer block from partials/footer.html.) -->
+  <style>
+    footer.footer-bg { margin-top: 0; }
+  </style>
+</head>
+<body class="bg-white font-sans antialiased">
+<!-- ============ Top bar ============ -->
+<div class="topbar-bg text-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-3 px-4 py-3 lg:justify-between">
+    <nav class="hidden items-center gap-4 text-[15px] md:gap-6 md:text-base lg:flex" aria-label="Utility">
+      <!-- Wording kept as drawn in the mockup ("Coopertive") -->
+      <a href="cooperative-webhosting.html" class="hover:underline">Coopertive Web Hosting</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="how-townhall-works.html" class="hover:underline">How TownHall Works</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="about-us.html" class="hover:underline">About Us</a>
+    </nav>
+    <nav class="flex items-center gap-4 text-[15px] md:gap-6 md:text-base" aria-label="Account">
+      <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="member-profile.html" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg>
+        My Profile
+      </a>
+      <div class="relative" id="brian-menu-wrap">
+        <button type="button" id="brian-menu-btn" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 focus:outline-none">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/25" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg></span>
+          Brian
+          <span aria-hidden="true" class="text-xs">▼</span>
+        </button>
+        <div id="brian-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
+          <a href="account-settings.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
+          <a href="login.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ Main nav ============ -->
+<div class="border-t-4 border-b-4 border-[#80b0dc] bg-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+    <a href="index.html" aria-label="WebHosting.coop home">
+      <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-16 w-auto" />
+    </a>
+    <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+    <nav class="hidden flex-wrap items-center gap-6 text-lg md:gap-10 md:text-xl lg:flex" aria-label="Main">
+      <a href="index.html" data-nav="Home" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Home</a>
+      <a href="townhall.html" data-nav="TownHall" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">TownHall</a>
+      <a href="blog.html" data-nav="Blog" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Blog</a>
+      <a href="board-meetings.html" data-nav="Meetings" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Meetings</a>
+      <a href="forum.html" data-nav="Forums" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Forums</a>
+      <a href="inverted-project-management-system.html" data-nav="Projects" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Projects</a>
+      <button type="button" data-modal-open="new-petition" class="hidden rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker lg:inline-block">Submit Petition</button>
+    </nav>
+  </div>
+</div>
+<!-- Mobile nav menu (below lg): same destinations as the top bar + main nav -->
+<div id="mobile-nav-menu" class="hidden border-b-4 border-[#80b0dc] bg-white lg:hidden">
+  <nav class="mx-auto flex max-w-7xl flex-col px-4 py-2" aria-label="Mobile">
+    <a href="index.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Home</a>
+    <a href="townhall.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">TownHall</a>
+    <a href="blog.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Blog</a>
+    <a href="board-meetings.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Meetings</a>
+    <a href="forum.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Forums</a>
+    <a href="inverted-project-management-system.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Projects</a>
+    <a href="cooperative-webhosting.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Cooperative Web Hosting</a>
+    <a href="how-townhall-works.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">How TownHall Works</a>
+    <a href="about-us.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">About Us</a>
+    <button type="button" data-modal-open="new-petition" class="mt-3 rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Submit Petition</button>
+  </nav>
+</div>
+<!-- ============ /Header ============ -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ============ Hero ============ -->
+<section class="hex-bg text-white">
+  <div class="mx-auto max-w-7xl px-4 py-14">
+    <h1 class="text-4xl font-medium md:text-5xl">Account Settings</h1>
+    <p class="mt-3 text-xl font-light italic md:text-2xl">Manage account settings, vote history, notifications, security, and privacy.</p>
+  </div>
+</section>
+<!-- ============ Breadcrumb ============ -->
+<div class="border-b border-gray-200 bg-[#ededed]">
+  <div class="px-4 py-3 text-lg text-gray-600 sm:px-8 lg:px-28">
+    <a href="index.html" class="hover:underline">Home</a> &raquo; <a href="account-settings.html" class="hover:underline">Settings</a> &raquo; <a href="notifications.html" class="dashed-link font-semibold">Notifications</a>
+  </div>
+</div>
+<!-- ============ Settings layout ============ -->
+<div class="flex flex-col md:flex-row">
+  <!-- Sidebar -->
+  <aside class="w-full shrink-0 bg-[#f2f2f2] md:w-[31%] md:max-w-[590px]">
+    <nav aria-label="Account settings">
+      <a href="account-settings.html" class="flex gap-4 border-b border-gray-300 px-5 py-5 hover:bg-white">
+        <img src="images/uploaded/Account Settings/account-settings.svg" alt="" class="mt-1 h-8 w-8 shrink-0" aria-hidden="true" />
+        <span>
+          <span class="block text-lg font-bold text-black">Account Settings</span>
+          <span class="block text-[15px] leading-snug text-gray-600">Manage your personal information, profile, membership, and expertise.</span>
+        </span>
+      </a>
+      <a href="vote-history.html" class="flex gap-4 border-b border-gray-300 px-5 py-5 hover:bg-white">
+        <img src="images/uploaded/Account Settings/vote-history.svg" alt="" class="mt-1 h-8 w-8 shrink-0" aria-hidden="true" />
+        <span>
+          <span class="block text-lg font-bold text-black">Vote History</span>
+          <span class="block text-[15px] leading-snug text-gray-600">Review your votes, petition participation, and cooperative decisions.</span>
+        </span>
+      </a>
+      <span class="flex gap-4 border-b border-gray-300 bg-white px-5 py-5" aria-current="page">
+        <img src="images/uploaded/Account Settings/notifications.svg" alt="" class="mt-1 h-8 w-8 shrink-0" aria-hidden="true" />
+        <span>
+          <span class="block text-lg font-bold text-black">Notifications</span>
+          <span class="block text-[15px] leading-snug text-gray-600">Manage alerts for petitions, comments, votes, meetings, and updates.</span>
+        </span>
+      </span>
+      <a href="security.html" class="flex gap-4 border-b border-gray-300 px-5 py-5 hover:bg-white">
+        <img src="images/uploaded/Account Settings/security.svg" alt="" class="mt-1 h-8 w-8 shrink-0" aria-hidden="true" />
+        <span>
+          <span class="block text-lg font-bold text-black">Security</span>
+          <span class="block text-[15px] leading-snug text-gray-600">Manage passwords, two-factor auth, login activity, and devices.</span>
+        </span>
+      </a>
+      <a href="privacy-settings.html" class="flex gap-4 border-b border-gray-300 px-5 py-5 hover:bg-white">
+        <img src="images/uploaded/Account Settings/privacy.svg" alt="" class="mt-1 h-8 w-8 shrink-0" aria-hidden="true" />
+        <span>
+          <span class="block text-lg font-bold text-black">Privacy</span>
+          <span class="block text-[15px] leading-snug text-gray-600">Control profile visibility, personal information, and voting activity.</span>
+        </span>
+      </a>
+      <a href="account-deactivation.html" class="flex gap-4 border-b border-gray-300 px-5 py-5 hover:bg-white">
+        <img src="images/uploaded/Account Settings/deactivate-account.svg" alt="" class="mt-1 h-8 w-8 shrink-0" aria-hidden="true" />
+        <span>
+          <span class="block text-lg font-bold text-black">Account Deactivation</span>
+          <span class="block text-[15px] leading-snug text-gray-600">Temporarily deactivate your account or request permanent closure.</span>
+        </span>
+      </a>
+    </nav>
+  </aside>
+  <!-- Main content -->
+  <main class="min-w-0 flex-1 px-6 py-8 md:px-12 md:py-10">
+      <h2 class="text-3xl font-bold text-brand md:text-4xl">Notifications</h2>
+      <section aria-label="Email notifications" class="mt-8">
+        <h3 class="flex items-center gap-3 text-2xl font-bold text-gray-600">
+          Email Notifications
+          <span class="tip-wrap group relative inline-flex align-middle">
+            <button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg transition hover:bg-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About email notifications"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button>
+            <span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">Choose which notifications you receive about petitions, discussions, voting, board decisions, meetings, projects, and member activity. These switches control your in-app notifications; email delivery also requires mail to be set up.<span class="absolute left-1/2 top-full -translate-x-1/2 border-8 border-transparent border-t-navy"></span></span>
+          </span>
+        </h3>
+        <div class="mt-4 border-t border-dashed border-gray-400 pt-4">
+          <p class="text-lg leading-relaxed text-gray-600">Customize your notification preferences to stay informed about petitions, discussions, voting activity, board decisions, meetings, project developments, and member interactions.</p>
+        </div>
+
+        <!-- Toggles are front-end only (js/preference-toggles.js); nothing is saved yet. -->
+        <ul class="mt-8 space-y-8">
+          <li class="flex items-start gap-5">
+            <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 shrink-0 rounded-full bg-[#155282] hover:bg-brand-darker transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="true" aria-label="New Petitions notifications"><span class="toggle-knob absolute left-8 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            <div>
+              <p class="text-xl font-bold text-gray-600">New Petitions <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About new petition notifications"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: you are notified when a member submits a new petition, which goes live on TownHall right away. This switch controls your in-app notification; email delivery also requires mail to be set up.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Receive notifications when members submit new petitions.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 shrink-0 rounded-full bg-[#155282] hover:bg-brand-darker transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="true" aria-label="Petition Comments notifications"><span class="toggle-knob absolute left-8 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Petition Comments <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About petition comment notifications"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: you are notified when members comment on petitions you follow or have taken part in. This switch controls your in-app notification; email delivery also requires mail to be set up.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Get notified when members comment on petitions you follow.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 shrink-0 rounded-full bg-[#155282] hover:bg-brand-darker transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="true" aria-label="Replies to My Comments notifications"><span class="toggle-knob absolute left-8 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Replies to My Comments <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About reply notifications"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: you are notified when another member replies to one of your comments on a petition, blog post, or project. This switch controls your in-app notification; email delivery also requires mail to be set up.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Receive alerts when someone replies to your comments.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 shrink-0 rounded-full bg-gray-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="false" aria-label="New Votes notifications"><span class="toggle-knob absolute left-1 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            <div>
+              <p class="text-xl font-bold text-gray-600">New Votes <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About new vote notifications"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: you are notified when new Yes or No votes are cast on petitions. This can be frequent on popular petitions. This switch controls your in-app notification; email delivery also requires mail to be set up.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Get notified when new votes are submitted on petitions.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 shrink-0 rounded-full bg-gray-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="false" aria-label="Voting Deadlines notifications"><span class="toggle-knob absolute left-1 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Voting Deadlines <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About voting deadline notifications"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: you get a reminder before voting closes on a petition, so you can cast your vote in time. This switch controls your in-app notification; email delivery also requires mail to be set up.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Receive reminders about upcoming voting deadlines.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 shrink-0 rounded-full bg-[#155282] hover:bg-brand-darker transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="true" aria-label="Board Decisions notifications"><span class="toggle-knob absolute left-8 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Board Decisions <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About board decision notifications"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: you are notified when the board records a decision on a petition after member voting. This switch controls your in-app notification; email delivery also requires mail to be set up.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Get notified when the board makes decisions on petitions.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 shrink-0 rounded-full bg-[#155282] hover:bg-brand-darker transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="true" aria-label="Meeting Announcements notifications"><span class="toggle-knob absolute left-8 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Meeting Announcements <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About meeting announcement notifications"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: you are notified about upcoming board meetings and conferences, with dates and agendas. This switch controls your in-app notification; email delivery also requires mail to be set up.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Receive updates about upcoming board meetings and conferences.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 shrink-0 rounded-full bg-[#155282] hover:bg-brand-darker transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="true" aria-label="Roadmap Changes notifications"><span class="toggle-knob absolute left-8 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Roadmap Changes <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About roadmap change notifications"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: you are notified when development priorities or roadmap items change order or status. This switch controls your in-app notification; email delivery also requires mail to be set up.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Get notified when development priorities or roadmap items change.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 shrink-0 rounded-full bg-gray-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="false" aria-label="Project Updates notifications"><span class="toggle-knob absolute left-1 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Project Updates <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About project update notifications"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: you are notified about progress on approved projects and initiatives from the roadmap. This switch controls your in-app notification; email delivery also requires mail to be set up.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Receive updates on the progress of approved projects and initiatives.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-5">
+            <button type="button" class="pref-toggle relative cursor-pointer h-9 w-16 shrink-0 rounded-full bg-gray-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" role="switch" aria-checked="false" aria-label="Member Mentions notifications"><span class="toggle-knob absolute left-1 top-1 h-7 w-7 rounded-full bg-white shadow transition-all"></span></button>
+            <div>
+              <p class="text-xl font-bold text-gray-600">Member Mentions <span class="tip-wrap relative inline-flex align-middle"><button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About member mention notifications"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button><span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">On: you are notified when another member mentions or tags you in a post or comment. This switch controls your in-app notification; email delivery also requires mail to be set up.</span></span></p>
+              <p class="mt-1 text-lg leading-snug text-gray-600">Get notified when another member mentions or tags you in a post or comment.</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+  </main>
+</div>
+<!-- ============ Footer ============ -->
+<footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
+  <div class="mx-auto max-w-7xl px-4 py-12">
+    <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
+      <img src="images/uploaded/Header-Footer/logo-footer.svg" alt="WebHosting.coop — Internet Cooperative Association" class="mx-auto h-16 w-auto md:mx-0" />
+      <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
+        <a href="townhall.html" class="hover:underline">TownHall</a>
+        <a href="blog.html" class="hover:underline">Blog</a>
+        <a href="board-meetings.html" class="hover:underline">Meetings</a>
+        <a href="forum.html" class="hover:underline">Forums</a>
+        <a href="about-us.html" class="hover:underline">About Us</a>
+        <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
+        <a href="support.html" class="hover:underline">Support</a>
+      </nav>
+    </div>
+    <hr class="mt-10 border-white/40" />
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
+      <p class="text-center md:text-left">Copyright © 2026 WebHosting.coop</p>
+      <nav class="flex justify-center gap-8 md:justify-start" aria-label="Legal">
+        <a href="privacy.html" class="hover:underline">Privacy Policy</a>
+        <a href="terms-of-service.html" class="hover:underline">Terms of Service</a>
+        <a href="cookie-policy.html" class="hover:underline">Cookie Policy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="modal-root"></div>
+<script src="js/site.js"></script>
+<script src="js/modals.js"></script>
+<script src="js/preference-toggles.js"></script>
+</body>
+</html>

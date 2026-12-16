@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Reports — WebHosting.coop TownHall</title>
+  <meta name="description" content="Review TownHall project reports, activity, and statistics across teams." />
+  <meta property="og:title" content="Project Reports — WebHosting.coop TownHall" />
+  <meta property="og:description" content="Review TownHall project reports, activity, and statistics across teams." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="images/hero-nextjs.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Project Reports — WebHosting.coop TownHall" />
+  <meta name="twitter:description" content="Review TownHall project reports, activity, and statistics across teams." />
+  <meta name="twitter:image" content="images/hero-nextjs.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="js/vendor/flatpickr.min.css" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="bg-white font-sans antialiased">
+<!-- ============ Top bar ============ -->
+<div class="topbar-bg text-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-3 px-4 py-3 lg:justify-between">
+    <nav class="hidden items-center gap-4 text-[15px] md:gap-6 md:text-base lg:flex" aria-label="Utility">
+      <!-- Wording kept as drawn in the mockup ("Coopertive") -->
+      <a href="cooperative-webhosting.html" class="hover:underline">Coopertive Web Hosting</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="how-townhall-works.html" class="hover:underline">How TownHall Works</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="about-us.html" class="hover:underline">About Us</a>
+    </nav>
+    <nav class="flex items-center gap-4 text-[15px] md:gap-6 md:text-base" aria-label="Account">
+      <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="member-profile.html" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg>
+        My Profile
+      </a>
+      <div class="relative" id="brian-menu-wrap">
+        <button type="button" id="brian-menu-btn" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 focus:outline-none">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/25" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg></span>
+          Brian
+          <span aria-hidden="true" class="text-xs">▼</span>
+        </button>
+        <div id="brian-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
+          <a href="account-settings.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
+          <a href="login.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ Main nav ============ -->
+<div class="border-t-4 border-b-4 border-[#80b0dc] bg-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+    <a href="index.html" aria-label="WebHosting.coop home">
+      <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-16 w-auto" />
+    </a>
+    <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+    <nav class="hidden flex-wrap items-center gap-6 text-lg md:gap-10 md:text-xl lg:flex" aria-label="Main">
+      <a href="index.html" data-nav="Home" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Home</a>
+      <a href="townhall.html" data-nav="TownHall" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">TownHall</a>
+      <a href="blog.html" data-nav="Blog" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Blog</a>
+      <a href="board-meetings.html" data-nav="Meetings" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Meetings</a>
+      <a href="forum.html" data-nav="Forums" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Forums</a>
+      <a aria-current="page" href="inverted-project-management-system.html" data-nav="Projects" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block border-b-4 border-brand font-medium">Projects</a>
+      <button type="button" data-modal-open="new-petition" class="hidden rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker lg:inline-block">Submit Petition</button>
+    </nav>
+  </div>
+</div>
+<!-- Mobile nav menu (below lg): same destinations as the top bar + main nav -->
+<div id="mobile-nav-menu" class="hidden border-b-4 border-[#80b0dc] bg-white lg:hidden">
+  <nav class="mx-auto flex max-w-7xl flex-col px-4 py-2" aria-label="Mobile">
+    <a href="index.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Home</a>
+    <a href="townhall.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">TownHall</a>
+    <a href="blog.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Blog</a>
+    <a href="board-meetings.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Meetings</a>
+    <a href="forum.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Forums</a>
+    <a href="inverted-project-management-system.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Projects</a>
+    <a href="cooperative-webhosting.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Cooperative Web Hosting</a>
+    <a href="how-townhall-works.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">How TownHall Works</a>
+    <a href="about-us.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">About Us</a>
+    <button type="button" data-modal-open="new-petition" class="mt-3 rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Submit Petition</button>
+  </nav>
+</div>
+<!-- ============ /Header ============ -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ============ Hero (as drawn in the mockup) ============ -->
+<section class="hex-bg text-white">
+  <div class="mx-auto max-w-7xl px-4 py-14">
+    <h1 class="text-4xl font-medium md:text-5xl">Project Management System</h1>
+    <p class="mt-3 text-xl font-light italic md:text-2xl">Members can follow, contribute to, and comment on board-approved petitions.</p>
+  </div>
+</section>
+
+<!-- ============ Breadcrumb ============ -->
+<nav class="bg-[#f1f1f1] px-4 py-4 text-xl" aria-label="Breadcrumb">
+  <div class="mx-auto max-w-7xl">
+    <a href="index.html" class="text-black hover:text-brand">Home</a>
+    <span class="mx-1 text-black" aria-hidden="true">&raquo;</span>
+    <a href="inverted-project-management-system.html" class="text-black hover:text-brand">Projects</a>
+    <span class="mx-1 text-black" aria-hidden="true">&raquo;</span>
+    <span class="font-semibold text-[#6798c5]" aria-current="page">Reports</span>
+  </div>
+</nav>
+
+<main class="mx-auto max-w-7xl px-4 py-8">
+  <div class="flex flex-col gap-8">
+    <!-- ============ Tabs (full-width tag row, account-settings tag style) ============ -->
+    <nav aria-label="Project sections" class="flex w-full flex-wrap gap-4">
+      <a href="inverted-project-management-system-backlogs.html" class="inline-flex items-center gap-2 rounded-md bg-[#f0f0f0] px-5 py-2.5 text-lg font-semibold text-gray-600 transition hover:bg-[#e4e4e4]">Backlog</a>
+      <a href="inverted-project-management-system.html" class="inline-flex items-center gap-2 rounded-md bg-[#f0f0f0] px-5 py-2.5 text-lg font-semibold text-gray-600 transition hover:bg-[#e4e4e4]">Active Sprints</a>
+      <a href="inverted-project-management-system-releases.html" class="inline-flex items-center gap-2 rounded-md bg-[#f0f0f0] px-5 py-2.5 text-lg font-semibold text-gray-600 transition hover:bg-[#e4e4e4]">Releases</a>
+      <span class="inline-flex items-center gap-2 rounded-md bg-brand-dark px-5 py-2.5 text-lg font-semibold text-white" aria-current="page">Reports</span>
+    </nav>
+
+    <!-- ============ Reports ============ -->
+    <section class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h2 class="text-3xl font-bold">Reports</h2>
+        <!-- Eye dropdown: view level (placeholder — no view switching wired yet) -->
+        <div class="relative">
+          <button type="button" data-dropdown-btn class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-400 bg-white px-4 py-2" aria-haspopup="true" aria-label="Change view level">
+            <img src="images/uploaded/Project%20Managment/view-dropdown.svg" alt="" class="h-8 w-auto" />
+            <span aria-hidden="true" class="text-sm text-[#155282]">&#9660;</span>
+          </button>
+          <div data-dropdown-menu class="absolute right-0 z-50 mt-2 hidden w-80 rounded-lg bg-white p-2 shadow-xl ring-1 ring-black/10">
+            <button type="button" class="block w-full cursor-pointer rounded-md px-3 py-2 text-left hover:bg-gray-100">
+              <span class="block text-lg font-semibold">Beginner</span>
+              <span class="block text-sm text-gray-600">Simplified view with fewer details.</span>
+            </button>
+            <button type="button" class="block w-full cursor-pointer rounded-md px-3 py-2 text-left hover:bg-gray-100">
+              <span class="block text-lg font-semibold">Intermediate</span>
+              <span class="block text-sm text-gray-600">Standard view with full issue details.</span>
+            </button>
+            <button type="button" class="block w-full cursor-pointer rounded-md px-3 py-2 text-left hover:bg-gray-100">
+              <span class="block text-lg font-semibold">Advanced</span>
+              <span class="block text-sm text-gray-600">Full view with all fields and filters.</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <hr class="mt-4 border-t-2 border-dashed border-gray-400" />
+
+      <!-- ============ Project Status ============ -->
+      <!-- NOTE: the mockup's own figures are inconsistent — the legend counts
+           (4 + 2 + 1 + 120 = 127) do not add up to its "Total: 33 Projects".
+           Both are reproduced verbatim below; the doughnut uses the legend counts. -->
+      <section class="mt-6 rounded-xl bg-[#f3f4f6] p-6" aria-label="Project Status">
+        <div class="flex items-center justify-between gap-4">
+          <h3 class="text-2xl font-bold">Project Status</h3>
+          <button type="button" data-modal-open="expand-report-status" class="p-1" aria-label="Expand Project Status to full screen"><img src="images/uploaded/Project%20Managment/reports/expand.svg" alt="" class="h-7 w-7" /></button>
+        </div>
+        <div class="mt-4 rounded-lg bg-white p-6">
+          <div class="grid items-center gap-8 lg:grid-cols-2">
+            <div class="relative mx-auto h-56 w-56 min-w-0 md:h-72 md:w-72">
+              <canvas id="statusChart" aria-label="Project status doughnut chart" role="img"></canvas>
+              <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-2xl font-bold">Total:</span>
+                <span class="text-xl">33 Projects</span>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b-2 border-dashed border-gray-400 pb-2 md:flex-nowrap">
+                <h4 class="text-2xl font-bold">Project Status</h4>
+                <h4 class="text-2xl font-bold">Statistics</h4>
+              </div>
+              <ul class="mt-4 space-y-4 text-xl">
+                <li class="flex flex-wrap items-center gap-x-3 gap-y-1 md:gap-4">
+                  <span class="h-8 w-8 shrink-0 rounded-sm bg-gradient-to-br from-[#3cb054] to-[#1e7a34]" aria-hidden="true"></span>
+                  <span class="shrink-0 whitespace-nowrap rounded-md bg-gradient-to-r from-[#3cb054] to-[#1e7a34] px-3 py-1.5 font-bold text-white md:w-48 md:px-4">OPEN</span>
+                  <span class="ml-auto flex shrink-0 items-center gap-3 md:gap-4"><span>4</span><span class="w-10 text-right md:w-12">3%</span></span>
+                </li>
+                <li class="flex flex-wrap items-center gap-x-3 gap-y-1 md:gap-4">
+                  <span class="h-8 w-8 shrink-0 rounded-sm bg-gradient-to-br from-[#2e9bd6] to-[#155282]" aria-hidden="true"></span>
+                  <span class="shrink-0 whitespace-nowrap rounded-md bg-gradient-to-r from-[#2e9bd6] to-[#155282] px-3 py-1.5 font-bold text-white md:w-48 md:px-4">IN PROGRESS</span>
+                  <span class="ml-auto flex shrink-0 items-center gap-3 md:gap-4"><span>2</span><span class="w-10 text-right md:w-12">1%</span></span>
+                </li>
+                <li class="flex flex-wrap items-center gap-x-3 gap-y-1 md:gap-4">
+                  <span class="h-8 w-8 shrink-0 rounded-sm bg-gradient-to-br from-[#f28c28] to-[#e23b2e]" aria-hidden="true"></span>
+                  <span class="shrink-0 whitespace-nowrap rounded-md bg-gradient-to-r from-[#f28c28] to-[#e23b2e] px-3 py-1.5 font-bold text-white md:w-48 md:px-4">QA TESTING</span>
+                  <span class="ml-auto flex shrink-0 items-center gap-3 md:gap-4"><span>1</span><span class="w-10 text-right md:w-12">1%</span></span>
+                </li>
+                <li class="flex flex-wrap items-center gap-x-3 gap-y-1 md:gap-4">
+                  <span class="h-8 w-8 shrink-0 rounded-sm bg-[#d1d5db]" aria-hidden="true"></span>
+                  <span class="shrink-0 whitespace-nowrap rounded-md bg-[#d1d5db] px-3 py-1.5 font-bold text-white md:w-48 md:px-4">COMPLETED</span>
+                  <span class="ml-auto flex shrink-0 items-center gap-3 md:gap-4"><span>120</span><span class="w-10 text-right md:w-12">95%</span></span>
+                </li>
+              </ul>
+              <div class="mt-6 flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-gray-400 pt-4">
+                <p class="text-2xl"><span class="font-bold">Total:</span> 33 Projects</p>
+                <div class="flex items-center gap-3">
+                  <a href="#" aria-label="Download as Excel (placeholder)"><img src="images/uploaded/Project%20Managment/reports/excel.svg" alt="" class="h-9 w-9" /></a>
+                  <a href="#" aria-label="Download as PDF (placeholder)"><img src="images/uploaded/Project%20Managment/reports/pdf.svg" alt="" class="h-9 w-9" /></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Statistics ============ -->
+      <section class="mt-6 rounded-xl bg-[#f3f4f6] p-6" aria-label="Statistics">
+        <div class="flex items-center justify-between gap-4">
+          <h3 class="text-2xl font-bold">Statistics</h3>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="window.print()" class="p-1" aria-label="Print statistics"><img src="images/uploaded/Project%20Managment/reports/print.svg" alt="" class="h-7 w-7" /></button>
+            <button type="button" data-modal-open="expand-report-stats" class="p-1" aria-label="Expand Statistics to full screen"><img src="images/uploaded/Project%20Managment/reports/expand.svg" alt="" class="h-7 w-7" /></button>
+          </div>
+        </div>
+        <div class="mt-4 rounded-lg bg-white p-6">
+          <div class="flex flex-wrap gap-x-12 gap-y-4">
+            <div>
+              <label class="text-xl font-bold" id="stats-mode-label">Statistics:</label>
+              <!-- Dropdown (site.js generic dropdown). Options are placeholder
+                   choices only — the mockup shows no data for them, and picking
+                   one only changes the label for now. -->
+              <div class="relative mt-2 w-full max-w-72 md:w-72">
+                <button type="button" data-dropdown-btn class="flex w-full items-center justify-between rounded-md border border-gray-400 bg-white px-4 py-2.5 text-lg" aria-haspopup="true" aria-labelledby="stats-mode-label">
+                  <span class="stat-label">Created vs. Resolved</span>
+                  <span aria-hidden="true" class="text-sm text-gray-500">&#9660;</span>
+                </button>
+                <div data-dropdown-menu class="absolute left-0 z-50 mt-2 hidden w-full max-w-72 rounded-lg bg-white py-2 shadow-xl ring-1 ring-black/10">
+                  <button type="button" class="stat-option block w-full px-4 py-2 text-left text-lg hover:bg-gray-100">Created vs. Resolved</button>
+                  <button type="button" class="stat-option block w-full px-4 py-2 text-left text-lg hover:bg-gray-100">Created</button>
+                  <button type="button" class="stat-option block w-full px-4 py-2 text-left text-lg hover:bg-gray-100">Resolved</button>
+                  <button type="button" class="stat-option block w-full px-4 py-2 text-left text-lg hover:bg-gray-100">Open vs. Closed</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <span class="text-xl font-bold">Date:</span>
+              <div class="mt-2 flex flex-wrap items-center gap-3">
+                <div class="date-field flex items-center rounded-md border border-gray-400 bg-white">
+                  <input data-flatpickr type="text" value="06/15/1984" class="w-32 rounded-l-md px-3 py-2.5 text-lg focus:outline-none" aria-label="Start date" />
+                  <button type="button" data-calendar-icon class="px-2 text-xl" aria-label="Open start date calendar"><img src="images/uploaded/Project%20Managment/reports/date-calendar-input.svg" alt="" class="h-6 w-6" /></button>
+                </div>
+                <span class="text-2xl font-bold" aria-hidden="true">&ndash;</span>
+                <div class="date-field flex items-center rounded-md border border-gray-400 bg-white">
+                  <input data-flatpickr type="text" value="06/15/1984" class="w-32 rounded-l-md px-3 py-2.5 text-lg focus:outline-none" aria-label="End date" />
+                  <button type="button" data-calendar-icon class="px-2 text-xl" aria-label="Open end date calendar"><img src="images/uploaded/Project%20Managment/reports/date-calendar-input.svg" alt="" class="h-6 w-6" /></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div class="relative h-80 min-w-0">
+              <canvas id="statsChart" aria-label="Created vs. Resolved bar chart (temporary placeholder data)" role="img"></canvas>
+            </div>
+            <!-- Numbers on the right are computed from the same placeholder
+                 dataset as the bar chart by js/inverted-project-management-system-reports.js.
+                 The mockup prints two rows both labelled "This Year" (22 and 23);
+                 here the first is the Created total for the year, the second the Resolved total. -->
+            <dl class="min-w-0 text-xl">
+              <div class="flex items-center justify-between bg-[#f3f4f6] px-4 py-3"><dt>Today</dt><dd class="font-bold" data-stat="today">&ndash;</dd></div>
+              <div class="flex items-center justify-between px-4 py-3"><dt>This Week</dt><dd class="font-bold" data-stat="week">&ndash;</dd></div>
+              <div class="flex items-center justify-between bg-[#f3f4f6] px-4 py-3"><dt>This Month</dt><dd class="font-bold" data-stat="month">&ndash;</dd></div>
+              <div class="flex items-center justify-between px-4 py-3"><dt>This Year</dt><dd class="font-bold" data-stat="year-created">&ndash;</dd></div>
+              <div class="flex items-center justify-between bg-[#f3f4f6] px-4 py-3"><dt>This Year</dt><dd class="font-bold" data-stat="year-resolved">&ndash;</dd></div>
+              <div class="flex items-center justify-between px-4 py-3"><dt>Total</dt><dd class="font-bold" data-stat="total">&ndash;</dd></div>
+            </dl>
+          </div>
+
+          <div class="mt-4 flex items-center justify-end gap-3">
+            <a href="#" aria-label="Download as Excel (placeholder)"><img src="images/uploaded/Project%20Managment/reports/excel.svg" alt="" class="h-9 w-9" /></a>
+            <a href="#" aria-label="Download as PDF (placeholder)"><img src="images/uploaded/Project%20Managment/reports/pdf.svg" alt="" class="h-9 w-9" /></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Activity Stream ============ -->
+      <section class="mt-6 rounded-xl bg-[#f3f4f6] p-6" aria-label="Activity Stream">
+        <div class="flex items-center justify-between gap-4">
+          <h3 class="text-2xl font-bold">Activity Stream</h3>
+          <div class="flex items-center gap-3">
+            <a href="#" aria-label="Activity feed (placeholder)"><img src="images/uploaded/Project%20Managment/reports/rss.svg" alt="" class="h-8 w-8" /></a>
+            <button type="button" data-modal-open="expand-report-activity" class="p-1" aria-label="Expand Activity Stream to full screen"><img src="images/uploaded/Project%20Managment/reports/expand.svg" alt="" class="h-7 w-7" /></button>
+          </div>
+        </div>
+        <div class="mt-4 rounded-lg bg-white px-6 py-2">
+          <div class="flex items-start gap-4 border-b-2 border-dashed border-gray-300 py-5">
+            <img src="images/uploaded/Project%20Managment/reports/activity-stream.svg" alt="" class="h-10 w-10 shrink-0" />
+            <p class="text-xl leading-relaxed"><a href="#" class="font-bold text-[#155282] hover:underline">Brian</a> started progress on <a href="#" class="dashed-link font-bold">PRO-33 - Add statistics to the homepage</a></p>
+          </div>
+          <div class="flex items-start gap-4 border-b-2 border-dashed border-gray-300 py-5">
+            <img src="images/uploaded/Project%20Managment/reports/activity-stream.svg" alt="" class="h-10 w-10 shrink-0" />
+            <p class="text-xl leading-relaxed"><a href="#" class="font-bold text-[#155282] hover:underline">Brian</a> completed project on <a href="#" class="dashed-link font-bold">AGL-11 - Turn the terms of service into a video</a></p>
+          </div>
+          <div class="flex items-start gap-4 border-b-2 border-dashed border-gray-300 py-5">
+            <img src="images/uploaded/Project%20Managment/reports/activity-stream.svg" alt="" class="h-10 w-10 shrink-0" />
+            <p class="text-xl leading-relaxed"><a href="#" class="font-bold text-[#155282] hover:underline">Brian</a> left a comment on project <a href="#" class="dashed-link font-bold">BRI-23 - Add extra ram to all servers</a></p>
+          </div>
+          <div class="flex items-start gap-4 border-b-2 border-dashed border-gray-300 py-5">
+            <img src="images/uploaded/Project%20Managment/reports/activity-stream.svg" alt="" class="h-10 w-10 shrink-0" />
+            <p class="text-xl leading-relaxed"><a href="#" class="font-bold text-[#155282] hover:underline">Brian</a> started progress on <a href="#" class="dashed-link font-bold">MOD-322 - Write a technical brief for the developers</a></p>
+          </div>
+          <!-- Extra Activity Stream items (Round 9): hidden until "Show More"
+               is clicked; revealed above the button by the [data-show-more]
+               hook in js/pms.js. Placeholder items in the existing style. -->
+          <div id="activity-extra" class="hidden">
+            <div class="flex items-start gap-4 border-b-2 border-dashed border-gray-300 py-5">
+              <img src="images/uploaded/Project%20Managment/reports/activity-stream.svg" alt="" class="h-10 w-10 shrink-0" />
+              <p class="text-xl leading-relaxed"><a href="#" class="font-bold text-[#155282] hover:underline">Brian</a> started progress on <a href="#" class="dashed-link font-bold">SUM-77 - Build TownHall in Next.js and React</a></p>
+            </div>
+            <div class="flex items-start gap-4 border-b-2 border-dashed border-gray-300 py-5">
+              <img src="images/uploaded/Project%20Managment/reports/activity-stream.svg" alt="" class="h-10 w-10 shrink-0" />
+              <p class="text-xl leading-relaxed"><a href="#" class="font-bold text-[#155282] hover:underline">Brian</a> completed project on <a href="#" class="dashed-link font-bold">TIS-37 - Add website Statistics to the homepage</a></p>
+            </div>
+            <div class="flex items-start gap-4 border-b-2 border-dashed border-gray-300 py-5">
+              <img src="images/uploaded/Project%20Managment/reports/activity-stream.svg" alt="" class="h-10 w-10 shrink-0" />
+              <p class="text-xl leading-relaxed"><a href="#" class="font-bold text-[#155282] hover:underline">Brian</a> left a comment on project <a href="#" class="dashed-link font-bold">PRO-37 - Make TOS into an understandable video</a></p>
+            </div>
+            <div class="flex items-start gap-4 border-b-2 border-dashed border-gray-300 py-5">
+              <img src="images/uploaded/Project%20Managment/reports/activity-stream.svg" alt="" class="h-10 w-10 shrink-0" />
+              <p class="text-xl leading-relaxed"><a href="#" class="font-bold text-[#155282] hover:underline">Brian</a> started progress on <a href="#" class="dashed-link font-bold">BRI-11 - Add global DNS redundancy 100% Uptime</a></p>
+            </div>
+          </div>
+          <div class="py-5">
+            <!-- "Show More" toggles the 4 extra Activity Stream items above
+                 via the [data-show-more] hook in js/pms.js (label flips to
+                 "Show Less" while they are shown). -->
+            <button type="button" data-show-more data-show-more-target="#activity-extra" aria-expanded="false" class="block w-full cursor-pointer rounded-lg border border-gray-400 py-3 text-center text-xl text-[#155282] hover:bg-[#155282] hover:text-white">Show More</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </div>
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
+  <div class="mx-auto max-w-7xl px-4 py-12">
+    <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
+      <img src="images/uploaded/Header-Footer/logo-footer.svg" alt="WebHosting.coop — Internet Cooperative Association" class="mx-auto h-16 w-auto md:mx-0" />
+      <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
+        <a href="townhall.html" class="hover:underline">TownHall</a>
+        <a href="blog.html" class="hover:underline">Blog</a>
+        <a href="board-meetings.html" class="hover:underline">Meetings</a>
+        <a href="forum.html" class="hover:underline">Forums</a>
+        <a href="about-us.html" class="hover:underline">About Us</a>
+        <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
+        <a href="support.html" class="hover:underline">Support</a>
+      </nav>
+    </div>
+    <hr class="mt-10 border-white/40" />
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
+      <p class="text-center md:text-left">Copyright © 2026 WebHosting.coop</p>
+      <nav class="flex justify-center gap-8 md:justify-start" aria-label="Legal">
+        <a href="privacy.html" class="hover:underline">Privacy Policy</a>
+        <a href="terms-of-service.html" class="hover:underline">Terms of Service</a>
+        <a href="cookie-policy.html" class="hover:underline">Cookie Policy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="modal-root"></div>
+<script src="js/vendor/chart.umd.min.js"></script>
+<script src="js/vendor/flatpickr.min.js"></script>
+<script src="js/site.js"></script>
+<script src="js/modals.js"></script>
+<script src="js/inverted-project-management-system-reports.js"></script>
+<script src="js/pms.js"></script>
+</body>
+</html>

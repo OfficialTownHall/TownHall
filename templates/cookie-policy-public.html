@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cookie Policy — WebHosting.coop</title>
+  <meta name="description" content="What cookies WebHosting.coop uses on TownHall and how you can control them." />
+  <meta property="og:title" content="Cookie Policy — WebHosting.coop" />
+  <meta property="og:description" content="What cookies WebHosting.coop uses on TownHall and how you can control them." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="images/hero-nextjs.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Cookie Policy — WebHosting.coop" />
+  <meta name="twitter:description" content="What cookies WebHosting.coop uses on TownHall and how you can control them." />
+  <meta name="twitter:image" content="images/hero-nextjs.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="bg-white font-sans antialiased">
+<!-- Public "Cookie Policy" page for non-sessioned visitors: its own page copying
+     the sessioned cookie-policy.html content, framed by the login page header and
+     footer -- NOT the logged-in top bar / main navigation / site footer,
+     and with no blue sub-header/hero or breadcrumbs. No login required. -->
+<div class="relative min-h-screen overflow-x-hidden">
+
+  <!-- ============ Login-page header (non-sessioned chrome, same as login.html) ============ -->
+  <header class="border-b-2 border-dashed border-[#7fa8cf]">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-x-4 px-4 py-3">
+      <a href="login.html" aria-label="WebHosting.coop login">
+        <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-12 w-auto" />
+      </a>
+      <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" /></svg>
+      </button>
+      <nav class="hidden flex-wrap items-center gap-8 text-xl lg:flex" aria-label="Login">
+        <a href="what-is-townhall.html" class="dashed-link py-2">How TownHall Works</a>
+        <a href="login.html" class="rounded-lg border-2 border-[#155282] bg-transparent font-semibold text-[#155282] transition hover:bg-[#155282] hover:text-white" style="padding:10px 30px">Login</a>
+        <a href="register.html" class="rounded-lg bg-[#4a86c8] px-8 py-3 font-semibold text-white transition hover:bg-brand-darker">Join Now</a>
+      </nav>
+    </div>
+    <!-- Mobile menu (Round 15): same links as the login nav, below lg only.
+         Toggled by js/site.js via #mobile-nav-btn / #mobile-nav-menu. -->
+    <div id="mobile-nav-menu" class="hidden border-b-4 border-[#80b0dc] bg-white lg:hidden">
+      <nav aria-label="Mobile" class="mx-auto max-w-7xl px-4 py-2">
+        <a href="what-is-townhall.html" class="block border-b border-[#dbe9f3] px-2 py-3 text-lg font-semibold text-brand-dark hover:bg-[#dbe9f3]">How TownHall Works</a>
+        <a href="login.html" class="block border-b border-[#dbe9f3] px-2 py-3 text-lg font-semibold text-brand-dark hover:bg-[#dbe9f3]">Login</a>
+        <a href="register.html" class="block px-2 py-3 text-lg font-semibold text-brand-dark hover:bg-[#dbe9f3]">Join Now</a>
+      </nav>
+    </div>
+  </header>
+
+<main class="mx-auto max-w-4xl px-4 py-10">
+  <h1 class="text-4xl font-bold text-brand md:text-5xl">Cookie Policy</h1>
+  <p class="mt-6 text-lg leading-relaxed text-gray-600">Last updated: December 8, 2026</p>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">This Cookie Policy explains what cookies are, which cookies TownHall uses, and how you can control them.</p>
+  <section class="mt-10">
+    <h2 class="text-2xl font-bold text-brand md:text-3xl">1. What Cookies Are</h2>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">Cookies are small text files stored on your device when you visit a website. They let the site remember you — for example, that you are logged in — and remember choices such as your display preferences. TownHall uses only a small number of cookies, and none of them are used for advertising.</p>
+  </section>  <section class="mt-10">
+    <h2 class="text-2xl font-bold text-brand md:text-3xl">2. Cookies We Use</h2>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">TownHall uses the following cookies:</p>
+    <ul class="mt-4 list-disc space-y-2 pl-6 text-lg leading-relaxed text-gray-600">
+      <li><strong>Strictly necessary cookies</strong> — these keep you logged in and keep TownHall secure while you use it. TownHall will not work properly without them.</li>
+      <li><strong>Preference cookies</strong> — these remember choices you make on TownHall, such as your notification and display preferences.</li>
+      <li><strong>Third-party cookies</strong> — some pages include content from other services, such as embedded video, which may set their own cookies. Those services have their own cookie and privacy policies.</li>
+    </ul>
+  </section>  <section class="mt-10">
+    <h2 class="text-2xl font-bold text-brand md:text-3xl">3. How to Control Cookies</h2>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">You can control cookies through your browser settings: most browsers let you block or delete cookies, or ask you before a cookie is set. If you block the strictly necessary cookies, you may not be able to log in or use TownHall.</p>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">You can also manage what TownHall remembers about your preferences in <a href="account-settings.html" class="text-brand underline">Account Settings</a>. For more about how we handle your information generally, see our <a href="privacy-public.html" class="text-brand underline">Privacy Policy</a>.</p>
+  </section>  <section class="mt-10">
+    <h2 class="text-2xl font-bold text-brand md:text-3xl">4. Changes to This Policy</h2>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">We may update this policy when the cookies TownHall uses change. We will post the new version here and update the date above.</p>
+  </section>  <section class="mt-10">
+    <h2 class="text-2xl font-bold text-brand md:text-3xl">5. Contact Us</h2>
+    <p class="mt-4 text-lg leading-relaxed text-gray-600">If you have questions about cookies on TownHall, contact WebHosting.coop through TownHall or the cooperative’s website.</p>
+  </section>
+</main>
+
+  <!-- ============ Login-page footer (non-sessioned chrome, same as login.html) ============ -->
+  <footer class="relative overflow-hidden border-t-2 border-dashed border-[#7fa8cf]">
+    <div class="relative z-10 mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
+      <p class="text-lg text-[#4a86c8]">Copyright © 2026 WebHosting.coop</p>
+      <nav class="flex flex-wrap gap-10 text-lg" aria-label="Legal">
+        <a href="privacy-public.html" class="dashed-link py-2">Privacy Policy</a>
+        <a href="terms-of-service-public.html" class="dashed-link py-2">Terms of Service</a>
+        <a href="cookie-policy-public.html" class="dashed-link py-2">Cookie Policy</a>
+      </nav>
+    </div>
+  </footer>
+</div>
+
+<div id="modal-root"></div>
+<script src="js/site.js"></script>
+<script src="js/modals.js"></script>
+</body>
+</html>

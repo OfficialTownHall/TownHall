@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brian Modansky — Voting History | TownHall</title>
+  <meta name="description" content="See how Brian Modansky voted on TownHall petitions and cooperative decisions." />
+  <meta property="og:title" content="Brian Modansky — Voting History | TownHall" />
+  <meta property="og:description" content="See how Brian Modansky voted on TownHall petitions and cooperative decisions." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="images/hero-nextjs.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Brian Modansky — Voting History | TownHall" />
+  <meta name="twitter:description" content="See how Brian Modansky voted on TownHall petitions and cooperative decisions." />
+  <meta name="twitter:image" content="images/hero-nextjs.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="bg-white font-sans antialiased">
+<!-- ============ Top bar ============ -->
+<div class="topbar-bg text-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-3 px-4 py-3 lg:justify-between">
+    <nav class="hidden items-center gap-4 text-[15px] md:gap-6 md:text-base lg:flex" aria-label="Utility">
+      <!-- Wording kept as drawn in the mockup ("Coopertive") -->
+      <a href="cooperative-webhosting.html" class="hover:underline">Coopertive Web Hosting</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="how-townhall-works.html" class="hover:underline">How TownHall Works</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="about-us.html" class="hover:underline">About Us</a>
+    </nav>
+    <nav class="flex items-center gap-4 text-[15px] md:gap-6 md:text-base" aria-label="Account">
+      <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="member-profile.html" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg>
+        My Profile
+      </a>
+      <div class="relative" id="brian-menu-wrap">
+        <button type="button" id="brian-menu-btn" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 focus:outline-none">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/25" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg></span>
+          Brian
+          <span aria-hidden="true" class="text-xs">▼</span>
+        </button>
+        <div id="brian-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
+          <a href="account-settings.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
+          <a href="login.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ Main nav ============ -->
+<div class="border-t-4 border-b-4 border-[#80b0dc] bg-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+    <a href="index.html" aria-label="WebHosting.coop home">
+      <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-16 w-auto" />
+    </a>
+    <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+    <nav class="hidden flex-wrap items-center gap-6 text-lg md:gap-10 md:text-xl lg:flex" aria-label="Main">
+      <a href="index.html" data-nav="Home" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Home</a>
+      <a href="townhall.html" data-nav="TownHall" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">TownHall</a>
+      <a href="blog.html" data-nav="Blog" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Blog</a>
+      <a href="board-meetings.html" data-nav="Meetings" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Meetings</a>
+      <a href="forum.html" data-nav="Forums" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Forums</a>
+      <a href="inverted-project-management-system.html" data-nav="Projects" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Projects</a>
+      <button type="button" data-modal-open="new-petition" class="hidden rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker lg:inline-block">Submit Petition</button>
+    </nav>
+  </div>
+</div>
+<!-- Mobile nav menu (below lg): same destinations as the top bar + main nav -->
+<div id="mobile-nav-menu" class="hidden border-b-4 border-[#80b0dc] bg-white lg:hidden">
+  <nav class="mx-auto flex max-w-7xl flex-col px-4 py-2" aria-label="Mobile">
+    <a href="index.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Home</a>
+    <a href="townhall.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">TownHall</a>
+    <a href="blog.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Blog</a>
+    <a href="board-meetings.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Meetings</a>
+    <a href="forum.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Forums</a>
+    <a href="inverted-project-management-system.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Projects</a>
+    <a href="cooperative-webhosting.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Cooperative Web Hosting</a>
+    <a href="how-townhall-works.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">How TownHall Works</a>
+    <a href="about-us.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">About Us</a>
+    <button type="button" data-modal-open="new-petition" class="mt-3 rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Submit Petition</button>
+  </nav>
+</div>
+<!-- ============ /Header ============ -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ============ Cover ============ -->
+<section class="relative">
+  <img id="profile-cover-img" src="images/member-profile-cover.jpg" alt="Brian Modansky’s cover photo — code on a screen" class="h-[320px] w-full object-cover md:h-[360px]" />
+  <button type="button" data-modal-open="member-link" data-link-title="Update Cover Image" data-link-form="update-cover" data-link-body="Choose a new cover image. Pick a file to see a preview — front-end only, nothing is uploaded or stored." class="absolute right-6 top-6 cursor-pointer rounded-lg bg-[#155282] px-5 py-3 text-lg font-medium text-white transition hover:bg-brand-darker">Update Cover Image</button>
+  <div class="absolute inset-x-0 bottom-0 bg-black/85">
+    <div class="mx-auto flex max-w-7xl items-center px-4 py-2 pl-36 md:pl-[232px]">
+      <p class="flex items-center gap-2 text-xl text-white">
+        <span class="hidden font-bold md:inline">Online Status:</span>
+        <span class="relative inline-flex items-center gap-2">
+          <span class="inline-block h-5 w-5 rounded-full bg-green-500" aria-hidden="true"></span>
+          <button type="button" data-dropdown-btn class="inline-flex cursor-pointer items-center gap-1 hover:underline" aria-haspopup="true" aria-expanded="false">Online <span aria-hidden="true">⌄</span></button>
+          <span data-dropdown-menu class="absolute left-0 top-full z-50 mt-2 hidden w-40 rounded-lg bg-white py-2 text-base text-black shadow-xl ring-1 ring-black/10">
+            <span class="flex items-center gap-2 px-4 py-2"><span class="inline-block h-3 w-3 rounded-full bg-green-500" aria-hidden="true"></span> Online</span>
+          </span>
+        </span>
+      </p>
+    </div>
+  </div>
+  <div class="pointer-events-none absolute inset-x-0 bottom-0">
+    <div class="mx-auto max-w-7xl px-4">
+      <img src="images/member-profile-avatar.jpg" alt="Brian Modansky" class="pointer-events-auto relative h-28 w-28 translate-y-1/2 rounded-full object-cover ring-4 ring-white md:h-[200px] md:w-[200px]" />
+    </div>
+  </div>
+</section>
+<div class="mx-auto max-w-7xl px-4">
+  <nav class="flex flex-wrap items-center gap-3 py-2 pl-36 text-xl md:pl-[232px]" aria-label="Breadcrumb">
+    <a href="index.html" class="font-bold text-gray-600 hover:underline">Home</a>
+    <span class="text-gray-500" aria-hidden="true">&raquo;</span>
+    <a href="member-profile.html" class="font-bold text-gray-600 hover:underline">My Profile</a>
+    <span class="text-gray-500" aria-hidden="true">&raquo;</span>
+    <a href="member-profile-voting-history.html" class="dashed-link font-bold">Brian Modansky</a>
+  </nav>
+  <div class="md:pl-[232px]">
+    <h1 class="text-4xl font-medium md:text-5xl">Brian Modansky</h1>
+    <p class="mt-2 text-2xl"><span class="font-bold">URL:</span> <a href="https://townhall.webhosting.coop/DavinciEffect" target="_blank" rel="noreferrer" class="italic text-brand hover:underline">https://townhall.webhosting.coop/DavinciEffect</a></p>
+  </div>
+  <div class="mt-4 flex flex-col gap-10 lg:flex-row">
+    <div class="min-w-0 flex-1">
+  <div class="hidden flex-wrap gap-2 border-b-2 border-gray-200 pb-3 md:flex" role="tablist" aria-label="Profile sections">
+    <a href="member-profile.html" role="tab" aria-selected="false" class="cursor-pointer rounded-full border border-gray-300 bg-gray-100 px-6 py-2.5 text-xl text-gray-700 transition hover:border-brand hover:bg-[#dbe9f3] hover:text-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">Member Info</a>
+    <a href="member-profile-voting-history.html" role="tab" aria-selected="true" aria-current="page" class="cursor-pointer rounded-full border border-brand-dark bg-brand-dark px-6 py-2.5 text-xl font-bold text-white shadow transition hover:bg-[#155282] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">Voting History</a>
+    <a href="member-profile-experience.html" role="tab" aria-selected="false" class="cursor-pointer rounded-full border border-gray-300 bg-gray-100 px-6 py-2.5 text-xl text-gray-700 transition hover:border-brand hover:bg-[#dbe9f3] hover:text-brand-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">Experience</a>
+  </div>
+  <!-- Mobile profile-tab dropdown (Round 19): pills hidden below md, this
+       <select> takes their place — same styling as the Round 15
+       #subnav-select. The pills here are plain links, so each option's
+       value is the pill's href and choosing one navigates to that page
+       (js/member-profile.js). -->
+  <div class="pb-3 md:hidden">
+    <label class="sr-only" for="profile-tab-select">Profile section</label>
+    <select id="profile-tab-select" class="w-full cursor-pointer rounded-lg border-2 border-brand bg-white px-4 py-3 text-lg font-semibold text-brand-dark">
+      <option value="member-profile.html">Member Info</option>
+      <option value="member-profile-voting-history.html" selected>Voting History</option>
+      <option value="member-profile-experience.html">Experience</option>
+    </select>
+  </div>
+      <div class="pt-6">
+<!-- Voting History panel content (also the standalone member-profile-voting-history.html page). -->
+<div id="voting-history-list" data-listjs data-value-names="title">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+<h2 class="flex items-center gap-3 text-3xl font-bold">Voting History <span class="tip-wrap relative inline-block align-middle"><button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none" aria-label="About Brian Modansky"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button><span class="tip-bubble tip-in absolute left-1/2 top-full z-30 mt-2 hidden w-64 -translate-x-1/2 rounded-lg border border-gray-200 bg-white p-3 text-left text-sm font-normal leading-snug text-gray-700 shadow-xl">Every petition this member has voted on, with the vote they cast. Use the search box to find a vote by title.</span></span></h2>
+<hr class="mt-2 w-full border-t-2 border-dashed border-[#7fb3d9]" />
+    <div class="relative">
+      <label class="sr-only" for="search-votes">Search Votes</label>
+      <input type="search" id="search-votes" class="search w-72 rounded-lg border border-gray-400 px-4 py-2.5 pr-11 text-lg placeholder:text-gray-500 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40" placeholder="Search Votes" />
+      <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-3 top-1/2 h-6 w-6 -translate-y-1/2 text-gray-700" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" stroke-linecap="round" /></svg>
+    </div>
+  </div>
+  <div id="voting-list" class="list divide-y divide-dashed divide-gray-400">
+<div class="petition petition-readonly flex gap-4 py-6" data-votes="0">
+  <div class="flex shrink-0 flex-col gap-2">
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="up" aria-pressed="false" disabled aria-label="Vote up (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" /></svg></button>
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="down" aria-pressed="false" disabled aria-label="Vote down (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47.14-.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z" /></svg></button>
+  </div>
+  <div class="w-24 shrink-0 text-center">
+    <div class="bg-brand-light px-2 py-2 text-white">
+      <span class="vote-count block text-4xl font-bold leading-none">0</span>
+      <span class="mt-1 block text-sm font-semibold tracking-wide">VOTES</span>
+    </div>
+    <div class="vote-status bg-gray-300 text-gray-700 px-2 py-1.5 text-xs font-bold">INCOMPLETE</div>
+  </div>
+  <div class="min-w-0 flex-1">
+    <div class="flex items-baseline justify-between gap-4">
+      <a href="individual-petition-page.html" class="title dashed-link text-2xl font-bold">I petition to have this design coded in next.js</a>
+      
+    </div>
+    <p class="mt-1 text-xl leading-relaxed">Next.js is a React-based framework for building fast, secure, scalable, and modern websites.</p>
+    <a href="individual-petition-page.html" class="dashed-link mt-2 inline-block text-xl">Read Full Vote</a>
+  </div>
+</div>
+<div class="petition petition-readonly flex gap-4 py-6" data-votes="0">
+  <div class="flex shrink-0 flex-col gap-2">
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="up" aria-pressed="false" disabled aria-label="Vote up (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" /></svg></button>
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="down" aria-pressed="false" disabled aria-label="Vote down (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47.14-.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z" /></svg></button>
+  </div>
+  <div class="w-24 shrink-0 text-center">
+    <div class="bg-brand-light px-2 py-2 text-white">
+      <span class="vote-count block text-4xl font-bold leading-none">0</span>
+      <span class="mt-1 block text-sm font-semibold tracking-wide">VOTES</span>
+    </div>
+    <div class="vote-status bg-gray-300 text-gray-700 px-2 py-1.5 text-xs font-bold">INCOMPLETE</div>
+  </div>
+  <div class="min-w-0 flex-1">
+    <div class="flex items-baseline justify-between gap-4">
+      <a href="individual-petition-page.html" class="title dashed-link text-2xl font-bold">I petition to have this design coded in next.js</a>
+    </div>
+    <p class="mt-1 text-xl leading-relaxed">Next.js is a React-based framework for building fast, secure, scalable, and modern websites.</p>
+    <a href="individual-petition-page.html" class="dashed-link mt-2 inline-block text-xl">Read Full Vote</a>
+  </div>
+</div>
+<div class="petition petition-readonly flex gap-4 py-6" data-votes="0">
+  <div class="flex shrink-0 flex-col gap-2">
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="up" aria-pressed="false" disabled aria-label="Vote up (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" /></svg></button>
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="down" aria-pressed="false" disabled aria-label="Vote down (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47.14-.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z" /></svg></button>
+  </div>
+  <div class="w-24 shrink-0 text-center">
+    <div class="bg-brand-light px-2 py-2 text-white">
+      <span class="vote-count block text-4xl font-bold leading-none">0</span>
+      <span class="mt-1 block text-sm font-semibold tracking-wide">VOTES</span>
+    </div>
+    <div class="vote-status bg-gray-300 text-gray-700 px-2 py-1.5 text-xs font-bold">INCOMPLETE</div>
+  </div>
+  <div class="min-w-0 flex-1">
+    <div class="flex items-baseline justify-between gap-4">
+      <a href="individual-petition-page.html" class="title dashed-link text-2xl font-bold">I petition to have this design coded in next.js</a>
+      
+    </div>
+    <p class="mt-1 text-xl leading-relaxed">Next.js is a React-based framework for building fast, secure, scalable, and modern websites.</p>
+    <a href="individual-petition-page.html" class="dashed-link mt-2 inline-block text-xl">Read Full Vote</a>
+  </div>
+</div>
+<div class="petition petition-readonly flex gap-4 py-6" data-votes="0">
+  <div class="flex shrink-0 flex-col gap-2">
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="up" aria-pressed="false" disabled aria-label="Vote up (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" /></svg></button>
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="down" aria-pressed="false" disabled aria-label="Vote down (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47.14-.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z" /></svg></button>
+  </div>
+  <div class="w-24 shrink-0 text-center">
+    <div class="bg-brand-light px-2 py-2 text-white">
+      <span class="vote-count block text-4xl font-bold leading-none">0</span>
+      <span class="mt-1 block text-sm font-semibold tracking-wide">VOTES</span>
+    </div>
+    <div class="vote-status bg-gray-300 text-gray-700 px-2 py-1.5 text-xs font-bold">INCOMPLETE</div>
+  </div>
+  <div class="min-w-0 flex-1">
+    <div class="flex items-baseline justify-between gap-4">
+      <a href="individual-petition-page.html" class="title dashed-link text-2xl font-bold">I petition to have this design coded in next.js</a>
+      
+    </div>
+    <p class="mt-1 text-xl leading-relaxed">Next.js is a React-based framework for building fast, secure, scalable, and modern websites.</p>
+    <a href="individual-petition-page.html" class="dashed-link mt-2 inline-block text-xl">Read Full Vote</a>
+  </div>
+</div>
+<div class="petition petition-readonly flex gap-4 py-6" data-votes="0">
+  <div class="flex shrink-0 flex-col gap-2">
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="up" aria-pressed="false" disabled aria-label="Vote up (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" /></svg></button>
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="down" aria-pressed="false" disabled aria-label="Vote down (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47.14-.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z" /></svg></button>
+  </div>
+  <div class="w-24 shrink-0 text-center">
+    <div class="bg-brand-light px-2 py-2 text-white">
+      <span class="vote-count block text-4xl font-bold leading-none">0</span>
+      <span class="mt-1 block text-sm font-semibold tracking-wide">VOTES</span>
+    </div>
+    <div class="vote-status bg-gray-300 text-gray-700 px-2 py-1.5 text-xs font-bold">INCOMPLETE</div>
+  </div>
+  <div class="min-w-0 flex-1">
+    <div class="flex items-baseline justify-between gap-4">
+      <a href="individual-petition-page.html" class="title dashed-link text-2xl font-bold">I petition to have this design coded in next.js</a>
+      
+    </div>
+    <p class="mt-1 text-xl leading-relaxed">Next.js is a React-based framework for building fast, secure, scalable, and modern websites.</p>
+    <a href="individual-petition-page.html" class="dashed-link mt-2 inline-block text-xl">Read Full Vote</a>
+  </div>
+</div>
+<div class="petition petition-readonly flex gap-4 py-6" data-votes="0">
+  <div class="flex shrink-0 flex-col gap-2">
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="up" aria-pressed="false" disabled aria-label="Vote up (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" /></svg></button>
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="down" aria-pressed="false" disabled aria-label="Vote down (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47.14-.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z" /></svg></button>
+  </div>
+  <div class="w-24 shrink-0 text-center">
+    <div class="bg-brand-light px-2 py-2 text-white">
+      <span class="vote-count block text-4xl font-bold leading-none">0</span>
+      <span class="mt-1 block text-sm font-semibold tracking-wide">VOTES</span>
+    </div>
+    <div class="vote-status bg-gray-300 text-gray-700 px-2 py-1.5 text-xs font-bold">INCOMPLETE</div>
+  </div>
+  <div class="min-w-0 flex-1">
+    <div class="flex items-baseline justify-between gap-4">
+      <a href="individual-petition-page.html" class="title dashed-link text-2xl font-bold">I petition to have this design coded in next.js</a>
+      
+    </div>
+    <p class="mt-1 text-xl leading-relaxed">Next.js is a React-based framework for building fast, secure, scalable, and modern websites.</p>
+    <a href="individual-petition-page.html" class="dashed-link mt-2 inline-block text-xl">Read Full Vote</a>
+  </div>
+</div>
+<div class="petition petition-readonly flex gap-4 py-6" data-votes="0">
+  <div class="flex shrink-0 flex-col gap-2">
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="up" aria-pressed="false" disabled aria-label="Vote up (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" /></svg></button>
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="down" aria-pressed="false" disabled aria-label="Vote down (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47.14-.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z" /></svg></button>
+  </div>
+  <div class="w-24 shrink-0 text-center">
+    <div class="bg-brand-light px-2 py-2 text-white">
+      <span class="vote-count block text-4xl font-bold leading-none">0</span>
+      <span class="mt-1 block text-sm font-semibold tracking-wide">VOTES</span>
+    </div>
+    <div class="vote-status bg-gray-300 text-gray-700 px-2 py-1.5 text-xs font-bold">INCOMPLETE</div>
+  </div>
+  <div class="min-w-0 flex-1">
+    <div class="flex items-baseline justify-between gap-4">
+      <a href="individual-petition-page.html" class="title dashed-link text-2xl font-bold">I petition to have this design coded in next.js</a>
+      
+    </div>
+    <p class="mt-1 text-xl leading-relaxed">Next.js is a React-based framework for building fast, secure, scalable, and modern websites.</p>
+    <a href="individual-petition-page.html" class="dashed-link mt-2 inline-block text-xl">Read Full Vote</a>
+  </div>
+</div>
+<div class="petition petition-readonly flex gap-4 py-6" data-votes="0">
+  <div class="flex shrink-0 flex-col gap-2">
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="up" aria-pressed="false" disabled aria-label="Vote up (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" /></svg></button>
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="down" aria-pressed="false" disabled aria-label="Vote down (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47.14-.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z" /></svg></button>
+  </div>
+  <div class="w-24 shrink-0 text-center">
+    <div class="bg-brand-light px-2 py-2 text-white">
+      <span class="vote-count block text-4xl font-bold leading-none">0</span>
+      <span class="mt-1 block text-sm font-semibold tracking-wide">VOTES</span>
+    </div>
+    <div class="vote-status bg-gray-300 text-gray-700 px-2 py-1.5 text-xs font-bold">INCOMPLETE</div>
+  </div>
+  <div class="min-w-0 flex-1">
+    <div class="flex items-baseline justify-between gap-4">
+      <a href="individual-petition-page.html" class="title dashed-link text-2xl font-bold">I petition to have this design coded in next.js</a>
+    </div>
+    <p class="mt-1 text-xl leading-relaxed">Next.js is a React-based framework for building fast, secure, scalable, and modern websites.</p>
+    <a href="individual-petition-page.html" class="dashed-link mt-2 inline-block text-xl">Read Full Vote</a>
+  </div>
+</div>
+<div class="petition petition-readonly flex gap-4 py-6" data-votes="0">
+  <div class="flex shrink-0 flex-col gap-2">
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="up" aria-pressed="false" disabled aria-label="Vote up (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" /></svg></button>
+    <button type="button" class="vote-btn flex h-14 w-14 cursor-not-allowed items-center justify-center rounded-md border border-gray-400 bg-white text-black opacity-50" data-vote="down" aria-pressed="false" disabled aria-label="Vote down (not changeable here)"><svg viewBox="0 0 24 24" class="h-7 w-7" aria-hidden="true"><path fill="currentColor" d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47.14-.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z" /></svg></button>
+  </div>
+  <div class="w-24 shrink-0 text-center">
+    <div class="bg-brand-light px-2 py-2 text-white">
+      <span class="vote-count block text-4xl font-bold leading-none">0</span>
+      <span class="mt-1 block text-sm font-semibold tracking-wide">VOTES</span>
+    </div>
+    <div class="vote-status bg-gray-300 text-gray-700 px-2 py-1.5 text-xs font-bold">INCOMPLETE</div>
+  </div>
+  <div class="min-w-0 flex-1">
+    <div class="flex items-baseline justify-between gap-4">
+      <a href="individual-petition-page.html" class="title dashed-link text-2xl font-bold">I petition to have this design coded in next.js</a>
+    </div>
+    <p class="mt-1 text-xl leading-relaxed">Next.js is a React-based framework for building fast, secure, scalable, and modern websites.</p>
+    <a href="individual-petition-page.html" class="dashed-link mt-2 inline-block text-xl">Read Full Vote</a>
+  </div>
+</div>
+  </div>
+  <nav class="pagination mt-8 flex items-center justify-end gap-2" data-target="#voting-list" aria-label="Voting history pages" style="display:none">
+    <button type="button" class="transition page-btn flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] bg-[#155282] hover:bg-brand-darker text-lg font-semibold text-white" data-page="1" aria-current="page">1</button>
+    <button type="button" class="page-btn flex h-11 w-11 items-center justify-center rounded-md border border-gray-400 bg-white text-lg text-black" data-page="2">2</button>
+    <button type="button" class="page-btn flex h-11 w-11 items-center justify-center rounded-md border border-gray-400 bg-white text-lg text-black" data-page="3">3</button>
+    <button type="button" class="page-btn flex h-11 w-11 items-center justify-center rounded-md border border-gray-400 bg-white text-lg text-black" data-page="4">4</button>
+    <button type="button" data-page-next class="flex h-11 w-11 items-center justify-center rounded-md border border-gray-400 bg-white text-2xl text-brand" aria-label="Next page">&rsaquo;</button>
+  </nav>
+</div>
+      </div>
+    </div>
+    <aside class="w-full shrink-0 space-y-8 lg:w-[380px]">
+<section class="rounded-2xl border border-gray-300 bg-gray-50 p-6" aria-labelledby="about-brian-card-heading">
+  <h2 id="about-brian-card-heading" class="flex items-center gap-3 text-2xl font-bold">About <span data-about-firstname>Brian</span> <span class="tip-wrap relative inline-block align-middle"><button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none" aria-label="About Voting History"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button><span class="tip-bubble tip-in absolute left-1/2 top-full z-30 mt-2 hidden w-64 -translate-x-1/2 rounded-lg border border-gray-200 bg-white p-3 text-left text-sm font-normal leading-snug text-gray-700 shadow-xl">Watch a short video introduction from this member, and find a link to their portfolio.</span></span></h2>
+  <button type="button" data-modal-open="about-brian" class="group relative mt-5 block w-full cursor-pointer overflow-hidden rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand" aria-label="Play the About Brian video (temporary video)">
+    <img src="images/member-profile-about-video.jpg" alt="Brian Modansky in a server room" class="aspect-[4/3] w-full object-cover" />
+    <span class="absolute inset-0 flex items-center justify-center">
+      <span class="flex h-20 w-20 items-center justify-center rounded-full bg-black/60 transition group-hover:bg-black/75">
+        <svg viewBox="0 0 24 24" class="ml-1 h-10 w-10 text-white" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z" /></svg>
+      </span>
+    </span>
+  </button>
+  <p class="mt-5 text-xl"><span class="font-bold">Portfolio:</span><br /><a href="https://modansky.net" target="_blank" rel="noreferrer" class="text-brand hover:underline">https://modansky.net</a></p>
+</section>
+<section class="rounded-2xl border border-gray-300 bg-gray-50 p-6" aria-labelledby="occupation-heading">
+  <h2 id="occupation-heading" class="flex items-center gap-3 text-2xl font-bold">Occupation <span class="tip-wrap relative inline-block align-middle"><button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none" aria-label="About About Brian"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button><span class="tip-bubble tip-in absolute left-1/2 top-full z-30 mt-2 hidden w-64 -translate-x-1/2 rounded-lg border border-gray-200 bg-white p-3 text-left text-sm font-normal leading-snug text-gray-700 shadow-xl">This member's current role at WebHosting.coop.</span></span></h2>
+  <img src="images/logo-header.jpg" alt="WebHosting.coop — Internet Cooperative Association" class="mt-5 w-full max-w-[320px]" />
+  <p class="mt-5 text-xl"><span class="font-bold">Current Position:</span><br /><span class="text-brand">Co-Founder and Chairman</span></p>
+</section>
+<section class="rounded-2xl border border-gray-300 bg-gray-50 p-6" aria-labelledby="experience-card-heading">
+  <h2 id="experience-card-heading" class="flex items-center gap-3 text-2xl font-bold">Experience <span class="tip-wrap relative inline-block align-middle"><button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none" aria-label="About Occupation"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button><span class="tip-bubble tip-in absolute left-1/2 top-full z-30 mt-2 hidden w-64 -translate-x-1/2 rounded-lg border border-gray-200 bg-white p-3 text-left text-sm font-normal leading-snug text-gray-700 shadow-xl">The skills and subjects this member has experience in.</span></span></h2>
+  <ul id="experience-skill-list" class="mt-4 space-y-1 text-xl"><li data-skill-placeholder class="text-gray-500">No skills added yet.</li></ul>
+  <hr class="my-4 border-t-2 border-dashed border-[#7fb3d9]" />
+  <a href="#" data-modal-open="member-link" data-link-title="Add Skill" data-link-form="add-skill" data-link-body="Add a skill to the Experience list, with its level and years of experience. Front-end only — nothing is saved." class="text-xl font-bold text-brand hover:underline">+ Add Skill</a>
+</section>
+    </aside>
+  </div>
+</div>
+
+<!-- ============ Footer ============ -->
+<footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
+  <div class="mx-auto max-w-7xl px-4 py-12">
+    <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
+      <img src="images/uploaded/Header-Footer/logo-footer.svg" alt="WebHosting.coop — Internet Cooperative Association" class="mx-auto h-16 w-auto md:mx-0" />
+      <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
+        <a href="townhall.html" class="hover:underline">TownHall</a>
+        <a href="blog.html" class="hover:underline">Blog</a>
+        <a href="board-meetings.html" class="hover:underline">Meetings</a>
+        <a href="forum.html" class="hover:underline">Forums</a>
+        <a href="about-us.html" class="hover:underline">About Us</a>
+        <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
+        <a href="support.html" class="hover:underline">Support</a>
+      </nav>
+    </div>
+    <hr class="mt-10 border-white/40" />
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
+      <p class="text-center md:text-left">Copyright © 2026 WebHosting.coop</p>
+      <nav class="flex justify-center gap-8 md:justify-start" aria-label="Legal">
+        <a href="privacy.html" class="hover:underline">Privacy Policy</a>
+        <a href="terms-of-service.html" class="hover:underline">Terms of Service</a>
+        <a href="cookie-policy.html" class="hover:underline">Cookie Policy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="modal-root"></div>
+<script src="js/vendor/list.min.js"></script>
+<script src="js/site.js"></script>
+<script src="js/modals.js"></script>
+</body>
+</html>

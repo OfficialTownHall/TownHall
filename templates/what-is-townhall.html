@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What is TownHall? &mdash; WebHosting.coop</title>
+  <meta name="description" content="What is TownHall? TownHall is where WebHosting.coop members connect, ideas become proposals, and votes drive change." />
+  <meta property="og:title" content="What is TownHall? &mdash; WebHosting.coop" />
+  <meta property="og:description" content="What is TownHall? TownHall is where WebHosting.coop members connect, ideas become proposals, and votes drive change." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="images/hero-nextjs.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="What is TownHall? &mdash; WebHosting.coop" />
+  <meta name="twitter:description" content="What is TownHall? TownHall is where WebHosting.coop members connect, ideas become proposals, and votes drive change." />
+  <meta name="twitter:image" content="images/hero-nextjs.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="bg-white font-sans antialiased">
+<!-- Public "What is TownHall?" page for non-sessioned visitors: its own
+     page copying the How TownHall Works content (voting petitions,
+     Monthly Board Meetings, Flexible Roadmap, The New WebHosting.coop),
+     framed by the login page header and footer -- NOT the logged-in
+     top bar / main navigation / site footer. No login required. -->
+<div class="relative min-h-screen overflow-x-hidden">
+
+  <!-- ============ Login-page header (non-sessioned chrome, same as login.html) ============ -->
+  <header class="border-b-2 border-dashed border-[#7fa8cf]">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-x-4 px-4 py-3">
+      <a href="login.html" aria-label="WebHosting.coop login">
+        <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-12 w-auto" />
+      </a>
+      <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" /></svg>
+      </button>
+      <nav class="hidden flex-wrap items-center gap-8 text-xl lg:flex" aria-label="Login">
+        <a href="what-is-townhall.html" class="dashed-link py-2">How TownHall Works</a>
+        <a href="register.html" class="rounded-lg bg-[#4a86c8] px-8 py-3 font-semibold text-white transition hover:bg-brand-darker">Join Now</a>
+      </nav>
+    </div>
+    <!-- Mobile menu (Round 15): same links as the login nav, below lg only.
+         Toggled by js/site.js via #mobile-nav-btn / #mobile-nav-menu. -->
+    <div id="mobile-nav-menu" class="hidden border-b-4 border-[#80b0dc] bg-white lg:hidden">
+      <nav aria-label="Mobile" class="mx-auto max-w-7xl px-4 py-2">
+        <a href="what-is-townhall.html" class="block border-b border-[#dbe9f3] px-2 py-3 text-lg font-semibold text-brand-dark hover:bg-[#dbe9f3]">How TownHall Works</a>
+        <a href="register.html" class="block px-2 py-3 text-lg font-semibold text-brand-dark hover:bg-[#dbe9f3]">Join Now</a>
+      </nav>
+    </div>
+  </header>
+
+
+
+<!-- ============ Main content ============ -->
+<div class="mx-auto max-w-7xl px-4 py-12">
+  <div class="text-center">
+    <h2 class="text-4xl font-bold text-brand md:text-5xl">What is TownHall?</h2>
+    <p class="mt-3 text-3xl font-light leading-snug text-[#4a86c8] md:text-4xl">Where Members Connect, Ideas Become Proposals, and<br class="hidden md:block" /> Votes Drive Change.</p>
+  </div>
+
+  <!-- ===== Voting + illustration ===== -->
+  <section aria-label="TownHall voting" class="mt-12">
+    <div class="grid items-center gap-10 md:grid-cols-2 md:gap-0">
+      <ul id="how-voting-list" class="md:pr-12">
+        <li class="petition flex gap-4 border-b border-dashed border-gray-400 py-4 md:gap-5" data-votes="0" data-user-vote="">
+          <div class="flex shrink-0 flex-col items-center gap-2">
+            <button type="button" class="vote-btn flex h-12 w-12 items-center justify-center rounded-md border border-gray-400 bg-white text-black transition hover:border-brand hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-vote="up" aria-pressed="false" aria-label="Vote for petition 1"><svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4.2-7.1a2 2 0 0 1 3.7 1.5L13.5 9H19a2 2 0 0 1 2 2.4l-1.3 6.5a2 2 0 0 1-2 1.6H7"/></svg></button>
+            <button type="button" class="vote-btn flex h-12 w-12 items-center justify-center rounded-md border border-gray-400 bg-white text-black transition hover:border-brand hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-vote="down" aria-pressed="false" aria-label="Vote against petition 1"><svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3Zm0 0-4.2 7.1a2 2 0 0 1-3.7-1.5L10.5 15H5a2 2 0 0 1-2-2.4l1.3-6.5a2 2 0 0 1 2-1.6H17"/></svg></button>
+          </div>
+          <div class="flex w-24 shrink-0 flex-col overflow-hidden rounded-sm text-center md:w-28">
+            <div class="bg-brand-light px-2 py-3 text-white"><div class="vote-count text-4xl font-bold leading-none">0</div><div class="mt-1 text-sm tracking-wide">VOTES</div></div>
+            <div class="vote-status bg-gray-200 py-2 text-xs font-bold text-gray-600">INCOMPLETE</div>
+          </div>
+          <div class="min-w-0">
+            <h3 class="line-clamp-2 text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">What is TownHall?</a></h3>
+            <p class="mt-2 line-clamp-2 text-base leading-relaxed md:text-lg">Next.js is a React-based framework for</p>
+            <p class="mt-3"><a href="#" class="dashed-link">Read Full Vote</a></p>
+          </div>
+        </li>
+        <li class="petition flex gap-4 border-b border-dashed border-gray-400 py-4 md:gap-5" data-votes="0" data-user-vote="">
+          <div class="flex shrink-0 flex-col items-center gap-2">
+            <button type="button" class="vote-btn flex h-12 w-12 items-center justify-center rounded-md border border-gray-400 bg-white text-black transition hover:border-brand hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-vote="up" aria-pressed="false" aria-label="Vote for petition 2"><svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4.2-7.1a2 2 0 0 1 3.7 1.5L13.5 9H19a2 2 0 0 1 2 2.4l-1.3 6.5a2 2 0 0 1-2 1.6H7"/></svg></button>
+            <button type="button" class="vote-btn flex h-12 w-12 items-center justify-center rounded-md border border-gray-400 bg-white text-black transition hover:border-brand hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-vote="down" aria-pressed="false" aria-label="Vote against petition 2"><svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3Zm0 0-4.2 7.1a2 2 0 0 1-3.7-1.5L10.5 15H5a2 2 0 0 1-2-2.4l1.3-6.5a2 2 0 0 1 2-1.6H17"/></svg></button>
+          </div>
+          <div class="flex w-24 shrink-0 flex-col overflow-hidden rounded-sm text-center md:w-28">
+            <div class="bg-brand-light px-2 py-3 text-white"><div class="vote-count text-4xl font-bold leading-none">0</div><div class="mt-1 text-sm tracking-wide">VOTES</div></div>
+            <div class="vote-status bg-gray-200 py-2 text-xs font-bold text-gray-600">INCOMPLETE</div>
+          </div>
+          <div class="min-w-0">
+            <h3 class="line-clamp-2 text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">What is TownHall?</a></h3>
+            <p class="mt-2 line-clamp-2 text-base leading-relaxed md:text-lg">Next.js is a React-based framework for</p>
+            <p class="mt-3"><a href="#" class="dashed-link">Read Full Vote</a></p>
+          </div>
+        </li>
+        <li class="petition flex gap-4 border-b border-dashed border-gray-400 py-4 md:gap-5" data-votes="0" data-user-vote="">
+          <div class="flex shrink-0 flex-col items-center gap-2">
+            <button type="button" class="vote-btn flex h-12 w-12 items-center justify-center rounded-md border border-gray-400 bg-white text-black transition hover:border-brand hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-vote="up" aria-pressed="false" aria-label="Vote for petition 3"><svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4.2-7.1a2 2 0 0 1 3.7 1.5L13.5 9H19a2 2 0 0 1 2 2.4l-1.3 6.5a2 2 0 0 1-2 1.6H7"/></svg></button>
+            <button type="button" class="vote-btn flex h-12 w-12 items-center justify-center rounded-md border border-gray-400 bg-white text-black transition hover:border-brand hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-vote="down" aria-pressed="false" aria-label="Vote against petition 3"><svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3Zm0 0-4.2 7.1a2 2 0 0 1-3.7-1.5L10.5 15H5a2 2 0 0 1-2-2.4l1.3-6.5a2 2 0 0 1 2-1.6H17"/></svg></button>
+          </div>
+          <div class="flex w-24 shrink-0 flex-col overflow-hidden rounded-sm text-center md:w-28">
+            <div class="bg-brand-light px-2 py-3 text-white"><div class="vote-count text-4xl font-bold leading-none">0</div><div class="mt-1 text-sm tracking-wide">VOTES</div></div>
+            <div class="vote-status bg-gray-200 py-2 text-xs font-bold text-gray-600">INCOMPLETE</div>
+          </div>
+          <div class="min-w-0">
+            <h3 class="line-clamp-2 text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">What is TownHall?</a></h3>
+            <p class="mt-2 line-clamp-2 text-base leading-relaxed md:text-lg">Next.js is a React-based framework for</p>
+            <p class="mt-3"><a href="#" class="dashed-link">Read Full Vote</a></p>
+          </div>
+        </li>
+      </ul>
+      <div class="order-first md:order-none md:border-l md:border-dashed md:border-gray-400 md:pl-12">
+        <img src="images/uploaded/How%20TownHall%20Works/scale.svg" alt="A globe balanced on scales with a server and a member, beside a ballot box" class="mx-auto w-full max-w-xl" />
+      </div>
+    </div>
+  </section>
+
+  <hr class="my-12 border-t border-dashed border-gray-400" />
+
+  <!-- ===== Monthly Board Meetings ===== -->
+  <section aria-label="Monthly Board Meetings">
+    <div class="grid items-center gap-10 md:grid-cols-2 md:gap-0">
+      <div class="md:pr-12">
+        <img src="images/uploaded/How%20TownHall%20Works/meetings.svg" alt="A laptop showing a video board meeting" class="mx-auto w-full max-w-xl rounded-lg" />
+      </div>
+      <div class="md:border-l md:border-dashed md:border-gray-400 md:pl-12">
+        <h2 class="whitespace-nowrap text-2xl font-light text-brand md:text-3xl">Monthly <span class="font-bold">Board Meetings</span></h2>
+        <p class="mt-5 text-lg leading-relaxed text-gray-600 md:text-xl">WebHosting.coop holds monthly board meetings to review member petitions and votes. Directors discuss proposals and decide whether to approve them for the roadmap or veto them, giving members a voice in shaping priorities and improvements. Outcomes guide development plans and keep members informed.</p>
+        <ul class="mt-6 space-y-4 text-lg leading-relaxed text-gray-600 md:text-xl">
+          <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Monthly Board Meetings:</strong> Review member petitions and voting results.</span></li>
+          <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Proposal Decisions:</strong> Approve roadmap additions or veto requests.</span></li>
+          <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Member Participation:</strong> Help shape priorities and future improvements.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <hr class="my-12 border-t border-dashed border-gray-400" />
+
+  <!-- ===== Flexible Roadmap ===== -->
+  <section aria-label="Flexible Roadmap">
+    <div class="grid items-center gap-10 md:grid-cols-2 md:gap-0">
+      <div class="md:pr-12">
+        <h2 class="text-4xl font-light text-brand md:text-5xl">Flexible <span class="font-bold">Roadmap</span></h2>
+        <p class="mt-5 text-lg leading-relaxed text-gray-600 md:text-xl">Once the Board approves a petition, it is added to the WebHosting.coop roadmap. Members can vote on project priorities, helping determine which features, improvements, and initiatives should come first. This ensures our roadmap reflects the interests of our cooperative.</p>
+        <ul class="mt-6 space-y-4 text-lg leading-relaxed text-gray-600 md:text-xl">
+          <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Member Voting:</strong> Choose project priorities.</span></li>
+          <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Board Approval:</strong> Add petitions to the roadmap.</span></li>
+          <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Community Innovation:</strong> Shape the future of hosting.</span></li>
+        </ul>
+      </div>
+      <div class="order-first md:order-none md:border-l md:border-dashed md:border-gray-400 md:pl-12">
+        <img src="images/uploaded/How%20TownHall%20Works/roadmap.svg" alt="A winding road with location pins marking roadmap milestones" class="mx-auto w-full max-w-xl rounded-lg" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== The New WebHosting.coop ===== -->
+  <section aria-label="The New WebHosting.coop" class="mt-14 rounded-2xl bg-[#f4f4f4] px-6 py-12 text-center md:px-16">
+    <h2 class="text-4xl font-light text-[#4a86c8] md:text-5xl">The New <span class="font-bold">WebHosting.coop</span></h2>
+    <p class="mx-auto mt-6 max-w-4xl text-lg leading-relaxed text-gray-600 md:text-xl">WebHosting.coop is a community-driven hosting cooperative built on collaboration, transparency, and member participation. Members can vote on new features, submit petitions, and attend monthly online Board of Directors conferences to discuss ideas and future initiatives. Our blog keeps members informed about the latest hosting news and industry trends. Together, we&rsquo;re building a more innovative and collaborative future for web hosting.</p>
+    <!-- External link to the live cooperative site -->
+    <a href="https://webhosting.coop" target="_blank" rel="noreferrer" class="mt-8 inline-block rounded-lg bg-[#155282] px-10 py-4 text-xl font-semibold text-white transition hover:bg-brand-darker focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">Sign Up Now</a>
+  </section>
+</div>
+
+  <!-- ============ Login-page footer (non-sessioned chrome, same as login.html) ============ -->
+  <footer class="relative overflow-hidden border-t-2 border-dashed border-[#7fa8cf]">
+    <div class="relative z-10 mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
+      <p class="text-lg text-[#4a86c8]">Copyright © 2026 WebHosting.coop</p>
+      <nav class="flex flex-wrap gap-10 text-lg" aria-label="Legal">
+        <a href="privacy-public.html" class="dashed-link py-2">Privacy Policy</a>
+        <a href="terms-of-service-public.html" class="dashed-link py-2">Terms of Service</a>
+        <a href="cookie-policy-public.html" class="dashed-link py-2">Cookie Policy</a>
+      </nav>
+    </div>
+  </footer>
+</div>
+
+<div id="modal-root"></div>
+<script src="js/site.js"></script>
+<script src="js/modals.js"></script>
+</body>
+</html>
