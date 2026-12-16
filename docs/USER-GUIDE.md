@@ -38,6 +38,21 @@ administrators and the person installing TownHall.
 
 ---
 
+## Video tutorials
+
+Short narrated tutorials with captions and transcripts are embedded in the Support page of the app. The video files live in the `videos/` folder (static site) or `public/videos/` (Next.js app):
+
+- **Getting Started and Your Profile** (0:47) — `videos/01-getting-started-profile.mp4` (captions `videos/01-getting-started-profile.vtt`, transcript `videos/01-getting-started-profile.txt`)
+- **Petitions and Voting** (0:41) — `videos/02-petitions-voting.mp4` (captions `videos/02-petitions-voting.vtt`, transcript `videos/02-petitions-voting.txt`)
+- **Blog and Comments** (0:43) — `videos/03-blog-comments.mp4` (captions `videos/03-blog-comments.vtt`, transcript `videos/03-blog-comments.txt`)
+- **Meetings, Zoom, and Roberts Rules** (0:39) — `videos/04-meetings-zoom.mp4` (captions `videos/04-meetings-zoom.vtt`, transcript `videos/04-meetings-zoom.txt`)
+- **Forums and Discussion Threads** (0:40) — `videos/05-forums.mp4` (captions `videos/05-forums.vtt`, transcript `videos/05-forums.txt`)
+- **Projects, Sprints, and Backlog** (0:40) — `videos/06-projects-sprints-backlog.mp4` (captions `videos/06-projects-sprints-backlog.vtt`, transcript `videos/06-projects-sprints-backlog.txt`)
+- **Notifications, Account, and Security** (0:40) — `videos/07-notifications-account-security.mp4` (captions `videos/07-notifications-account-security.vtt`, transcript `videos/07-notifications-account-security.txt`)
+- **The Admin Panel** (0:48) — `videos/08-admin-panel.mp4` (captions `videos/08-admin-panel.vtt`, transcript `videos/08-admin-panel.txt`)
+- **Template, Styles, and Branding** (0:40) — `videos/09-template-styles.mp4` (captions `videos/09-template-styles.vtt`, transcript `videos/09-template-styles.txt`)
+- **Installing TownHall with the Wizard** (0:55) — `videos/10-installation-wizard.mp4` (captions `videos/10-installation-wizard.vtt`, transcript `videos/10-installation-wizard.txt`)
+
 ## 1. What TownHall is
 
 TownHall is a member governance site for organizations that make decisions together. It brings petitions and voting, a blog, board meetings, forums, projects, notifications and member profiles into one place, with an administrative dashboard for the people who run it.

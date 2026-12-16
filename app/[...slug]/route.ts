@@ -22,7 +22,8 @@ const MIME: Record<string, string> = {
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
   ".gif": "image/gif", ".webp": "image/webp", ".ico": "image/x-icon",
   ".woff": "font/woff", ".woff2": "font/woff2", ".json": "application/json",
-  ".txt": "text/plain", ".mp4": "video/mp4",
+  ".txt": "text/plain; charset=utf-8", ".mp4": "video/mp4",
+  ".vtt": "text/vtt; charset=utf-8",
 };
 
 function safeJoin(base: string, parts: string[]): string | null {
@@ -92,13 +93,27 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
     if (!file) return new Response("Not found", { status: 404 });
     try {
       const data = await readFile(file);
-      return new Response(new Uint8Array(data), {
-        headers: {
-          "Content-Type": MIME[ext],
-          "X-Content-Type-Options": "nosniff",
-          ...(ext === ".svg" ? { "Content-Security-Policy": "default-src 'none'; sandbox" } : {}),
-        },
-      });
+      const headers: Record<string, string> = {
+        "Content-Type": MIME[ext],
+        "X-Content-Type-Options": "nosniff",
+        "Accept-Ranges": "bytes",
+        ...(ext === ".svg" ? { "Content-Security-Policy": "default-src 'none'; sandbox" } : {}),
+      };
+      // HTTP Range so <video> tutorials can seek/scrub.
+      const range = req.headers.get("range");
+      const m = range ? /^bytes=(\d*)-(\d*)$/.exec(range.trim()) : null;
+      if (m && (m[1] !== "" || m[2] !== "")) {
+        let start = m[1] === "" ? Math.max(data.length - Number(m[2]), 0) : Number(m[1]);
+        let end = m[1] === "" || m[2] === "" ? data.length - 1 : Math.min(Number(m[2]), data.length - 1);
+        if (start > end || start >= data.length) {
+          return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${data.length}` } });
+        }
+        headers["Content-Range"] = `bytes ${start}-${end}/${data.length}`;
+        headers["Content-Length"] = String(end - start + 1);
+        return new Response(new Uint8Array(data.subarray(start, end + 1)), { status: 206, headers });
+      }
+      headers["Content-Length"] = String(data.length);
+      return new Response(new Uint8Array(data), { headers });
     } catch {
       return new Response("Not found", { status: 404 });
     }

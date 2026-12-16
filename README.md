@@ -4,7 +4,7 @@ TownHall for WebHosting.coop: member petitions and voting, blog, board
 meetings, projects / inverted PMS, roadmap, notifications, and a 17-page
 admin dashboard (including Admin → Forums and Admin → Documentation)
 — backed by MySQL via Prisma. The public footer **Support** page is
-the novice feature guide.
+the novice feature guide, with a narrated, captioned video tutorial (MP4 + WebVTT + transcript in `public/videos/`) at the top of every section, including installation.
 
 ## Fidelity note
 
