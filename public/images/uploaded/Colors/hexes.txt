@@ -1,0 +1,9 @@
+Colors
+Vote Background: #6798c5
+Vote Status (Completed): #155282
+Vote Status (Default): #dbdbda
+Default Buttons: #155282
+Default Button (Hover): #206fa5
+Subnav Background: #f3f4f5
+
+

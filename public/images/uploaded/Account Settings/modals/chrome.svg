@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" width="120.53" height="121.61" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120.53 121.61">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: url(#linear-gradient-2);
+      }
+
+      .cls-2 {
+        fill: #fff;
+      }
+
+      .cls-3 {
+        fill: none;
+      }
+
+      .cls-4 {
+        fill: #1a73e8;
+      }
+
+      .cls-5 {
+        fill: url(#linear-gradient-3);
+      }
+
+      .cls-6 {
+        fill: url(#linear-gradient);
+      }
+    </style>
+    <linearGradient id="linear-gradient" x1="10.58" y1="463.07" x2="109.98" y2="463.07" gradientTransform="translate(0 502) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d93025"/>
+      <stop offset="1" stop-color="#ea4335"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="52.44" y1="384.91" x2="102.15" y2="470.99" gradientTransform="translate(0 502) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fcc934"/>
+      <stop offset="1" stop-color="#fbbc04"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-3" x1="66.49" y1="387.72" x2="16.79" y2="473.81" gradientTransform="translate(0 502) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1e8e3e"/>
+      <stop offset="1" stop-color="#34a853"/>
+    </linearGradient>
+  </defs>
+  <circle class="cls-2" cx="60.28" cy="60.45" r="28.7"/>
+  <path class="cls-3" d="M10.57,89.16c15.85,27.45,50.96,36.86,78.41,21.01,27.45-15.85,36.86-50.96,21.01-78.41C94.14,4.31,59.03-5.1,31.58,10.75h0C4.13,26.6-5.28,61.71,10.57,89.16ZM85.13,46.11c7.93,13.73,3.23,31.28-10.5,39.2-13.73,7.93-31.28,3.23-39.2-10.5-7.93-13.73-3.23-31.28,10.5-39.2,0,0,0,0,0,0C59.66,27.68,77.21,32.38,85.13,46.11Z"/>
+  <path class="cls-6" d="M60.28,31.76h49.7C94.14,4.31,59.04-5.1,31.6,10.75c-8.73,5.04-15.98,12.29-21.02,21.02l24.85,43.04h.02c-7.94-13.7-3.28-31.24,10.42-39.18C50.25,33.09,55.22,31.76,60.28,31.76Z"/>
+  <circle class="cls-4" cx="60.28" cy="60.46" r="22.72"/>
+  <path class="cls-1" d="M85.13,74.82l-24.85,43.04c31.69,0,57.39-25.69,57.39-57.38,0-10.08-2.65-19.98-7.69-28.71h-49.7v.02c15.82-.03,28.68,12.78,28.71,28.61C89,65.46,87.67,70.44,85.13,74.82Z"/>
+  <path class="cls-5" d="M35.43,74.82L10.58,31.78c-15.85,27.44-6.45,62.54,20.99,78.39,8.73,5.04,18.64,7.69,28.72,7.69l24.85-43.04-.02-.02c-7.89,13.73-25.41,18.46-39.13,10.57C41.6,82.84,37.95,79.2,35.43,74.82Z"/>
+</svg>
