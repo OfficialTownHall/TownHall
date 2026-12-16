@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Theme — TownHall Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="bg-[#f3f4f5] font-sans text-slate-800 antialiased">
+  <div id="admin-overlay" class="fixed inset-0 z-30 hidden bg-navy/60 lg:hidden"></div>
+  <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-navy text-white transition-transform duration-300 lg:translate-x-0">
+    <div class="flex flex-col items-start gap-2 px-5 py-5">
+      <div class="flex items-center justify-center rounded-lg bg-white px-2 py-1.5"><img src="../images/uploaded/logo.svg" alt="TownHall logo" class="h-10 w-auto"></div>
+      <div class="min-w-0">
+        <p class="truncate text-base font-bold leading-tight">TownHall</p>
+        <p class="truncate text-xs text-brand-light">Admin Dashboard</p>
+      </div>
+    </div>
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Admin">
+          <a href="index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Overview</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Governance</p>
+          <a href="petitions.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M9 16h6"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Petitions &amp; Voting</span></a>
+          <a href="categories.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Voting Categories</span></a>
+          <a href="roadmap.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M5 16.5v-4a2 2 0 0 1 2-2h7a2 2 0 0 0 2-2V7.5"/></svg><span>Roadmap &amp; Priorities</span></a>
+          <a href="meetings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Board Meetings</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Content</p>
+          <a href="blog.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Blog Posts</span></a>
+          <a href="policies.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7l7-4 7 4"/><path d="M3 13l2-6 2 6a3.5 3.5 0 0 1-4 0ZM17 13l2-6 2 6a3.5 3.5 0 0 1-4 0Z"/><path d="M8 21h8"/></svg><span>Policy Pages</span></a>
+          <a href="notifications.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span>Notifications</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Community</p>
+          <a href="members.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15.3c1.6.7 2.7 2.2 3 4.7"/></svg><span>Members</span></a>
+          <a href="roles.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M12 12v3"/></svg><span>Roles &amp; Permissions</span></a>
+          <a href="comments.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg><span>Comments</span></a>
+          <a href="forums.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10h8M8 13.5h5"/><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span>Forums</span></a>
+          <a href="moderation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="M9 12l2 2 4-4"/></svg><span>Moderation</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Projects</p>
+          <a href="projects.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>Projects</span></a>
+          <a href="pms.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="5" height="14" rx="1"/></svg><span>PMS: Sprints &amp; Releases</span></a>
+          <a href="reports.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports &amp; Analytics</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Template</p>
+          <a href="settings.html#styles-section" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21c-1 0-1.5-.8-1.5-1.7 0-1.2 1-1.8 2.3-1.8H15a6 6 0 0 0 6-6"/></svg><span>Styles</span></a>
+          <a href="navigation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg><span>Navigation</span></a>
+          <a href="header-footer.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18"/></svg><span>Header &amp; Footer</span></a>
+          <a href="theme.html" aria-current="page" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white bg-brand text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-4.5-4.5L9 19"/></svg><span>Theme</span></a>
+          <a href="theme.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-4.5-4.5L9 19"/></svg><span>Theme</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">System</p>
+          <a href="security.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg><span>Security &amp; Audit</span></a>
+          <a href="settings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg><span>Settings</span></a>
+          <a href="documentation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg><span>Documentation</span></a>
+          <div class="my-3 border-t border-white/10"></div>
+          <a href="../index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg><span>View Site</span></a>
+    </nav>
+  </aside>
+  <div class="lg:pl-64">
+    <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+      <button type="button" data-admin-menu-btn class="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 lg:hidden" aria-label="Open admin menu"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <h1 class="min-w-0 truncate text-lg font-semibold sm:text-xl">Theme</h1>
+      <div class="flex-1"></div>
+      <a href="../notifications.html" class="relative rounded-full border border-slate-300 p-2 text-slate-600 hover:bg-slate-50" aria-label="Notifications"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-accent"></span></a>
+      <div class="flex items-center gap-2">
+        <img src="../images/avatar-default.svg" alt="Brian" class="h-9 w-9 rounded-full object-cover">
+        <span class="hidden text-sm font-medium sm:block">Brian</span>
+      </div>
+    </header>
+    <main class="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
+      <p class="text-sm text-slate-600">Choose the backgrounds for the top bar, the hero slider, the footer and the sub page header. For each area you can keep the template image, upload a new background image, or have no background image and use a solid color or a gradient instead. Saving applies it to every public page for every visitor. Backgrounds combine with your Styles logo and colours, Navigation links and Header &amp; Footer layout.</p>
+      <p id="theme-status" class="text-sm text-slate-500"></p>
+      <p id="theme-error" class="hidden text-sm font-medium text-red-600" role="alert"></p>
+
+      <section id="theme-topbar-section" data-theme-area="topbar" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-base font-semibold text-navy">Top Bar Background<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-theme-topbar" aria-label="About the top bar background">?</button><span class="tip-bubble" id="tip-theme-topbar" role="tooltip" hidden>The dark utility bar at the very top of every public page, above the main header. Choose the template image, upload your own, or use no image with a solid color or a gradient instead.</span></span></h2>
+        <p class="mt-1 text-sm text-slate-500">The dark utility bar at the very top of every public page, above the main header.</p>
+        <div data-theme-preview class="mt-4 flex h-16 items-end overflow-hidden rounded-xl border border-slate-200 p-3" style="background-image:url('../images/uploaded/Header-Footer/top-bar-large.png');background-size:cover;background-position:center;background-color:#0d1b2e">
+          <span class="rounded bg-black/45 px-2 py-1 text-xs font-semibold text-white">Top Bar Background preview</span>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Top Bar Background type">
+            <button type="button" data-theme-mode="default" aria-pressed="true" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Default Image</button>
+            <button type="button" data-theme-mode="image" aria-pressed="false" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Upload Image</button>
+            <button type="button" data-theme-mode="solid" aria-pressed="false" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Solid Color</button>
+            <button type="button" data-theme-mode="gradient" aria-pressed="false" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Gradient</button>
+            <button type="button" data-theme-mode="none" aria-pressed="false" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">No Background</button>
+        </div>
+        <div data-theme-panel="image" class="mt-4 hidden">
+          <label class="block text-sm font-semibold text-slate-700" for="theme-topbar-file">Background image</label>
+          <div class="mt-2 flex flex-wrap items-center gap-3">
+            <input id="theme-topbar-file" data-theme-file type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" class="text-sm text-slate-600">
+            <img data-theme-thumb alt="" class="hidden h-12 w-20 rounded-lg border border-slate-200 object-cover">
+            <button type="button" data-theme-remove-image class="hidden rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">Remove Image</button>
+          </div>
+          <p class="mt-2 text-xs text-slate-500">Uploads are stored on the server and shown to every visitor. JPG, PNG, GIF, WebP or AVIF, 5 MB max.</p>
+        </div>
+        <div data-theme-panel="solid" class="mt-4 hidden">
+          <label class="block text-sm font-semibold text-slate-700" for="theme-topbar-color">Solid color (no background image)</label>
+          <div class="mt-2 flex flex-wrap items-center gap-3">
+            <input id="theme-topbar-color" data-theme-color type="color" value="#0d1b2e" class="h-10 w-16 cursor-pointer rounded-lg border border-slate-300 bg-white p-1">
+            <input data-theme-color-hex type="text" value="#0d1b2e" maxlength="7" spellcheck="false" aria-label="Top Bar Background solid color hex" class="w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase">
+          </div>
+        </div>
+        <div data-theme-panel="gradient" class="mt-4 hidden">
+          <p class="text-sm font-semibold text-slate-700">Gradient (no background image)</p>
+          <div class="mt-2 flex flex-wrap items-end gap-4">
+            <label class="block text-xs font-semibold text-slate-500">From
+              <span class="mt-1 flex items-center gap-2">
+                <input data-theme-gradient-from type="color" value="#155282" class="h-10 w-16 cursor-pointer rounded-lg border border-slate-300 bg-white p-1">
+                <input data-theme-gradient-from-hex type="text" value="#155282" maxlength="7" spellcheck="false" aria-label="Top Bar Background gradient start hex" class="w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase">
+              </span>
+            </label>
+            <label class="block text-xs font-semibold text-slate-500">To
+              <span class="mt-1 flex items-center gap-2">
+                <input data-theme-gradient-to type="color" value="#0d1b2e" class="h-10 w-16 cursor-pointer rounded-lg border border-slate-300 bg-white p-1">
+                <input data-theme-gradient-to-hex type="text" value="#0d1b2e" maxlength="7" spellcheck="false" aria-label="Top Bar Background gradient end hex" class="w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase">
+              </span>
+            </label>
+            <label class="block text-xs font-semibold text-slate-500">Direction
+              <select data-theme-direction class="mt-1 block rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700">
+                <option value="to right" selected>Left to right</option>
+                <option value="to left">Right to left</option>
+                <option value="to bottom">Top to bottom</option>
+                <option value="to top">Bottom to top</option>
+                <option value="135deg">Diagonal (135°)</option>
+                <option value="45deg">Diagonal (45°)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <p data-theme-none-note class="mt-4 hidden text-sm text-slate-500">No background: this area is transparent, so the page background shows through. Text in this area is white, so check it stays readable.</p>
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button type="button" data-theme-save class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Save &amp; Apply</button>
+          <button type="button" data-theme-reset-area class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Reset This Area</button>
+          <span data-theme-status class="text-sm text-slate-500"></span>
+        </div>
+      </section>
+
+      <section id="theme-hero-section" data-theme-area="hero" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-base font-semibold text-navy">Hero Slider Background<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-theme-hero" aria-label="About the hero slider background">?</button><span class="tip-bubble" id="tip-theme-hero" role="tooltip" hidden>The background behind the featured-post hero slider on the home page (and the blog slider). Choose the template image, upload your own, or use no image with a solid color or a gradient instead.</span></span></h2>
+        <p class="mt-1 text-sm text-slate-500">The background behind the featured-post hero slider on the home page (and the blog slider).</p>
+        <div data-theme-preview class="mt-4 flex h-40 items-end overflow-hidden rounded-xl border border-slate-200 p-3" style="background-image:url('../images/uploaded/Index/hero-background-mobile.png');background-size:cover;background-position:center;background-color:#0d1b2e">
+          <span class="rounded bg-black/45 px-2 py-1 text-xs font-semibold text-white">Hero Slider Background preview</span>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Hero Slider Background type">
+            <button type="button" data-theme-mode="default" aria-pressed="true" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Default Image</button>
+            <button type="button" data-theme-mode="image" aria-pressed="false" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Upload Image</button>
+            <button type="button" data-theme-mode="solid" aria-pressed="false" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Solid Color</button>
+            <button type="button" data-theme-mode="gradient" aria-pressed="false" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Gradient</button>
+            <button type="button" data-theme-mode="none" aria-pressed="false" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">No Background</button>
+        </div>
+        <div data-theme-panel="image" class="mt-4 hidden">
+          <label class="block text-sm font-semibold text-slate-700" for="theme-hero-file">Background image</label>
+          <div class="mt-2 flex flex-wrap items-center gap-3">
+            <input id="theme-hero-file" data-theme-file type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" class="text-sm text-slate-600">
+            <img data-theme-thumb alt="" class="hidden h-12 w-20 rounded-lg border border-slate-200 object-cover">
+            <button type="button" data-theme-remove-image class="hidden rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">Remove Image</button>
+          </div>
+          <p class="mt-2 text-xs text-slate-500">Uploads are stored on the server and shown to every visitor. JPG, PNG, GIF, WebP or AVIF, 5 MB max.</p>
+        </div>
+        <div data-theme-panel="solid" class="mt-4 hidden">
+          <label class="block text-sm font-semibold text-slate-700" for="theme-hero-color">Solid color (no background image)</label>
+          <div class="mt-2 flex flex-wrap items-center gap-3">
+            <input id="theme-hero-color" data-theme-color type="color" value="#0d1b2e" class="h-10 w-16 cursor-pointer rounded-lg border border-slate-300 bg-white p-1">
+            <input data-theme-color-hex type="text" value="#0d1b2e" maxlength="7" spellcheck="false" aria-label="Hero Slider Background solid color hex" class="w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase">
+          </div>
+        </div>
+        <div data-theme-panel="gradient" class="mt-4 hidden">
+          <p class="text-sm font-semibold text-slate-700">Gradient (no background image)</p>
+          <div class="mt-2 flex flex-wrap items-end gap-4">
+            <label class="block text-xs font-semibold text-slate-500">From
+              <span class="mt-1 flex items-center gap-2">
+                <input data-theme-gradient-from type="color" value="#155282" class="h-10 w-16 cursor-pointer rounded-lg border border-slate-300 bg-white p-1">
+                <input data-theme-gradient-from-hex type="text" value="#155282" maxlength="7" spellcheck="false" aria-label="Hero Slider Background gradient start hex" class="w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase">
+              </span>
+            </label>
+            <label class="block text-xs font-semibold text-slate-500">To
+              <span class="mt-1 flex items-center gap-2">
+                <input data-theme-gradient-to type="color" value="#0d1b2e" class="h-10 w-16 cursor-pointer rounded-lg border border-slate-300 bg-white p-1">
+                <input data-theme-gradient-to-hex type="text" value="#0d1b2e" maxlength="7" spellcheck="false" aria-label="Hero Slider Background gradient end hex" class="w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase">
+              </span>
+            </label>
+            <label class="block text-xs font-semibold text-slate-500">Direction
+              <select data-theme-direction class="mt-1 block rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700">
+                <option value="to right" selected>Left to right</option>
+                <option value="to left">Right to left</option>
+                <option value="to bottom">Top to bottom</option>
+                <option value="to top">Bottom to top</option>
+                <option value="135deg">Diagonal (135°)</option>
+                <option value="45deg">Diagonal (45°)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <p data-theme-none-note class="mt-4 hidden text-sm text-slate-500">No background: this area is transparent, so the page background shows through. Text in this area is white, so check it stays readable.</p>
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button type="button" data-theme-save class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Save &amp; Apply</button>
+          <button type="button" data-theme-reset-area class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Reset This Area</button>
+          <span data-theme-status class="text-sm text-slate-500"></span>
+        </div>
+      </section>
+
+      <section id="theme-footer-section" data-theme-area="footer" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-base font-semibold text-navy">Footer Background<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-theme-footer" aria-label="About the footer background">?</button><span class="tip-bubble" id="tip-theme-footer" role="tooltip" hidden>The background of the site footer on every public page. Choose the template image, upload your own, or use no image with a solid color or a gradient instead.</span></span></h2>
+        <p class="mt-1 text-sm text-slate-500">The background of the site footer on every public page.</p>
+        <div data-theme-preview class="mt-4 flex h-28 items-end overflow-hidden rounded-xl border border-slate-200 p-3" style="background-image:url('../images/uploaded/Header-Footer/footer-large.png');background-size:cover;background-position:center;background-color:#0d1b2e">
+          <span class="rounded bg-black/45 px-2 py-1 text-xs font-semibold text-white">Footer Background preview</span>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Footer Background type">
+            <button type="button" data-theme-mode="default" aria-pressed="true" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Default Image</button>
+            <button type="button" data-theme-mode="image" aria-pressed="false" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Upload Image</button>
+            <button type="button" data-theme-mode="solid" aria-pressed="false" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Solid Color</button>
+            <button type="button" data-theme-mode="gradient" aria-pressed="false" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Gradient</button>
+            <button type="button" data-theme-mode="none" aria-pressed="false" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">No Background</button>
+        </div>
+        <div data-theme-panel="image" class="mt-4 hidden">
+          <label class="block text-sm font-semibold text-slate-700" for="theme-footer-file">Background image</label>
+          <div class="mt-2 flex flex-wrap items-center gap-3">
+            <input id="theme-footer-file" data-theme-file type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" class="text-sm text-slate-600">
+            <img data-theme-thumb alt="" class="hidden h-12 w-20 rounded-lg border border-slate-200 object-cover">
+            <button type="button" data-theme-remove-image class="hidden rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">Remove Image</button>
+          </div>
+          <p class="mt-2 text-xs text-slate-500">Uploads are stored on the server and shown to every visitor. JPG, PNG, GIF, WebP or AVIF, 5 MB max.</p>
+        </div>
+        <div data-theme-panel="solid" class="mt-4 hidden">
+          <label class="block text-sm font-semibold text-slate-700" for="theme-footer-color">Solid color (no background image)</label>
+          <div class="mt-2 flex flex-wrap items-center gap-3">
+            <input id="theme-footer-color" data-theme-color type="color" value="#0d1b2e" class="h-10 w-16 cursor-pointer rounded-lg border border-slate-300 bg-white p-1">
+            <input data-theme-color-hex type="text" value="#0d1b2e" maxlength="7" spellcheck="false" aria-label="Footer Background solid color hex" class="w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase">
+          </div>
+        </div>
+        <div data-theme-panel="gradient" class="mt-4 hidden">
+          <p class="text-sm font-semibold text-slate-700">Gradient (no background image)</p>
+          <div class="mt-2 flex flex-wrap items-end gap-4">
+            <label class="block text-xs font-semibold text-slate-500">From
+              <span class="mt-1 flex items-center gap-2">
+                <input data-theme-gradient-from type="color" value="#155282" class="h-10 w-16 cursor-pointer rounded-lg border border-slate-300 bg-white p-1">
+                <input data-theme-gradient-from-hex type="text" value="#155282" maxlength="7" spellcheck="false" aria-label="Footer Background gradient start hex" class="w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase">
+              </span>
+            </label>
+            <label class="block text-xs font-semibold text-slate-500">To
+              <span class="mt-1 flex items-center gap-2">
+                <input data-theme-gradient-to type="color" value="#0d1b2e" class="h-10 w-16 cursor-pointer rounded-lg border border-slate-300 bg-white p-1">
+                <input data-theme-gradient-to-hex type="text" value="#0d1b2e" maxlength="7" spellcheck="false" aria-label="Footer Background gradient end hex" class="w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase">
+              </span>
+            </label>
+            <label class="block text-xs font-semibold text-slate-500">Direction
+              <select data-theme-direction class="mt-1 block rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700">
+                <option value="to right" selected>Left to right</option>
+                <option value="to left">Right to left</option>
+                <option value="to bottom">Top to bottom</option>
+                <option value="to top">Bottom to top</option>
+                <option value="135deg">Diagonal (135°)</option>
+                <option value="45deg">Diagonal (45°)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <p data-theme-none-note class="mt-4 hidden text-sm text-slate-500">No background: this area is transparent, so the page background shows through. Text in this area is white, so check it stays readable.</p>
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button type="button" data-theme-save class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Save &amp; Apply</button>
+          <button type="button" data-theme-reset-area class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Reset This Area</button>
+          <span data-theme-status class="text-sm text-slate-500"></span>
+        </div>
+      </section>
+
+      <section id="theme-subpage-section" data-theme-area="subpage" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-base font-semibold text-navy">Sub Page Header Background<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-theme-subpage" aria-label="About the sub page header background">?</button><span class="tip-bubble" id="tip-theme-subpage" role="tooltip" hidden>The blue header band at the top of sub pages (Blog, TownHall, Forums, Meetings and the other inner pages), behind the page title and breadcrumbs. Choose the template image, upload your own, or use no image with a solid color or a gradient instead.</span></span></h2>
+        <p class="mt-1 text-sm text-slate-500">The blue header band at the top of sub pages (Blog, TownHall, Forums, Meetings and the other inner pages), behind the page title and breadcrumbs.</p>
+        <div data-theme-preview class="mt-4 flex h-32 items-end overflow-hidden rounded-xl border border-slate-200 p-3" style="background-image:url('../images/uploaded/Index/hero-background-large.png');background-size:cover;background-position:center;background-color:#0d1b2e">
+          <span class="rounded bg-black/45 px-2 py-1 text-xs font-semibold text-white">Sub Page Header Background preview</span>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Sub Page Header Background type">
+            <button type="button" data-theme-mode="default" aria-pressed="true" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Default Image</button>
+            <button type="button" data-theme-mode="image" aria-pressed="false" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Upload Image</button>
+            <button type="button" data-theme-mode="solid" aria-pressed="false" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Solid Color</button>
+            <button type="button" data-theme-mode="gradient" aria-pressed="false" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Gradient</button>
+            <button type="button" data-theme-mode="none" aria-pressed="false" class="theme-mode-btn rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">No Background</button>
+        </div>
+        <div data-theme-panel="image" class="mt-4 hidden">
+          <label class="block text-sm font-semibold text-slate-700" for="theme-subpage-file">Background image</label>
+          <div class="mt-2 flex flex-wrap items-center gap-3">
+            <input id="theme-subpage-file" data-theme-file type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" class="text-sm text-slate-600">
+            <img data-theme-thumb alt="" class="hidden h-12 w-20 rounded-lg border border-slate-200 object-cover">
+            <button type="button" data-theme-remove-image class="hidden rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">Remove Image</button>
+          </div>
+          <p class="mt-2 text-xs text-slate-500">Uploads are stored on the server and shown to every visitor. JPG, PNG, GIF, WebP or AVIF, 5 MB max.</p>
+        </div>
+        <div data-theme-panel="solid" class="mt-4 hidden">
+          <label class="block text-sm font-semibold text-slate-700" for="theme-subpage-color">Solid color (no background image)</label>
+          <div class="mt-2 flex flex-wrap items-center gap-3">
+            <input id="theme-subpage-color" data-theme-color type="color" value="#0d1b2e" class="h-10 w-16 cursor-pointer rounded-lg border border-slate-300 bg-white p-1">
+            <input data-theme-color-hex type="text" value="#0d1b2e" maxlength="7" spellcheck="false" aria-label="Sub Page Header Background solid color hex" class="w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase">
+          </div>
+        </div>
+        <div data-theme-panel="gradient" class="mt-4 hidden">
+          <p class="text-sm font-semibold text-slate-700">Gradient (no background image)</p>
+          <div class="mt-2 flex flex-wrap items-end gap-4">
+            <label class="block text-xs font-semibold text-slate-500">From
+              <span class="mt-1 flex items-center gap-2">
+                <input data-theme-gradient-from type="color" value="#155282" class="h-10 w-16 cursor-pointer rounded-lg border border-slate-300 bg-white p-1">
+                <input data-theme-gradient-from-hex type="text" value="#155282" maxlength="7" spellcheck="false" aria-label="Sub Page Header Background gradient start hex" class="w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase">
+              </span>
+            </label>
+            <label class="block text-xs font-semibold text-slate-500">To
+              <span class="mt-1 flex items-center gap-2">
+                <input data-theme-gradient-to type="color" value="#0d1b2e" class="h-10 w-16 cursor-pointer rounded-lg border border-slate-300 bg-white p-1">
+                <input data-theme-gradient-to-hex type="text" value="#0d1b2e" maxlength="7" spellcheck="false" aria-label="Sub Page Header Background gradient end hex" class="w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase">
+              </span>
+            </label>
+            <label class="block text-xs font-semibold text-slate-500">Direction
+              <select data-theme-direction class="mt-1 block rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700">
+                <option value="to right" selected>Left to right</option>
+                <option value="to left">Right to left</option>
+                <option value="to bottom">Top to bottom</option>
+                <option value="to top">Bottom to top</option>
+                <option value="135deg">Diagonal (135°)</option>
+                <option value="45deg">Diagonal (45°)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <p data-theme-none-note class="mt-4 hidden text-sm text-slate-500">No background: this area is transparent, so the page background shows through. Text in this area is white, so check it stays readable.</p>
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button type="button" data-theme-save class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Save &amp; Apply</button>
+          <button type="button" data-theme-reset-area class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Reset This Area</button>
+          <span data-theme-status class="text-sm text-slate-500"></span>
+        </div>
+      </section>
+
+      <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-base font-semibold text-navy">Reset<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-theme-reset" aria-label="About resetting the theme backgrounds">?</button><span class="tip-bubble" id="tip-theme-reset" role="tooltip" hidden>Returns the top bar, hero slider, footer and sub page header to the template background images. Your Styles, Navigation and Header &amp; Footer settings are not touched.</span></span></h2>
+        <p class="mt-1 text-sm text-slate-500">Return all four areas to the template background images.</p>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <button type="button" id="theme-reset-btn" class="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">Reset to Default</button>
+          <a href="../index.html" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">View Site</a>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="js/admin.js"></script>
+</body>
+</html>
