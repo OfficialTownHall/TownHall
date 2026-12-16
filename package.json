@@ -1,0 +1,42 @@
+{
+  "name": "townhall-nextjs",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "node server.js",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
+    "postinstall": "prisma generate",
+    "test:zoom": "tsx --test tests/zoom.test.ts",
+    "test:voting": "tsx --test tests/voting.test.ts",
+    "test:admin-login": "tsx --test tests/admin-login.test.ts",
+    "test:register": "tsx --test tests/register.test.ts",
+    "test:password-reset": "tsx --test tests/password-reset.test.ts",
+    "test:account-settings": "tsx --test tests/account-settings.test.ts",
+    "test:sanitize-html": "tsx --test tests/sanitize-html.test.ts",
+    "test:security": "tsx --test tests/security.test.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^3.0.3",
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "prisma": "^6.19.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.18"
+  }
+}

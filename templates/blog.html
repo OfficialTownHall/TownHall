@@ -1,0 +1,547 @@
+<!DOCTYPE 
+          <article class="flex flex-col gap-5 border-b border-dashed border-gray-600 py-6 md:flex-row">
+            <a href="blog-post.html?slug=monthly-meeting-coming-soon" class="w-full md:w-auto md:shrink-0"><img src="images/about-meetings-laptop.jpg" alt="Monthly Meeting Coming Soon" class="h-56 w-full rounded object-cover md:h-36 md:w-52" /></a>
+            <div class="min-w-0">
+              <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="blog-post.html?slug=monthly-meeting-coming-soon" class="text-brand hover:text-brand-dark">Monthly Meeting Coming Soon</a></h3>
+              <p class="mt-1 font-semibold"><span class="text-brand">Published:</span> 12/08/2026 - 3:22 <span class="mx-2 font-normal text-gray-400">|</span> <span class="text-brand">Comments:</span> 0<span class="block"><span class="text-brand">Author:</span> Emily Chen</span></p>
+              <p class="mt-2 leading-relaxed">The next board and member meetings are on the calendar — bring your questions and petitions.</p>
+              <a href="blog-post.html?slug=monthly-meeting-coming-soon" class="dashed-link mt-2 inline-block font-medium">Read Full Article</a>
+            </div>
+          </article>
+html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebHosting.coop Blog — News &amp; Updates</title>
+  <meta name="description" content="News, updates, and stories from the WebHosting.coop community." />
+  <meta property="og:title" content="WebHosting.coop Blog — News &amp; Updates" />
+  <meta property="og:description" content="News, updates, and stories from the WebHosting.coop community." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="images/hero-nextjs.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="WebHosting.coop Blog — News &amp; Updates" />
+  <meta name="twitter:description" content="News, updates, and stories from the WebHosting.coop community." />
+  <meta name="twitter:image" content="images/hero-nextjs.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="bg-white font-sans antialiased">
+<!-- ============ Top bar ============ -->
+<div class="topbar-bg text-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-3 px-4 py-3 lg:justify-between">
+    <nav class="hidden items-center gap-4 text-[15px] md:gap-6 md:text-base lg:flex" aria-label="Utility">
+      <!-- Wording kept as drawn in the mockup ("Coopertive") -->
+      <a href="cooperative-webhosting.html" class="hover:underline">Coopertive Web Hosting</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="how-townhall-works.html" class="hover:underline">How TownHall Works</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="about-us.html" class="hover:underline">About Us</a>
+    </nav>
+    <nav class="flex items-center gap-4 text-[15px] md:gap-6 md:text-base" aria-label="Account">
+      <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="member-profile.html" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg>
+        My Profile
+      </a>
+      <div class="relative" id="brian-menu-wrap">
+        <button type="button" id="brian-menu-btn" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 focus:outline-none">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/25" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg></span>
+          Brian
+          <span aria-hidden="true" class="text-xs">▼</span>
+        </button>
+        <div id="brian-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
+          <a href="account-settings.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
+          <a href="login.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ Main nav ============ -->
+<div class="border-t-4 border-b-4 border-[#80b0dc] bg-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+    <a href="index.html" aria-label="WebHosting.coop home">
+      <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-16 w-auto" />
+    </a>
+    <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+    <nav class="hidden flex-wrap items-center gap-6 text-lg md:gap-10 md:text-xl lg:flex" aria-label="Main">
+      <a href="index.html" data-nav="Home" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Home</a>
+      <a href="townhall.html" data-nav="TownHall" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">TownHall</a>
+      <a aria-current="page" href="blog.html" data-nav="Blog" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block border-b-4 border-brand font-medium">Blog</a>
+      <a href="board-meetings.html" data-nav="Meetings" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Meetings</a>
+      <a href="forum.html" data-nav="Forums" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Forums</a>
+      <a href="inverted-project-management-system.html" data-nav="Projects" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Projects</a>
+      <button type="button" data-modal-open="new-petition" class="hidden rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker lg:inline-block">Submit Petition</button>
+    </nav>
+  </div>
+</div>
+<!-- Mobile nav menu (below lg): same destinations as the top bar + main nav -->
+<div id="mobile-nav-menu" class="hidden border-b-4 border-[#80b0dc] bg-white lg:hidden">
+  <nav class="mx-auto flex max-w-7xl flex-col px-4 py-2" aria-label="Mobile">
+    <a href="index.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Home</a>
+    <a href="townhall.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">TownHall</a>
+    <a href="blog.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Blog</a>
+    <a href="board-meetings.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Meetings</a>
+    <a href="forum.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Forums</a>
+    <a href="inverted-project-management-system.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Projects</a>
+    <a href="cooperative-webhosting.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Cooperative Web Hosting</a>
+    <a href="how-townhall-works.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">How TownHall Works</a>
+    <a href="about-us.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">About Us</a>
+    <button type="button" data-modal-open="new-petition" class="mt-3 rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Submit Petition</button>
+  </nav>
+</div>
+<!-- ============ /Header ============ -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ============ Page hero banner ============ -->
+<section class="hex-bg text-white">
+  <div class="mx-auto max-w-7xl px-4 py-10 md:py-14">
+    <h1 class="text-4xl font-medium md:text-5xl">WebHosting.coop Blog</h1>
+    <p class="mt-3 text-lg font-light italic md:text-2xl">Discover the Latest News, Innovation, and Advancements at WebHosting.coop.</p>
+  </div>
+</section>
+
+<!-- ============ Breadcrumb ============ -->
+<nav class="border-b border-gray-200" aria-label="Breadcrumb">
+  <div class="mx-auto max-w-7xl px-4 py-3 text-base md:text-lg">
+    <a href="index.html" class="hover:underline">Home</a>
+    <span aria-hidden="true"> &raquo; </span>
+    <a href="blog.html" class="dashed-link" aria-current="page">Blog</a>
+  </div>
+</nav>
+
+<main class="mx-auto max-w-7xl px-4 py-8">
+  <div class="grid gap-10 lg:grid-cols-3">
+    <!-- ============ Main column ============ -->
+    <!-- Round 17: min-w-0 lets this grid item shrink below the featured
+         slider's 1162px min-content width; without it the whole column
+         (and sidebar) laid out 1162px wide on phones and text was cut off
+         at the right edge despite the overflow-x: clip guard. -->
+    <div class="min-w-0 lg:col-span-2">
+      <!-- ===== Featured post slider (right-to-left, site.js track slider) ===== -->
+      <!-- Featured slider: the 7 featured blog posts, most recent first,
+           same titles/images as the home hero (js/hero-posts.js). -->
+      <section class="rounded-xl border border-gray-300 bg-white px-1.5 py-2 shadow-sm md:px-2.5" data-slider data-autorotate aria-label="Featured blog posts">
+        <div class="relative overflow-hidden rounded-lg">
+          <div class="slider-track flex">
+            <!-- Slide 1: WebHosting.coop Added New Servers -->
+            <article class="slider-slide w-full shrink-0">
+              <a href="blog-post.html?slug=webhosting-coop-added-new-servers" class="block">
+              <div class="relative">
+                <img src="images/hero-added-new-servers.jpg" alt="WebHosting.coop Added New Servers" class="h-48 w-full object-cover md:h-96" />
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-1.5 pb-2 pt-8 text-white md:px-2.5">
+                  <div class="flex flex-wrap items-end justify-between gap-2">
+                    <h2 class="max-w-xl text-xl font-bold leading-snug md:text-2xl">WebHosting.coop Added New Servers</h2>
+                    <p class="shrink-0 text-sm md:text-base"><span class="font-semibold">Published:</span> 12/12/2026 - 3:22 <span class="mx-2 font-normal text-gray-300">|</span> <span class="font-semibold">Comments:</span> 6667<span class="block"><span class="font-semibold">Author:</span> Brian Modansky</span></p>
+                  </div>
+                </div>
+              </div>
+              </a>
+              <div class="px-1.5 pb-0 pt-2 md:px-2.5">
+                <h3 class="text-xl font-bold leading-snug md:text-3xl"><a href="blog-post.html?slug=webhosting-coop-added-new-servers" class="text-brand hover:text-brand-dark">WebHosting.coop Added New Servers</a></h3>
+                <p class="mt-2 leading-relaxed">We have added a new row of servers to the WebHosting.coop hall, and your sites will feel the difference. The new machines bring faster processors, more memory, and solid-state storage, so pages load quicker and traffic spikes are handled with room to spare.</p>
+                <a href="blog-post.html?slug=webhosting-coop-added-new-servers" class="mt-3 inline-block rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Read Post</a>
+              </div>
+            </article>
+            <!-- Slide 2: Inside the Server Hall: Faster, Cooler, Quieter -->
+            <article class="slider-slide w-full shrink-0">
+              <a href="blog-post.html?slug=inside-the-server-hall-faster-cooler-quieter" class="block">
+              <div class="relative">
+                <img src="images/hero-inside-server-hall.jpg" alt="Inside the Server Hall: Faster, Cooler, Quieter" class="h-48 w-full object-cover md:h-96" />
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-1.5 pb-2 pt-8 text-white md:px-2.5">
+                  <div class="flex flex-wrap items-end justify-between gap-2">
+                    <h2 class="max-w-xl text-xl font-bold leading-snug md:text-2xl">Inside the Server Hall: Faster, Cooler, Quieter</h2>
+                    <p class="shrink-0 text-sm md:text-base"><span class="font-semibold">Published:</span> 12/11/2026 - 3:22 <span class="mx-2 font-normal text-gray-300">|</span> <span class="font-semibold">Comments:</span> 6667<span class="block"><span class="font-semibold">Author:</span> Aisha Rahman</span></p>
+                  </div>
+                </div>
+              </div>
+              </a>
+              <div class="px-1.5 pb-0 pt-2 md:px-2.5">
+                <h3 class="text-xl font-bold leading-snug md:text-3xl"><a href="blog-post.html?slug=inside-the-server-hall-faster-cooler-quieter" class="text-brand hover:text-brand-dark">Inside the Server Hall: Faster, Cooler, Quieter</a></h3>
+                <p class="mt-2 leading-relaxed">Step inside the hall where our members&#x27; sites live and see the hardware your membership pays for. New cooling keeps the racks running quietly and efficiently, while faster processors and solid-state storage cut page load times across the cooperative.</p>
+                <a href="blog-post.html?slug=inside-the-server-hall-faster-cooler-quieter" class="mt-3 inline-block rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Read Post</a>
+              </div>
+            </article>
+            <!-- Slide 3: How Server Redundancy Keeps Your Site Online -->
+            <article class="slider-slide w-full shrink-0">
+              <a href="blog-post.html?slug=how-server-redundancy-keeps-your-site-online" class="block">
+              <div class="relative">
+                <img src="images/hero-server-redundancy.jpg" alt="How Server Redundancy Keeps Your Site Online" class="h-48 w-full object-cover md:h-96" />
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-1.5 pb-2 pt-8 text-white md:px-2.5">
+                  <div class="flex flex-wrap items-end justify-between gap-2">
+                    <h2 class="max-w-xl text-xl font-bold leading-snug md:text-2xl">How Server Redundancy Keeps Your Site Online</h2>
+                    <p class="shrink-0 text-sm md:text-base"><span class="font-semibold">Published:</span> 12/10/2026 - 3:22 <span class="mx-2 font-normal text-gray-300">|</span> <span class="font-semibold">Comments:</span> 6667<span class="block"><span class="font-semibold">Author:</span> Brian Modansky</span></p>
+                  </div>
+                </div>
+              </div>
+              </a>
+              <div class="px-1.5 pb-0 pt-2 md:px-2.5">
+                <h3 class="text-xl font-bold leading-snug md:text-3xl"><a href="blog-post.html?slug=how-server-redundancy-keeps-your-site-online" class="text-brand hover:text-brand-dark">How Server Redundancy Keeps Your Site Online</a></h3>
+                <p class="mt-2 leading-relaxed">When one server fails, another takes over in seconds, and your visitors never notice a thing. Redundancy is built into every layer of WebHosting.coop hosting, from mirrored drives and backup power to failover servers that step in the moment something goes wrong.</p>
+                <a href="blog-post.html?slug=how-server-redundancy-keeps-your-site-online" class="mt-3 inline-block rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Read Post</a>
+              </div>
+            </article>
+            <!-- Slide 4: Reading the Numbers: What Our Uptime Data Tells Us -->
+            <article class="slider-slide w-full shrink-0">
+              <a href="blog-post.html?slug=reading-the-numbers-what-our-uptime-data-tells-us" class="block">
+              <div class="relative">
+                <img src="images/hero-uptime-data.jpg" alt="Reading the Numbers: What Our Uptime Data Tells Us" class="h-48 w-full object-cover md:h-96" />
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-1.5 pb-2 pt-8 text-white md:px-2.5">
+                  <div class="flex flex-wrap items-end justify-between gap-2">
+                    <h2 class="max-w-xl text-xl font-bold leading-snug md:text-2xl">Reading the Numbers: What Our Uptime Data Tells Us</h2>
+                    <p class="shrink-0 text-sm md:text-base"><span class="font-semibold">Published:</span> 12/09/2026 - 3:22 <span class="mx-2 font-normal text-gray-300">|</span> <span class="font-semibold">Comments:</span> 6667<span class="block"><span class="font-semibold">Author:</span> Sarah Lindqvist</span></p>
+                  </div>
+                </div>
+              </div>
+              </a>
+              <div class="px-1.5 pb-0 pt-2 md:px-2.5">
+                <h3 class="text-xl font-bold leading-snug md:text-3xl"><a href="blog-post.html?slug=reading-the-numbers-what-our-uptime-data-tells-us" class="text-brand hover:text-brand-dark">Reading the Numbers: What Our Uptime Data Tells Us</a></h3>
+                <p class="mt-2 leading-relaxed">We publish our uptime numbers for every member to see, because a cooperative should be honest about how it is doing. Here is what the latest data says about reliability across the cooperative — the months we sailed through without a hitch, the brief outages that taught us something, and the patterns hiding behind the…</p>
+                <a href="blog-post.html?slug=reading-the-numbers-what-our-uptime-data-tells-us" class="mt-3 inline-block rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Read Post</a>
+              </div>
+            </article>
+            <!-- Slide 5: Why We Chose NVIDIA for Our Next Servers -->
+            <article class="slider-slide w-full shrink-0">
+              <a href="blog-post.html?slug=why-we-chose-nvidia-for-our-next-servers" class="block">
+              <div class="relative">
+                <img src="images/blog-nvidia.jpg" alt="Why We Chose NVIDIA for Our Next Servers" class="h-48 w-full object-cover md:h-96" />
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-1.5 pb-2 pt-8 text-white md:px-2.5">
+                  <div class="flex flex-wrap items-end justify-between gap-2">
+                    <h2 class="max-w-xl text-xl font-bold leading-snug md:text-2xl">Why We Chose NVIDIA for Our Next Servers</h2>
+                    <p class="shrink-0 text-sm md:text-base"><span class="font-semibold">Published:</span> 12/08/2026 - 3:22 <span class="mx-2 font-normal text-gray-300">|</span> <span class="font-semibold">Comments:</span> 6667<span class="block"><span class="font-semibold">Author:</span> Ken Watanabe</span></p>
+                  </div>
+                </div>
+              </div>
+              </a>
+              <div class="px-1.5 pb-0 pt-2 md:px-2.5">
+                <h3 class="text-xl font-bold leading-snug md:text-3xl"><a href="blog-post.html?slug=why-we-chose-nvidia-for-our-next-servers" class="text-brand hover:text-brand-dark">Why We Chose NVIDIA for Our Next Servers</a></h3>
+                <p class="mt-2 leading-relaxed">Our next round of servers needed serious horsepower for AI workloads and modern sites, so the choice of hardware mattered. Here is why the board voted for NVIDIA, from the graphics processors that speed up machine learning to the energy efficiency that keeps running costs down for members.</p>
+                <a href="blog-post.html?slug=why-we-chose-nvidia-for-our-next-servers" class="mt-3 inline-block rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Read Post</a>
+              </div>
+            </article>
+            <!-- Slide 6: How AI Is Changing the Way We Write Code -->
+            <article class="slider-slide w-full shrink-0">
+              <a href="blog-post.html?slug=how-ai-is-changing-the-way-we-write-code" class="block">
+              <div class="relative">
+                <img src="images/blog-php.jpg" alt="How AI Is Changing the Way We Write Code" class="h-48 w-full object-cover md:h-96" />
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-1.5 pb-2 pt-8 text-white md:px-2.5">
+                  <div class="flex flex-wrap items-end justify-between gap-2">
+                    <h2 class="max-w-xl text-xl font-bold leading-snug md:text-2xl">How AI Is Changing the Way We Write Code</h2>
+                    <p class="shrink-0 text-sm md:text-base"><span class="font-semibold">Published:</span> 12/07/2026 - 3:22 <span class="mx-2 font-normal text-gray-300">|</span> <span class="font-semibold">Comments:</span> 6667<span class="block"><span class="font-semibold">Author:</span> Priya Nair</span></p>
+                  </div>
+                </div>
+              </div>
+              </a>
+              <div class="px-1.5 pb-0 pt-2 md:px-2.5">
+                <h3 class="text-xl font-bold leading-snug md:text-3xl"><a href="blog-post.html?slug=how-ai-is-changing-the-way-we-write-code" class="text-brand hover:text-brand-dark">How AI Is Changing the Way We Write Code</a></h3>
+                <p class="mt-2 leading-relaxed">AI assistants now write boilerplate, suggest fixes, and review code alongside us — but they have not replaced the judgement that makes software good. We look at how code completion and AI pair programmers are changing daily work for developers building on the coop, from faster prototypes to trickier debugging.</p>
+                <a href="blog-post.html?slug=how-ai-is-changing-the-way-we-write-code" class="mt-3 inline-block rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Read Post</a>
+              </div>
+            </article>
+            <!-- Slide 7: What Members Decided at the Last Board Meeting -->
+            <article class="slider-slide w-full shrink-0">
+              <a href="blog-post.html?slug=what-members-decided-at-the-last-board-meeting" class="block">
+              <div class="relative">
+                <img src="images/blog-meeting.jpg" alt="What Members Decided at the Last Board Meeting" class="h-48 w-full object-cover md:h-96" />
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-1.5 pb-2 pt-8 text-white md:px-2.5">
+                  <div class="flex flex-wrap items-end justify-between gap-2">
+                    <h2 class="max-w-xl text-xl font-bold leading-snug md:text-2xl">What Members Decided at the Last Board Meeting</h2>
+                    <p class="shrink-0 text-sm md:text-base"><span class="font-semibold">Published:</span> 12/06/2026 - 3:22 <span class="mx-2 font-normal text-gray-300">|</span> <span class="font-semibold">Comments:</span> 6667<span class="block"><span class="font-semibold">Author:</span> Emily Chen</span></p>
+                  </div>
+                </div>
+              </div>
+              </a>
+              <div class="px-1.5 pb-0 pt-2 md:px-2.5">
+                <h3 class="text-xl font-bold leading-snug md:text-3xl"><a href="blog-post.html?slug=what-members-decided-at-the-last-board-meeting" class="text-brand hover:text-brand-dark">What Members Decided at the Last Board Meeting</a></h3>
+                <p class="mt-2 leading-relaxed">Budgets, server purchases, and new member benefits — a plain-language rundown of every decision the board made at the last meeting, and what happens next. Find out which proposals passed, which ones were sent back for more discussion, and how each vote affects your membership, your hosting, and the cooperative&#x27;s plans…</p>
+                <a href="blog-post.html?slug=what-members-decided-at-the-last-board-meeting" class="mt-3 inline-block rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Read Post</a>
+              </div>
+            </article>
+          </div>
+          <button type="button" data-slider-prev class="absolute left-2 top-[72px] z-10 rounded-full bg-black/30 px-2 py-1 text-2xl leading-none text-white hover:bg-black/50 md:top-1/3 md:px-3 md:py-2 md:text-3xl" aria-label="Previous slide">&lsaquo;</button>
+          <button type="button" data-slider-next class="absolute right-2 top-[72px] z-10 rounded-full bg-black/30 px-2 py-1 text-2xl leading-none text-white hover:bg-black/50 md:top-1/3 md:px-3 md:py-2 md:text-3xl" aria-label="Next slide">&rsaquo;</button>
+        </div>
+        <div class="mt-1 flex justify-center gap-2" role="tablist" aria-label="Choose featured post">
+          <button type="button" data-slide-to="0" class="transition slider-dot h-3 w-3 rounded-full bg-brand hover:bg-brand-darker" aria-label="Slide 1: WebHosting.coop Added New Servers"></button>
+          <button type="button" data-slide-to="1" class="slider-dot h-3 w-3 rounded-full bg-gray-300" aria-label="Slide 2: Inside the Server Hall: Faster, Cooler, Quieter"></button>
+          <button type="button" data-slide-to="2" class="slider-dot h-3 w-3 rounded-full bg-gray-300" aria-label="Slide 3: How Server Redundancy Keeps Your Site Online"></button>
+          <button type="button" data-slide-to="3" class="slider-dot h-3 w-3 rounded-full bg-gray-300" aria-label="Slide 4: Reading the Numbers: What Our Uptime Data Tells Us"></button>
+          <button type="button" data-slide-to="4" class="slider-dot h-3 w-3 rounded-full bg-gray-300" aria-label="Slide 5: Why We Chose NVIDIA for Our Next Servers"></button>
+          <button type="button" data-slide-to="5" class="slider-dot h-3 w-3 rounded-full bg-gray-300" aria-label="Slide 6: How AI Is Changing the Way We Write Code"></button>
+          <button type="button" data-slide-to="6" class="slider-dot h-3 w-3 rounded-full bg-gray-300" aria-label="Slide 7: What Members Decided at the Last Board Meeting"></button>
+        </div>
+      </section>
+
+      <!-- ===== Blog post list (List.js search) ===== -->
+      <!-- NOTE: the mockup shows no search box or category list; the search field
+           below is added per the build brief so post titles can be filtered. -->
+      <section class="mt-10" id="blog-list" data-listjs data-value-names="title">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b-2 border-dashed border-gray-600 pb-3">
+          <h2 class="text-2xl font-bold md:text-3xl">WebHosting.coop Blog
+            <span class="tip-wrap relative inline-block align-middle">
+              <button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full" aria-label="About the blog"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button>
+              <span class="tip-bubble tip-in absolute right-0 top-full z-20 mt-2 hidden w-64 max-w-[calc(100vw-2rem)] rounded-lg md:left-1/2 md:right-auto md:-translate-x-1/2 bg-navy p-3 text-sm font-normal text-white shadow-xl">News, guides, and updates from WebHosting.coop. Use the search box to find a post by title.</span>
+            </span>
+          </h2>
+          <label class="flex items-center gap-2 text-sm">
+            <span class="font-semibold">Search</span>
+            <input type="search" class="search w-48 rounded-md border border-gray-300 px-3 py-2 text-base md:w-56" placeholder="Search blog posts&hellip;" aria-label="Search blog posts" />
+          </label>
+        </div>
+
+        <div class="list" id="blog-posts">
+          <article class="flex flex-col gap-5 border-b border-dashed border-gray-600 py-6 md:flex-row">
+            <a href="blog-post.html?slug=webhosting-coop-added-new-servers" class="w-full md:w-auto md:shrink-0"><img src="images/hero-added-new-servers.jpg" alt="WebHosting.coop Added New Servers" class="h-56 w-full rounded object-cover md:h-36 md:w-52" /></a>
+            <div class="min-w-0">
+              <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="blog-post.html?slug=webhosting-coop-added-new-servers" class="text-brand hover:text-brand-dark">WebHosting.coop Added New Servers</a></h3>
+              <p class="mt-1 font-semibold"><span class="text-brand">Published:</span> 12/12/2026 - 3:22 <span class="mx-2 font-normal text-gray-400">|</span> <span class="text-brand">Comments:</span> 6667<span class="block"><span class="text-brand">Author:</span> Brian Modansky</span></p>
+              <p class="mt-2 leading-relaxed">We have added a new row of servers to the WebHosting.coop hall, and your sites will feel the difference. The new machines bring faster processors, more memory, and solid-state storage, so pages load quicker and traffic…</p>
+              <a href="blog-post.html?slug=webhosting-coop-added-new-servers" class="dashed-link mt-2 inline-block font-medium">Read Full Article</a>
+            </div>
+          </article>
+
+          <article class="flex flex-col gap-5 border-b border-dashed border-gray-600 py-6 md:flex-row">
+            <a href="blog-post.html?slug=inside-the-server-hall-faster-cooler-quieter" class="w-full md:w-auto md:shrink-0"><img src="images/hero-inside-server-hall.jpg" alt="Inside the Server Hall: Faster, Cooler, Quieter" class="h-56 w-full rounded object-cover md:h-36 md:w-52" /></a>
+            <div class="min-w-0">
+              <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="blog-post.html?slug=inside-the-server-hall-faster-cooler-quieter" class="text-brand hover:text-brand-dark">Inside the Server Hall: Faster, Cooler, Quieter</a></h3>
+              <p class="mt-1 font-semibold"><span class="text-brand">Published:</span> 12/11/2026 - 3:22 <span class="mx-2 font-normal text-gray-400">|</span> <span class="text-brand">Comments:</span> 6667<span class="block"><span class="text-brand">Author:</span> Aisha Rahman</span></p>
+              <p class="mt-2 leading-relaxed">Step inside the hall where our members&#x27; sites live and see the hardware your membership pays for. New cooling keeps the racks running quietly and efficiently, while faster processors and solid-state storage cut page…</p>
+              <a href="blog-post.html?slug=inside-the-server-hall-faster-cooler-quieter" class="dashed-link mt-2 inline-block font-medium">Read Full Article</a>
+            </div>
+          </article>
+
+          <article class="flex flex-col gap-5 border-b border-dashed border-gray-600 py-6 md:flex-row">
+            <a href="blog-post.html?slug=how-server-redundancy-keeps-your-site-online" class="w-full md:w-auto md:shrink-0"><img src="images/hero-server-redundancy.jpg" alt="How Server Redundancy Keeps Your Site Online" class="h-56 w-full rounded object-cover md:h-36 md:w-52" /></a>
+            <div class="min-w-0">
+              <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="blog-post.html?slug=how-server-redundancy-keeps-your-site-online" class="text-brand hover:text-brand-dark">How Server Redundancy Keeps Your Site Online</a></h3>
+              <p class="mt-1 font-semibold"><span class="text-brand">Published:</span> 12/10/2026 - 3:22 <span class="mx-2 font-normal text-gray-400">|</span> <span class="text-brand">Comments:</span> 6667<span class="block"><span class="text-brand">Author:</span> Brian Modansky</span></p>
+              <p class="mt-2 leading-relaxed">When one server fails, another takes over in seconds, and your visitors never notice a thing. Redundancy is built into every layer of WebHosting.coop hosting, from mirrored drives and backup power to failover servers…</p>
+              <a href="blog-post.html?slug=how-server-redundancy-keeps-your-site-online" class="dashed-link mt-2 inline-block font-medium">Read Full Article</a>
+            </div>
+          </article>
+
+          <article class="flex flex-col gap-5 border-b border-dashed border-gray-600 py-6 md:flex-row">
+            <a href="blog-post.html?slug=reading-the-numbers-what-our-uptime-data-tells-us" class="w-full md:w-auto md:shrink-0"><img src="images/hero-uptime-data.jpg" alt="Reading the Numbers: What Our Uptime Data Tells Us" class="h-56 w-full rounded object-cover md:h-36 md:w-52" /></a>
+            <div class="min-w-0">
+              <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="blog-post.html?slug=reading-the-numbers-what-our-uptime-data-tells-us" class="text-brand hover:text-brand-dark">Reading the Numbers: What Our Uptime Data Tells Us</a></h3>
+              <p class="mt-1 font-semibold"><span class="text-brand">Published:</span> 12/09/2026 - 3:22 <span class="mx-2 font-normal text-gray-400">|</span> <span class="text-brand">Comments:</span> 6667<span class="block"><span class="text-brand">Author:</span> Sarah Lindqvist</span></p>
+              <p class="mt-2 leading-relaxed">We publish our uptime numbers for every member to see, because a cooperative should be honest about how it is doing. Here is what the latest data says about reliability across the cooperative — the months we sailed…</p>
+              <a href="blog-post.html?slug=reading-the-numbers-what-our-uptime-data-tells-us" class="dashed-link mt-2 inline-block font-medium">Read Full Article</a>
+            </div>
+          </article>
+
+          <article class="flex flex-col gap-5 border-b border-dashed border-gray-600 py-6 md:flex-row">
+            <a href="blog-post.html?slug=why-we-chose-nvidia-for-our-next-servers" class="w-full md:w-auto md:shrink-0"><img src="images/blog-nvidia.jpg" alt="Why We Chose NVIDIA for Our Next Servers" class="h-56 w-full rounded object-cover md:h-36 md:w-52" /></a>
+            <div class="min-w-0">
+              <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="blog-post.html?slug=why-we-chose-nvidia-for-our-next-servers" class="text-brand hover:text-brand-dark">Why We Chose NVIDIA for Our Next Servers</a></h3>
+              <p class="mt-1 font-semibold"><span class="text-brand">Published:</span> 12/08/2026 - 3:22 <span class="mx-2 font-normal text-gray-400">|</span> <span class="text-brand">Comments:</span> 6667<span class="block"><span class="text-brand">Author:</span> Ken Watanabe</span></p>
+              <p class="mt-2 leading-relaxed">Our next round of servers needed serious horsepower for AI workloads and modern sites, so the choice of hardware mattered. Here is why the board voted for NVIDIA, from the graphics processors that speed up machine…</p>
+              <a href="blog-post.html?slug=why-we-chose-nvidia-for-our-next-servers" class="dashed-link mt-2 inline-block font-medium">Read Full Article</a>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Numbered pagination (5 posts per page by default, admin blog_posts_per_page; app-wiring.js re-renders from the API total) -->
+        <nav class="pagination mt-8 flex justify-end gap-2" data-target="#blog-posts" aria-label="Blog pages">
+          <button type="button" class="transition page-btn h-10 w-10 rounded border border-[#155282] bg-[#155282] hover:bg-brand-darker font-semibold text-white" data-page="1" aria-current="page">1</button>
+          <button type="button" class="page-btn h-10 w-10 rounded border border-gray-400 bg-white text-black" data-page="2">2</button>
+          <button type="button" class="page-btn h-10 w-10 rounded border border-gray-400 bg-white text-black" data-page="3">3</button>
+          <button type="button" class="page-btn h-10 w-10 rounded border border-gray-400 bg-white text-black" data-page="4">4</button>
+          <button type="button" class="page-btn h-10 w-10 rounded border border-gray-400 bg-white text-black" data-page="5">5</button>
+          <button type="button" class="h-10 w-10 rounded border border-gray-400 bg-white text-xl text-brand" data-page-next aria-label="Next page">&rsaquo;</button>
+        </nav>
+      </section>
+
+      <!-- ===== Related Blog Posts ===== -->
+      <section class="mt-12">
+        <h2 class="border-b-2 border-dashed border-gray-300 pb-3 text-2xl font-bold md:text-3xl">Related Blog Posts
+          <span class="tip-wrap relative inline-block align-middle">
+            <button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full" aria-label="About related posts"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button>
+            <span class="tip-bubble tip-in absolute right-0 top-full z-20 mt-2 hidden w-64 max-w-[calc(100vw-2rem)] rounded-lg md:left-1/2 md:right-auto md:-translate-x-1/2 bg-navy p-3 text-sm font-normal text-white shadow-xl">More posts from the WebHosting.coop blog. Select a title to read the full article.</span>
+          </span>
+        </h2>
+        <div class="mt-6 grid gap-6 sm:grid-cols-3">
+          <article class="overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm">
+            <a href="blog-post.html?slug=webhosting-coop-added-new-servers"><img src="images/blog-servers-racks.jpg" alt="New server racks" class="h-40 w-full object-cover" /></a>
+            <div class="p-4">
+              <h3 class="text-lg font-semibold leading-snug"><a href="blog-post.html?slug=webhosting-coop-added-new-servers" class="text-brand hover:text-brand-dark">WebHosting.coop Added New Servers</a></h3>
+              <p class="mt-2 text-sm leading-relaxed">The band developed a distinctive sound that combined alternative rock, heavy guitar riffs, dreamy melodies, psychedelic influences, and emotionally honest lyrics.</p>
+              <a href="blog-post.html?slug=webhosting-coop-added-new-servers" class="dashed-link mt-3 inline-block font-semibold">Read Article</a>
+            </div>
+          </article>
+          <article class="overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm">
+            <a href="blog-post.html?slug=voting-system-comes-online"><img src="images/blog-hero-server.jpg" alt="Server hall at WebHosting.coop" class="h-40 w-full object-cover" /></a>
+            <div class="p-4">
+              <h3 class="text-lg font-semibold leading-snug"><a href="blog-post.html?slug=voting-system-comes-online" class="text-brand hover:text-brand-dark">Voting System Comes Online</a></h3>
+              <p class="mt-2 text-sm leading-relaxed">The band developed a distinctive sound that combined alternative rock, heavy guitar riffs, dreamy melodies, psychedelic influences, and emotionally honest lyrics.</p>
+              <a href="blog-post.html?slug=voting-system-comes-online" class="dashed-link mt-3 inline-block font-semibold">Read Article</a>
+            </div>
+          </article>
+          <article class="overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm">
+            <a href="blog-post.html?slug=the-future-of-programming"><img src="images/blog-servers-blue.jpg" alt="Server racks with blue lights" class="h-40 w-full object-cover" /></a>
+            <div class="p-4">
+              <h3 class="text-lg font-semibold leading-snug"><a href="blog-post.html?slug=the-future-of-programming" class="text-brand hover:text-brand-dark">The Future of Programming</a></h3>
+              <p class="mt-2 text-sm leading-relaxed">The band developed a distinctive sound that combined alternative rock, heavy guitar riffs, dreamy melodies, psychedelic influences, and emotionally honest lyrics.</p>
+              <a href="blog-post.html?slug=the-future-of-programming" class="dashed-link mt-3 inline-block font-semibold">Read Article</a>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ Sidebar ============ -->
+    <aside class="space-y-8">
+      <!-- Submit a Petition -->
+      <section class="rounded-xl border border-gray-300 bg-gray-50 p-6 shadow-sm">
+        <h2 class="text-2xl font-bold">Submit a Petition
+          <span class="tip-wrap relative inline-block align-middle">
+            <button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full" aria-label="About petitions"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button>
+            <span class="tip-bubble tip-in absolute right-0 top-full z-20 mt-2 hidden w-64 max-w-[calc(100vw-2rem)] rounded-lg md:left-1/2 md:right-auto md:-translate-x-1/2 bg-navy p-3 text-sm font-normal text-white shadow-xl">Have an idea for the cooperative? Submit a petition with a title, category, and proposal. It goes live on TownHall right away for members to vote Yes or No, and you are taken straight to its petition page.</span>
+          </span>
+        </h2>
+        <img src="images/uploaded/Index/vote.svg" alt="Ballot box" class="mx-auto mt-6 h-auto w-40" />
+        <p class="mt-4 leading-relaxed">Submit a petition proposing creative ideas and innovative solutions that inspire positive change and help shape the future of WebHosting.coop.</p>
+        <button type="button" data-modal-open="new-petition" class="mt-5 w-full rounded-md bg-[#155282] px-6 py-3 text-lg font-semibold text-white transition hover:bg-brand-darker">Submit Petition</button>
+      </section>
+
+      <!-- Featured / Recent -->
+      <section class="rounded-xl border border-gray-300 bg-gray-50 p-6 shadow-sm">
+        <h2 class="mb-4 flex items-center gap-3 text-2xl font-bold">Blog Posts
+          <span class="tip-wrap relative inline-block align-middle">
+            <button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full" aria-label="About blog posts"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button>
+            <span class="tip-bubble tip-in absolute left-1/2 top-full z-20 mt-2 hidden w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg bg-navy p-3 text-sm font-normal text-white shadow-xl">The latest posts from the WebHosting.coop blog. Select a title to read the full article, or choose View All Blog Posts to see them all.</span>
+          </span>
+        </h2>
+        <div class="flex gap-2" role="tablist" aria-label="Blog posts">
+          <button type="button" id="tab-featured" role="tab" aria-selected="true" class="rounded-t-lg border border-b-0 border-gray-300 bg-white px-4 py-2 text-lg font-bold transition md:px-5 md:text-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">Featured</button>
+          <button type="button" id="tab-recent" role="tab" aria-selected="false" class="rounded-t-lg border border-b-0 border-transparent bg-transparent px-4 py-2 text-lg transition md:px-5 md:text-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">Recent</button>
+        </div>
+        <ul id="sidebar-articles" class="rounded-b-lg rounded-tr-lg border border-gray-300 bg-white px-4 py-2">
+          <li class="flex gap-4 border-b border-dashed border-brand-light py-4"><a href="blog-post.html?slug=webhosting-coop-added-new-servers" class="shrink-0"><img src="images/hero-added-new-servers.jpg" alt="WebHosting.coop Added New Servers" class="h-16 w-24 shrink-0 rounded object-cover" /></a><h3 class="line-clamp-3 min-w-0 font-semibold leading-snug"><a href="blog-post.html?slug=webhosting-coop-added-new-servers" class="dashed-link">WebHosting.coop Added New Servers</a></h3></li>
+          <li class="flex gap-4 border-b border-dashed border-brand-light py-4"><a href="blog-post.html?slug=inside-the-server-hall-faster-cooler-quieter" class="shrink-0"><img src="images/hero-inside-server-hall.jpg" alt="Inside the Server Hall: Faster, Cooler, Quieter" class="h-16 w-24 shrink-0 rounded object-cover" /></a><h3 class="line-clamp-3 min-w-0 font-semibold leading-snug"><a href="blog-post.html?slug=inside-the-server-hall-faster-cooler-quieter" class="dashed-link">Inside the Server Hall: Faster, Cooler, Quieter</a></h3></li>
+          <li class="flex gap-4 border-b border-dashed border-brand-light py-4"><a href="blog-post.html?slug=how-server-redundancy-keeps-your-site-online" class="shrink-0"><img src="images/hero-server-redundancy.jpg" alt="How Server Redundancy Keeps Your Site Online" class="h-16 w-24 shrink-0 rounded object-cover" /></a><h3 class="line-clamp-3 min-w-0 font-semibold leading-snug"><a href="blog-post.html?slug=how-server-redundancy-keeps-your-site-online" class="dashed-link">How Server Redundancy Keeps Your Site Online</a></h3></li>
+          <li class="flex gap-4 py-4"><a href="blog-post.html?slug=reading-the-numbers-what-our-uptime-data-tells-us" class="shrink-0"><img src="images/hero-uptime-data.jpg" alt="Reading the Numbers: What Our Uptime Data Tells Us" class="h-16 w-24 shrink-0 rounded object-cover" /></a><h3 class="line-clamp-3 min-w-0 font-semibold leading-snug"><a href="blog-post.html?slug=reading-the-numbers-what-our-uptime-data-tells-us" class="dashed-link">Reading the Numbers: What Our Uptime Data Tells Us</a></h3></li>
+        </ul>
+        <a href="blog.html" class="mt-4 block rounded-md bg-[#155282] px-6 py-3 text-center text-lg font-semibold text-white transition hover:bg-brand-darker">View All Blog Posts</a>
+      </section>
+
+      <!-- Upcoming Meetings -->
+      <section class="rounded-xl border border-gray-300 bg-gray-50 p-6 shadow-sm">
+        <h2 class="text-2xl font-bold">Upcoming Meetings
+          <span class="tip-wrap relative inline-block align-middle">
+            <button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full" aria-label="About meetings"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button>
+            <span class="tip-bubble tip-in absolute right-0 top-full z-20 mt-2 hidden w-64 max-w-[calc(100vw-2rem)] rounded-lg md:left-1/2 md:right-auto md:-translate-x-1/2 bg-navy p-3 text-sm font-normal text-white shadow-xl">Board and member meetings coming up. Select a meeting to see its date, time, and agenda.</span>
+          </span>
+        </h2>
+        <!-- Round 17: restored to the board-meetings size (was h-28, ~201px
+             wide — present but small and easily missed). -->
+        <img src="images/uploaded/Index/laptop.svg" alt="Online meeting on a laptop" class="mx-auto mt-6 h-auto w-full max-w-xs" />
+        <p class="mt-4 leading-relaxed">We host online meetings twice a month via video conference, providing members with an opportunity to connect, share ideas, discuss important topics, and collaborate on initiatives.</p>
+        <a href="board-meetings.html" class="mt-5 block rounded-md bg-[#155282] px-6 py-3 text-center text-lg font-semibold text-white transition hover:bg-brand-darker">View Meetings</a>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
+  <div class="mx-auto max-w-7xl px-4 py-12">
+    <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
+      <img src="images/uploaded/Header-Footer/logo-footer.svg" alt="WebHosting.coop — Internet Cooperative Association" class="mx-auto h-16 w-auto md:mx-0" />
+      <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
+        <a href="townhall.html" class="hover:underline">TownHall</a>
+        <a href="blog.html" class="hover:underline">Blog</a>
+        <a href="board-meetings.html" class="hover:underline">Meetings</a>
+        <a href="forum.html" class="hover:underline">Forums</a>
+        <a href="about-us.html" class="hover:underline">About Us</a>
+        <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
+        <a href="support.html" class="hover:underline">Support</a>
+      </nav>
+    </div>
+    <hr class="mt-10 border-white/40" />
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
+      <p class="text-center md:text-left">Copyright © 2026 WebHosting.coop</p>
+      <nav class="flex justify-center gap-8 md:justify-start" aria-label="Legal">
+        <a href="privacy.html" class="hover:underline">Privacy Policy</a>
+        <a href="terms-of-service.html" class="hover:underline">Terms of Service</a>
+        <a href="cookie-policy.html" class="hover:underline">Cookie Policy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="modal-root"></div>
+<script src="js/vendor/list.min.js"></script>
+<script src="js/site.js"></script>
+<script src="js/modals.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+node_modules/
+.next/
+.env
+*.tsbuildinfo
+
+# Uploaded featured images (runtime)
+public/uploads/blog/*
+!public/uploads/blog/.gitkeep
+
+# Uploaded site logo (runtime)
+public/uploads/logo/*
+!public/uploads/logo/.gitkeep
+
+# Uploaded profile photos (runtime)
+public/uploads/avatar/*
+!public/uploads/avatar/.gitkeep
+
+# Installer runtime artifacts
+.townhall-installed
+townhall.log
+deploy/
+
+public/uploads/profile/*
+!public/uploads/profile/.gitkeep
+public/uploads/theme/*
+!public/uploads/theme/.gitkeep
+install.lock

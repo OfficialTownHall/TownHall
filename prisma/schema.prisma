@@ -1,0 +1,776 @@
+// TownHall rebuild5 — MySQL schema (fresh design for this rebuild).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  BOARD
+  MODERATOR
+  MEMBER
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum PetitionStatus {
+  PENDING
+  ACTIVE
+  APPROVED
+  FLAGGED
+  CLOSED
+  REJECTED
+}
+
+enum VoteChoice {
+  YES
+  NO
+}
+
+enum CommentStatus {
+  APPROVED
+  PENDING
+  FLAGGED
+  REJECTED
+}
+
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+  SCHEDULED
+}
+
+enum MeetingStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum RsvpStatus {
+  GOING
+  NOT_GOING
+  MAYBE
+}
+
+enum ProjectStatus {
+  PLANNING
+  IN_PROGRESS
+  ON_TRACK
+  AT_RISK
+  BACKLOG
+  COMPLETED
+  ARCHIVED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+}
+
+enum SprintStatus {
+  PLANNED
+  ACTIVE
+  COMPLETED
+}
+
+enum BacklogStatus {
+  QUEUED
+  IN_SPRINT
+  DONE
+}
+
+enum ReleaseStatus {
+  PLANNED
+  RELEASED
+}
+
+enum RoadmapStatus {
+  BACKLOG
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum DeactivationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+model User {
+  id               Int                   @id @default(autoincrement())
+  name             String
+  email            String                @unique
+  // Account settings (account-settings.html): public username (also a
+  // sign-in identity), private phone/country/language, GitHub link.
+  username         String?               @unique
+  phone            String?
+  country          String?
+  language         String?
+  githubUrl        String?
+  passwordHash     String
+  role             Role                  @default(MEMBER)
+  status           UserStatus            @default(ACTIVE)
+  title            String?
+  bio              String?               @db.Text
+  experience       String?               @db.Text
+  location         String?
+  website          String?
+  facebookUrl      String?
+  xUrl             String?
+  linkedinUrl      String?
+  redditUrl        String?
+  avatar           String?
+  // Complete Profile checklist (member-profile.html, migration 12):
+  // public profile address slug, cover photo, about video (upload
+  // path or external URL), experience paragraph, subject matter
+  // expert tags (JSON array string), photo gallery (JSON array).
+  profileUrl          String?  @unique
+  coverPhoto          String?
+  aboutVideo          String?
+  experienceParagraph String?  @db.Text
+  expertTags          String?  @db.Text
+  galleryPhotos       Json?
+  portfolioUrl        String?
+  companyLogo         String?
+  twoFactorEnabled Boolean               @default(false)
+  twoFactorSecret  String?               @db.Text
+  lastLoginAt      DateTime?
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+  sessions         LoginSession[]
+  passwordResets   PasswordResetToken[]
+  recoveryCodes    RecoveryCode[]
+  settings         UserSettings?
+  petitions        Petition[]
+  votes            Vote[]
+  comments         Comment[]
+  blogPosts        BlogPost[]
+  rsvps            Rsvp[]
+  projects         Project[]             @relation("ProjectOwner")
+  tasks            Task[]                @relation("TaskAssignee")
+  notifications    Notification[]
+  auditLogs        AuditLog[]
+  deactivations    DeactivationRequest[]
+  forumCategories  ForumCategory[]       @relation("ForumCategoryCreator")
+  forumThreads     ForumThread[]
+  forumReplies     ForumReply[]
+  forumRatings     ForumThreadRating[]
+  forumHelpfulVotes ForumHelpfulVote[]
+  forumReports     ForumReport[]         @relation("ForumReportReporter")
+
+  @@index([role])
+  @@index([status])
+}
+
+model LoginSession {
+  id         Int       @id @default(autoincrement())
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  userAgent  String?   @db.Text
+  ipAddress  String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Password-reset tokens (forgot-password.html -> reset-password.html).
+/// Only sha256(token) is stored; tokens are single-use (usedAt) and
+/// expire 1 hour after issue. See lib/password-reset.ts.
+model PasswordResetToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model UserSettings {
+  id                    Int      @id @default(autoincrement())
+  userId                Int      @unique
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emailNotifications    Boolean  @default(true)
+  petitionAlerts        Boolean  @default(true)
+  commentAlerts         Boolean  @default(true)
+  voteAlerts            Boolean  @default(false)
+  meetingReminders      Boolean  @default(true)
+  weeklyDigest          Boolean  @default(false)
+  profilePublic         Boolean  @default(true)
+  showVotingHistory     Boolean  @default(true)
+  showExperience        Boolean  @default(true)
+  twoFactorEnabled      Boolean  @default(false)
+  loginAlerts           Boolean  @default(true)
+  trustedDevices        Boolean  @default(false)
+  // Per-toggle notification preferences (notifications.html, one field each)
+  notifyNewPetitions    Boolean  @default(true)
+  notifyPetitionComments Boolean @default(true)
+  notifyCommentReplies  Boolean  @default(true)
+  notifyNewVotes        Boolean  @default(false)
+  notifyVotingDeadlines Boolean  @default(false)
+  notifyBoardDecisions  Boolean  @default(true)
+  notifyMeetingAnnouncements Boolean @default(true)
+  notifyRoadmapChanges  Boolean  @default(true)
+  notifyProjectUpdates  Boolean  @default(false)
+  notifyMemberMentions  Boolean  @default(false)
+  // Per-toggle privacy preferences (privacy-settings.html, one field each)
+  showRealName          Boolean  @default(true)
+  showEmail             Boolean  @default(false)
+  showLocation          Boolean  @default(false)
+  showWebsite           Boolean  @default(false)
+  showBiography         Boolean  @default(true)
+  showOnlineStatus      Boolean  @default(true)
+  allowProfileComments  Boolean  @default(true)
+  profileVisibility     String   @default("public")
+  voteHistoryVisibility String   @default("public")
+  memberMessages        String   @default("public")
+  retainContributions   Boolean  @default(true)
+  // security.html Account Recovery modal toggle (its own field: flipping it
+  // must not also flip the Login Notifications toggle / loginAlerts)
+  recoveryEmailNotifications Boolean @default(true)
+  // security.html Account Recovery modal: chosen recovery method
+  // ("email" | "sms" | "backup-codes") + recovery contact details.
+  // Persisted preferences only — email/SMS recovery delivery is not
+  // wired until mail/messaging are connected.
+  recoveryType     String?
+  recoveryEmail    String?
+  recoveryPhone    String?
+  completePhoto         Boolean?
+  completeAbout         Boolean?
+  completeTags          Boolean?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model Category {
+  id          Int        @id @default(autoincrement())
+  name        String     @unique
+  slug        String     @unique
+  description String?    @db.Text
+  sortOrder   Int        @default(0)
+  enabled     Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  petitions   Petition[]
+
+  @@index([sortOrder])
+}
+
+model Petition {
+  id          Int            @id @default(autoincrement())
+  title       String
+  description String         @db.Text
+  status      PetitionStatus @default(PENDING)
+  categoryId  Int
+  category    Category       @relation(fields: [categoryId], references: [id])
+  authorId    Int
+  author      User           @relation(fields: [authorId], references: [id])
+  deadline    DateTime?
+  // When voting opened (submission opens immediately; admin approval
+  // of a pending/flagged/closed petition reopens it). Voting closes
+  // one hour later; see lib/voting.ts.
+  approvedAt  DateTime?
+  // Per-petition voting duration (minutes from opening); copied from
+  // the admin default (SiteSetting voting_window_minutes, default 60)
+  // when the petition opens, editable per petition in admin.
+  votingWindowMinutes Int @default(60)
+  // Explicit per-petition close time; overrides approvedAt + duration.
+  votingClosesAt DateTime?
+  featured    Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  votes       Vote[]
+  comments    Comment[]
+  roadmap     RoadmapItem[]
+
+  @@index([status])
+  @@index([categoryId])
+  @@index([authorId])
+  @@index([createdAt])
+}
+
+model Vote {
+  id         Int        @id @default(autoincrement())
+  petitionId Int
+  petition   Petition   @relation(fields: [petitionId], references: [id], onDelete: Cascade)
+  userId     Int
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  choice     VoteChoice
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@unique([petitionId, userId])
+  @@index([userId])
+}
+
+model Comment {
+  id         Int           @id @default(autoincrement())
+  body       String        @db.Text
+  status     CommentStatus @default(APPROVED)
+  pinned     Boolean       @default(false)
+  authorId   Int
+  author     User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  petitionId Int?
+  petition   Petition?     @relation(fields: [petitionId], references: [id], onDelete: Cascade)
+  blogPostId Int?
+  blogPost   BlogPost?     @relation(fields: [blogPostId], references: [id], onDelete: Cascade)
+  projectId  Int?
+  project    Project?      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parentId   Int?
+  parent     Comment?      @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies    Comment[]     @relation("CommentReplies")
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([status])
+  @@index([petitionId])
+  @@index([blogPostId])
+  @@index([projectId])
+  @@index([authorId])
+}
+
+model BlogPost {
+  id          Int        @id @default(autoincrement())
+  slug        String     @unique
+  title       String
+  excerpt     String?    @db.Text
+  body        String     @db.Text
+  category    String?
+  image       String?
+  status      BlogStatus @default(DRAFT)
+  featured    Boolean    @default(false)
+  views       Int        @default(0)
+  authorId    Int
+  author      User       @relation(fields: [authorId], references: [id])
+  publishedAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  comments    Comment[]
+
+  @@index([status])
+  @@index([publishedAt])
+}
+
+model Meeting {
+  id        Int           @id @default(autoincrement())
+  title     String
+  startsAt  DateTime
+  endsAt    DateTime?
+  location  String?
+  agenda    String?       @db.Text
+  minutes   String?       @db.Text
+  status    MeetingStatus @default(SCHEDULED)
+  // Zoom (see lib/zoom.ts): set when a Zoom meeting is created via the API.
+  // zoomStartUrl is the host link — admin API only, never public.
+  // manualZoomJoinUrl is the admin-pasted fallback join link.
+  zoomMeetingId     String?
+  zoomJoinUrl       String? @db.Text
+  zoomStartUrl      String? @db.Text
+  manualZoomJoinUrl String? @db.Text
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  rsvps     Rsvp[]
+
+  @@index([startsAt])
+  @@index([status])
+}
+
+model Rsvp {
+  id        Int        @id @default(autoincrement())
+  meetingId Int
+  meeting   Meeting    @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    RsvpStatus @default(GOING)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@unique([meetingId, userId])
+}
+
+model Project {
+  id          Int           @id @default(autoincrement())
+  name        String
+  description String?       @db.Text
+  status      ProjectStatus @default(PLANNING)
+  progress    Int           @default(0)
+  ownerId     Int?
+  owner       User?         @relation("ProjectOwner", fields: [ownerId], references: [id])
+  ownerLabel  String?
+  sprintId    Int?
+  sprint      Sprint?       @relation(fields: [sprintId], references: [id])
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  tasks       Task[]
+  milestones  Milestone[]
+  comments    Comment[]
+  roadmap     RoadmapItem[]
+  backlog     BacklogItem[]
+
+  @@index([status])
+}
+
+model Task {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String?    @db.Text
+  status      TaskStatus @default(TODO)
+  points      Int?
+  projectId   Int
+  project     Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  assigneeId  Int?
+  assignee    User?      @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  sprintId    Int?
+  sprint      Sprint?    @relation(fields: [sprintId], references: [id])
+  sortOrder   Int        @default(0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([projectId])
+  @@index([status])
+}
+
+model Milestone {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?   @db.Text
+  dueAt       DateTime?
+  completedAt DateTime?
+  projectId   Int
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([projectId])
+}
+
+model Sprint {
+  id          Int          @id @default(autoincrement())
+  name        String
+  goal        String?      @db.Text
+  status      SprintStatus @default(PLANNED)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  projects    Project[]
+  tasks       Task[]
+  backlog     BacklogItem[]
+}
+
+model BacklogItem {
+  id          Int           @id @default(autoincrement())
+  title       String
+  description String?       @db.Text
+  status      BacklogStatus @default(QUEUED)
+  points      Int?
+  priority    Int           @default(0)
+  projectId   Int?
+  project     Project?      @relation(fields: [projectId], references: [id])
+  sprintId    Int?
+  sprint      Sprint?       @relation(fields: [sprintId], references: [id])
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([status])
+}
+
+model Release {
+  id          Int           @id @default(autoincrement())
+  name        String
+  notes       String?       @db.Text
+  status      ReleaseStatus @default(PLANNED)
+  releasedAt  DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model RoadmapItem {
+  id          Int           @id @default(autoincrement())
+  title       String
+  description String?       @db.Text
+  status      RoadmapStatus @default(BACKLOG)
+  rank        Int           @default(0)
+  timeframe   String?
+  votes       Int           @default(0)
+  petitionId  Int?
+  petition    Petition?     @relation(fields: [petitionId], references: [id], onDelete: SetNull)
+  projectId   Int?
+  project     Project?      @relation(fields: [projectId], references: [id])
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([rank])
+}
+
+model Notification {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String?   @db.Text
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+model NotificationTemplate {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  name      String
+  channel   String   @default("Email + in-app")
+  trigger   String?
+  subject   String?
+  body      String?  @db.Text
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Broadcast {
+  id         Int      @id @default(autoincrement())
+  title      String
+  body       String   @db.Text
+  sentCount  Int      @default(0)
+  createdById Int?
+  createdAt  DateTime @default(now())
+}
+
+model PolicyPage {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  title       String
+  body        String   @db.Text
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model RolePermission {
+  id         Int     @id @default(autoincrement())
+  role       Role
+  permission String
+  allowed    Boolean @default(false)
+
+  @@unique([role, permission])
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  target    String?
+  details   String?  @db.Text
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@index([action])
+  @@index([createdAt])
+}
+
+model DeactivationRequest {
+  id         Int                @id @default(autoincrement())
+  userId     Int
+  user       User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reason     String?            @db.Text
+  status     DeactivationStatus @default(PENDING)
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  @@index([status])
+}
+
+model SiteSetting {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
+
+// Zoom Server-to-Server OAuth config (singleton row, id = 1). Kept out of
+// SiteSetting so the generic settings API can never return it. The client
+// secret is stored AES-256-GCM encrypted (lib/zoom.ts) and is never sent
+// to the client — the admin API returns only a masked/set status.
+model ZoomConfig {
+  id                    Int      @id @default(1)
+  enabled               Boolean  @default(false)
+  accountId             String?
+  clientId              String?
+  clientSecretEncrypted String?  @db.Text
+  hostUserId            String?
+  defaultDuration       Int      @default(60)
+  defaultTimezone       String   @default("America/New_York")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+// Forums page (forum.html): two sections ("announcements" | "services").
+// Display counts = baseThreadCount/basePostCount (the counts drawn in the
+// forum mockup for the seeded categories) + actual ForumThread rows, since
+// each thread is also a post. Member-created categories start at base 0.
+model ForumCategory {
+  id                 Int           @id @default(autoincrement())
+  name               String
+  slug               String        @unique
+  description        String?       @db.Text
+  section            String        @default("announcements")
+  sortOrder          Int           @default(0)
+  baseThreadCount    Int           @default(0)
+  basePostCount      Int           @default(0)
+  lastPostAuthorName String?
+  lastPostAt         DateTime?
+  createdById        Int?
+  createdBy          User?         @relation("ForumCategoryCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  threads            ForumThread[]
+
+  @@index([section, sortOrder])
+  @@index([createdById])
+}
+
+model ForumThread {
+  id               Int                 @id @default(autoincrement())
+  title            String
+  body             String              @db.Text
+  categoryId       Int
+  category         ForumCategory       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  authorId         Int
+  author           User                @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  // "N people found this helpful" drawn in the thread mockup (11 for the
+  // seeded statistics thread) plus actual ForumHelpfulVote rows.
+  baseHelpfulCount Int                 @default(0)
+  // Admin Forums moderation: pinned threads lead their category,
+  // locked threads take no new replies, hidden threads are not public.
+  pinned           Boolean             @default(false)
+  locked           Boolean             @default(false)
+  hidden           Boolean             @default(false)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  replies          ForumReply[]
+  ratings          ForumThreadRating[]
+  helpfulVotes     ForumHelpfulVote[]
+  reports          ForumReport[]
+
+  @@index([categoryId, createdAt])
+  @@index([authorId])
+}
+
+// Forum thread page (forum-thread.html): comments on a thread, with
+// nested replies via parentId. authorId is nullable so legacy seeded
+// comments (John Smith, "23 years ago") can carry an authorName without
+// a member account; member-posted replies always set authorId.
+model ForumReply {
+  id         Int           @id @default(autoincrement())
+  body       String        @db.Text
+  status     CommentStatus @default(APPROVED)
+  threadId   Int
+  thread     ForumThread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  authorId   Int?
+  author     User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName String?
+  parentId   Int?
+  parent     ForumReply?   @relation("ForumReplyReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies    ForumReply[]  @relation("ForumReplyReplies")
+  reports    ForumReport[]
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([threadId, createdAt])
+  @@index([parentId])
+  @@index([authorId])
+}
+
+// One 1-5 star rating per member per thread (stars on forum-thread.html).
+model ForumThreadRating {
+  id        Int         @id @default(autoincrement())
+  threadId  Int
+  thread    ForumThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  value     Int
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@unique([threadId, userId])
+  @@index([userId])
+}
+
+// One "Helpful" vote per member per thread.
+model ForumHelpfulVote {
+  id        Int         @id @default(autoincrement())
+  threadId  Int
+  thread    ForumThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+
+  @@unique([threadId, userId])
+  @@index([userId])
+}
+
+enum ForumReportStatus {
+  OPEN
+  REVIEWED
+  DISMISSED
+}
+
+// "Report Abuse" submissions: exactly one of threadId / replyId is set
+// (enforced in the API). Surfaced in the admin moderation queue.
+model ForumReport {
+  id         Int               @id @default(autoincrement())
+  reporterId Int
+  reporter   User              @relation("ForumReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  threadId   Int?
+  thread     ForumThread?      @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  replyId    Int?
+  reply      ForumReply?       @relation(fields: [replyId], references: [id], onDelete: Cascade)
+  reason     String            @db.Text
+  status     ForumReportStatus @default(OPEN)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@index([status, createdAt])
+  @@index([threadId])
+  @@index([replyId])
+  @@index([reporterId])
+}
+
+/// Backup recovery codes (security.html Account Recovery modal).
+/// Only sha256(code) is stored; the plaintext codes are shown once at
+/// generation. Regenerating deletes every previous code.
+model RecoveryCode {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String    @unique
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}

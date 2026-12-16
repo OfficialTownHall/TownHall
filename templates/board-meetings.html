@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebHosting.coop Board Meetings &amp; Minutes</title>
+  <meta name="description" content="Browse WebHosting.coop board meetings, agendas, and minutes." />
+  <meta property="og:title" content="WebHosting.coop Board Meetings &amp; Minutes" />
+  <meta property="og:description" content="Browse WebHosting.coop board meetings, agendas, and minutes." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="images/hero-nextjs.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="WebHosting.coop Board Meetings &amp; Minutes" />
+  <meta name="twitter:description" content="Browse WebHosting.coop board meetings, agendas, and minutes." />
+  <meta name="twitter:image" content="images/hero-nextjs.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="js/vendor/flatpickr.min.css" />
+</head>
+<body class="bg-white font-sans antialiased">
+<!-- ============ Top bar ============ -->
+<div class="topbar-bg text-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-3 px-4 py-3 lg:justify-between">
+    <nav class="hidden items-center gap-4 text-[15px] md:gap-6 md:text-base lg:flex" aria-label="Utility">
+      <!-- Wording kept as drawn in the mockup ("Coopertive") -->
+      <a href="cooperative-webhosting.html" class="hover:underline">Coopertive Web Hosting</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="how-townhall-works.html" class="hover:underline">How TownHall Works</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="about-us.html" class="hover:underline">About Us</a>
+    </nav>
+    <nav class="flex items-center gap-4 text-[15px] md:gap-6 md:text-base" aria-label="Account">
+      <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="member-profile.html" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg>
+        My Profile
+      </a>
+      <div class="relative" id="brian-menu-wrap">
+        <button type="button" id="brian-menu-btn" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 focus:outline-none">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/25" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg></span>
+          Brian
+          <span aria-hidden="true" class="text-xs">▼</span>
+        </button>
+        <div id="brian-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
+          <a href="account-settings.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
+          <a href="login.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ Main nav ============ -->
+<div class="border-t-4 border-b-4 border-[#80b0dc] bg-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+    <a href="index.html" aria-label="WebHosting.coop home">
+      <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-16 w-auto" />
+    </a>
+    <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+    <nav class="hidden flex-wrap items-center gap-6 text-lg md:gap-10 md:text-xl lg:flex" aria-label="Main">
+      <a href="index.html" data-nav="Home" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Home</a>
+      <a href="townhall.html" data-nav="TownHall" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">TownHall</a>
+      <a href="blog.html" data-nav="Blog" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Blog</a>
+      <a aria-current="page" href="board-meetings.html" data-nav="Meetings" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block border-b-4 border-brand font-medium">Meetings</a>
+      <a href="forum.html" data-nav="Forums" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Forums</a>
+      <a href="inverted-project-management-system.html" data-nav="Projects" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Projects</a>
+      <button type="button" data-modal-open="new-petition" class="hidden rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker lg:inline-block">Submit Petition</button>
+    </nav>
+  </div>
+</div>
+<!-- Mobile nav menu (below lg): same destinations as the top bar + main nav -->
+<div id="mobile-nav-menu" class="hidden border-b-4 border-[#80b0dc] bg-white lg:hidden">
+  <nav class="mx-auto flex max-w-7xl flex-col px-4 py-2" aria-label="Mobile">
+    <a href="index.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Home</a>
+    <a href="townhall.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">TownHall</a>
+    <a href="blog.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Blog</a>
+    <a href="board-meetings.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Meetings</a>
+    <a href="forum.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Forums</a>
+    <a href="inverted-project-management-system.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Projects</a>
+    <a href="cooperative-webhosting.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Cooperative Web Hosting</a>
+    <a href="how-townhall-works.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">How TownHall Works</a>
+    <a href="about-us.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">About Us</a>
+    <button type="button" data-modal-open="new-petition" class="mt-3 rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Submit Petition</button>
+  </nav>
+</div>
+<!-- ============ /Header ============ -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ============ Hero ============ -->
+<section class="hex-bg text-white" aria-label="Meetings introduction">
+  <div class="mx-auto max-w-7xl px-4 py-14">
+    <h1 class="text-4xl font-medium md:text-5xl">WebHosting.coop Meetings</h1>
+    <p class="mt-3 text-xl font-light italic md:text-2xl">Bringing Board Members and Members Together Every Month</p>
+  </div>
+</section>
+
+<!-- ============ Breadcrumb ============ -->
+<nav class="bg-[#efefef] py-3 text-lg" aria-label="Breadcrumb">
+  <div class="mx-auto max-w-7xl px-4">
+    <a href="index.html" class="hover:underline">Home</a>
+    <span aria-hidden="true"> &raquo; </span>
+    <a href="blog.html" class="hover:underline">Blog</a>
+    <span aria-hidden="true"> &raquo; </span>
+    <a href="board-meetings.html" class="dashed-link">Upcoming Meetings</a>
+  </div>
+</nav>
+
+<!-- ============ Main content ============ -->
+<div class="mx-auto max-w-7xl px-4 py-10">
+  <div class="grid gap-12 lg:grid-cols-3">
+    <div class="lg:col-span-2">
+
+      <!-- ===== Upcoming Meetings ===== -->
+      <!-- The mockup draws no search box; the date picker below filters the
+           list by meeting date (flatpickr, vendored). The calendar icon
+           sits inside the input field; deleting the chosen date returns
+           to all meetings. -->
+      <section aria-label="Upcoming meetings">
+        <div id="meetings" data-listjs>
+          <!-- Header row matches the blog page ("WebHosting.coop Blog" +
+               search): title left, "Search Meeting" right, both underlined
+               by the same dashed border below. -->
+          <div class="flex flex-col flex-wrap items-center justify-center gap-4 border-b-2 border-dashed border-gray-300 pb-3 text-center md:flex-row md:items-end md:justify-between md:text-left">
+            <h2 class="flex items-center gap-3 text-3xl font-bold md:text-4xl">
+              Upcoming Meetings
+              <span class="tip-wrap group relative inline-flex align-middle">
+                <button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg transition hover:bg-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About upcoming meetings"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button>
+                <span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">Board and member meetings coming up, with dates, times, and agendas. Use the search box to find a meeting.<span class="absolute left-1/2 top-full -translate-x-1/2 border-8 border-transparent border-t-navy"></span></span>
+              </span>
+            </h2>
+            <!-- Search floats right of the heading (justify-between on the
+                 header row, ml-auto on this block), like the blog page. -->
+            <div class="flex flex-wrap items-center justify-center gap-2 md:ml-auto">
+              <label for="meeting-date" class="text-lg font-bold">Search Meeting</label>
+              <div class="date-field relative">
+                <input id="meeting-date" data-flatpickr type="text" class="w-44 cursor-pointer rounded-md border border-gray-300 py-2 pl-3 pr-10 text-base focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" placeholder="Choose a date" aria-label="Search meetings by date" />
+                <button type="button" data-calendar-icon class="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-gray-500 transition hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" aria-label="Open calendar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- All rows repeat the same mockup title; each row carries its
+               month/day in data-meeting-date so the date picker above can
+               filter on it. The List.js container (data-listjs) is kept,
+               as on the blog page. -->
+          <ul class="list mt-2" id="meetings-list-items">
+            <li class="flex flex-col flex-wrap items-center gap-4 border-b border-dashed border-brand-light py-6 text-center md:flex-row md:gap-6 md:text-left" data-meeting-date="06-15">
+              <div class="flex h-[104px] w-[104px] shrink-0 flex-col items-center justify-center rounded-xl bg-[#e9e9e9] text-brand">
+                <span class="text-2xl font-bold leading-none">June</span>
+                <span class="mt-1 text-4xl font-bold leading-none">15</span>
+                <span class="mt-1 text-base">3:33pm</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">Board of Directors Meeting</a></h3>
+                <p class="mt-1 text-lg leading-snug text-gray-500"><span class="font-semibold">Discussion:</span><br />Top 10 voting Polls<br />Online (Video Call)</p>
+              </div>
+              <div class="flex flex-col items-center gap-2">
+                <span class="rounded-md bg-[#e9e9e9] px-6 py-3 text-xl font-semibold text-brand">Completed</span>
+                <a href="#" data-modal-open="meeting-notes" class="dashed-link text-lg">Minutes Published</a>
+              </div>
+            </li>
+            <li class="flex flex-col flex-wrap items-center gap-4 border-b border-dashed border-brand-light py-6 text-center md:flex-row md:gap-6 md:text-left" data-meeting-date="08-16">
+              <div class="flex h-[104px] w-[104px] shrink-0 flex-col items-center justify-center rounded-xl bg-[#155282] text-white">
+                <span class="text-2xl font-bold leading-none">Aug</span>
+                <span class="mt-1 text-4xl font-bold leading-none">16</span>
+                <span class="mt-1 text-base">3:33pm</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">Board of Directors Meeting</a></h3>
+                <p class="mt-1 text-lg leading-snug text-gray-500"><span class="font-semibold">Discussion:</span><br />Top 10 voting Polls<br />Online (Video Call)</p>
+              </div>
+              <a href="#" class="rounded-md bg-[#155282] px-8 py-3 text-xl font-semibold text-white transition hover:bg-brand-darker">Join Meeting</a>
+            </li>
+            <li class="flex flex-col flex-wrap items-center gap-4 border-b border-dashed border-brand-light py-6 text-center md:flex-row md:gap-6 md:text-left" data-meeting-date="09-17">
+              <div class="flex h-[104px] w-[104px] shrink-0 flex-col items-center justify-center rounded-xl bg-[#155282] text-white">
+                <span class="text-2xl font-bold leading-none">Sep</span>
+                <span class="mt-1 text-4xl font-bold leading-none">17</span>
+                <span class="mt-1 text-base">3:33pm</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">Board of Directors Meeting</a></h3>
+                <p class="mt-1 text-lg leading-snug text-gray-500"><span class="font-semibold">Discussion:</span><br />Top 10 voting Polls<br />Online (Video Call)</p>
+              </div>
+              <a href="#" class="rounded-md bg-[#155282] px-8 py-3 text-xl font-semibold text-white transition hover:bg-brand-darker">Join Meeting</a>
+            </li>
+            <li class="flex flex-col flex-wrap items-center gap-4 border-b border-dashed border-brand-light py-6 text-center md:flex-row md:gap-6 md:text-left" data-meeting-date="06-15">
+              <div class="flex h-[104px] w-[104px] shrink-0 flex-col items-center justify-center rounded-xl bg-[#155282] text-white">
+                <span class="text-2xl font-bold leading-none">June</span>
+                <span class="mt-1 text-4xl font-bold leading-none">15</span>
+                <span class="mt-1 text-base">3:33pm</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">Board of Directors Meeting</a></h3>
+                <p class="mt-1 text-lg leading-snug text-gray-500"><span class="font-semibold">Discussion:</span><br />Top 10 voting Polls<br />Online (Video Call)</p>
+              </div>
+              <a href="#" class="rounded-md bg-[#155282] px-8 py-3 text-xl font-semibold text-white transition hover:bg-brand-darker">Join Meeting</a>
+            </li>
+            <li class="flex flex-col flex-wrap items-center gap-4 border-b border-dashed border-brand-light py-6 text-center md:flex-row md:gap-6 md:text-left" data-meeting-date="08-16">
+              <div class="flex h-[104px] w-[104px] shrink-0 flex-col items-center justify-center rounded-xl bg-[#155282] text-white">
+                <span class="text-2xl font-bold leading-none">Aug</span>
+                <span class="mt-1 text-4xl font-bold leading-none">16</span>
+                <span class="mt-1 text-base">3:33pm</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">Board of Directors Meeting</a></h3>
+                <p class="mt-1 text-lg leading-snug text-gray-500"><span class="font-semibold">Discussion:</span><br />Top 10 voting Polls<br />Online (Video Call)</p>
+              </div>
+              <a href="#" class="rounded-md bg-[#155282] px-8 py-3 text-xl font-semibold text-white transition hover:bg-brand-darker">Join Meeting</a>
+            </li>
+            <li class="flex flex-col flex-wrap items-center gap-4 border-b border-dashed border-brand-light py-6 text-center md:flex-row md:gap-6 md:text-left" data-meeting-date="09-17">
+              <div class="flex h-[104px] w-[104px] shrink-0 flex-col items-center justify-center rounded-xl bg-[#155282] text-white">
+                <span class="text-2xl font-bold leading-none">Sep</span>
+                <span class="mt-1 text-4xl font-bold leading-none">17</span>
+                <span class="mt-1 text-base">3:33pm</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">Board of Directors Meeting</a></h3>
+                <p class="mt-1 text-lg leading-snug text-gray-500"><span class="font-semibold">Discussion:</span><br />Top 10 voting Polls<br />Online (Video Call)</p>
+              </div>
+              <a href="#" class="rounded-md bg-[#155282] px-8 py-3 text-xl font-semibold text-white transition hover:bg-brand-darker">Join Meeting</a>
+            </li>
+            <li class="flex flex-col flex-wrap items-center gap-4 border-b border-dashed border-brand-light py-6 text-center md:flex-row md:gap-6 md:text-left" data-meeting-date="08-16">
+              <div class="flex h-[104px] w-[104px] shrink-0 flex-col items-center justify-center rounded-xl bg-[#155282] text-white">
+                <span class="text-2xl font-bold leading-none">Aug</span>
+                <span class="mt-1 text-4xl font-bold leading-none">16</span>
+                <span class="mt-1 text-base">3:33pm</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">Board of Directors Meeting</a></h3>
+                <p class="mt-1 text-lg leading-snug text-gray-500"><span class="font-semibold">Discussion:</span><br />Top 10 voting Polls<br />Online (Video Call)</p>
+              </div>
+              <a href="#" class="rounded-md bg-[#155282] px-8 py-3 text-xl font-semibold text-white transition hover:bg-brand-darker">Join Meeting</a>
+            </li>
+            <li class="flex flex-col flex-wrap items-center gap-4 border-b border-dashed border-brand-light py-6 text-center md:flex-row md:gap-6 md:text-left" data-meeting-date="09-17">
+              <div class="flex h-[104px] w-[104px] shrink-0 flex-col items-center justify-center rounded-xl bg-[#155282] text-white">
+                <span class="text-2xl font-bold leading-none">Sep</span>
+                <span class="mt-1 text-4xl font-bold leading-none">17</span>
+                <span class="mt-1 text-base">3:33pm</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">Board of Directors Meeting</a></h3>
+                <p class="mt-1 text-lg leading-snug text-gray-500"><span class="font-semibold">Discussion:</span><br />Top 10 voting Polls<br />Online (Video Call)</p>
+              </div>
+              <a href="#" class="rounded-md bg-[#155282] px-8 py-3 text-xl font-semibold text-white transition hover:bg-brand-darker">Join Meeting</a>
+            </li>
+            <li class="flex flex-col flex-wrap items-center gap-4 border-b border-dashed border-brand-light py-6 text-center md:flex-row md:gap-6 md:text-left" data-meeting-date="06-15">
+              <div class="flex h-[104px] w-[104px] shrink-0 flex-col items-center justify-center rounded-xl bg-[#155282] text-white">
+                <span class="text-2xl font-bold leading-none">June</span>
+                <span class="mt-1 text-4xl font-bold leading-none">15</span>
+                <span class="mt-1 text-base">3:33pm</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">Board of Directors Meeting</a></h3>
+                <p class="mt-1 text-lg leading-snug text-gray-500"><span class="font-semibold">Discussion:</span><br />Top 10 voting Polls<br />Online (Video Call)</p>
+              </div>
+              <a href="#" class="rounded-md bg-[#155282] px-8 py-3 text-xl font-semibold text-white transition hover:bg-brand-darker">Join Meeting</a>
+            </li>
+            <li class="flex flex-col flex-wrap items-center gap-4 border-b border-dashed border-brand-light py-6 text-center md:flex-row md:gap-6 md:text-left" data-meeting-date="08-16">
+              <div class="flex h-[104px] w-[104px] shrink-0 flex-col items-center justify-center rounded-xl bg-[#155282] text-white">
+                <span class="text-2xl font-bold leading-none">Aug</span>
+                <span class="mt-1 text-4xl font-bold leading-none">16</span>
+                <span class="mt-1 text-base">3:33pm</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">Board of Directors Meeting</a></h3>
+                <p class="mt-1 text-lg leading-snug text-gray-500"><span class="font-semibold">Discussion:</span><br />Top 10 voting Polls<br />Online (Video Call)</p>
+              </div>
+              <a href="#" class="rounded-md bg-[#155282] px-8 py-3 text-xl font-semibold text-white transition hover:bg-brand-darker">Join Meeting</a>
+            </li>
+            <li class="flex flex-col flex-wrap items-center gap-4 border-b border-dashed border-brand-light py-6 text-center md:flex-row md:gap-6 md:text-left" data-meeting-date="09-17">
+              <div class="flex h-[104px] w-[104px] shrink-0 flex-col items-center justify-center rounded-xl bg-[#155282] text-white">
+                <span class="text-2xl font-bold leading-none">Sep</span>
+                <span class="mt-1 text-4xl font-bold leading-none">17</span>
+                <span class="mt-1 text-base">3:33pm</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="title text-xl font-semibold leading-snug md:text-2xl"><a href="#" class="dashed-link">Board of Directors Meeting</a></h3>
+                <p class="mt-1 text-lg leading-snug text-gray-500"><span class="font-semibold">Discussion:</span><br />Top 10 voting Polls<br />Online (Video Call)</p>
+              </div>
+              <a href="#" class="rounded-md bg-[#155282] px-8 py-3 text-xl font-semibold text-white transition hover:bg-brand-darker">Join Meeting</a>
+            </li>
+          </ul>
+          <p id="no-meetings" class="hidden py-6 text-lg text-gray-500">No meetings on this date.</p>
+
+          <!-- Pagination (placeholder: re-renders the same list, per site.js) -->
+          <nav aria-label="Meeting pages" class="pagination mt-8 flex justify-end gap-2" data-target="#meetings-list-items">
+            <button type="button" class="page-btn h-11 w-11 rounded-md border border-[#155282] bg-[#155282] hover:bg-brand-darker text-lg font-semibold text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-page="1" aria-current="page">1</button>
+            <button type="button" class="page-btn h-11 w-11 rounded-md border border-gray-400 bg-white text-lg text-black transition hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-page="2">2</button>
+            <button type="button" class="page-btn h-11 w-11 rounded-md border border-gray-400 bg-white text-lg text-black transition hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-page="3">3</button>
+            <button type="button" class="page-btn h-11 w-11 rounded-md border border-gray-400 bg-white text-lg text-black transition hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-page="4">4</button>
+            <button type="button" data-page-next id="page-next" aria-label="Next page" class="h-11 w-11 rounded-md border border-gray-400 bg-white text-xl text-brand transition hover:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">&rsaquo;</button>
+          </nav>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== Sidebar ===== -->
+    <aside class="space-y-8" aria-label="Sidebar">
+      <div id="submit-petition" class="rounded-xl border border-gray-300 bg-[#f4f5f6] p-6">
+        <h2 class="flex items-center gap-3 text-2xl font-bold md:text-[1.7rem]">
+          Submit a Petition
+          <span class="tip-wrap group relative inline-flex align-middle">
+            <button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg transition hover:bg-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About submitting a petition"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button>
+            <span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">Have an idea for the cooperative? Submit a petition with a title, category, and proposal. It goes live on TownHall right away for members to vote Yes or No, and you are taken straight to its petition page.<span class="absolute left-1/2 top-full -translate-x-1/2 border-8 border-transparent border-t-navy"></span></span>
+          </span>
+        </h2>
+        <img src="images/uploaded/Index/vote.svg" alt="Ballot box with a vote being cast" class="mx-auto mt-6 h-auto w-40" />
+        <p class="mt-6 text-lg leading-relaxed">Submit a petition proposing creative ideas and innovative solutions that inspire positive change and help shape the future of WebHosting.coop.</p>
+        <button type="button" data-modal-open="new-petition" class="mt-6 block w-full rounded-md bg-[#155282] px-6 py-3 text-center text-xl font-semibold text-white transition hover:bg-brand-darker">Submit Petition</button>
+      </div>
+
+      <div class="rounded-xl border border-gray-300 bg-[#f4f5f6] p-6">
+        <h2 class="mb-4 flex items-center gap-3 text-2xl font-bold">Blog Posts
+          <span class="tip-wrap group relative inline-flex align-middle">
+            <button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg transition hover:bg-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About Blog Posts"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button>
+            <span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">The latest posts from the WebHosting.coop blog. Select a title to read the full article, or choose View All Blog Posts to see them all.<span class="absolute left-1/2 top-full -translate-x-1/2 border-8 border-transparent border-t-navy"></span></span>
+          </span>
+        </h2>
+        <div class="flex gap-2" role="tablist" aria-label="Blog posts">
+          <button type="button" id="tab-featured" role="tab" aria-selected="true" class="rounded-t-lg border border-b-0 border-gray-300 bg-white px-5 py-2 text-xl font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">Featured</button>
+          <button type="button" id="tab-recent" role="tab" aria-selected="false" class="rounded-t-lg border border-b-0 border-transparent bg-transparent px-5 py-2 text-xl transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">Recent</button>
+        </div>
+        <ul id="sidebar-articles" class="rounded-b-lg rounded-tr-lg border border-gray-300 bg-white px-4 py-2">
+          <li class="flex gap-4 border-b border-dashed border-brand-light py-4"><a href="blog-post.html?slug=webhosting-coop-added-new-servers" class="shrink-0"><img src="images/hero-added-new-servers.jpg" alt="WebHosting.coop Added New Servers" class="h-16 w-24 shrink-0 rounded object-cover" /></a><h3 class="line-clamp-3 min-w-0 font-semibold leading-snug"><a href="blog-post.html?slug=webhosting-coop-added-new-servers" class="dashed-link">WebHosting.coop Added New Servers</a></h3></li>
+          <li class="flex gap-4 border-b border-dashed border-brand-light py-4"><a href="blog-post.html?slug=inside-the-server-hall-faster-cooler-quieter" class="shrink-0"><img src="images/hero-inside-server-hall.jpg" alt="Inside the Server Hall: Faster, Cooler, Quieter" class="h-16 w-24 shrink-0 rounded object-cover" /></a><h3 class="line-clamp-3 min-w-0 font-semibold leading-snug"><a href="blog-post.html?slug=inside-the-server-hall-faster-cooler-quieter" class="dashed-link">Inside the Server Hall: Faster, Cooler, Quieter</a></h3></li>
+          <li class="flex gap-4 border-b border-dashed border-brand-light py-4"><a href="blog-post.html?slug=how-server-redundancy-keeps-your-site-online" class="shrink-0"><img src="images/hero-server-redundancy.jpg" alt="How Server Redundancy Keeps Your Site Online" class="h-16 w-24 shrink-0 rounded object-cover" /></a><h3 class="line-clamp-3 min-w-0 font-semibold leading-snug"><a href="blog-post.html?slug=how-server-redundancy-keeps-your-site-online" class="dashed-link">How Server Redundancy Keeps Your Site Online</a></h3></li>
+          <li class="flex gap-4 py-4"><a href="blog-post.html?slug=reading-the-numbers-what-our-uptime-data-tells-us" class="shrink-0"><img src="images/hero-uptime-data.jpg" alt="Reading the Numbers: What Our Uptime Data Tells Us" class="h-16 w-24 shrink-0 rounded object-cover" /></a><h3 class="line-clamp-3 min-w-0 font-semibold leading-snug"><a href="blog-post.html?slug=reading-the-numbers-what-our-uptime-data-tells-us" class="dashed-link">Reading the Numbers: What Our Uptime Data Tells Us</a></h3></li>
+        </ul>
+        <a href="blog.html" class="mt-5 block rounded-md bg-[#155282] px-6 py-3 text-center text-xl font-semibold text-white transition hover:bg-brand-darker">View All Blog Posts</a>
+      </div>
+
+      <div class="rounded-xl border border-gray-300 bg-[#f4f5f6] p-6">
+        <h2 class="flex items-center justify-center gap-3 text-center text-2xl font-bold md:justify-start md:text-left md:text-[1.7rem]">
+          Upcoming Meetings
+          <span class="tip-wrap group relative inline-flex align-middle">
+            <button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg transition hover:bg-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2" aria-label="About upcoming meetings"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button>
+            <span role="tooltip" class="tip-bubble tip-in absolute bottom-full left-1/2 z-50 mb-2 hidden w-64 -translate-x-1/2 rounded-lg bg-navy px-3 py-2 text-left text-sm font-normal leading-snug text-white shadow-lg">Board and member meetings coming up. Select a meeting to see its date, time, and agenda.<span class="absolute left-1/2 top-full -translate-x-1/2 border-8 border-transparent border-t-navy"></span></span>
+          </span>
+        </h2>
+        <img src="images/uploaded/Index/laptop.svg" alt="Online video conference meeting on a laptop" class="mx-auto mt-6 h-auto w-full max-w-xs" />
+        <p class="mt-6 text-lg leading-relaxed">We host online meetings twice a month via video conference, providing members with an opportunity to connect, share ideas, discuss important topics, and collaborate on initiatives.</p>
+        <a href="board-meetings.html" class="mt-6 block rounded-md bg-[#155282] px-6 py-3 text-center text-xl font-semibold text-white transition hover:bg-brand-darker">View Meetings</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ============ Footer ============ -->
+<footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
+  <div class="mx-auto max-w-7xl px-4 py-12">
+    <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
+      <img src="images/uploaded/Header-Footer/logo-footer.svg" alt="WebHosting.coop — Internet Cooperative Association" class="mx-auto h-16 w-auto md:mx-0" />
+      <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
+        <a href="townhall.html" class="hover:underline">TownHall</a>
+        <a href="blog.html" class="hover:underline">Blog</a>
+        <a href="board-meetings.html" class="hover:underline">Meetings</a>
+        <a href="forum.html" class="hover:underline">Forums</a>
+        <a href="about-us.html" class="hover:underline">About Us</a>
+        <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
+        <a href="support.html" class="hover:underline">Support</a>
+      </nav>
+    </div>
+    <hr class="mt-10 border-white/40" />
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
+      <p class="text-center md:text-left">Copyright © 2026 WebHosting.coop</p>
+      <nav class="flex justify-center gap-8 md:justify-start" aria-label="Legal">
+        <a href="privacy.html" class="hover:underline">Privacy Policy</a>
+        <a href="terms-of-service.html" class="hover:underline">Terms of Service</a>
+        <a href="cookie-policy.html" class="hover:underline">Cookie Policy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="modal-root"></div>
+<script src="js/vendor/list.min.js"></script>
+<script src="js/vendor/flatpickr.min.js"></script>
+<script src="js/site.js"></script>
+<script src="js/modals.js"></script>
+<script src="js/board-meetings.js"></script>
+</body>
+</html>

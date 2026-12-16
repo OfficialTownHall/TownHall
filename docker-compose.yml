@@ -1,0 +1,23 @@
+services:
+  db:
+    image: mysql:8
+    container_name: townhall-mysql
+    restart: unless-stopped
+    environment:
+      # Set in .env (install.sh generates them). No default passwords.
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env (run ./install.sh)}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-townhall}
+      MYSQL_USER: ${MYSQL_USER:-townhall}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env (run ./install.sh)}
+    ports:
+      # Localhost only: the app is the only client. Never expose MySQL.
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - townhall-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  townhall-mysql-data:

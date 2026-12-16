@@ -1,0 +1,59 @@
+import { ApiError } from "./api";
+
+/**
+ * Small in-process fixed-window rate limiter for abuse-prone endpoints
+ * (sign-in, registration, password reset, posting). It is deliberately
+ * dependency-free for cPanel/shared hosting. Behind multiple app
+ * processes each process has its own counters, so this is a backstop,
+ * not a substitute for a reverse-proxy/WAF limit in large deployments.
+ */
+type Bucket = { count: number; resetAt: number };
+const buckets = new Map<string, Bucket>();
+const MAX_BUCKETS = 10_000;
+
+export function clientIp(req: Request): string {
+  // The app normally sits behind the host's reverse proxy (cPanel /
+  // nginx / Caddy snippets set these). A directly exposed process can
+  // have these spoofed, which is why sensitive limits also key on the
+  // account identity where one is available.
+  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || req.headers.get("x-real-ip")?.trim() || "unknown";
+}
+
+export function rateLimit(
+  key: string,
+  limit: number,
+  windowMs: number,
+  message = "Too many requests. Please wait a few minutes and try again.",
+): void {
+  const now = Date.now();
+  if (buckets.size > MAX_BUCKETS) {
+    for (const [k, v] of buckets) if (v.resetAt <= now) buckets.delete(k);
+    if (buckets.size > MAX_BUCKETS) buckets.clear();
+  }
+  const bucket = buckets.get(key);
+  if (!bucket || bucket.resetAt <= now) {
+    buckets.set(key, { count: 1, resetAt: now + windowMs });
+    return;
+  }
+  bucket.count += 1;
+  if (bucket.count > limit) throw new ApiError(429, message);
+}
+
+export function rateLimitIp(
+  req: Request,
+  scope: string,
+  limit: number,
+  windowMs: number,
+  identity = "",
+): void {
+  const ip = clientIp(req);
+  rateLimit(`${scope}:ip:${ip}`, limit, windowMs);
+  if (identity) {
+    rateLimit(
+      `${scope}:id:${identity.toLowerCase().slice(0, 254)}`,
+      Math.max(3, Math.floor(limit / 2)),
+      windowMs,
+    );
+  }
+}

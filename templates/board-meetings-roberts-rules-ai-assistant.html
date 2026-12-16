@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roberts Rules AI Assistant — Board Meeting</title>
+  <meta name="description" content="Follow the June 15, 1984 board of directors meeting with the TownHall AI assistant answering Robert's Rules questions." />
+  <meta property="og:title" content="Roberts Rules AI Assistant — Board Meeting" />
+  <meta property="og:description" content="Follow the June 15, 1984 board of directors meeting with the TownHall AI assistant answering Robert's Rules questions." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="images/hero-nextjs.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Roberts Rules AI Assistant — Board Meeting" />
+  <meta name="twitter:description" content="Follow the June 15, 1984 board of directors meeting with the TownHall AI assistant answering Robert's Rules questions." />
+  <meta name="twitter:image" content="images/hero-nextjs.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="bg-white font-sans antialiased">
+<!-- ============ Top bar ============ -->
+<div class="topbar-bg text-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-3 px-4 py-3 lg:justify-between">
+    <nav class="hidden items-center gap-4 text-[15px] md:gap-6 md:text-base lg:flex" aria-label="Utility">
+      <!-- Wording kept as drawn in the mockup ("Coopertive") -->
+      <a href="cooperative-webhosting.html" class="hover:underline">Coopertive Web Hosting</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="how-townhall-works.html" class="hover:underline">How TownHall Works</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="about-us.html" class="hover:underline">About Us</a>
+    </nav>
+    <nav class="flex items-center gap-4 text-[15px] md:gap-6 md:text-base" aria-label="Account">
+      <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="member-profile.html" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg>
+        My Profile
+      </a>
+      <div class="relative" id="brian-menu-wrap">
+        <button type="button" id="brian-menu-btn" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 focus:outline-none">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/25" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg></span>
+          Brian
+          <span aria-hidden="true" class="text-xs">▼</span>
+        </button>
+        <div id="brian-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
+          <a href="account-settings.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
+          <a href="login.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ Main nav ============ -->
+<div class="border-t-4 border-b-4 border-[#80b0dc] bg-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+    <a href="index.html" aria-label="WebHosting.coop home">
+      <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-16 w-auto" />
+    </a>
+    <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+    <nav class="hidden flex-wrap items-center gap-6 text-lg md:gap-10 md:text-xl lg:flex" aria-label="Main">
+      <a href="index.html" data-nav="Home" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Home</a>
+      <a href="townhall.html" data-nav="TownHall" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">TownHall</a>
+      <a href="blog.html" data-nav="Blog" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Blog</a>
+      <a aria-current="page" href="board-meetings.html" data-nav="Meetings" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block border-b-4 border-brand font-medium">Meetings</a>
+      <a href="forum.html" data-nav="Forums" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Forums</a>
+      <a href="inverted-project-management-system.html" data-nav="Projects" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Projects</a>
+      <button type="button" data-modal-open="new-petition" class="hidden rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker lg:inline-block">Submit Petition</button>
+    </nav>
+  </div>
+</div>
+<!-- Mobile nav menu (below lg): same destinations as the top bar + main nav -->
+<div id="mobile-nav-menu" class="hidden border-b-4 border-[#80b0dc] bg-white lg:hidden">
+  <nav class="mx-auto flex max-w-7xl flex-col px-4 py-2" aria-label="Mobile">
+    <a href="index.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Home</a>
+    <a href="townhall.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">TownHall</a>
+    <a href="blog.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Blog</a>
+    <a href="board-meetings.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Meetings</a>
+    <a href="forum.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Forums</a>
+    <a href="inverted-project-management-system.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Projects</a>
+    <a href="cooperative-webhosting.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Cooperative Web Hosting</a>
+    <a href="how-townhall-works.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">How TownHall Works</a>
+    <a href="about-us.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">About Us</a>
+    <button type="button" data-modal-open="new-petition" class="mt-3 rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Submit Petition</button>
+  </nav>
+</div>
+<!-- ============ /Header ============ -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ============ Hero ============ -->
+<section class="hex-bg text-white" aria-label="Meeting introduction">
+  <div class="mx-auto max-w-7xl px-4 py-14">
+    <h1 class="text-4xl font-medium md:text-5xl">TownHall Board of Director&rsquo;s Meeting</h1>
+    <p class="mt-3 text-xl font-light italic md:text-2xl">06/15/1984 - 9:06am</p>
+  </div>
+</section>
+
+<!-- ============ Breadcrumb ============ -->
+<!-- Wording kept verbatim from the mockup, including "TowHall". -->
+<nav class="bg-[#efefef] py-3 text-lg" aria-label="Breadcrumb">
+  <div class="mx-auto max-w-7xl px-4">
+    <a href="index.html" class="hover:underline">Home</a>
+    <span aria-hidden="true"> &raquo; </span>
+    <span>TowHall Board of Director&rsquo;s Meeting</span>
+    <span aria-hidden="true"> &raquo; </span>
+    <a href="board-meetings-roberts-rules-ai-assistant.html" class="dashed-link">06/15/1984 -9:06am</a>
+  </div>
+</nav>
+
+<!-- ============ Meeting room ============ -->
+<div class="flex flex-col lg:flex-row">
+
+  <!-- ===== Left column: tabs + wizard ===== -->
+  <aside class="w-full shrink-0 border-b border-gray-300 bg-white lg:w-[340px] lg:border-b-0 lg:border-r" aria-label="Meeting agenda">
+    <div data-tabs>
+      <div class="flex border-b border-gray-300 bg-[#f4f5f6]" role="tablist" aria-label="Meeting panels">
+        <button type="button" data-tab="Roberts Rules" role="tab" aria-selected="true" class="flex flex-1 items-center justify-center gap-2 rounded-t-lg border border-b-0 border-gray-300 bg-white px-3 py-3 text-lg font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">
+          <img src="images/uploaded/Individual Meetings/roberts-rules.svg" alt="" class="h-6 w-6 shrink-0 object-contain" />
+          Robert&rsquo;s Rules
+        </button>
+        <button type="button" data-tab="Chat" role="tab" aria-selected="false" class="flex flex-1 items-center justify-center gap-2 rounded-t-lg border border-transparent bg-transparent px-3 py-3 text-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark">
+          <img src="images/uploaded/Individual Meetings/chat.svg" alt="" class="h-6 w-6 shrink-0 object-contain" />
+          Chat
+        </button>
+      </div>
+
+      <!-- Robert's Rules wizard panel -->
+      <div data-panel="Roberts Rules">
+        <ol class="relative ml-6 border-l-2 border-gray-300 py-2">
+          <li class="relative">
+            <button type="button" data-wizard-step="Call To Order" class="flex w-full items-center gap-3 py-3 text-left focus:outline-none" aria-current="step">
+              <span class="wizard-dot absolute -left-[9px] h-[18px] w-[18px] rounded-full border-2 border-brand bg-brand" aria-hidden="true"></span>
+              <span class="wizard-step active block border-l-4 border-transparent pl-4 text-lg text-gray-500">Call To Order</span>
+            </button>
+          </li>
+          <li class="relative">
+            <button type="button" data-wizard-step="Roll Call" class="flex w-full items-center gap-3 py-3 text-left focus:outline-none" aria-current="false">
+              <span class="wizard-dot absolute -left-[9px] h-[18px] w-[18px] rounded-full border-2 border-gray-400 bg-gray-400" aria-hidden="true"></span>
+              <span class="wizard-step block border-l-4 border-transparent pl-4 text-lg text-gray-500">Roll Call</span>
+            </button>
+          </li>
+          <li class="relative">
+            <button type="button" data-wizard-step="Previous Meeting Minutes" class="flex w-full items-center gap-3 py-3 text-left focus:outline-none" aria-current="false">
+              <span class="wizard-dot absolute -left-[9px] h-[18px] w-[18px] rounded-full border-2 border-gray-400 bg-gray-400" aria-hidden="true"></span>
+              <span class="wizard-step block border-l-4 border-transparent pl-4 text-lg text-gray-500">Previous Meeting Minutes</span>
+            </button>
+          </li>
+          <li class="relative">
+            <button type="button" data-wizard-step="Officer Reports" class="flex w-full items-center gap-3 py-3 text-left focus:outline-none" aria-current="false">
+              <span class="wizard-dot absolute -left-[9px] h-[18px] w-[18px] rounded-full border-2 border-gray-400 bg-gray-400" aria-hidden="true"></span>
+              <span class="wizard-step block border-l-4 border-transparent pl-4 text-lg text-gray-500">Officer Reports</span>
+            </button>
+          </li>
+          <li class="relative">
+            <button type="button" data-wizard-step="Committee Reports" class="flex w-full items-center gap-3 py-3 text-left focus:outline-none" aria-current="false">
+              <span class="wizard-dot absolute -left-[9px] h-[18px] w-[18px] rounded-full border-2 border-gray-400 bg-gray-400" aria-hidden="true"></span>
+              <span class="wizard-step block border-l-4 border-transparent pl-4 text-lg text-gray-500">Committee Reports</span>
+            </button>
+          </li>
+          <li class="relative">
+            <button type="button" data-wizard-step="Unfinished Business" class="flex w-full items-center gap-3 py-3 text-left focus:outline-none" aria-current="false">
+              <span class="wizard-dot absolute -left-[9px] h-[18px] w-[18px] rounded-full border-2 border-gray-400 bg-gray-400" aria-hidden="true"></span>
+              <span class="wizard-step block border-l-4 border-transparent pl-4 text-lg text-gray-500">Unfinished Business</span>
+            </button>
+          </li>
+          <li class="relative">
+            <button type="button" data-wizard-step="New Business" class="flex w-full items-center gap-3 py-3 text-left focus:outline-none" aria-current="false">
+              <span class="wizard-dot absolute -left-[9px] h-[18px] w-[18px] rounded-full border-2 border-gray-400 bg-gray-400" aria-hidden="true"></span>
+              <span class="wizard-step block border-l-4 border-transparent pl-4 text-lg text-gray-500">New Business</span>
+            </button>
+          </li>
+          <li class="relative">
+            <button type="button" data-wizard-step="Discussion &amp; Debate" class="flex w-full items-center gap-3 py-3 text-left focus:outline-none" aria-current="false">
+              <span class="wizard-dot absolute -left-[9px] h-[18px] w-[18px] rounded-full border-2 border-gray-400 bg-gray-400" aria-hidden="true"></span>
+              <span class="wizard-step block border-l-4 border-transparent pl-4 text-lg text-gray-500">Discussion &amp; Debate</span>
+            </button>
+          </li>
+          <li class="relative">
+            <button type="button" data-wizard-step="Voting" class="flex w-full items-center gap-3 py-3 text-left focus:outline-none" aria-current="false">
+              <span class="wizard-dot absolute -left-[9px] h-[18px] w-[18px] rounded-full border-2 border-gray-400 bg-gray-400" aria-hidden="true"></span>
+              <span class="wizard-step block border-l-4 border-transparent pl-4 text-lg text-gray-500">Voting</span>
+            </button>
+          </li>
+          <li class="relative">
+            <button type="button" data-wizard-step="Adjournment" class="flex w-full items-center gap-3 py-3 text-left focus:outline-none" aria-current="false">
+              <span class="wizard-dot absolute -left-[9px] h-[18px] w-[18px] rounded-full border-2 border-gray-400 bg-gray-400" aria-hidden="true"></span>
+              <span class="wizard-step block border-l-4 border-transparent pl-4 text-lg text-gray-500">Adjournment</span>
+            </button>
+          </li>
+        </ol>
+        <div class="border-t border-gray-300 px-6 py-4">
+          <button type="button" data-modal-open="meeting-notes" class="flex items-center gap-2 text-lg font-semibold text-brand hover:text-brand-dark focus:outline-none">
+            <img src="images/uploaded/Individual Meetings/meeting-notes.svg" alt="" class="h-6 w-6 object-contain" />
+            View Meeting Notes
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat panel (placeholder Facebook-style chat, front-end only) -->
+      <div data-panel="Chat" class="hidden p-4">
+        <div id="chat-messages" class="chat-scroll space-y-3 pr-1">
+          <div class="w-fit max-w-[85%] rounded-lg bg-[#f4f5f6] px-3 py-2">
+            <p class="text-sm font-semibold">Board Member</p>
+            <p class="text-base">Welcome everyone &mdash; the meeting is now in session.</p>
+          </div>
+          <div class="ml-auto w-fit max-w-[85%] rounded-lg bg-[#155282] px-3 py-2 text-white">
+            <p class="text-sm font-semibold">You</p>
+            <p class="text-base">Thanks! Can I be added to the speaking queue?</p>
+          </div>
+          <div class="w-fit max-w-[85%] rounded-lg bg-[#f4f5f6] px-3 py-2">
+            <p class="text-sm font-semibold">Board Member</p>
+            <p class="text-base">You have been added. We will notify you when it is your turn.</p>
+          </div>
+          <div class="ml-auto w-fit max-w-[85%] rounded-lg bg-[#155282] px-3 py-2 text-white">
+            <p class="text-sm font-semibold">You</p>
+            <p class="text-base">Great, thank you.</p>
+          </div>
+        </div>
+        <!-- Templates for messages appended by the page script (same classes as above). -->
+        <template id="chat-template-you">
+          <div class="ml-auto w-fit max-w-[85%] rounded-lg bg-[#155282] px-3 py-2 text-white">
+            <p class="text-sm font-semibold">You</p>
+            <p class="chat-text text-base"></p>
+          </div>
+        </template>
+        <template id="chat-template-other">
+          <div class="w-fit max-w-[85%] rounded-lg bg-[#f4f5f6] px-3 py-2">
+            <p class="text-sm font-semibold">Board Member</p>
+            <p class="chat-text text-base"></p>
+          </div>
+        </template>
+        <div class="mt-4 flex gap-2">
+          <label for="chat-input" class="sr-only">Type a message</label>
+          <input id="chat-input" type="text" class="min-w-0 flex-1 rounded-lg border border-gray-400 px-3 py-2 text-base focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" placeholder="Type a message" />
+          <button id="chat-send" type="button" class="shrink-0 rounded-md bg-[#155282] px-5 py-2 text-lg font-semibold text-white transition hover:bg-brand-darker">Send</button>
+        </div>
+        <p class="mt-3 text-sm text-gray-500">Placeholder chat &mdash; messages are front-end only and are not sent anywhere.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== Main column: question + video conference ===== -->
+  <main class="min-w-0 flex-1 bg-navy pb-48 text-white">
+    <div class="flex flex-wrap items-start justify-between gap-4 px-4 pt-6 md:px-6">
+      <h2 class="text-2xl font-semibold leading-snug text-[#3d9be9] md:text-[1.9rem]">Question 1: Should we allow global DNS redundancy?</h2>
+      <div class="flex shrink-0 gap-4">
+        <button type="button" id="question-yes" class="flex flex-col items-center gap-1 focus:outline-none" aria-pressed="true">
+          <span class="vote-box flex h-12 w-12 items-center justify-center rounded-lg bg-[#2e9be6] text-white transition">
+            <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4.2-7.1a2 2 0 0 1 3.7 1.5L13.5 9H19a2 2 0 0 1 2 2.4l-1.3 6.5a2 2 0 0 1-2 1.6H7" /></svg>
+          </span>
+          <span class="text-sm font-semibold text-brand-light">Yes</span>
+        </button>
+        <button type="button" id="question-no" class="flex flex-col items-center gap-1 focus:outline-none" aria-pressed="false">
+          <span class="vote-box flex h-12 w-12 items-center justify-center rounded-lg bg-gray-400 text-white transition">
+            <svg viewBox="0 0 24 24" class="h-7 w-7" fill="currentColor" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linejoin="round" d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3Zm0 0-4.2 7.1a2 2 0 0 1-3.7-1.5L10.5 15H5a2 2 0 0 1-2-2.4l1.3-6.5a2 2 0 0 1 2-1.6H17" /></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Wizard content panels: the video grid below stays constant; each step
+         shows its own panel above it. Call To Order has no intro text, as drawn. -->
+    <div class="px-4 pt-4 md:px-6">
+      <div data-wizard-panel="Call To Order"></div>
+      <div data-wizard-panel="Roll Call" class="hidden"><p class="text-lg text-white/80">Placeholder content for the Roll Call section &mdash; the agenda content for this step will be added here.</p></div>
+      <div data-wizard-panel="Previous Meeting Minutes" class="hidden"><p class="text-lg text-white/80">Placeholder content for the Previous Meeting Minutes section &mdash; the agenda content for this step will be added here.</p></div>
+      <div data-wizard-panel="Officer Reports" class="hidden"><p class="text-lg text-white/80">Placeholder content for the Officer Reports section &mdash; the agenda content for this step will be added here.</p></div>
+      <div data-wizard-panel="Committee Reports" class="hidden"><p class="text-lg text-white/80">Placeholder content for the Committee Reports section &mdash; the agenda content for this step will be added here.</p></div>
+      <div data-wizard-panel="Unfinished Business" class="hidden"><p class="text-lg text-white/80">Placeholder content for the Unfinished Business section &mdash; the agenda content for this step will be added here.</p></div>
+      <div data-wizard-panel="New Business" class="hidden"><p class="text-lg text-white/80">Placeholder content for the New Business section &mdash; the agenda content for this step will be added here.</p></div>
+      <div data-wizard-panel="Discussion &amp; Debate" class="hidden"><p class="text-lg text-white/80">Placeholder content for the Discussion &amp; Debate section &mdash; the agenda content for this step will be added here.</p></div>
+      <div data-wizard-panel="Voting" class="hidden"><p class="text-lg text-white/80">Placeholder content for the Voting section &mdash; the agenda content for this step will be added here.</p></div>
+      <div data-wizard-panel="Adjournment" class="hidden"><p class="text-lg text-white/80">Placeholder content for the Adjournment section &mdash; the agenda content for this step will be added here.</p></div>
+    </div>
+
+    <!-- Video conference grid.
+         TEMPORARY PLACEHOLDER: grey tiles with initials and the placeholder
+         names from the mockup. These are not real people. The PDF does contain
+         a real 1000x600 composite photo of the grid; it was not used, per the
+         brief, so the tiles stay placeholders until real participants are wired in. -->
+    <div class="mt-4 grid grid-cols-2 gap-2 px-4 sm:grid-cols-3 md:px-6 xl:grid-cols-5" role="group" aria-label="Video conference participants (placeholders)">
+      <div class="relative aspect-[7/5] overflow-hidden rounded-md bg-gray-400"><span class="absolute inset-0 flex items-center justify-center text-4xl font-bold text-white/90" aria-hidden="true">BS</span><span class="absolute bottom-0 left-0 flex items-center gap-1 bg-black/70 px-2 py-1 text-xs text-white"><svg viewBox="0 0 24 24" class="h-3 w-3" fill="currentColor" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Zm-6 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 6 11Z" /></svg>Bella Stephen</span></div>
+      <div class="relative aspect-[7/5] overflow-hidden rounded-md bg-gray-400"><span class="absolute inset-0 flex items-center justify-center text-4xl font-bold text-white/90" aria-hidden="true">JR</span><span class="absolute bottom-0 left-0 flex items-center gap-1 bg-black/70 px-2 py-1 text-xs text-white"><svg viewBox="0 0 24 24" class="h-3 w-3" fill="currentColor" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Zm-6 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 6 11Z" /></svg>Jacquelin Roy</span></div>
+      <div class="relative aspect-[7/5] overflow-hidden rounded-md bg-gray-400"><span class="absolute inset-0 flex items-center justify-center text-4xl font-bold text-white/90" aria-hidden="true">RK</span><span class="absolute bottom-0 left-0 flex items-center gap-1 bg-black/70 px-2 py-1 text-xs text-white"><svg viewBox="0 0 24 24" class="h-3 w-3" fill="currentColor" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Zm-6 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 6 11Z" /></svg>Robert Klein</span></div>
+      <div class="relative aspect-[7/5] overflow-hidden rounded-md bg-gray-400"><span class="absolute inset-0 flex items-center justify-center text-4xl font-bold text-white/90" aria-hidden="true">RS</span><span class="absolute bottom-0 left-0 flex items-center gap-1 bg-black/70 px-2 py-1 text-xs text-white"><svg viewBox="0 0 24 24" class="h-3 w-3" fill="currentColor" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Zm-6 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 6 11Z" /></svg>Ratan Sharma</span></div>
+      <div class="relative aspect-[7/5] overflow-hidden rounded-md bg-gray-400"><span class="absolute inset-0 flex items-center justify-center text-4xl font-bold text-white/90" aria-hidden="true">JC</span><span class="absolute bottom-0 left-0 flex items-center gap-1 bg-black/70 px-2 py-1 text-xs text-white"><svg viewBox="0 0 24 24" class="h-3 w-3" fill="currentColor" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Zm-6 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 6 11Z" /></svg>Jane Charlotte</span></div>
+      <div class="relative aspect-[7/5] overflow-hidden rounded-md bg-gray-400"><span class="absolute inset-0 flex items-center justify-center text-4xl font-bold text-white/90" aria-hidden="true">TK</span><span class="absolute bottom-0 left-0 flex items-center gap-1 bg-black/70 px-2 py-1 text-xs text-white"><svg viewBox="0 0 24 24" class="h-3 w-3" fill="currentColor" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Zm-6 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 6 11Z" /></svg>Thomas Klein</span></div>
+      <div class="relative aspect-[7/5] overflow-hidden rounded-md bg-gray-400"><span class="absolute inset-0 flex items-center justify-center text-4xl font-bold text-white/90" aria-hidden="true">WJ</span><span class="absolute bottom-0 left-0 flex items-center gap-1 bg-black/70 px-2 py-1 text-xs text-white"><svg viewBox="0 0 24 24" class="h-3 w-3" fill="currentColor" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Zm-6 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 6 11Z" /></svg>Watson Jack</span></div>
+      <div class="relative aspect-[7/5] overflow-hidden rounded-md bg-gray-400"><span class="absolute inset-0 flex items-center justify-center text-4xl font-bold text-white/90" aria-hidden="true">R</span><span class="absolute bottom-0 left-0 flex items-center gap-1 bg-black/70 px-2 py-1 text-xs text-white"><svg viewBox="0 0 24 24" class="h-3 w-3" fill="currentColor" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Zm-6 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 6 11Z" /></svg>Raquel</span></div>
+      <div class="relative aspect-[7/5] overflow-hidden rounded-md bg-gray-400"><span class="absolute inset-0 flex items-center justify-center text-4xl font-bold text-white/90" aria-hidden="true">NS</span><span class="absolute bottom-0 left-0 flex items-center gap-1 bg-black/70 px-2 py-1 text-xs text-white"><svg viewBox="0 0 24 24" class="h-3 w-3" fill="currentColor" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Zm-6 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 6 11Z" /></svg>Noah Stephen</span></div>
+      <div class="relative aspect-[7/5] overflow-hidden rounded-md bg-gray-400"><span class="absolute inset-0 flex items-center justify-center text-4xl font-bold text-white/90" aria-hidden="true">JP</span><span class="absolute bottom-0 left-0 flex items-center gap-1 bg-black/70 px-2 py-1 text-xs text-white"><svg viewBox="0 0 24 24" class="h-3 w-3" fill="currentColor" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Zm-6 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 6 11Z" /></svg>James Patrick</span></div>
+      <div class="relative aspect-[7/5] overflow-hidden rounded-md border-2 border-brand bg-gray-500"><span class="absolute inset-0 flex items-center justify-center text-4xl font-bold text-white/90" aria-hidden="true">M</span><span class="absolute bottom-0 left-0 flex items-center gap-1 bg-black/70 px-2 py-1 text-xs text-white"><svg viewBox="0 0 24 24" class="h-3 w-3" fill="currentColor" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Zm-6 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 6 11Z" /></svg>Me</span></div>
+      <div class="relative aspect-[7/5] overflow-hidden rounded-md bg-gray-400"><span class="absolute inset-0 flex items-center justify-center text-4xl font-bold text-white/90" aria-hidden="true">C</span><span class="absolute bottom-0 left-0 flex items-center gap-1 bg-black/70 px-2 py-1 text-xs text-white"><svg viewBox="0 0 24 24" class="h-3 w-3" fill="currentColor" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Zm-6 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 6 11Z" /></svg>Christopher</span></div>
+      <div class="relative aspect-[7/5] overflow-hidden rounded-md bg-gray-400"><span class="absolute inset-0 flex items-center justify-center text-4xl font-bold text-white/90" aria-hidden="true">MF</span><span class="absolute bottom-0 left-0 flex items-center gap-1 bg-black/70 px-2 py-1 text-xs text-white"><svg viewBox="0 0 24 24" class="h-3 w-3" fill="currentColor" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Zm-6 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 6 11Z" /></svg>Mohammed Fahadh</span></div>
+      <div class="relative aspect-[7/5] overflow-hidden rounded-md bg-gray-400"><span class="absolute inset-0 flex items-center justify-center text-4xl font-bold text-white/90" aria-hidden="true">S</span><span class="absolute bottom-0 left-0 flex items-center gap-1 bg-black/70 px-2 py-1 text-xs text-white"><svg viewBox="0 0 24 24" class="h-3 w-3" fill="currentColor" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Zm-6 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 6 11Z" /></svg>Smriti</span></div>
+      <div class="relative aspect-[7/5] overflow-hidden rounded-md bg-gray-400"><span class="absolute inset-0 flex items-center justify-center text-4xl font-bold text-white/90" aria-hidden="true">HL</span><span class="absolute bottom-0 left-0 flex items-center gap-1 bg-black/70 px-2 py-1 text-xs text-white"><svg viewBox="0 0 24 24" class="h-3 w-3" fill="currentColor" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Zm-6 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.92V21h-2v-3.08A7 7 0 0 1 6 11Z" /></svg>Henry Liam</span></div>
+    </div>
+
+    <!-- Motion / discussion action bar (placeholder links for now) -->
+    <div class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-white/10 px-4 py-4 md:px-6">
+      <a href="#" class="flex items-center gap-2 text-lg font-semibold text-brand-light hover:underline">
+        <img src="images/uploaded/Individual Meetings/motion.svg" alt="" class="h-8 w-8 object-contain" />
+        Make a motion
+      </a>
+      <a href="#" class="flex items-center gap-2 text-lg text-white hover:underline"><img src="images/uploaded/Individual Meetings/second.svg" alt="" class="h-8 w-8 object-contain" />Second Motion</a>
+      <a href="#" class="flex items-center gap-2 text-lg text-white hover:underline"><img src="images/uploaded/Individual Meetings/discussion.svg" alt="" class="h-8 w-8 object-contain" />Discussion</a>
+      <a href="#" class="flex items-center gap-2 text-lg text-white hover:underline"><img src="images/uploaded/Individual Meetings/vote.svg" alt="" class="h-8 w-8 object-contain" />Vote</a>
+      <a href="#" class="flex items-center gap-2 text-lg text-white hover:underline"><img src="images/uploaded/Individual Meetings/results.svg" alt="" class="h-8 w-8 object-contain" />Results</a>
+    </div>
+  </main>
+</div>
+
+<!-- ============ TownHall AI Agent dock (fixed, bottom-right) ============ -->
+<div class="ai-agent-dock" role="complementary" aria-label="TownHall AI Agent">
+  <div class="overflow-hidden rounded-xl bg-white text-black shadow-2xl ring-1 ring-black/20">
+    <div class="flex items-center gap-2 bg-[#555555] px-4 py-3 text-white">
+      <svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0" fill="currentColor" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4V5a2 2 0 0 1 2-2Zm3 5.5v2h10v-2H7Zm0 4v2h6v-2H7Z" /></svg>
+      <span class="min-w-0 flex-1 truncate text-base font-semibold">Welcome to TownHall - TownHall AI Agent</span>
+      <button type="button" data-collapse-toggle="#ai-agent-body" aria-expanded="true" aria-label="Collapse TownHall AI Agent" class="shrink-0 rounded p-1 hover:bg-white/10 focus:outline-none">
+        <span class="collapse-arrow inline-block transition-transform"><svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" /></svg></span>
+      </button>
+    </div>
+    <div id="ai-agent-body">
+      <div class="p-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <h2 class="text-xl font-bold">Welcome To TownHall AI!</h2>
+          <div class="flex items-center gap-2">
+            <!-- Print / Rate and Exit are placeholders: no action is wired in. -->
+            <button type="button" class="flex items-center gap-1 rounded-md px-2 py-1 text-base font-semibold hover:bg-gray-100 focus:outline-none">
+              <img src="images/board-meetings-roberts-rules-ai-assistant-print.png" alt="" class="h-7 w-7" />
+              Print
+            </button>
+            <button type="button" class="flex items-center gap-2 rounded-md border border-gray-300 px-3 py-1.5 text-base font-semibold hover:bg-gray-100 focus:outline-none">
+              <span class="flex h-6 w-6 items-center justify-center rounded bg-red-500 text-sm font-bold text-white" aria-hidden="true">&times;</span>
+              Rate and Exit
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4 flex gap-4">
+          <div class="w-24 shrink-0">
+            <img src="images/board-meetings-roberts-rules-ai-assistant-ai-avatar.jpg" alt="TownHall AI" class="h-24 w-24 rounded-lg border border-gray-300 object-cover" />
+            <p class="mt-2 font-bold text-brand">TownHall AI</p>
+            <p class="text-sm text-gray-500">Chat ID: 123456</p>
+          </div>
+          <div class="max-h-[55vh] min-w-0 flex-1 space-y-3 overflow-y-auto pr-1 text-[15px] leading-relaxed">
+            <p>You are now connected with <a href="#" class="dashed-link">&ldquo;TownHall AI Agent&rdquo;</a> : 8:56pm - 10/28/2026</p>
+            <p><span class="font-bold text-brand">TownHall Agent:</span> How Can I Help You?</p>
+            <p><span class="font-bold text-green-600">Brian Modansky:</span> Can I make a request to be primary speaker?</p>
+            <p><span class="font-bold text-red-800">Actions:</span> <em>Yes, You have been added to the speaking queue. You will be notified when it is ready for you to speak.</em></p>
+            <p><span class="font-bold text-red-800">Actions:</span> <em>It is now you turn. Your now on speaking to the group.</em></p>
+            <p><span class="font-bold text-green-600">Brian Modansky:</span> I would like to add this document to &ldquo;Unfinished Business&rdquo;</p>
+            <div class="flex items-start gap-3">
+              <span class="flex h-14 w-12 shrink-0 items-center justify-center rounded bg-[#2b579a] text-2xl font-bold text-white" aria-hidden="true">W</span>
+              <div>
+                <p><a href="#" class="dashed-link font-bold">Expense-Report.xdoc</a></p>
+                <p class="text-gray-600">69KB</p>
+                <p><a href="#" class="dashed-link">Download</a></p>
+              </div>
+            </div>
+            <p><span class="font-bold text-red-800">Actions:</span> <em>Your document has been added to &ldquo;Unfinished Business&rdquo;.</em></p>
+          </div>
+        </div>
+
+        <!-- Formatting toolbar: font/size are dropdowns; B/I/U toggle (placeholder, no editor wired in). -->
+        <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-gray-200 bg-[#f4f5f6] px-3 py-2">
+          <div class="relative">
+            <button type="button" data-dropdown-btn class="flex w-40 items-center justify-between rounded border border-gray-300 bg-white px-3 py-1.5 text-base focus:outline-none" aria-haspopup="true">
+              <!-- Wording kept verbatim from the mockup ("Helvitica"). -->
+              <span data-dropdown-label>Helvitica</span>
+              <span aria-hidden="true" class="text-xs">&#9660;</span>
+            </button>
+            <div data-dropdown-menu class="absolute left-0 top-full z-10 mt-1 hidden w-full rounded border border-gray-300 bg-white shadow-lg">
+              <button type="button" data-dropdown-option="Helvitica" class="block w-full px-3 py-2 text-left text-base hover:bg-gray-100">Helvitica</button>
+              <button type="button" data-dropdown-option="Arial" class="block w-full px-3 py-2 text-left text-base hover:bg-gray-100">Arial</button>
+              <button type="button" data-dropdown-option="Times New Roman" class="block w-full px-3 py-2 text-left text-base hover:bg-gray-100">Times New Roman</button>
+              <button type="button" data-dropdown-option="Georgia" class="block w-full px-3 py-2 text-left text-base hover:bg-gray-100">Georgia</button>
+            </div>
+          </div>
+          <div class="relative">
+            <button type="button" data-dropdown-btn class="flex w-20 items-center justify-between rounded border border-gray-300 bg-white px-3 py-1.5 text-base focus:outline-none" aria-haspopup="true">
+              <span data-dropdown-label>12</span>
+              <span aria-hidden="true" class="text-xs">&#9660;</span>
+            </button>
+            <div data-dropdown-menu class="absolute left-0 top-full z-10 mt-1 hidden w-full rounded border border-gray-300 bg-white shadow-lg">
+              <button type="button" data-dropdown-option="12" class="block w-full px-3 py-2 text-left text-base hover:bg-gray-100">12</button>
+              <button type="button" data-dropdown-option="14" class="block w-full px-3 py-2 text-left text-base hover:bg-gray-100">14</button>
+              <button type="button" data-dropdown-option="16" class="block w-full px-3 py-2 text-left text-base hover:bg-gray-100">16</button>
+              <button type="button" data-dropdown-option="18" class="block w-full px-3 py-2 text-left text-base hover:bg-gray-100">18</button>
+            </div>
+          </div>
+          <button type="button" data-format-toggle="bold" aria-pressed="false" aria-label="Bold" class="rounded border border-gray-300 bg-white px-3 py-1.5 text-base font-bold focus:outline-none"><span aria-hidden="true">B</span></button>
+          <button type="button" data-format-toggle="italic" aria-pressed="false" aria-label="Italic" class="rounded border border-gray-300 bg-white px-3 py-1.5 text-base italic focus:outline-none"><span aria-hidden="true">I</span></button>
+          <button type="button" data-format-toggle="underline" aria-pressed="false" aria-label="Underline" class="rounded border border-gray-300 bg-white px-3 py-1.5 text-base underline focus:outline-none"><span aria-hidden="true">U</span></button>
+          <!-- Stars: grey by default, yellow on hover (site.js .star-rating).
+               Markup order is reversed (5..1) because the row is row-reverse. -->
+          <div class="star-rating ml-auto" data-rating="0" role="group" aria-label="Rate the TownHall AI Agent">
+            <button type="button" class="star text-2xl leading-none" aria-label="Rate 5 stars">&#9733;</button>
+            <button type="button" class="star text-2xl leading-none" aria-label="Rate 4 stars">&#9733;</button>
+            <button type="button" class="star text-2xl leading-none" aria-label="Rate 3 stars">&#9733;</button>
+            <button type="button" class="star text-2xl leading-none" aria-label="Rate 2 stars">&#9733;</button>
+            <button type="button" class="star text-2xl leading-none" aria-label="Rate 1 star">&#9733;</button>
+          </div>
+          <svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0 text-gray-500" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+        </div>
+
+        <p class="mt-4 text-base leading-relaxed">This TownHall AI Assistant will help with any questions or actions you would like to take during the meeting.</p>
+
+        <!-- Renamed from "Add Image" to "Upload" per the brief; opens the placeholder upload modal. -->
+        <button type="button" data-modal-open="ai-agent-upload" class="mt-3 flex items-center gap-2 text-lg text-brand hover:text-brand-dark focus:outline-none">
+          <span class="text-2xl font-bold leading-none" aria-hidden="true">+</span>
+          Upload
+        </button>
+      </div>
+      <div class="flex items-center justify-between border-t border-gray-200 px-4 py-3">
+        <p class="text-base italic">Powered by <a href="#" class="dashed-link not-italic">TownHall AI</a></p>
+        <!-- Placeholder: no message is sent anywhere. -->
+        <button type="button" class="rounded-md bg-[#155282] px-6 py-2.5 text-lg font-semibold text-white transition hover:bg-brand-darker">Send Response</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Footer ============ -->
+<footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
+  <div class="mx-auto max-w-7xl px-4 py-12">
+    <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
+      <img src="images/uploaded/Header-Footer/logo-footer.svg" alt="WebHosting.coop — Internet Cooperative Association" class="mx-auto h-16 w-auto md:mx-0" />
+      <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
+        <a href="townhall.html" class="hover:underline">TownHall</a>
+        <a href="blog.html" class="hover:underline">Blog</a>
+        <a href="board-meetings.html" class="hover:underline">Meetings</a>
+        <a href="forum.html" class="hover:underline">Forums</a>
+        <a href="about-us.html" class="hover:underline">About Us</a>
+        <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
+        <a href="support.html" class="hover:underline">Support</a>
+      </nav>
+    </div>
+    <hr class="mt-10 border-white/40" />
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
+      <p class="text-center md:text-left">Copyright © 2026 WebHosting.coop</p>
+      <nav class="flex justify-center gap-8 md:justify-start" aria-label="Legal">
+        <a href="privacy.html" class="hover:underline">Privacy Policy</a>
+        <a href="terms-of-service.html" class="hover:underline">Terms of Service</a>
+        <a href="cookie-policy.html" class="hover:underline">Cookie Policy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="modal-root"></div>
+<script src="js/site.js"></script>
+<script src="js/modals.js"></script>
+<script src="js/board-meetings-roberts-rules-ai-assistant.js"></script>
+</body>
+</html>
