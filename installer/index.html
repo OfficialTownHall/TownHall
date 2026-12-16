@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TownHall Installer</title>
+<style>
+:root{--navy:#0d1b2e;--blue:#2e7cc0;--dark:#155282;--light:#80b0dc;--amber:#f59e0b;--bg:#eef4fa;--ink:#17212e;--muted:#5b6b7c;--ok:#177245;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:Poppins,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:22px 20px;border-bottom:4px solid var(--light)}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}h1{margin:0;font-size:30px}header p{margin:4px 0 0;color:#cfe2f3}
+main{padding:26px 0 50px}.card{background:#fff;border:1px solid #d7e3ef;border-radius:16px;padding:26px;box-shadow:0 10px 30px rgba(13,27,46,.08)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.steps li{padding:7px 12px;border-radius:999px;background:#e3edf7;color:var(--dark);font-size:13px;font-weight:600}
+.steps li.on{background:var(--blue);color:#fff}.steps li.done{background:#d9f0e3;color:var(--ok)}
+h2{margin:0 0 8px;font-size:24px}.sub{color:var(--muted);margin:0 0 20px;line-height:1.55}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.full{grid-column:1/-1}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}label span{color:var(--muted);font-weight:400}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #b9cbdd;border-radius:9px;font:inherit;background:#fff}
+input:focus,select:focus{outline:3px solid #bcd8f2;border-color:var(--blue)}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:14px}.choice label{border:2px solid #d7e3ef;border-radius:12px;padding:16px;cursor:pointer;font-weight:600}
+.choice label:has(input:checked){border-color:var(--blue);background:#eef6fd}.choice small{display:block;color:var(--muted);font-weight:400;margin-top:5px;line-height:1.45}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500}.check input{width:auto;margin-top:3px}
+.btn{border:0;border-radius:9px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;background:var(--blue);color:#fff}
+.btn:hover{background:var(--dark)}.btn.secondary{background:#e3edf7;color:var(--dark)}.btn.amber{background:var(--amber);color:#231600}.btn:disabled{opacity:.55;cursor:not-allowed}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
+.msg{border-radius:10px;padding:13px 15px;margin:16px 0;line-height:1.5;display:none}.msg.show{display:block}
+.msg.ok{background:#e7f6ee;color:var(--ok)}.msg.bad{background:#fdecea;color:var(--bad)}.msg.info{background:#eef6fd;color:var(--dark)}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #e3edf7;text-align:left;vertical-align:top}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}.pill.ok{background:#d9f0e3;color:var(--ok)}.pill.bad{background:#fdecea;color:var(--bad)}.pill.warn{background:#fff1d6;color:#8a5a00}
+.logoPrev{max-width:260px;max-height:120px;border:1px dashed #b9cbdd;border-radius:12px;padding:12px;background:#fff}
+.progress{height:14px;background:#e3edf7;border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--amber));transition:width .4s}
+pre{background:var(--navy);color:#d7e9f8;border-radius:12px;padding:16px;overflow:auto;max-height:340px;white-space:pre-wrap;font-size:13px;line-height:1.55}
+code{background:#eef4fa;padding:1px 5px;border-radius:5px}.hidden{display:none!important}
+.choice label input{width:auto;margin-right:6px}
+.preview{display:block;border:1px solid #c9d9ea;border-radius:8px;background:#f4f8fc;padding:8px;margin-top:10px}
+.preview .bar{height:10px;border-radius:3px;background:var(--navy);margin:3px 0}
+.preview .bar.blue{background:var(--blue)}.preview .bar.light{background:var(--light)}.preview .bar.amber{background:var(--amber)}
+.preview .row{display:flex;gap:5px;align-items:center}.preview .row .bar{flex:1}
+.preview .dot{width:16px;height:16px;border-radius:50%;background:var(--amber);flex:none}
+.preview .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+@media(max-width:700px){.grid,.choice{grid-template-columns:1fr}h1{font-size:24px}.card{padding:19px}}
+</style></head><body>
+<header><div class="wrap"><div><h1>TownHall Installer</h1><p>Install TownHall on this server in a few guided steps.</p></div></div></header>
+<main class="wrap"><div class="card">
+<ol class="steps" id="steps"></ol>
+<div class="msg" id="msg" role="alert"></div>
+
+<section data-step="0"><h2>Welcome</h2><p class="sub">This wizard asks for your database and site details, lets you upload a logo (or use a temporary one), choose header and footer layouts, then installs the database and builds TownHall automatically. Keep this page private — it is protected by the private installation link.</p>
+<h3>Server requirements</h3>
+<ul class="sub" style="margin-top:0">
+<li><strong>Node.js 18.18 or newer</strong> (20 LTS recommended) with <strong>npm</strong>.</li>
+<li><strong>MySQL 8 database server</strong> you can connect to, with a database and a username/password that can create and alter tables in it (the installer creates the database if your user is allowed to).</li>
+<li><strong>Writable app folder</strong> and enough free disk space for the app, packages and uploads (2 GB or more recommended).</li>
+<li><strong>Outbound internet access</strong> from the server so npm can download packages.</li>
+<li>A free <strong>TCP port</strong> for the app (default 3000), plus a domain and HTTPS reverse proxy (nginx/Caddy) for a public site. On <strong>cPanel</strong>, the Node.js app can live at the domain root or under a subpath such as <code>/townhall/demo</code> — enter that same path in the <strong>Application path</strong> field in the Your site step.</li>
+<li>On cPanel/shared hosting the MySQL database and user names are usually prefixed with your account name (for example <code>account_townhall</code>) — enter the full prefixed names exactly as cPanel shows them, and add the user to the database with <strong>All Privileges</strong> first.</li>
+<li>Optional: the <strong>MySQL client</strong> (<code>mysql</code>) for a full database connection test, and Zoom Server-to-Server OAuth keys if you want Zoom meetings.</li>
+</ul>
+<div id="req"><p>Checking this server…</p></div></section>
+
+<section data-step="1" class="hidden"><h2>Database</h2><p class="sub">Enter your MySQL 8 server information below — the installer tests the connection and creates the database if your user is allowed to.</p>
+<div id="externalDb" class="grid">
+<div><label>Database host</label><input id="dbHost" value="127.0.0.1" autocomplete="off"></div>
+<div><label>Database port</label><input id="dbPort" type="number" value="3306" min="1" max="65535"></div>
+<div><label>Database name</label><input id="dbName" value="townhall" autocomplete="off"></div>
+<div><label>Database username</label><input id="dbUser" value="townhall" autocomplete="off"></div>
+<div class="full"><label>Database password</label><input id="dbPass" type="password" autocomplete="new-password"></div>
+</div>
+<p style="margin-top:18px"><button class="btn secondary" id="testDb" type="button">Test connection</button></p>
+<div class="msg" id="dbMsg"></div></section>
+
+<section data-step="2" class="hidden"><h2>Your site</h2><p class="sub">These answers set up your TownHall site and its first administrator account.</p>
+<div class="grid">
+<div><label>Site name</label><input id="siteName" value="TownHall"></div>
+<div><label>Company / copyright name</label><input id="companyName" value="WebHosting.coop"></div>
+<div><label>Domain <span>(no https://)</span></label><input id="domain" placeholder="yourdomain.com"></div>
+<div><label>Application path <span>(optional subpath, e.g. /townhall/demo — leave blank for domain root)</span></label><input id="basePath" placeholder="/townhall/demo"></div>
+<div><label>App port</label><input id="port" type="number" value="3000" min="1" max="65535"></div>
+<div><label>Administrator name</label><input id="adminName" placeholder="Your name"></div>
+<div><label>Administrator email</label><input id="adminEmail" type="email" placeholder="you@example.org"></div>
+<div><label>Administrator password <span>(8+ characters)</span></label><input id="adminPass" type="password" autocomplete="new-password"></div>
+<div><label>Member / demo password <span>(optional, 8+)</span></label><input id="memberPass" type="password" autocomplete="new-password" placeholder="Leave blank to generate"></div>
+</div></section>
+
+<section data-step="3" class="hidden"><h2>Logo</h2><p class="sub">Upload your logo, or use the temporary TownHall logo for now — you can change it later in Admin → Template → Styles.</p>
+<div class="choice">
+<label><input type="radio" name="logoMode" value="upload"> Upload my logo<small>PNG, JPG, SVG, WebP or GIF, up to 5 MB.</small></label>
+<label><input type="radio" name="logoMode" value="temporary" checked> Use a temporary logo<small>The TownHall placeholder logo shown below.</small></label>
+</div>
+<div id="logoUpload" class="hidden" style="margin-top:18px"><label>Logo file</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif"></div>
+<p style="margin-top:18px"><img class="logoPrev" id="logoPrev" src="install/temp-logo.svg" alt="Logo preview"></p></section>
+
+<section data-step="4" class="hidden"><h2>Header and footer layout</h2><p class="sub">Choose how the site header and footer are arranged. These are the same layouts as Admin → Template → Header &amp; Footer, and you can change them there later.</p>
+<h3>Header layout</h3><div class="choice">
+<label><input type="radio" name="headerLayout" value="logo-left" checked> Logo Left + Nav Right (default)<small>Logo on the left, navigation links on the right.</small><span class="preview" aria-hidden="true"><span class="row"><span class="dot"></span><span class="bar"></span><span class="bar blue"></span></span></span></label>
+<label><input type="radio" name="headerLayout" value="centered-logo"> Centered Logo<small>Logo centered above the navigation.</small><span class="preview" aria-hidden="true"><span class="row" style="justify-content:center"><span class="dot"></span></span><span class="bar blue"></span></span></label>
+<label><input type="radio" name="headerLayout" value="stacked"> Stacked<small>Logo and navigation stacked in rows.</small><span class="preview" aria-hidden="true"><span class="row"><span class="dot"></span><span class="bar"></span></span><span class="bar light"></span><span class="bar blue"></span></span></label>
+<label><input type="radio" name="headerLayout" value="logo-right"> Logo Right + Nav Left<small>Navigation on the left, logo on the right.</small><span class="preview" aria-hidden="true"><span class="row"><span class="bar blue"></span><span class="bar"></span><span class="dot"></span></span></span></label>
+</div><h3 style="margin-top:24px">Footer layout</h3><div class="choice">
+<label><input type="radio" name="footerLayout" value="standard" checked> Standard (default)<small>Logo and links in the standard footer rows.</small><span class="preview" aria-hidden="true"><span class="row"><span class="dot"></span><span class="bar"></span></span><span class="bar light"></span></span></label>
+<label><input type="radio" name="footerLayout" value="columns"> Columns<small>Footer links arranged in columns.</small><span class="preview" aria-hidden="true"><span class="cols"><span class="bar"></span><span class="bar blue"></span><span class="bar light"></span></span><span class="bar"></span></span></label>
+<label><input type="radio" name="footerLayout" value="centered"> Centered<small>Logo, links, copyright and legal links centred and stacked.</small><span class="preview" aria-hidden="true"><span class="row" style="justify-content:center"><span class="dot"></span></span><span class="bar blue"></span><span class="bar light"></span></span></label>
+<label><input type="radio" name="footerLayout" value="minimal"> Minimal<small>A single minimal footer row.</small><span class="preview" aria-hidden="true"><span class="bar"></span></span></label>
+</div></section>
+
+<section data-step="5" class="hidden"><h2>Options</h2><p class="sub">Optional settings. You can change all of these later.</p>
+<div class="grid">
+<div class="full"><label>Install demo data?</label><div class="choice">
+<label><input type="radio" name="demoData" value="yes"> Yes, install demo data<small>Sample content so you can explore right away: 10 members with filled profiles, petitions, 23 blog posts with featured images, meetings, 6 forum categories with 48 threads, projects, sprints, backlog and roadmap. Replace it with your real content before launch.</small></label>
+<label><input type="radio" name="demoData" value="no"> No, start empty<small>No sample content — just your administrator account and an empty site ready for real content.</small></label>
+</div></div>
+<label class="check full"><input type="checkbox" id="build" checked><span><strong>Build for production</strong> — run <code>npm run build</code> so the site can start with <code>npm start</code>.</span></label>
+<div><label>Zoom account ID <span>(optional)</span></label><input id="zoomAccount" autocomplete="off"></div>
+<div><label>Zoom client ID <span>(optional)</span></label><input id="zoomClient" autocomplete="off"></div>
+<div class="full"><label>Zoom client secret <span>(optional, stored only in .env)</span></label><input id="zoomSecret" type="password" autocomplete="new-password"></div>
+</div></section>
+
+<section data-step="6" class="hidden"><h2>Review and install</h2><p class="sub">Check everything, then start the installation. Passwords are never shown here or written to the install log.</p>
+<div id="review"></div></section>
+
+<section data-step="7" class="hidden"><h2 id="installTitle">Installing TownHall…</h2><p class="sub" id="installSub">Please keep this page open. Large steps (downloading packages, building) can take a few minutes.</p>
+<div class="progress"><i id="bar"></i></div><p id="stepNow" style="font-weight:600"></p><pre id="log"></pre>
+<div id="finish" class="hidden"></div></section>
+
+<div class="nav"><button class="btn secondary" id="back">Back</button>
+<button class="btn amber hidden" id="installBtn">Install TownHall</button>
+<button class="btn" id="next">Continue</button></div>
+</div></main>
+<script>
+const token=''; // HttpOnly cookie set by installer; token stripped from URL
+const names=['Welcome','Database','Your site','Logo','Layout','Options','Review','Install'];
+let step=0,logoData='';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showMsg(t,kind='bad'){const m=$('msg');m.textContent=t;m.className='msg show '+kind;if(!t)m.className='msg'}
+async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{'content-type':'application/json',...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('Request failed ('+r.status+')'));return d}
+function renderSteps(){$('steps').innerHTML=names.map((n,i)=>`<li class="${i===step?'on':i<step?'done':''}">${i+1}. ${n}</li>`).join('');
+document.querySelectorAll('[data-step]').forEach(s=>s.classList.toggle('hidden',+s.dataset.step!==step));
+$('back').classList.toggle('hidden',step===0||step===7);$('next').classList.toggle('hidden',step>=6);
+$('installBtn').classList.toggle('hidden',step!==6);showMsg('')}
+async function loadReq(){try{const d=await api('install/api/requirements');
+$('req').innerHTML='<table><tr><th>Requirement</th><th>Status</th><th>Detail</th></tr>'+d.items.map(i=>`<tr><td>${esc(i.name)}</td><td><span class="pill ${i.ok?'ok':i.required?'bad':'warn'}">${i.ok?'OK':i.required?'Missing':'Optional'}</span></td><td>${esc(i.detail)}</td></tr>`).join('')+'</table>'+(d.locked?'<div class="msg show bad">TownHall is already installed (install.lock exists). Remove install.lock on the server only if you really want to run the installer again.</div>':'');
+}catch(e){$('req').innerHTML='';showMsg(e.message)}}
+$('testDb').onclick=async()=>{const m=$('dbMsg');m.className='msg show info';m.textContent='Testing…';
+try{const d=await api('install/api/test-db',{method:'POST',body:JSON.stringify(collect().database)});m.className='msg show ok';m.textContent=d.message}
+catch(e){m.className='msg show bad';m.textContent=e.message}};
+document.querySelectorAll('[name=logoMode]').forEach(r=>r.onchange=()=>$('logoUpload').classList.toggle('hidden',document.querySelector('[name=logoMode]:checked').value!=='upload'));
+$('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){showMsg('Logo is larger than 5 MB.');return}
+const rd=new FileReader();rd.onload=()=>{logoData=rd.result;$('logoPrev').src=logoData};rd.readAsDataURL(f)};
+function collect(){return{database:{mode:'external',host:$('dbHost').value.trim(),port:+$('dbPort').value,name:$('dbName').value.trim(),user:$('dbUser').value.trim(),password:$('dbPass').value},
+site:{siteName:$('siteName').value.trim(),companyName:$('companyName').value.trim(),domain:$('domain').value.trim(),basePath:$('basePath').value.trim(),port:+$('port').value,adminName:$('adminName').value.trim(),adminEmail:$('adminEmail').value.trim(),adminPassword:$('adminPass').value,memberPassword:$('memberPass').value},
+logo:{mode:document.querySelector('[name=logoMode]:checked').value,dataUrl:logoData},
+layout:{header:document.querySelector('[name=headerLayout]:checked').value,footer:document.querySelector('[name=footerLayout]:checked').value},
+options:{seed:document.querySelector('[name=demoData]:checked')?.value==='yes',demoDataAnswered:!!document.querySelector('[name=demoData]:checked'),build:$('build').checked,zoomAccountId:$('zoomAccount').value.trim(),zoomClientId:$('zoomClient').value.trim(),zoomClientSecret:$('zoomSecret').value}}}
+function validate(){const c=collect();
+if(step===1){if(!/^[A-Za-z0-9_]+$/.test(c.database.name))return 'Database name may contain only letters, numbers and underscores.';
+if(!c.database.host||!c.database.user||!c.database.password)return 'Enter the database host, username and password.'}
+if(step===2){if(!c.site.siteName||!c.site.companyName)return 'Enter the site name and company name.';
+if(!c.site.adminName)return 'Enter the administrator name.';
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.site.adminEmail))return 'Enter a valid administrator email.';
+if(c.site.adminPassword.length<8)return 'Administrator password must be at least 8 characters.';
+if(c.site.memberPassword&&c.site.memberPassword.length<8)return 'Member password must be at least 8 characters, or leave it blank.';
+if(!(c.site.port>=1&&c.site.port<=65535))return 'Enter a valid app port.';
+if(c.site.basePath&&!/^\/[A-Za-z0-9._~\/-]+$/.test(c.site.basePath))return 'Application path must look like /townhall/demo, or be left blank.'}
+if(step===3&&c.logo.mode==='upload'&&!c.logo.dataUrl)return 'Choose a logo file, or select the temporary logo.';
+if(step===5&&!c.options.demoDataAnswered)return 'Please answer: install demo data — yes or no?';
+return ''}
+function review(){const c=collect();const rows=[
+['Database',`MySQL at ${c.database.host}:${c.database.port}, database “${c.database.name}”, user “${c.database.user}”`],
+['Site',`${c.site.siteName} — ${c.site.companyName}`],['Domain / path / port',`${c.site.domain||'(none yet)'}${c.site.basePath||''} / ${c.site.port}`],
+['Administrator',`${c.site.adminName} <${c.site.adminEmail}>`],['Logo',c.logo.mode==='upload'?'Uploaded logo':'Temporary TownHall logo'],
+['Header layout',{'logo-left':'Logo Left + Nav Right','centered-logo':'Centered Logo','stacked':'Stacked','logo-right':'Logo Right + Nav Left'}[c.layout.header]],
+['Footer layout',{'standard':'Standard','columns':'Columns','centered':'Centered','minimal':'Minimal'}[c.layout.footer]],
+['Demo data',c.options.seed?'Yes':'No'],['Production build',c.options.build?'Yes':'No'],
+['Zoom',c.options.zoomClientId?'Keys provided (saved to .env)':'Not configured']];
+$('review').innerHTML='<table>'+rows.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')+'</table>'}
+$('next').onclick=()=>{const e=validate();if(e){showMsg(e);return}step=Math.min(6,step+1);if(step===6)review();renderSteps();scrollTo(0,0)};
+$('back').onclick=()=>{step=Math.max(0,step-1);renderSteps();scrollTo(0,0)};
+$('installBtn').onclick=async()=>{step=7;renderSteps();scrollTo(0,0);
+try{await api('install/api/install',{method:'POST',body:JSON.stringify(collect())});poll()}
+catch(e){$('installTitle').textContent='Installation could not start';showMsg(e.message)}};
+async function poll(){try{const d=await api('install/api/status');
+$('bar').style.width=d.percent+'%';$('stepNow').textContent=d.current||'';$('log').textContent=d.log.join('\n');$('log').scrollTop=1e9;
+if(d.state==='running'){setTimeout(poll,1200);return}
+if(d.state==='done'){$('installTitle').textContent='TownHall is installed 🎉';$('installSub').textContent='The installer is now locked so it cannot be run again.';
+$('finish').classList.remove('hidden');$('finish').innerHTML=`<div class="msg show ok">Sign in as <strong>${esc(d.adminEmail)}</strong> with the administrator password you chose.</div>
+<p>Open your TownHall site at <a href="https://${esc(d.domain||'yourdomain.com')}${esc(d.basePath||'')}"><strong>https://${esc(d.domain||'yourdomain.com')}${esc(d.basePath||'')}</strong></a> and sign in. Administrator panel: <a href="https://${esc(d.domain||'yourdomain.com')}${esc(d.basePath||'')}/admin">https://${esc(d.domain||'yourdomain.com')}${esc(d.basePath||'')}/admin</a>.</p>
+<p>Restart the Node.js app in your hosting panel once so it picks up the finished installation. If your domain does not open yet, ask your host to enable the Node.js app and HTTPS for your domain.</p>`}
+else{$('installTitle').textContent='Installation failed';showMsg(d.error||'See the log above, fix the problem, and try again.')}}catch(e){showMsg(e.message)}}
+renderSteps();loadReq();
+</script></body></html>
