@@ -1,0 +1,11 @@
+Projects, Sprints, and Backlog
+
+Projects shows what the organisation is building, current sprint progress, and live statistics drawn from the real project data.
+
+Active Sprints opens the current sprint, with its projects grouped by status: to do, in progress, code review, and done.
+
+Click any project to see its detail page: description, status, tasks, milestones, and updates in one place.
+
+The Backlog lists projects waiting to be scheduled. Each backlogged project has its own page, so nothing gets lost.
+
+Roadmap and Priorities shows what is planned next, and Releases lists finished work with ticket links to the details.

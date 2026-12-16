@@ -1,0 +1,11 @@
+Notifications, Account, and Security
+
+The bell collects updates meant for you: replies, petition news, and meeting reminders. Click one to jump straight to it.
+
+Account Settings controls your profile details, notification choices, and privacy: what other members can see about you.
+
+Change your password with your current password, and review active sessions and login history for devices you do not recognise.
+
+Turn on two-factor authentication to add an authenticator code at sign-in. Keep your one-time backup recovery codes somewhere safe.
+
+Privacy settings let you shape your public profile. Deactivation and deletion live at the bottom of settings, so read those carefully.

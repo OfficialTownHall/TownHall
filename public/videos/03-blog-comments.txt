@@ -1,0 +1,11 @@
+Blog and Comments
+
+The Blog lists announcements and articles, five at a time. Use the pagination to move through older posts without losing your place.
+
+Every title, picture, and Read Article link opens that post's own page, so shared links always land on the right story.
+
+On a post page you will find the featured image, the article, related posts, and the Blog Post Author card with the author's photo and background.
+
+Scroll down to read comments. Sign in to comment or reply, and use the helpful votes to highlight useful contributions.
+
+If moderation is on, a new comment may wait for approval before others see it. You will still see your own comment, marked as waiting.

@@ -1,0 +1,11 @@
+The Admin Panel
+
+Administrators, board members, and moderators sign in at the admin login. The sidebar groups governance, content, community, projects, and template tools.
+
+Approve, flag, pass, or delete petitions here. Status pills, buttons, and counts update immediately, without refreshing the page.
+
+Blog Posts lets you create and edit articles with the full editor, featured images, publishing controls, and the blog listing count.
+
+Members and Roles manage accounts and permissions. Only administrators can create admin accounts or change the permission matrix.
+
+Admin Forums manages categories and threads, while Reports shows live statistics with print and export options. Documentation is in the sidebar too.

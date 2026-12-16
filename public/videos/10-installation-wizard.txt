@@ -1,0 +1,11 @@
+Installing TownHall with the Wizard
+
+TownHall installs on your own domain with a graphical wizard. You need Node.js eighteen point eighteen or newer, MySQL eight, and a writable app folder.
+
+Upload and unzip the app, start the Node.js application with server.js as the startup file, then open your installation link. No port is needed in the address.
+
+The wizard checks server requirements, connects your database, and asks for your site name, domain, application path, and administrator account.
+
+Choose a logo or use the temporary one, pick header and footer layouts, and decide whether to install the demo data. Passwords are never shown on the review screen.
+
+The wizard builds and seeds TownHall for you. Afterwards, sign in at the admin login, change any temporary details, and use the built-in Documentation guide.

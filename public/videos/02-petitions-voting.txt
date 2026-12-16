@@ -1,0 +1,11 @@
+Petitions and Voting
+
+Open TownHall to browse petitions. Category tabs and search help you find proposals that matter to you.
+
+Click a petition title to read the full proposal, its author, supporting detail, and member discussion before you decide.
+
+Sign in, then cast your vote on the petition page. Your personal status changes to COMPLETE once your vote is recorded.
+
+You may change or withdraw your vote for one hour after first voting. After that hour, your vote locks as CLOSED, while other members can still vote.
+
+To propose something yourself, choose Submit Petition, add a clear title and category, explain the change and why it matters, then submit it for members.
