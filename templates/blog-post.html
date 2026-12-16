@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Directors Meeting 12/01/2026 — WebHosting.coop Blog</title>
+  <meta name="description" content="Read about the upcoming WebHosting.coop directors meeting on December 1, 2026." />
+  <meta property="og:title" content="Directors Meeting 12/01/2026 — WebHosting.coop Blog" />
+  <meta property="og:description" content="Read about the upcoming WebHosting.coop directors meeting on December 1, 2026." />
+  <meta property="og:type" content="article" />
+  <meta property="og:image" content="images/hero-nextjs.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Directors Meeting 12/01/2026 — WebHosting.coop Blog" />
+  <meta name="twitter:description" content="Read about the upcoming WebHosting.coop directors meeting on December 1, 2026." />
+  <meta name="twitter:image" content="images/hero-nextjs.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+  <!-- Featured image/title stay hidden (layout preserved) until hydration
+       sets this post's own image/title, so the authored placeholder
+       never flashes for a different post. -->
+  <noscript><style>[data-hydrate-hide],[data-author-card]{visibility:visible !important}</style></noscript>
+  <style>
+    /* WYSIWYG-authored post body (sanitized HTML from the admin
+       editor; plain-text seeded posts render as paragraphs) */
+    .blog-body-content h2{font-size:1.65rem;font-weight:700;line-height:1.25;margin-top:.5rem}
+    .blog-body-content h3{font-size:1.35rem;font-weight:700;line-height:1.3}
+    .blog-body-content h4{font-size:1.15rem;font-weight:700}
+    .blog-body-content ul{list-style:disc;padding-left:1.5rem}
+    .blog-body-content ol{list-style:decimal;padding-left:1.5rem}
+    .blog-body-content li{margin:.25rem 0}
+    .blog-body-content blockquote{border-left:4px solid #cbd5e1;padding-left:1rem;color:#475569;font-style:italic}
+    .blog-body-content a{color:#2e7cc0;text-decoration:underline}
+    .blog-body-content code{background:#f1f5f9;border-radius:4px;padding:0 .3em;font-size:.9em}
+    .blog-body-content pre{background:#f1f5f9;border-radius:8px;padding:1rem;overflow-x:auto;font-size:.9em}
+  </style>
+</head>
+<body class="bg-white font-sans antialiased">
+<!-- ============ Top bar ============ -->
+<div class="topbar-bg text-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-3 px-4 py-3 lg:justify-between">
+    <nav class="hidden items-center gap-4 text-[15px] md:gap-6 md:text-base lg:flex" aria-label="Utility">
+      <!-- Wording kept as drawn in the mockup ("Coopertive") -->
+      <a href="cooperative-webhosting.html" class="hover:underline">Coopertive Web Hosting</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="how-townhall-works.html" class="hover:underline">How TownHall Works</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="about-us.html" class="hover:underline">About Us</a>
+    </nav>
+    <nav class="flex items-center gap-4 text-[15px] md:gap-6 md:text-base" aria-label="Account">
+      <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="member-profile.html" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg>
+        My Profile
+      </a>
+      <div class="relative" id="brian-menu-wrap">
+        <button type="button" id="brian-menu-btn" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 focus:outline-none">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/25" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg></span>
+          Brian
+          <span aria-hidden="true" class="text-xs">▼</span>
+        </button>
+        <div id="brian-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
+          <a href="account-settings.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
+          <a href="login.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ Main nav ============ -->
+<div class="border-t-4 border-b-4 border-[#80b0dc] bg-white">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+    <a href="index.html" aria-label="WebHosting.coop home">
+      <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-16 w-auto" />
+    </a>
+    <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+    <nav class="hidden flex-wrap items-center gap-6 text-lg md:gap-10 md:text-xl lg:flex" aria-label="Main">
+      <a href="index.html" data-nav="Home" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Home</a>
+      <a href="townhall.html" data-nav="TownHall" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">TownHall</a>
+      <a aria-current="page" href="blog.html" data-nav="Blog" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block border-b-4 border-brand font-medium">Blog</a>
+      <a href="board-meetings.html" data-nav="Meetings" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Meetings</a>
+      <a href="forum.html" data-nav="Forums" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Forums</a>
+      <a href="inverted-project-management-system.html" data-nav="Projects" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Projects</a>
+      <button type="button" data-modal-open="new-petition" class="hidden rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker lg:inline-block">Submit Petition</button>
+    </nav>
+  </div>
+</div>
+<!-- Mobile nav menu (below lg): same destinations as the top bar + main nav -->
+<div id="mobile-nav-menu" class="hidden border-b-4 border-[#80b0dc] bg-white lg:hidden">
+  <nav class="mx-auto flex max-w-7xl flex-col px-4 py-2" aria-label="Mobile">
+    <a href="index.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Home</a>
+    <a href="townhall.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">TownHall</a>
+    <a href="blog.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Blog</a>
+    <a href="board-meetings.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Meetings</a>
+    <a href="forum.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Forums</a>
+    <a href="inverted-project-management-system.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Projects</a>
+    <a href="cooperative-webhosting.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Cooperative Web Hosting</a>
+    <a href="how-townhall-works.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">How TownHall Works</a>
+    <a href="about-us.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">About Us</a>
+    <button type="button" data-modal-open="new-petition" class="mt-3 rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Submit Petition</button>
+  </nav>
+</div>
+<!-- ============ /Header ============ -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ============ Page hero banner ============ -->
+<section class="hex-bg text-white">
+  <div class="mx-auto max-w-7xl px-4 py-14">
+    <h1 class="text-4xl font-medium md:text-5xl">WebHosting.coop Blog</h1>
+    <p class="mt-3 text-xl font-light italic md:text-2xl">Discover the Latest News, Innovation, and Advancements at WebHosting.coop.</p>
+  </div>
+</section>
+
+<!-- ============ Breadcrumb ============ -->
+<nav class="border-b border-gray-200" aria-label="Breadcrumb">
+  <div class="mx-auto max-w-7xl px-4 py-3 text-lg">
+    <a href="index.html" class="hover:underline">Home</a>
+    <span aria-hidden="true"> &raquo; </span>
+    <a href="blog.html" class="hover:underline">Blog</a>
+    <span aria-hidden="true"> &raquo; </span>
+    <a href="blog-post.html" class="dashed-link" aria-current="page" data-hydrate-hide style="visibility:hidden">This is a blog post about the upcoming&hellip;</a>
+  </div>
+</nav>
+
+<main class="mx-auto max-w-7xl px-4 py-8">
+  <div class="grid gap-10 lg:grid-cols-3">
+    <!-- ============ Main column ============ -->
+    <div class="lg:col-span-2">
+      <!-- ===== Featured image (Brian, 2026-12-13): only this post's
+           featured image — no slider, no thumbnails. hero-posts.js /
+           app-wiring.js set it to the post's home hero image. ===== -->
+      <figure aria-label="Featured image">
+        <img data-featured-image data-hydrate-hide style="visibility:hidden" src="images/hero-added-new-servers.jpg" alt="WebHosting.coop Added New Servers" class="h-72 w-full rounded-lg object-cover md:h-96" />
+      </figure>
+
+      <!-- ===== Article ===== -->
+      <!-- Share rail (placeholder links for now) — absolutely positioned on
+           the left of the article, so it does not push the title or the
+           paragraph text down; the text below clears it with sm:pl-16. -->
+      <article class="relative mt-6">
+        <div class="absolute left-0 top-0 hidden shrink-0 flex-col gap-3 sm:flex" aria-label="Share this post">
+            <a href="#" class="flex h-12 w-12 items-center justify-center rounded-lg bg-[#2e7cc0] text-white" aria-label="Share with the community" title="Share with the community">
+              <svg viewBox="0 0 24 24" fill="currentColor" class="h-7 w-7" aria-hidden="true"><path d="M8 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3ZM2 19c0-2.2 2.7-4 6-4s6 1.8 6 4v1H2v-1Zm16 1v-1c0-1.2-.5-2.3-1.3-3.1.5-.1 1-.2 1.3-.2 2.2 0 4 1.2 4 2.7V20h-4Z"/></svg>
+            </a>
+            <a href="#" class="block h-12 w-12" aria-label="Share on Facebook" title="Share on Facebook"><img src="images/uploaded/TownHall Petition/social-facebook.svg" alt="" class="h-12 w-12" /></a>
+            <a href="#" class="block h-12 w-12" aria-label="Share on X" title="Share on X"><img src="images/uploaded/TownHall Petition/social-x.svg" alt="" class="h-12 w-12" /></a>
+            <a href="#" class="block h-12 w-12" aria-label="Share on Reddit" title="Share on Reddit"><img src="images/uploaded/TownHall Petition/social-reddit.svg" alt="" class="h-12 w-12" /></a>
+            <a href="#" class="block h-12 w-12" aria-label="Share on LinkedIn" title="Share on LinkedIn"><img src="images/uploaded/TownHall Petition/social-linkedin.svg" alt="" class="h-12 w-12" /></a>
+          </div>
+          <div class="sm:pl-16">
+            <h1 data-hydrate-hide style="visibility:hidden" class="text-2xl font-semibold leading-snug text-brand md:text-3xl">This is a blog post about the upcoming directors meeting coming up on 12/01/2026.</h1>
+            <p class="mt-2 text-lg font-semibold"><span class="text-brand">Published:</span> 10/11/2026 - 3:22pm <span class="mx-2 font-normal text-gray-400">|</span> <span class="text-brand">Comments:</span> 6667<span class="block"><span class="text-brand">Author:</span> Brian Modansky</span></p>
+        </div>
+        <div class="blog-body-content mt-6 space-y-5 border-t-2 border-dashed border-gray-300 pt-6 text-lg leading-relaxed sm:pl-16">
+          <p>The technology behind your blog is just as important as the content you publish. Whether you are building a personal blog, a business publication, an industry news website, or a large content-driven platform, choosing the right development framework can have a significant impact on performance, search engine visibility, scalability, and the overall user experience.</p>
+          <p>One technology worth serious consideration is **Next.js**, a powerful React-based web development framework designed to build fast, modern, and scalable websites.</p>
+          <p>Traditional blogging platforms such as WordPress have made publishing content accessible to millions of people. However, as websites become more sophisticated and users expect faster experiences, more customization, and deeper integrations with artificial intelligence, developers are increasingly looking toward modern frameworks.</p>
+          <p>Next.js offers an opportunity to build a blog that is not only attractive and easy to navigate but also engineered for the future of the internet.</p>
+          <p>Let&rsquo;s explore why Next.js could be an excellent choice for your next blogging</p>
+        </div>
+      </article>
+
+      <!-- ============ Blog Post Author ============ -->
+      <!-- Author card starts hidden (layout preserved) until app-wiring
+           sets this post author's actual image/about/socials, so the
+           authored Brian card never flashes for another author. -->
+      <section class="mt-10 text-center md:text-left" aria-labelledby="blog-author-heading" data-author-card style="visibility:hidden">
+        <h2 id="blog-author-heading" class="flex items-center justify-center gap-3 text-3xl font-bold md:justify-start">
+          Blog Post Author
+        </h2>
+        <hr class="mt-2 border-t-2 border-dashed border-[#7fb3d9]" />
+        <div class="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+          <div class="shrink-0">
+            <img src="images/member-profile-avatar.jpg" alt="Brian Modansky" class="h-44 w-44 border border-gray-300 object-cover" />
+            <a href="member-profile.html" class="dashed-link mt-3 inline-block text-xl">Visit Profile</a>
+          </div>
+          <div class="min-w-0">
+            <h3 class="flex flex-wrap items-center justify-center gap-2 text-2xl md:justify-start">
+              <a href="member-profile.html" class="font-bold text-brand hover:underline">Brian Modansky</a>
+              <img src="images/uploaded/TownHall Petition/comment-shield.svg" alt="Verified subject expert" class="h-7 w-7 object-contain" />
+              <a href="#" class="dashed-link text-xl">(Subject Expert)</a>
+            </h3>
+            <p class="mt-3 text-xl leading-relaxed">Brian Modansky is a creative director, UX/UI designer, web developer, entrepreneur, and digital innovator with more than 23 years of experience in the web hosting and technology industries. Throughout his career, he has designed and developed websites, customer portals, control panels, advertising campaigns, marketing materials, and user experiences for major Fortune 500 technology companies.</p>
+            <div class="mt-4 flex justify-center gap-3 md:justify-start">
+              <a href="#" aria-label="Brian Modansky on LinkedIn" class="block h-11 w-11"><img src="images/uploaded/TownHall Petition/social-linkedin.svg" alt="" class="h-11 w-11" /></a>
+              <a href="#" aria-label="Brian Modansky on Facebook" class="block h-11 w-11"><img src="images/uploaded/TownHall Petition/social-facebook.svg" alt="" class="h-11 w-11" /></a>
+              <a href="#" aria-label="Brian Modansky on X" class="block h-11 w-11"><img src="images/uploaded/TownHall Petition/social-x.svg" alt="" class="h-11 w-11" /></a>
+              <a href="#" aria-label="Brian Modansky on Reddit" class="block h-11 w-11"><img src="images/uploaded/TownHall Petition/social-reddit.svg" alt="" class="h-11 w-11" /></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Comments ===== -->
+      <section class="mt-10" aria-label="Comments">
+        <h2 class="border-b-2 border-dashed border-gray-300 pb-3 text-2xl font-bold md:text-3xl">Comments
+          <span class="tip-wrap relative inline-block align-middle">
+            <button type="button" class="tip-btn inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full" aria-label="About comments"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button>
+            <span class="tip-bubble tip-in absolute left-1/2 top-full z-20 mt-2 hidden w-64 -translate-x-1/2 rounded-lg bg-navy p-3 text-sm font-normal text-white shadow-xl">Share your thoughts and join the discussion. Comments are ordered by vote count, highest first — vote a comment up or down with the thumbs, or choose Reply to answer another member.</span>
+          </span>
+        </h2>
+        <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
+          <label for="blog-comments-per-page" class="text-base font-semibold">Comments per page</label>
+          <select id="blog-comments-per-page" data-blog-comments-per-page class="rounded-md border border-gray-300 bg-white px-3 py-2 text-base">
+            <option value="5" selected>5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+
+        <!-- New comment composer -->
+        <!-- Posting (Brian, 2026-12-13): the Comment button adds the comment
+             below with its content and voting options. Static site keeps it
+             in this browser (js/site.js); the Next.js app saves it via
+             /api/comments (js/app-wiring.js). -->
+        <!-- NOTE: no overflow-hidden here — the emoji menu below opens upward
+             out of this box and must not be clipped. -->
+        <img src="images/uploaded/Account Settings/modals/brian.png" alt="Brian Modansky" class="mt-6 block h-16 w-16 shrink-0 rounded-full object-cover mx-auto md:float-left md:mx-0 md:mr-4" />
+        <div class="comment-box mt-6 rounded-lg border border-gray-300 shadow-sm md:ml-20">
+          <label for="new-comment" class="sr-only">What would you like to say...</label>
+          <textarea id="new-comment" data-emoji-target rows="3" placeholder="What would you like to say..." class="w-full resize-none px-4 py-3 text-lg outline-none"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-b-lg border-t border-gray-200 bg-gray-100 px-3 py-2">
+            <div class="emoji-wrap relative">
+              <button type="button" class="emoji-btn flex cursor-pointer items-center gap-1 rounded-full px-1 py-1 text-2xl leading-none hover:bg-gray-200" aria-label="Add an emoji" aria-haspopup="true"><span class="emoji-face">🙂</span><span class="text-sm text-gray-600" aria-hidden="true">⌄</span></button>
+              <div class="emoji-menu absolute bottom-full left-0 z-50 mb-2 hidden w-64 rounded-lg border border-gray-300 bg-white p-2 shadow-xl">
+                <div class="grid grid-cols-8 gap-1 text-2xl">
+                  <button type="button" class="cursor-pointer" data-emoji="😀" aria-label="Grinning face">😀</button>
+                  <button type="button" class="cursor-pointer" data-emoji="😃" aria-label="Smiling face with open mouth">😃</button>
+                  <button type="button" class="cursor-pointer" data-emoji="😄" aria-label="Smiling face with open mouth and smiling eyes">😄</button>
+                  <button type="button" class="cursor-pointer" data-emoji="😁" aria-label="Beaming face">😁</button>
+                  <button type="button" class="cursor-pointer" data-emoji="😆" aria-label="Squinting face with laughter">😆</button>
+                  <button type="button" class="cursor-pointer" data-emoji="😂" aria-label="Face with tears of joy">😂</button>
+                  <button type="button" class="cursor-pointer" data-emoji="🤣" aria-label="Rolling on the floor laughing">🤣</button>
+                  <button type="button" class="cursor-pointer" data-emoji="😊" aria-label="Smiling face with smiling eyes">😊</button>
+                  <button type="button" class="cursor-pointer" data-emoji="😍" aria-label="Smiling face with heart-eyes">😍</button>
+                  <button type="button" class="cursor-pointer" data-emoji="😘" aria-label="Face blowing a kiss">😘</button>
+                  <button type="button" class="cursor-pointer" data-emoji="😎" aria-label="Smiling face with sunglasses">😎</button>
+                  <button type="button" class="cursor-pointer" data-emoji="🤩" aria-label="Star-struck">🤩</button>
+                  <button type="button" class="cursor-pointer" data-emoji="🥳" aria-label="Partying face">🥳</button>
+                  <button type="button" class="cursor-pointer" data-emoji="😢" aria-label="Crying face">😢</button>
+                  <button type="button" class="cursor-pointer" data-emoji="😭" aria-label="Loudly crying face">😭</button>
+                  <button type="button" class="cursor-pointer" data-emoji="😡" aria-label="Pouting face">😡</button>
+                  <button type="button" class="cursor-pointer" data-emoji="😱" aria-label="Face screaming in fear">😱</button>
+                  <button type="button" class="cursor-pointer" data-emoji="🤔" aria-label="Thinking face">🤔</button>
+                  <button type="button" class="cursor-pointer" data-emoji="🙏" aria-label="Folded hands">🙏</button>
+                  <button type="button" class="cursor-pointer" data-emoji="👍" aria-label="Thumbs up">👍</button>
+                  <button type="button" class="cursor-pointer" data-emoji="👎" aria-label="Thumbs down">👎</button>
+                  <button type="button" class="cursor-pointer" data-emoji="👏" aria-label="Clapping hands">👏</button>
+                  <button type="button" class="cursor-pointer" data-emoji="🎉" aria-label="Party popper">🎉</button>
+                  <button type="button" class="cursor-pointer" data-emoji="❤️" aria-label="Red heart">❤️</button>
+                  <button type="button" class="cursor-pointer" data-emoji="🔥" aria-label="Fire">🔥</button>
+                  <button type="button" class="cursor-pointer" data-emoji="💡" aria-label="Light bulb">💡</button>
+                </div>
+              </div>
+            </div>
+            <div class="flex min-w-0 flex-nowrap items-center gap-2 sm:gap-3">
+              <!-- Icon buttons directly left of the Comment button. -->
+              <button type="button" data-modal-open="comment-add-video" class="cursor-pointer text-brand hover:text-brand-dark" aria-label="Add a video" title="Add a video">
+                <img src="images/uploaded/TownHall Petition/comment-upload-video.svg" alt="" class="h-8 w-8 object-contain" />
+              </button>
+              <button type="button" data-modal-open="comment-add-image" class="cursor-pointer text-brand hover:text-brand-dark" aria-label="Add an image" title="Add an image">
+                <img src="images/uploaded/TownHall Petition/comment-upload-photo.svg" alt="" class="h-8 w-8 object-contain" />
+              </button>
+              <button type="button" data-modal-open="comment-poll" class="cursor-pointer text-brand hover:text-brand-dark" aria-label="Add a poll" title="Add a poll">
+                <img src="images/uploaded/TownHall Petition/comment-poll.svg" alt="" class="h-8 w-8 object-contain" />
+              </button>
+              <button type="button" class="cursor-pointer whitespace-nowrap rounded-md bg-[#155282] px-3 py-2.5 text-base font-semibold text-white transition hover:bg-brand-darker sm:px-5 sm:text-lg">&#9998; Comment</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comment 1 -->
+        <div class="mt-8 flex gap-4">
+          <img src="images/uploaded/Account Settings/modals/brian.png" alt="Brian Modansky" class="h-16 w-16 shrink-0 rounded-full object-cover" />
+          <div class="petition min-w-0 flex-1 rounded-lg border border-gray-300 bg-gray-100 p-5 shadow-sm" data-votes="0" data-user-vote="">
+            <div class="flex flex-col flex-wrap gap-4 md:flex-row md:items-start">
+              <div class="w-20 shrink-0 text-center mx-auto md:mx-0">
+                <div class="bg-brand-light px-2 py-3 text-white"><span class="vote-count block text-3xl font-bold leading-none">0</span><span class="text-xs tracking-wide">VOTES</span></div>
+                <div class="vote-status bg-gray-300 py-1 text-xs font-semibold text-gray-600">INCOMPLETE</div>
+              </div>
+              <div class="flex flex-row items-center justify-center gap-2 md:flex-col">
+                <button type="button" class="vote-btn flex h-14 w-14 cursor-pointer items-center justify-center rounded-md border border-gray-400 bg-white text-black transition hover:border-brand hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-vote="up" aria-pressed="false" aria-label="Vote this comment up">
+                  <svg viewBox="0 0 42.09 44.96" data-solid-thumb class="h-7 w-7" fill="currentColor" aria-hidden="true"><path fill="currentColor" d="M35.04,25.37c1.61.07,2.98-1.2,3.05-2.84s-1.06-3.11-2.68-3.18l-10.7-1.34s2.23-3.73,2.23-9.26c0-3.69-2.63-4.18-4.18-4.18-1.22,0-1.54,2.36-1.54,2.36h0c-.28,1.51-.64,2.83-1.89,5.26-1.39,2.73-3.3,2.48-5.52,4.9-.39.43-.92,1.14-1.43,2.01-.04.04-.08.11-.12.2-.04.1-.1.18-.15.28-.08.15-.17.31-.25.48-1.37,1.37-3.51,1.23-4.43,1.23-1.82,0-2.78,1.06-2.78,2.79v12.74c0,1.93.79,2.58,2.79,2.58h2.78c1.4,0,2.5.81,4.18,1.4,2.3.79,5.74,1.39,11.65,1.39h4.24c.99,0,1.77-.44,2.34-.99.22-.2.45-.5.54-1.08.02-.1.04-.47.03-.53.08-1.67-.93-2.27-1.5-2.46,0,0,0-.02.03-.02l1.82.08c1.61.07,3.2-1.09,3.2-3.06,0-1.64-1.33-2.79-2.93-2.87l.96.04c1.61.07,2.97-1.2,3.05-2.83C37.9,26.83,36.65,25.44,35.04,25.37Z" /></svg>
+                </button>
+                <button type="button" class="vote-btn flex h-14 w-14 cursor-pointer items-center justify-center rounded-md border border-gray-400 bg-white text-black transition hover:border-brand hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-vote="down" aria-pressed="false" aria-label="Vote this comment down">
+                  <svg viewBox="0 0 42.09 44.96" data-solid-thumb class="h-7 w-7" fill="currentColor" aria-hidden="true"><path fill="currentColor" d="M34.71,20.5c1.61-.08,2.98,1.19,3.05,2.83s-1.06,3.11-2.67,3.18l-10.7,1.35s2.23,3.73,2.23,9.26c0,3.68-2.64,4.18-4.18,4.18-1.22,0-1.55-2.36-1.55-2.36h0c-.28-1.52-.64-2.84-1.88-5.27-1.4-2.73-3.3-2.47-5.52-4.9-.4-.43-.92-1.13-1.44-2-.04-.05-.08-.11-.11-.2-.05-.11-.1-.19-.15-.29-.09-.15-.17-.31-.25-.47-1.38-1.38-3.52-1.24-4.43-1.24-1.83,0-2.79-1.06-2.79-2.78v-12.74c0-1.94.79-2.59,2.79-2.59h2.79c1.4,0,2.5-.8,4.18-1.39,2.3-.8,5.73-1.4,11.64-1.4h4.25c.98,0,1.77.45,2.34.99.21.21.44.5.54,1.09,0,.09.03.47.03.52.07,1.67-.94,2.27-1.51,2.46.02.01,0,.02.04.02l1.81-.08c1.61-.07,3.21,1.09,3.21,3.06,0,1.64-1.33,2.8-2.94,2.88l.96-.05c1.62-.07,2.98,1.2,3.05,2.84C37.57,19.04,36.32,20.42,34.71,20.5Z" /></svg>
+                </button>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="flex flex-wrap items-baseline gap-x-2 text-lg">
+                  <a href="#" class="dashed-link text-xl font-bold">Brian Modansky</a>
+                  <img src="images/uploaded/TownHall Petition/comment-shield.svg" alt="Verified subject expert" class="h-6 w-6 shrink-0 object-contain" />
+                  <a href="#" class="dashed-link italic">(Subject Expert)</a>
+                  <span class="ml-auto text-base italic text-gray-500">4 min ago</span>
+                </p>
+                <p class="mt-2 text-lg leading-relaxed">Next.js is the right call for the new blog — server-side rendering will make our posts load fast and rank better, and the co-op can host it on the same servers our members already trust.</p>
+              </div>
+            </div>
+            <div class="comment-box mt-4">
+              <label for="reply-1" class="sr-only">Leave a Comment...</label>
+              <textarea id="reply-1" data-emoji-target rows="2" placeholder="Leave a Comment..." class="w-full resize-none rounded-lg border border-gray-300 bg-white px-4 py-3 text-lg outline-none"></textarea>
+              <div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-b-lg bg-gray-100 px-2 py-2">
+                <div class="emoji-wrap relative">
+                  <button type="button" class="emoji-btn flex cursor-pointer items-center gap-1 rounded-full px-1 py-1 text-2xl leading-none hover:bg-gray-200" aria-label="Add an emoji" aria-haspopup="true"><span class="emoji-face">🙂</span><span class="text-sm text-gray-600" aria-hidden="true">⌄</span></button>
+                  <div class="emoji-menu absolute bottom-full left-0 z-50 mb-2 hidden w-64 rounded-lg border border-gray-300 bg-white p-2 shadow-xl">
+                    <div class="grid grid-cols-8 gap-1 text-2xl">
+                      <button type="button" class="cursor-pointer" data-emoji="😀" aria-label="Grinning face">😀</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😃" aria-label="Smiling face with open mouth">😃</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😄" aria-label="Smiling face with open mouth and smiling eyes">😄</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😁" aria-label="Beaming face">😁</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😆" aria-label="Squinting face with laughter">😆</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😂" aria-label="Face with tears of joy">😂</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🤣" aria-label="Rolling on the floor laughing">🤣</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😊" aria-label="Smiling face with smiling eyes">😊</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😍" aria-label="Smiling face with heart-eyes">😍</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😘" aria-label="Face blowing a kiss">😘</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😎" aria-label="Smiling face with sunglasses">😎</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🤩" aria-label="Star-struck">🤩</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🥳" aria-label="Partying face">🥳</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😢" aria-label="Crying face">😢</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😭" aria-label="Loudly crying face">😭</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😡" aria-label="Pouting face">😡</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😱" aria-label="Face screaming in fear">😱</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🤔" aria-label="Thinking face">🤔</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🙏" aria-label="Folded hands">🙏</button>
+                      <button type="button" class="cursor-pointer" data-emoji="👍" aria-label="Thumbs up">👍</button>
+                      <button type="button" class="cursor-pointer" data-emoji="👎" aria-label="Thumbs down">👎</button>
+                      <button type="button" class="cursor-pointer" data-emoji="👏" aria-label="Clapping hands">👏</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🎉" aria-label="Party popper">🎉</button>
+                      <button type="button" class="cursor-pointer" data-emoji="❤️" aria-label="Red heart">❤️</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🔥" aria-label="Fire">🔥</button>
+                      <button type="button" class="cursor-pointer" data-emoji="💡" aria-label="Light bulb">💡</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex min-w-0 flex-wrap items-center gap-3">
+                  <button type="button" data-modal-open="comment-add-video" class="cursor-pointer text-brand hover:text-brand-dark" aria-label="Add a video" title="Add a video">
+                    <img src="images/uploaded/TownHall Petition/comment-upload-video.svg" alt="" class="h-8 w-8 object-contain" />
+                  </button>
+                  <button type="button" data-modal-open="comment-add-image" class="cursor-pointer text-brand hover:text-brand-dark" aria-label="Add an image" title="Add an image">
+                    <img src="images/uploaded/TownHall Petition/comment-upload-photo.svg" alt="" class="h-8 w-8 object-contain" />
+                  </button>
+                  <button type="button" data-modal-open="comment-poll" class="cursor-pointer text-brand hover:text-brand-dark" aria-label="Add a poll" title="Add a poll">
+                    <img src="images/uploaded/TownHall Petition/comment-poll.svg" alt="" class="h-8 w-8 object-contain" />
+                  </button>
+                  <a href="#" class="cursor-pointer rounded-md bg-[#155282] px-5 py-2.5 text-lg font-semibold text-white transition hover:bg-brand-darker">&#9998; Reply</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comment 2 (reply, indented) -->
+        <div class="mt-8 flex gap-4 pl-4 md:pl-20">
+          <img src="images/uploaded/Account Settings/modals/brian.png" alt="Brian Modansky" class="h-16 w-16 shrink-0 rounded-full object-cover" />
+          <div class="petition min-w-0 flex-1 rounded-lg border border-gray-300 bg-gray-100 p-5 shadow-sm" data-votes="0" data-user-vote="">
+            <div class="flex flex-col flex-wrap gap-4 md:flex-row md:items-start">
+              <div class="w-20 shrink-0 text-center mx-auto md:mx-0">
+                <div class="bg-brand-light px-2 py-3 text-white"><span class="vote-count block text-3xl font-bold leading-none">0</span><span class="text-xs tracking-wide">VOTES</span></div>
+                <div class="vote-status bg-gray-300 py-1 text-xs font-semibold text-gray-600">INCOMPLETE</div>
+              </div>
+              <div class="flex flex-row items-center justify-center gap-2 md:flex-col">
+                <button type="button" class="vote-btn flex h-14 w-14 cursor-pointer items-center justify-center rounded-md border border-gray-400 bg-white text-black transition hover:border-brand hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-vote="up" aria-pressed="false" aria-label="Vote this comment up">
+                  <svg viewBox="0 0 42.09 44.96" data-solid-thumb class="h-7 w-7" fill="currentColor" aria-hidden="true"><path fill="currentColor" d="M35.04,25.37c1.61.07,2.98-1.2,3.05-2.84s-1.06-3.11-2.68-3.18l-10.7-1.34s2.23-3.73,2.23-9.26c0-3.69-2.63-4.18-4.18-4.18-1.22,0-1.54,2.36-1.54,2.36h0c-.28,1.51-.64,2.83-1.89,5.26-1.39,2.73-3.3,2.48-5.52,4.9-.39.43-.92,1.14-1.43,2.01-.04.04-.08.11-.12.2-.04.1-.1.18-.15.28-.08.15-.17.31-.25.48-1.37,1.37-3.51,1.23-4.43,1.23-1.82,0-2.78,1.06-2.78,2.79v12.74c0,1.93.79,2.58,2.79,2.58h2.78c1.4,0,2.5.81,4.18,1.4,2.3.79,5.74,1.39,11.65,1.39h4.24c.99,0,1.77-.44,2.34-.99.22-.2.45-.5.54-1.08.02-.1.04-.47.03-.53.08-1.67-.93-2.27-1.5-2.46,0,0,0-.02.03-.02l1.82.08c1.61.07,3.2-1.09,3.2-3.06,0-1.64-1.33-2.79-2.93-2.87l.96.04c1.61.07,2.97-1.2,3.05-2.83C37.9,26.83,36.65,25.44,35.04,25.37Z" /></svg>
+                </button>
+                <button type="button" class="vote-btn flex h-14 w-14 cursor-pointer items-center justify-center rounded-md border border-gray-400 bg-white text-black transition hover:border-brand hover:text-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark" data-vote="down" aria-pressed="false" aria-label="Vote this comment down">
+                  <svg viewBox="0 0 42.09 44.96" data-solid-thumb class="h-7 w-7" fill="currentColor" aria-hidden="true"><path fill="currentColor" d="M34.71,20.5c1.61-.08,2.98,1.19,3.05,2.83s-1.06,3.11-2.67,3.18l-10.7,1.35s2.23,3.73,2.23,9.26c0,3.68-2.64,4.18-4.18,4.18-1.22,0-1.55-2.36-1.55-2.36h0c-.28-1.52-.64-2.84-1.88-5.27-1.4-2.73-3.3-2.47-5.52-4.9-.4-.43-.92-1.13-1.44-2-.04-.05-.08-.11-.11-.2-.05-.11-.1-.19-.15-.29-.09-.15-.17-.31-.25-.47-1.38-1.38-3.52-1.24-4.43-1.24-1.83,0-2.79-1.06-2.79-2.78v-12.74c0-1.94.79-2.59,2.79-2.59h2.79c1.4,0,2.5-.8,4.18-1.39,2.3-.8,5.73-1.4,11.64-1.4h4.25c.98,0,1.77.45,2.34.99.21.21.44.5.54,1.09,0,.09.03.47.03.52.07,1.67-.94,2.27-1.51,2.46.02.01,0,.02.04.02l1.81-.08c1.61-.07,3.21,1.09,3.21,3.06,0,1.64-1.33,2.8-2.94,2.88l.96-.05c1.62-.07,2.98,1.2,3.05,2.84C37.57,19.04,36.32,20.42,34.71,20.5Z" /></svg>
+                </button>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="flex flex-wrap items-baseline gap-x-2 text-lg">
+                  <a href="#" class="dashed-link text-xl font-bold">Brian Modansky</a>
+                  <img src="images/uploaded/TownHall Petition/comment-shield.svg" alt="Verified subject expert" class="h-6 w-6 shrink-0 object-contain" />
+                  <a href="#" class="dashed-link italic">(Subject Expert)</a>
+                  <span class="ml-auto text-base italic text-gray-500">4 min ago</span>
+                </p>
+                <p class="mt-2 text-lg leading-relaxed">I can take the lead on the build if the directors approve it on 12/01 — I have the design files ready and can have a working Next.js version of the blog up for members to test before the meeting.</p>
+              </div>
+            </div>
+            <div class="comment-box mt-4">
+              <label for="reply-2" class="sr-only">Leave a Comment...</label>
+              <textarea id="reply-2" data-emoji-target rows="2" placeholder="Leave a Comment..." class="w-full resize-none rounded-lg border border-gray-300 bg-white px-4 py-3 text-lg outline-none"></textarea>
+              <div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-b-lg bg-gray-100 px-2 py-2">
+                <div class="emoji-wrap relative">
+                  <button type="button" class="emoji-btn flex cursor-pointer items-center gap-1 rounded-full px-1 py-1 text-2xl leading-none hover:bg-gray-200" aria-label="Add an emoji" aria-haspopup="true"><span class="emoji-face">🙂</span><span class="text-sm text-gray-600" aria-hidden="true">⌄</span></button>
+                  <div class="emoji-menu absolute bottom-full left-0 z-50 mb-2 hidden w-64 rounded-lg border border-gray-300 bg-white p-2 shadow-xl">
+                    <div class="grid grid-cols-8 gap-1 text-2xl">
+                      <button type="button" class="cursor-pointer" data-emoji="😀" aria-label="Grinning face">😀</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😃" aria-label="Smiling face with open mouth">😃</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😄" aria-label="Smiling face with open mouth and smiling eyes">😄</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😁" aria-label="Beaming face">😁</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😆" aria-label="Squinting face with laughter">😆</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😂" aria-label="Face with tears of joy">😂</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🤣" aria-label="Rolling on the floor laughing">🤣</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😊" aria-label="Smiling face with smiling eyes">😊</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😍" aria-label="Smiling face with heart-eyes">😍</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😘" aria-label="Face blowing a kiss">😘</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😎" aria-label="Smiling face with sunglasses">😎</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🤩" aria-label="Star-struck">🤩</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🥳" aria-label="Partying face">🥳</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😢" aria-label="Crying face">😢</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😭" aria-label="Loudly crying face">😭</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😡" aria-label="Pouting face">😡</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😱" aria-label="Face screaming in fear">😱</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🤔" aria-label="Thinking face">🤔</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🙏" aria-label="Folded hands">🙏</button>
+                      <button type="button" class="cursor-pointer" data-emoji="👍" aria-label="Thumbs up">👍</button>
+                      <button type="button" class="cursor-pointer" data-emoji="👎" aria-label="Thumbs down">👎</button>
+                      <button type="button" class="cursor-pointer" data-emoji="👏" aria-label="Clapping hands">👏</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🎉" aria-label="Party popper">🎉</button>
+                      <button type="button" class="cursor-pointer" data-emoji="❤️" aria-label="Red heart">❤️</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🔥" aria-label="Fire">🔥</button>
+                      <button type="button" class="cursor-pointer" data-emoji="💡" aria-label="Light bulb">💡</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex min-w-0 flex-wrap items-center gap-3">
+                  <button type="button" data-modal-open="comment-add-video" class="cursor-pointer text-brand hover:text-brand-dark" aria-label="Add a video" title="Add a video">
+                    <img src="images/uploaded/TownHall Petition/comment-upload-video.svg" alt="" class="h-8 w-8 object-contain" />
+                  </button>
+                  <button type="button" data-modal-open="comment-add-image" class="cursor-pointer text-brand hover:text-brand-dark" aria-label="Add an image" title="Add an image">
+                    <img src="images/uploaded/TownHall Petition/comment-upload-photo.svg" alt="" class="h-8 w-8 object-contain" />
+                  </button>
+                  <button type="button" data-modal-open="comment-poll" class="cursor-pointer text-brand hover:text-brand-dark" aria-label="Add a poll" title="Add a poll">
+                    <img src="images/uploaded/TownHall Petition/comment-poll.svg" alt="" class="h-8 w-8 object-contain" />
+                  </button>
+                  <a href="#" class="cursor-pointer rounded-md bg-[#155282] px-5 py-2.5 text-lg font-semibold text-white transition hover:bg-brand-darker">&#9998; Reply</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comment 3 (poll) -->
+        <div class="mt-8 flex gap-4">
+          <img src="images/uploaded/Account Settings/modals/brian.png" alt="Brian Modansky" class="h-16 w-16 shrink-0 rounded-full object-cover" />
+          <div class="min-w-0 flex-1 rounded-lg border border-gray-300 bg-gray-100 p-5 shadow-sm">
+            <p class="flex flex-wrap items-baseline gap-x-2 text-lg">
+              <a href="#" class="dashed-link text-xl font-bold">Brian Modansky</a>
+              <img src="images/uploaded/TownHall Petition/comment-shield.svg" alt="Verified subject expert" class="h-6 w-6 shrink-0 object-contain" />
+              <a href="#" class="dashed-link italic">(Subject Expert)</a>
+              <span class="ml-auto text-base italic text-gray-500">1 min ago</span>
+            </p>
+            <p class="mt-2 text-lg leading-relaxed">One thing we should settle before the directors meet: which operating system should devops run on the new blog servers? Cast your vote below and I will bring the result to the meeting.</p>
+            <fieldset class="mt-4 space-y-3 text-lg">
+              <legend class="sr-only">Which operating system should devops use?</legend>
+              <label class="flex cursor-pointer items-center gap-3"><input type="radio" name="os-poll" value="centos" checked class="h-5 w-5 accent-[#155282]" /> CentOS (Linux)</label>
+              <label class="flex cursor-pointer items-center gap-3"><input type="radio" name="os-poll" value="redhat" class="h-5 w-5 accent-[#155282]" /> RedHat (Linux)</label>
+              <label class="flex cursor-pointer items-center gap-3"><input type="radio" name="os-poll" value="fedora" class="h-5 w-5 accent-[#155282]" /> Fedora (Linux)</label>
+              <label class="flex cursor-pointer items-center gap-3"><input type="radio" name="os-poll" value="windows" class="h-5 w-5 accent-[#155282]" /> Windows</label>
+            </fieldset>
+            <div class="comment-box mt-4">
+              <label for="reply-3" class="sr-only">Leave a Comment...</label>
+              <textarea id="reply-3" data-emoji-target rows="2" placeholder="Leave a Comment..." class="w-full resize-none rounded-lg border border-gray-300 bg-white px-4 py-3 text-lg outline-none"></textarea>
+              <div class="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-b-lg bg-gray-100 px-2 py-2">
+                <div class="emoji-wrap relative">
+                  <button type="button" class="emoji-btn flex cursor-pointer items-center gap-1 rounded-full px-1 py-1 text-2xl leading-none hover:bg-gray-200" aria-label="Add an emoji" aria-haspopup="true"><span class="emoji-face">🙂</span><span class="text-sm text-gray-600" aria-hidden="true">⌄</span></button>
+                  <div class="emoji-menu absolute bottom-full left-0 z-50 mb-2 hidden w-64 rounded-lg border border-gray-300 bg-white p-2 shadow-xl">
+                    <div class="grid grid-cols-8 gap-1 text-2xl">
+                      <button type="button" class="cursor-pointer" data-emoji="😀" aria-label="Grinning face">😀</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😃" aria-label="Smiling face with open mouth">😃</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😄" aria-label="Smiling face with open mouth and smiling eyes">😄</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😁" aria-label="Beaming face">😁</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😆" aria-label="Squinting face with laughter">😆</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😂" aria-label="Face with tears of joy">😂</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🤣" aria-label="Rolling on the floor laughing">🤣</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😊" aria-label="Smiling face with smiling eyes">😊</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😍" aria-label="Smiling face with heart-eyes">😍</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😘" aria-label="Face blowing a kiss">😘</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😎" aria-label="Smiling face with sunglasses">😎</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🤩" aria-label="Star-struck">🤩</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🥳" aria-label="Partying face">🥳</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😢" aria-label="Crying face">😢</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😭" aria-label="Loudly crying face">😭</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😡" aria-label="Pouting face">😡</button>
+                      <button type="button" class="cursor-pointer" data-emoji="😱" aria-label="Face screaming in fear">😱</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🤔" aria-label="Thinking face">🤔</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🙏" aria-label="Folded hands">🙏</button>
+                      <button type="button" class="cursor-pointer" data-emoji="👍" aria-label="Thumbs up">👍</button>
+                      <button type="button" class="cursor-pointer" data-emoji="👎" aria-label="Thumbs down">👎</button>
+                      <button type="button" class="cursor-pointer" data-emoji="👏" aria-label="Clapping hands">👏</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🎉" aria-label="Party popper">🎉</button>
+                      <button type="button" class="cursor-pointer" data-emoji="❤️" aria-label="Red heart">❤️</button>
+                      <button type="button" class="cursor-pointer" data-emoji="🔥" aria-label="Fire">🔥</button>
+                      <button type="button" class="cursor-pointer" data-emoji="💡" aria-label="Light bulb">💡</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex min-w-0 flex-wrap items-center gap-3">
+                  <button type="button" data-modal-open="comment-add-video" class="cursor-pointer text-brand hover:text-brand-dark" aria-label="Add a video" title="Add a video">
+                    <img src="images/uploaded/TownHall Petition/comment-upload-video.svg" alt="" class="h-8 w-8 object-contain" />
+                  </button>
+                  <button type="button" data-modal-open="comment-add-image" class="cursor-pointer text-brand hover:text-brand-dark" aria-label="Add an image" title="Add an image">
+                    <img src="images/uploaded/TownHall Petition/comment-upload-photo.svg" alt="" class="h-8 w-8 object-contain" />
+                  </button>
+                  <button type="button" data-modal-open="comment-poll" class="cursor-pointer text-brand hover:text-brand-dark" aria-label="Add a poll" title="Add a poll">
+                    <img src="images/uploaded/TownHall Petition/comment-poll.svg" alt="" class="h-8 w-8 object-contain" />
+                  </button>
+                  <a href="#" class="cursor-pointer rounded-md bg-[#155282] px-5 py-2.5 text-lg font-semibold text-white transition hover:bg-brand-darker">&#9998; Reply</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Related Blog Posts ===== -->
+      <section class="mt-12" aria-labelledby="related-posts-heading">
+        <h2 id="related-posts-heading" class="border-b-2 border-dashed border-gray-300 pb-3 text-2xl font-bold md:text-3xl">Related Blog Posts
+          <span class="tip-wrap relative inline-block align-middle">
+            <button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full" aria-label="About related posts"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button>
+            <span class="tip-bubble tip-in absolute left-1/2 top-full z-20 mt-2 hidden w-64 -translate-x-1/2 rounded-lg bg-navy p-3 text-sm font-normal text-white shadow-xl">More posts from the WebHosting.coop blog. Select a title to read the full article.</span>
+          </span>
+        </h2>
+        <div class="mt-6 grid gap-6 sm:grid-cols-3">
+          <article class="overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm">
+            <a href="blog-post.html?slug=webhosting-coop-added-new-servers"><img src="images/blog-servers-racks.jpg" alt="New server racks" class="h-40 w-full object-cover" /></a>
+            <div class="p-4">
+              <h3 class="text-lg font-semibold leading-snug"><a href="blog-post.html?slug=webhosting-coop-added-new-servers" class="text-brand hover:text-brand-dark">WebHosting.coop Added New Servers</a></h3>
+              <p class="mt-2 text-sm leading-relaxed">The band developed a distinctive sound that combined alternative rock, heavy guitar riffs, dreamy melodies, psychedelic influences, and emotionally honest lyrics.</p>
+              <a href="blog-post.html?slug=webhosting-coop-added-new-servers" class="dashed-link mt-3 inline-block font-semibold">Read Article</a>
+            </div>
+          </article>
+          <article class="overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm">
+            <a href="blog-post.html?slug=voting-system-comes-online"><img src="images/blog-hero-server.jpg" alt="Server hall at WebHosting.coop" class="h-40 w-full object-cover" /></a>
+            <div class="p-4">
+              <h3 class="text-lg font-semibold leading-snug"><a href="blog-post.html?slug=voting-system-comes-online" class="text-brand hover:text-brand-dark">Voting System Comes Online</a></h3>
+              <p class="mt-2 text-sm leading-relaxed">The band developed a distinctive sound that combined alternative rock, heavy guitar riffs, dreamy melodies, psychedelic influences, and emotionally honest lyrics.</p>
+              <a href="blog-post.html?slug=voting-system-comes-online" class="dashed-link mt-3 inline-block font-semibold">Read Article</a>
+            </div>
+          </article>
+          <article class="overflow-hidden rounded-lg border border-gray-300 bg-white shadow-sm">
+            <a href="blog-post.html?slug=the-future-of-programming"><img src="images/blog-servers-blue.jpg" alt="Server racks with blue lights" class="h-40 w-full object-cover" /></a>
+            <div class="p-4">
+              <h3 class="text-lg font-semibold leading-snug"><a href="blog-post.html?slug=the-future-of-programming" class="text-brand hover:text-brand-dark">The Future of Programming</a></h3>
+              <p class="mt-2 text-sm leading-relaxed">The band developed a distinctive sound that combined alternative rock, heavy guitar riffs, dreamy melodies, psychedelic influences, and emotionally honest lyrics.</p>
+              <a href="blog-post.html?slug=the-future-of-programming" class="dashed-link mt-3 inline-block font-semibold">Read Article</a>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ Sidebar ============ -->
+    <aside class="space-y-8">
+      <!-- Submit a Petition -->
+      <section class="rounded-xl border border-gray-300 bg-gray-50 p-6 shadow-sm">
+        <h2 class="text-2xl font-bold">Submit a Petition
+          <span class="tip-wrap relative inline-block align-middle">
+            <button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full" aria-label="About petitions"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button>
+            <span class="tip-bubble tip-in absolute left-1/2 top-full z-20 mt-2 hidden w-64 -translate-x-1/2 rounded-lg bg-navy p-3 text-sm font-normal text-white shadow-xl">Have an idea for the cooperative? Submit a petition with a title, category, and proposal. It goes live on TownHall right away for members to vote Yes or No, and you are taken straight to its petition page.</span>
+          </span>
+        </h2>
+        <img src="images/uploaded/Index/vote.svg" alt="Ballot box" class="mx-auto mt-6 h-auto w-40" />
+        <p class="mt-4 leading-relaxed">Submit a petition proposing creative ideas and innovative solutions that inspire positive change and help shape the future of WebHosting.coop.</p>
+        <button type="button" data-modal-open="new-petition" class="mt-5 w-full rounded-md bg-[#155282] px-6 py-3 text-lg font-semibold text-white transition hover:bg-brand-darker">Submit Petition</button>
+      </section>
+
+      <!-- Featured / Recent -->
+      <section class="rounded-xl border border-gray-300 bg-gray-50 p-6 shadow-sm">
+        <h2 class="mb-4 text-2xl font-bold">Blog Posts
+          <span class="tip-wrap relative inline-block align-middle">
+            <button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full" aria-label="About blog posts"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button>
+            <span class="tip-bubble tip-in absolute left-1/2 top-full z-20 mt-2 hidden w-64 -translate-x-1/2 rounded-lg bg-navy p-3 text-sm font-normal text-white shadow-xl">The latest posts from the WebHosting.coop blog. Select a title to read the full article, or choose View All Blog Posts to see them all.</span>
+          </span>
+        </h2>
+        <div class="flex gap-2" role="tablist" aria-label="Article lists">
+          <button type="button" id="tab-featured" role="tab" aria-selected="true" class="cursor-pointer rounded-t-lg border border-gray-300 border-b-transparent bg-white px-5 py-2 text-lg font-bold">Featured</button>
+          <button type="button" id="tab-recent" role="tab" aria-selected="false" class="cursor-pointer rounded-t-lg border border-transparent bg-transparent px-5 py-2 text-lg">Recent</button>
+        </div>
+        <ul id="sidebar-articles" class="divide-y divide-dashed divide-gray-300 border-t border-gray-300">
+          <li class="flex gap-4 py-4"><a href="blog-post.html?slug=webhosting-coop-added-new-servers" class="shrink-0"><img src="images/hero-added-new-servers.jpg" alt="WebHosting.coop Added New Servers" class="h-16 w-24 shrink-0 rounded object-cover" /></a><h3 class="line-clamp-3 min-w-0 font-semibold leading-snug"><a href="blog-post.html?slug=webhosting-coop-added-new-servers" class="dashed-link">WebHosting.coop Added New Servers</a></h3></li>
+          <li class="flex gap-4 py-4"><a href="blog-post.html?slug=inside-the-server-hall-faster-cooler-quieter" class="shrink-0"><img src="images/hero-inside-server-hall.jpg" alt="Inside the Server Hall: Faster, Cooler, Quieter" class="h-16 w-24 shrink-0 rounded object-cover" /></a><h3 class="line-clamp-3 min-w-0 font-semibold leading-snug"><a href="blog-post.html?slug=inside-the-server-hall-faster-cooler-quieter" class="dashed-link">Inside the Server Hall: Faster, Cooler, Quieter</a></h3></li>
+          <li class="flex gap-4 py-4"><a href="blog-post.html?slug=how-server-redundancy-keeps-your-site-online" class="shrink-0"><img src="images/hero-server-redundancy.jpg" alt="How Server Redundancy Keeps Your Site Online" class="h-16 w-24 shrink-0 rounded object-cover" /></a><h3 class="line-clamp-3 min-w-0 font-semibold leading-snug"><a href="blog-post.html?slug=how-server-redundancy-keeps-your-site-online" class="dashed-link">How Server Redundancy Keeps Your Site Online</a></h3></li>
+          <li class="flex gap-4 py-4"><a href="blog-post.html?slug=reading-the-numbers-what-our-uptime-data-tells-us" class="shrink-0"><img src="images/hero-uptime-data.jpg" alt="Reading the Numbers: What Our Uptime Data Tells Us" class="h-16 w-24 shrink-0 rounded object-cover" /></a><h3 class="line-clamp-3 min-w-0 font-semibold leading-snug"><a href="blog-post.html?slug=reading-the-numbers-what-our-uptime-data-tells-us" class="dashed-link">Reading the Numbers: What Our Uptime Data Tells Us</a></h3></li>
+        </ul>
+        <a href="blog.html" class="mt-4 block rounded-md bg-[#155282] px-6 py-3 text-center text-lg font-semibold text-white transition hover:bg-brand-darker">View All Blog Posts</a>
+      </section>
+
+      <!-- Upcoming Meetings -->
+      <section class="rounded-xl border border-gray-300 bg-gray-50 p-6 shadow-sm">
+        <h2 class="text-2xl font-bold">Upcoming Meetings
+          <span class="tip-wrap relative inline-block align-middle">
+            <button type="button" class="tip-btn inline-flex h-6 w-6 items-center justify-center rounded-full" aria-label="About meetings"><img src="images/uploaded/question.svg" alt="" class="h-6 w-6" /></button>
+            <span class="tip-bubble tip-in absolute left-1/2 top-full z-20 mt-2 hidden w-64 -translate-x-1/2 rounded-lg bg-navy p-3 text-sm font-normal text-white shadow-xl">Board and member meetings coming up. Select a meeting to see its date, time, and agenda.</span>
+          </span>
+        </h2>
+        <img src="images/uploaded/Index/laptop.svg" alt="Online meeting on a laptop" class="mx-auto mt-4 h-28 w-auto" />
+        <p class="mt-4 leading-relaxed">We host online meetings twice a month via video conference, providing members with an opportunity to connect, share ideas, discuss important topics, and collaborate on initiatives.</p>
+        <a href="board-meetings.html" class="mt-5 block rounded-md bg-[#155282] px-6 py-3 text-center text-lg font-semibold text-white transition hover:bg-brand-darker">View Meetings</a>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
+  <div class="mx-auto max-w-7xl px-4 py-12">
+    <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
+      <img src="images/uploaded/Header-Footer/logo-footer.svg" alt="WebHosting.coop — Internet Cooperative Association" class="mx-auto h-16 w-auto md:mx-0" />
+      <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
+        <a href="townhall.html" class="hover:underline">TownHall</a>
+        <a href="blog.html" class="hover:underline">Blog</a>
+        <a href="board-meetings.html" class="hover:underline">Meetings</a>
+        <a href="forum.html" class="hover:underline">Forums</a>
+        <a href="about-us.html" class="hover:underline">About Us</a>
+        <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
+        <a href="support.html" class="hover:underline">Support</a>
+      </nav>
+    </div>
+    <hr class="mt-10 border-white/40" />
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
+      <p class="text-center md:text-left">Copyright © 2026 WebHosting.coop</p>
+      <nav class="flex justify-center gap-8 md:justify-start" aria-label="Legal">
+        <a href="privacy.html" class="hover:underline">Privacy Policy</a>
+        <a href="terms-of-service.html" class="hover:underline">Terms of Service</a>
+        <a href="cookie-policy.html" class="hover:underline">Cookie Policy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="modal-root"></div>
+<script src="js/blog-html.js"></script>
+<script src="js/site.js"></script>
+<script src="js/modals.js"></script>
+  <script src="js/comment-poll.js"></script>
+</body>
+</html>

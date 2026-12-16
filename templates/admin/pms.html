@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PMS — Sprints, Backlogs & Releases — TownHall Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="bg-[#f3f4f5] font-sans text-slate-800 antialiased">
+  <div id="admin-overlay" class="fixed inset-0 z-30 hidden bg-navy/60 lg:hidden"></div>
+  <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-navy text-white transition-transform duration-300 lg:translate-x-0">
+    <div class="flex flex-col items-start gap-2 px-5 py-5">
+      <div class="flex items-center justify-center rounded-lg bg-white px-2 py-1.5"><img src="../images/uploaded/logo.svg" alt="TownHall logo" class="h-10 w-auto"></div>
+      <div class="min-w-0">
+        <p class="truncate text-base font-bold leading-tight">TownHall</p>
+        <p class="truncate text-xs text-brand-light">Admin Dashboard</p>
+      </div>
+    </div>
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Admin">
+          <a href="index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Overview</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Governance</p>
+          <a href="petitions.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M9 16h6"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Petitions &amp; Voting</span></a>
+          <a href="categories.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Voting Categories</span></a>
+          <a href="roadmap.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M5 16.5v-4a2 2 0 0 1 2-2h7a2 2 0 0 0 2-2V7.5"/></svg><span>Roadmap &amp; Priorities</span></a>
+          <a href="meetings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Board Meetings</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Content</p>
+          <a href="blog.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Blog Posts</span></a>
+          <a href="policies.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7l7-4 7 4"/><path d="M3 13l2-6 2 6a3.5 3.5 0 0 1-4 0ZM17 13l2-6 2 6a3.5 3.5 0 0 1-4 0Z"/><path d="M8 21h8"/></svg><span>Policy Pages</span></a>
+          <a href="notifications.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span>Notifications</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Community</p>
+          <a href="members.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15.3c1.6.7 2.7 2.2 3 4.7"/></svg><span>Members</span></a>
+          <a href="roles.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M12 12v3"/></svg><span>Roles &amp; Permissions</span></a>
+          <a href="comments.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg><span>Comments</span></a>
+          <a href="forums.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10h8M8 13.5h5"/><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span>Forums</span></a>
+          <a href="moderation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="M9 12l2 2 4-4"/></svg><span>Moderation</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Projects</p>
+          <a href="projects.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>Projects</span></a>
+          <a href="pms.html" aria-current="page" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white bg-brand text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="5" height="14" rx="1"/></svg><span>PMS: Sprints &amp; Releases</span></a>
+          <a href="reports.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports &amp; Analytics</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Template</p>
+          <a href="settings.html#styles-section" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21c-1 0-1.5-.8-1.5-1.7 0-1.2 1-1.8 2.3-1.8H15a6 6 0 0 0 6-6"/></svg><span>Styles</span></a>
+          <a href="navigation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg><span>Navigation</span></a>
+          <a href="header-footer.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18"/></svg><span>Header &amp; Footer</span></a>
+          <a href="theme.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-4.5-4.5L9 19"/></svg><span>Theme</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">System</p>
+          <a href="security.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg><span>Security &amp; Audit</span></a>
+          <a href="settings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg><span>Settings</span></a>
+          <a href="documentation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg><span>Documentation</span></a>
+          <div class="my-3 border-t border-white/10"></div>
+          <a href="../index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg><span>View Site</span></a>
+    </nav>
+  </aside>
+  <div class="lg:pl-64">
+    <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+      <button type="button" data-admin-menu-btn class="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 lg:hidden" aria-label="Open admin menu"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <h1 class="min-w-0 truncate text-lg font-semibold sm:text-xl">Project Management (PMS)</h1>
+      <div class="flex-1"></div>
+      <a href="../notifications.html" class="relative rounded-full border border-slate-300 p-2 text-slate-600 hover:bg-slate-50" aria-label="Notifications"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-accent"></span></a>
+      <div class="flex items-center gap-2">
+        <img src="../images/avatar-default.svg" alt="Brian" class="h-9 w-9 rounded-full object-cover">
+        <span class="hidden text-sm font-medium sm:block">Brian</span>
+      </div>
+    </header>
+    <main class="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
+      <div class="flex flex-wrap gap-2"><a href="../inverted-project-management-system.html" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Active Sprints</a><a href="../inverted-project-management-system-backlogs.html" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Backlogs<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-pms-backlogs" aria-label="About the backlog">?</button><span class="tip-bubble" id="tip-pms-backlogs" role="tooltip" hidden>Issues waiting to be scheduled into a sprint. Raise priority bumps an item up; Start moves it to In Progress; Done completes it.</span></span></a><a href="../inverted-project-management-system-releases.html" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Releases</a><a href="../inverted-project-management-system-reports.html" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Reports</a></div>
+      <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Active Sprint</p><p class="mt-2 text-3xl font-bold text-navy">Release 1.6</p><p class="mt-1 text-sm text-slate-500">Started Dec 13, 2026</p></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Backlog Issues</p><p class="mt-2 text-3xl font-bold text-navy">20</p><p class="mt-1 text-sm text-slate-500">Across all projects</p></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">In Progress</p><p class="mt-2 text-3xl font-bold text-navy">4</p><p class="mt-1 text-sm text-slate-500">Tasks being worked on</p></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Done This Sprint</p><p class="mt-2 text-3xl font-bold text-navy">1</p><p class="mt-1 text-sm text-slate-500">Tasks completed so far</p></div>
+      </section>
+      <section>
+        <h2 class="text-base font-semibold text-navy">Current Sprint Board<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-pms-board" aria-label="About the sprint board">?</button><span class="tip-bubble" id="tip-pms-board" role="tooltip" hidden>The current sprint’s work by column: To Do, In Progress, In Review and Done. Points are effort estimates; codes like TIS-37 identify each issue.</span></span> — Release 1.6</h2>
+        <p class="mt-1 text-sm text-slate-500">12 to do · 4 in progress · 1 in code review · 7 done, matching the public Active Sprints page.</p>
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"><div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-center justify-between gap-2"><h3 class="text-sm font-semibold text-navy">To Do</h3><span class="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand-dark">12</span></div><div class="mt-3 space-y-3"><div class="rounded-lg border border-slate-200 bg-slate-50 p-3"><p class="text-xs font-semibold text-brand-dark">PRO-22</p><p class="mt-1 text-sm font-medium text-slate-800">Make terms of service into an understandable video</p><p class="mt-1 text-xs text-slate-500">5 pts · Unassigned</p></div><div class="rounded-lg border border-slate-200 bg-slate-50 p-3"><p class="text-xs font-semibold text-brand-dark">MOD-322</p><p class="mt-1 text-sm font-medium text-slate-800">Write a technical brief for the developers</p><p class="mt-1 text-xs text-slate-500">8 pts · Brian</p></div><div class="rounded-lg border border-slate-200 bg-slate-50 p-3"><p class="text-xs font-semibold text-brand-dark">BRI-23</p><p class="mt-1 text-sm font-medium text-slate-800">Add extra RAM to all servers</p><p class="mt-1 text-xs text-slate-500">3 pts · Sarah</p></div><p class="px-1 text-xs font-medium text-slate-500">+ 9 more in the backlog</p></div></div><div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-center justify-between gap-2"><h3 class="text-sm font-semibold text-navy">In Progress</h3><span class="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand-dark">4</span></div><div class="mt-3 space-y-3"><div class="rounded-lg border border-slate-200 bg-slate-50 p-3"><p class="text-xs font-semibold text-brand-dark">TIS-37</p><p class="mt-1 text-sm font-medium text-slate-800">Add website statistics to the homepage</p><p class="mt-1 text-xs text-slate-500">5 pts · Brian</p></div><div class="rounded-lg border border-slate-200 bg-slate-50 p-3"><p class="text-xs font-semibold text-brand-dark">BRI-11</p><p class="mt-1 text-sm font-medium text-slate-800">Add global DNS redundancy — 100% uptime</p><p class="mt-1 text-xs text-slate-500">8 pts · Marcus</p></div><div class="rounded-lg border border-slate-200 bg-slate-50 p-3"><p class="text-xs font-semibold text-brand-dark">SUM-77</p><p class="mt-1 text-sm font-medium text-slate-800">Build TownHall in Next.js and React</p><p class="mt-1 text-xs text-slate-500">13 pts · Brian</p></div><p class="px-1 text-xs font-medium text-slate-500">+ 1 more in progress</p></div></div><div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-center justify-between gap-2"><h3 class="text-sm font-semibold text-navy">In Review</h3><span class="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand-dark">1</span></div><div class="mt-3 space-y-3"><div class="rounded-lg border border-slate-200 bg-slate-50 p-3"><p class="text-xs font-semibold text-brand-dark">PRO-37</p><p class="mt-1 text-sm font-medium text-slate-800">Make TOS into an understandable video</p><p class="mt-1 text-xs text-slate-500">5 pts · Priya</p></div></div></div><div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-center justify-between gap-2"><h3 class="text-sm font-semibold text-navy">Done</h3><span class="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand-dark">7</span></div><div class="mt-3 space-y-3"><div class="rounded-lg border border-slate-200 bg-slate-50 p-3"><p class="text-xs font-semibold text-brand-dark">URL-23</p><p class="mt-1 text-sm font-medium text-slate-800">Add global DNS redundancy — 100% uptime</p><p class="mt-1 text-xs text-slate-500">8 pts · Emily</p></div><div class="rounded-lg border border-slate-200 bg-slate-50 p-3"><p class="text-xs font-semibold text-brand-dark">SUM-37</p><p class="mt-1 text-sm font-medium text-slate-800">Add website statistics to the homepage</p><p class="mt-1 text-xs text-slate-500">5 pts · Brian</p></div><div class="rounded-lg border border-slate-200 bg-slate-50 p-3"><p class="text-xs font-semibold text-brand-dark">PRO-22</p><p class="mt-1 text-sm font-medium text-slate-800">Draft plain-language terms summary</p><p class="mt-1 text-xs text-slate-500">3 pts · Sarah</p></div><p class="px-1 text-xs font-medium text-slate-500">+ 4 more completed</p></div></div></div>
+      </section>
+      <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+        <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-navy">Sprints<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-pms-sprints" aria-label="About sprints">?</button><span class="tip-bubble" id="tip-pms-sprints" role="tooltip" hidden>Time-boxed rounds of work, usually tied to a release. In Progress is the active sprint; Scheduled sprints are planned but not started.</span></span></h2>
+          <ul id="sprint-list" class="mt-4"><li data-status="in-progress" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 py-3 first:border-t-0 first:pt-0"><div class="min-w-0"><p class="text-sm font-medium text-slate-800">Release 1.2</p><p class="mt-0.5 text-sm text-slate-500">Ship board-approved petition projects · Dec 1 – Dec 14, 2026</p></div><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-sky-100 text-sky-700">In Progress</span></li>
+<li data-status="completed" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 py-3 first:border-t-0 first:pt-0"><div class="min-w-0"><p class="text-sm font-medium text-slate-800">Release 1.1</p><p class="mt-0.5 text-sm text-slate-500">Terms summary and statistics groundwork · Nov 17 – Nov 28, 2026</p></div><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Completed</span></li>
+<li data-status="scheduled" class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 py-3 first:border-t-0 first:pt-0"><div class="min-w-0"><p class="text-sm font-medium text-slate-800">Release 1.3</p><p class="mt-0.5 text-sm text-slate-500">Homepage statistics and DNS redundancy · Dec 15 – Dec 28, 2026</p></div><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-sky-100 text-sky-700">Scheduled</span></li>
+</ul>
+        </section>
+        <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-navy">Create Sprint<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-pms-create-sprint" aria-label="About creating a sprint">?</button><span class="tip-bubble" id="tip-pms-create-sprint" role="tooltip" hidden>Plan the next sprint for board-approved projects. Give it the release name, a goal, and start and end dates.</span></span></h2>
+          <p class="mt-1 text-sm text-slate-500">Plan the next release sprint for board-approved projects.</p>
+          <form id="sprint-form" class="mt-5 space-y-4" novalidate>
+            <div><label for="sprint-name" class="mb-1 block text-sm font-medium text-slate-700">Sprint name</label>
+            <input id="sprint-name" type="text" placeholder="Release 1.4" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"></div>
+            <div><label for="sprint-goal" class="mb-1 block text-sm font-medium text-slate-700">Goal</label>
+            <input id="sprint-goal" type="text" placeholder="What should this sprint achieve?" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"></div>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div><label for="sprint-start" class="mb-1 block text-sm font-medium text-slate-700">Start date<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-sprint-start-field" aria-label="About the sprint start date">?</button><span class="tip-bubble" id="tip-sprint-start-field" role="tooltip" hidden>The day the sprint begins. Together with the end date it defines the sprint window shown to members.</span></span></label>
+              <input id="sprint-start" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"></div>
+              <div><label for="sprint-end" class="mb-1 block text-sm font-medium text-slate-700">End date<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-sprint-end-field" aria-label="About the sprint end date">?</button><span class="tip-bubble" id="tip-sprint-end-field" role="tooltip" hidden>The day the sprint ends and its release is expected. Pick a date after the start date.</span></span></label>
+              <input id="sprint-end" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"></div>
+            </div>
+            <p id="sprint-error" class="hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert"></p>
+            <button type="submit" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Create Sprint</button>
+          </form>
+        </section>
+      </div>
+      <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-base font-semibold text-navy">Backlogs</h2>
+        <p class="mt-1 text-sm text-slate-500">Issues from the Version 1.1 / 1.2 sprints and the general backlog.</p>
+        <div class="mt-5 flex flex-col gap-3 sm:flex-row"><input type="search" placeholder="Search issues or codes…" aria-label="Search backlog" data-table-search="#backlog-table" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 sm:max-w-xs"><select aria-label="Filter backlog" data-status-filter="#backlog-table" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 sm:max-w-xs"><option value="all">All statuses</option><option value="open">Open</option><option value="in-progress">In Progress</option><option value="in-review">In Review</option><option value="completed">Completed</option></select></div>
+      </section>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+        <table id="backlog-table" class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th class="px-4 py-3">Item</th><th class="px-4 py-3">Priority</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Points<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-pms-points-col" aria-label="About backlog points">?</button><span class="tip-bubble" id="tip-pms-points-col" role="tooltip" hidden>Effort estimate for the issue. Higher points mean a bigger piece of work, which helps balance a sprint.</span></span></th><th class="px-4 py-3">Assignee</th><th class="px-4 py-3">Actions</th></tr></thead>
+          <tbody class="divide-y divide-slate-100"><tr data-status="in-progress" data-label="TIS-37" class="hover:bg-slate-50"><td class="min-w-64 px-4 py-3"><p class="font-medium text-slate-800">Add website statistics to the homepage</p><p class="mt-0.5 text-xs text-slate-500">TIS-37</p></td><td class="px-4 py-3"><span class="priority-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-red-100 text-red-700">High</span></td><td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-sky-100 text-sky-700">In Progress</span></td><td class="px-4 py-3 text-slate-600">5</td><td class="px-4 py-3 text-slate-600">Brian Modansky</td><td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" data-priority data-code="TIS-37">Raise priority</button><button type="button" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark" data-action="start" data-target-status="in-progress">Start</button><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" data-action="complete" data-target-status="completed">Done</button></div></td></tr>
+<tr data-status="in-progress" data-label="BRI-11" class="hover:bg-slate-50"><td class="min-w-64 px-4 py-3"><p class="font-medium text-slate-800">Add global DNS redundancy — 100% uptime</p><p class="mt-0.5 text-xs text-slate-500">BRI-11</p></td><td class="px-4 py-3"><span class="priority-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-red-100 text-red-700">High</span></td><td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-sky-100 text-sky-700">In Progress</span></td><td class="px-4 py-3 text-slate-600">8</td><td class="px-4 py-3 text-slate-600">Marcus Webb</td><td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" data-priority data-code="BRI-11">Raise priority</button><button type="button" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark" data-action="start" data-target-status="in-progress">Start</button><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" data-action="complete" data-target-status="completed">Done</button></div></td></tr>
+<tr data-status="in-progress" data-label="SUM-77" class="hover:bg-slate-50"><td class="min-w-64 px-4 py-3"><p class="font-medium text-slate-800">Build TownHall in Next.js and React</p><p class="mt-0.5 text-xs text-slate-500">SUM-77</p></td><td class="px-4 py-3"><span class="priority-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-amber-100 text-amber-700">Medium</span></td><td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-sky-100 text-sky-700">In Progress</span></td><td class="px-4 py-3 text-slate-600">13</td><td class="px-4 py-3 text-slate-600">Brian Modansky</td><td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" data-priority data-code="SUM-77">Raise priority</button><button type="button" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark" data-action="start" data-target-status="in-progress">Start</button><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" data-action="complete" data-target-status="completed">Done</button></div></td></tr>
+<tr data-status="in-review" data-label="PRO-37" class="hover:bg-slate-50"><td class="min-w-64 px-4 py-3"><p class="font-medium text-slate-800">Make TOS into an understandable video</p><p class="mt-0.5 text-xs text-slate-500">PRO-37</p></td><td class="px-4 py-3"><span class="priority-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-amber-100 text-amber-700">Medium</span></td><td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-amber-100 text-amber-700">In Review</span></td><td class="px-4 py-3 text-slate-600">5</td><td class="px-4 py-3 text-slate-600">Priya Nair</td><td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" data-priority data-code="PRO-37">Raise priority</button><button type="button" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark" data-action="start" data-target-status="in-progress">Start</button><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" data-action="complete" data-target-status="completed">Done</button></div></td></tr>
+<tr data-status="open" data-label="PRO-22" class="hover:bg-slate-50"><td class="min-w-64 px-4 py-3"><p class="font-medium text-slate-800">Make terms of service into an understandable video</p><p class="mt-0.5 text-xs text-slate-500">PRO-22</p></td><td class="px-4 py-3"><span class="priority-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-red-100 text-red-700">High</span></td><td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Open</span></td><td class="px-4 py-3 text-slate-600">5</td><td class="px-4 py-3 text-slate-600">Unassigned</td><td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" data-priority data-code="PRO-22">Raise priority</button><button type="button" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark" data-action="start" data-target-status="in-progress">Start</button><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" data-action="complete" data-target-status="completed">Done</button></div></td></tr>
+<tr data-status="open" data-label="MOD-322" class="hover:bg-slate-50"><td class="min-w-64 px-4 py-3"><p class="font-medium text-slate-800">Write a technical brief for the developers</p><p class="mt-0.5 text-xs text-slate-500">MOD-322</p></td><td class="px-4 py-3"><span class="priority-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-slate-200 text-slate-600">Low</span></td><td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Open</span></td><td class="px-4 py-3 text-slate-600">8</td><td class="px-4 py-3 text-slate-600">Brian Modansky</td><td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" data-priority data-code="MOD-322">Raise priority</button><button type="button" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark" data-action="start" data-target-status="in-progress">Start</button><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" data-action="complete" data-target-status="completed">Done</button></div></td></tr>
+<tr data-status="open" data-label="BRI-23" class="hover:bg-slate-50"><td class="min-w-64 px-4 py-3"><p class="font-medium text-slate-800">Add extra RAM to all servers</p><p class="mt-0.5 text-xs text-slate-500">BRI-23</p></td><td class="px-4 py-3"><span class="priority-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-amber-100 text-amber-700">Medium</span></td><td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Open</span></td><td class="px-4 py-3 text-slate-600">3</td><td class="px-4 py-3 text-slate-600">Sarah Lindqvist</td><td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" data-priority data-code="BRI-23">Raise priority</button><button type="button" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark" data-action="start" data-target-status="in-progress">Start</button><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" data-action="complete" data-target-status="completed">Done</button></div></td></tr>
+<tr data-status="completed" data-label="URL-23" class="hover:bg-slate-50"><td class="min-w-64 px-4 py-3"><p class="font-medium text-slate-800">Add global DNS redundancy — 100% uptime</p><p class="mt-0.5 text-xs text-slate-500">URL-23</p></td><td class="px-4 py-3"><span class="priority-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-red-100 text-red-700">High</span></td><td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Completed</span></td><td class="px-4 py-3 text-slate-600">8</td><td class="px-4 py-3 text-slate-600">Emily Chen</td><td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" data-priority data-code="URL-23">Raise priority</button><button type="button" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark" data-action="start" data-target-status="in-progress">Start</button><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50" data-action="complete" data-target-status="completed">Done</button></div></td></tr>
+</tbody>
+        </table>
+      </div>
+      <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-base font-semibold text-navy">Releases<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-pms-releases" aria-label="About releases">?</button><span class="tip-bubble" id="tip-pms-releases" role="tooltip" hidden>Shipped and planned versions. Completed releases are live; In Progress is the current sprint’s release; Scheduled ones are still to come.</span></span></h2>
+        <p class="mt-1 text-sm text-slate-500">Release 1.2 shipped Dec 14, 2026 and Release 1.6 is the current sprint.</p>
+      </section>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"><tr><th class="px-4 py-3">Version</th><th class="px-4 py-3">Date</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Notes</th></tr></thead>
+          <tbody id="release-rows" class="divide-y divide-slate-100"><tr data-status="scheduled" class="hover:bg-slate-50"><td class="min-w-36 px-4 py-3 font-medium text-slate-800">Release 1.3</td><td class="px-4 py-3 text-slate-600">Dec 15, 2026</td><td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-sky-100 text-sky-700">Scheduled</span></td><td class="min-w-56 px-4 py-3 text-slate-600">Homepage statistics, DNS redundancy, and the TOS video.</td></tr>
+<tr data-status="in-progress" class="hover:bg-slate-50"><td class="min-w-36 px-4 py-3 font-medium text-slate-800">Release 1.2</td><td class="px-4 py-3 text-slate-600">Dec 1, 2026</td><td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-sky-100 text-sky-700">In Progress</span></td><td class="min-w-56 px-4 py-3 text-slate-600">Current sprint — board-approved petition projects.</td></tr>
+<tr data-status="completed" class="hover:bg-slate-50"><td class="min-w-36 px-4 py-3 font-medium text-slate-800">Release 1.1</td><td class="px-4 py-3 text-slate-600">Nov 28, 2026</td><td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Completed</span></td><td class="min-w-56 px-4 py-3 text-slate-600">Terms of service summary and statistics groundwork.</td></tr>
+</tbody>
+        </table>
+      </div>
+      <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-base font-semibold text-navy">Create Release</h2>
+        <form id="release-form" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2" novalidate>
+          <div><label for="release-version" class="mb-1 block text-sm font-medium text-slate-700">Version<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-release-version-field" aria-label="About the release version">?</button><span class="tip-bubble" id="tip-release-version-field" role="tooltip" hidden>The release name members see, e.g. “Release 1.4”. Match it to the sprint that delivers it.</span></span></label>
+          <input id="release-version" type="text" placeholder="Release 1.4" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"></div>
+          <div><label for="release-date" class="mb-1 block text-sm font-medium text-slate-700">Date</label>
+          <input id="release-date" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"></div>
+          <div><label for="release-status" class="mb-1 block text-sm font-medium text-slate-700">Status<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-release-status-field" aria-label="About the release status">?</button><span class="tip-bubble" id="tip-release-status-field" role="tooltip" hidden>Scheduled: planned. In Progress: being built in the current sprint. Completed: shipped and live.</span></span></label>
+          <select id="release-status" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"><option value="scheduled">Scheduled</option><option value="in-progress">In Progress</option><option value="completed">Completed</option></select></div>
+          <div><label for="release-notes" class="mb-1 block text-sm font-medium text-slate-700">Notes<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-release-notes-field" aria-label="About release notes">?</button><span class="tip-bubble" id="tip-release-notes-field" role="tooltip" hidden>One line on what is in the release, shown in the releases list for members following progress.</span></span></label>
+          <input id="release-notes" type="text" placeholder="What is in this release?" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"></div>
+          <p id="release-error" class="hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 sm:col-span-2" role="alert"></p>
+          <div class="sm:col-span-2"><button type="submit" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Create Release</button></div>
+        </form>
+      </section>
+
+    </main>
+  </div>
+  <script src="js/admin.js"></script>
+  <script>
+
+    (function () {
+      function fmtDate(value) {
+        var parts = value.split("-");
+        var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      }
+      function showError(id, message) {
+        var box = document.getElementById(id);
+        box.textContent = message;
+        box.classList.remove("hidden");
+      }
+      function hideError(id) { document.getElementById(id).classList.add("hidden"); }
+      function makePill(text, classes) {
+        var span = document.createElement("span");
+        span.className = "status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold " + classes;
+        span.textContent = text;
+        return span;
+      }
+      var STATUS = {
+        "scheduled": ["Scheduled", "bg-sky-100 text-sky-700"],
+        "in-progress": ["In Progress", "bg-sky-100 text-sky-700"],
+        "completed": ["Completed", "bg-emerald-100 text-emerald-700"]
+      };
+
+      /* Raise priority: Low -> Medium -> High */
+      var PRIO = { "Low": ["Medium", "bg-amber-100 text-amber-700"], "Medium": ["High", "bg-red-100 text-red-700"], "High": ["High", "bg-red-100 text-red-700"] };
+      document.querySelectorAll("[data-priority]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var row = btn.closest("tr");
+          var pillEl = row ? row.querySelector(".priority-pill") : null;
+          if (!pillEl) return;
+          var next = PRIO[pillEl.textContent.trim()] || PRIO.Medium;
+          pillEl.textContent = next[0];
+          pillEl.classList.remove("bg-red-100", "text-red-700", "bg-amber-100", "text-amber-700", "bg-slate-200", "text-slate-600");
+          next[1].split(" ").forEach(function (c) { pillEl.classList.add(c); });
+          window.adminToast(btn.getAttribute("data-code") + " priority set to " + next[0] + "");
+        });
+      });
+
+      document.getElementById("sprint-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var name = document.getElementById("sprint-name").value.trim();
+        var goal = document.getElementById("sprint-goal").value.trim();
+        var start = document.getElementById("sprint-start").value;
+        var end = document.getElementById("sprint-end").value;
+        if (!name || !goal || !start || !end) { showError("sprint-error", "Name, goal, start date, and end date are all required."); return; }
+        if (end < start) { showError("sprint-error", "End date must be on or after the start date."); return; }
+        hideError("sprint-error");
+        var li = document.createElement("li");
+        li.setAttribute("data-status", "scheduled");
+        li.className = "flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 py-3";
+        var wrap = document.createElement("div");
+        wrap.className = "min-w-0";
+        var title = document.createElement("p");
+        title.className = "text-sm font-medium text-slate-800";
+        title.textContent = name;
+        var sub = document.createElement("p");
+        sub.className = "mt-0.5 text-sm text-slate-500";
+        sub.textContent = goal + " · " + fmtDate(start) + " – " + fmtDate(end);
+        wrap.appendChild(title);
+        wrap.appendChild(sub);
+        li.appendChild(wrap);
+        li.appendChild(makePill(STATUS.scheduled[0], STATUS.scheduled[1]));
+        document.getElementById("sprint-list").appendChild(li);
+        event.target.reset();
+        window.adminToast("Sprint " + name + " created");
+      });
+
+      document.getElementById("release-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var version = document.getElementById("release-version").value.trim();
+        var date = document.getElementById("release-date").value;
+        var status = document.getElementById("release-status").value;
+        var notes = document.getElementById("release-notes").value.trim();
+        if (!version || !date) { showError("release-error", "Version and date are required."); return; }
+        hideError("release-error");
+        var tr = document.createElement("tr");
+        tr.setAttribute("data-status", status);
+        tr.className = "hover:bg-slate-50";
+        [[version, "min-w-36 px-4 py-3 font-medium text-slate-800"],
+         [fmtDate(date), "px-4 py-3 text-slate-600"]].forEach(function (pair) {
+          var td = document.createElement("td");
+          td.className = pair[1];
+          td.textContent = pair[0];
+          tr.appendChild(td);
+        });
+        var statusTd = document.createElement("td");
+        statusTd.className = "px-4 py-3";
+        statusTd.appendChild(makePill(STATUS[status][0], STATUS[status][1]));
+        tr.appendChild(statusTd);
+        var notesTd = document.createElement("td");
+        notesTd.className = "min-w-56 px-4 py-3 text-slate-600";
+        notesTd.textContent = notes || "—";
+        tr.appendChild(notesTd);
+        document.getElementById("release-rows").appendChild(tr);
+        event.target.reset();
+        window.adminToast(version + " created");
+      });
+    })();
+
+  </script>
+</body>
+</html>

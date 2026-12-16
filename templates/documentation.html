@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support — TownHall</title>
+  <meta name="description" content="Plain-language help for using every TownHall feature." />
+  <meta property="og:title" content="Privacy Policy — WebHosting.coop" />
+  <meta property="og:description" content="How WebHosting.coop collects, uses, and protects your personal information on TownHall." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="images/hero-nextjs.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Privacy Policy — WebHosting.coop" />
+  <meta name="twitter:description" content="How WebHosting.coop collects, uses, and protects your personal information on TownHall." />
+  <meta name="twitter:image" content="images/hero-nextjs.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+<style>
+.doc-wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:1.25rem;align-items:start}
+.doc-toc{position:sticky;top:5.5rem;max-height:calc(100vh - 7rem);overflow:auto}
+.doc-toc h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin:0 0 .6rem}
+.doc-toc ol{list-style:none;margin:0;padding:0}
+.doc-toc a{display:block;padding:.35rem .5rem;border-radius:.5rem;color:#155282;font-size:.86rem;text-decoration:none}
+.doc-toc a:hover,.doc-toc a.active{background:#dbe9f3;color:#0e3a5c;font-weight:700}
+.doc-body{min-width:0;overflow-wrap:break-word}
+.doc-body h2{font-size:1.45rem;color:#0d1b2e;margin:2rem 0 .7rem;padding-top:1rem;border-top:1px solid #e2e8f0;scroll-margin-top:6rem}
+.doc-body h2:first-child{margin-top:0;border-top:0;padding-top:0}
+.doc-body h3{font-size:1.1rem;color:#155282;margin:1.4rem 0 .5rem;scroll-margin-top:6rem}
+.doc-body h4{margin:1rem 0 .4rem;color:#0d1b2e}
+.doc-body p,.doc-body li{line-height:1.65;color:#334155}
+.doc-body ul,.doc-body ol{padding-left:1.4rem}
+.doc-body code{background:#eef4fa;padding:.1rem .3rem;border-radius:.3rem;word-break:break-word}
+.doc-body pre{background:#0d1b2e;color:#e2e8f0;padding:1rem;border-radius:.75rem;overflow:auto;max-width:100%}
+.doc-body pre code{background:transparent;color:inherit}
+.doc-body table{border-collapse:collapse;width:100%;font-size:.9rem}
+.doc-body th,.doc-body td{border:1px solid #cbd5e1;padding:.5rem;text-align:left;vertical-align:top}
+.doc-body .table-wrap{overflow-x:auto;max-width:100%}
+.doc-body img{max-width:100%;height:auto}
+.doc-body details{border:1px solid #cbd5e1;border-radius:.75rem;padding:.8rem 1rem;margin:1rem 0;background:#f8fafc}
+.doc-body summary{cursor:pointer;font-weight:700;color:#155282}
+@media(max-width:900px){.doc-wrap{grid-template-columns:minmax(0,1fr)}.doc-toc{position:static;max-height:none}.doc-toc ol{display:flex;flex-wrap:wrap;gap:.25rem}.doc-toc a{background:#eef4fa}}
+.support-card{border:1px solid #dbe9f3;border-radius:1rem;padding:1.1rem;background:#f8fbfe}.support-card h3{margin-top:0}</style>
+</head>
+<body class="bg-white font-sans antialiased">
+<!-- ============ Top bar ============ -->
+<div class="site-topbar topbar-bg text-white">
+  <div class="site-topbar-inner mx-auto flex max-w-7xl flex-wrap items-center justify-end gap-3 px-4 py-3 lg:justify-between">
+    <nav class="hidden items-center gap-4 text-[15px] md:gap-6 md:text-base lg:flex" aria-label="Utility">
+      <!-- Wording kept as drawn in the mockup ("Coopertive") -->
+      <a href="cooperative-webhosting.html" class="hover:underline">Coopertive Web Hosting</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="how-townhall-works.html" class="hover:underline">How TownHall Works</a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="about-us.html" class="hover:underline">About Us</a>
+    </nav>
+    <nav class="flex items-center gap-4 text-[15px] md:gap-6 md:text-base" aria-label="Account">
+      <a href="https://github.com/webhostingcoopteam/townhall" target="_blank" rel="noreferrer" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 16 16" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        GitHub
+      </a>
+      <span class="hidden text-white/40 sm:inline">|</span>
+      <a href="member-profile.html" class="flex items-center gap-2 hover:underline">
+        <svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg>
+        My Profile
+      </a>
+      <div class="relative" id="brian-menu-wrap">
+        <button type="button" id="brian-menu-btn" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 focus:outline-none">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/25" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg></span>
+          Brian
+          <span aria-hidden="true" class="text-xs">▼</span>
+        </button>
+        <div id="brian-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
+          <a href="account-settings.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
+          <a href="login.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<!-- ============ Main nav ============ -->
+<div class="site-header border-t-4 border-b-4 border-[#80b0dc] bg-white">
+  <div class="site-header-inner mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+    <a href="index.html" aria-label="WebHosting.coop home" class="site-logo">
+      <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-16 w-auto" />
+    </a>
+    <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+    <nav class="hidden flex-wrap items-center gap-6 text-lg md:gap-10 md:text-xl lg:flex" aria-label="Main">
+      <a href="index.html" data-nav="Home" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Home</a>
+      <a href="townhall.html" data-nav="TownHall" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">TownHall</a>
+      <a href="blog.html" data-nav="Blog" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Blog</a>
+      <a href="board-meetings.html" data-nav="Meetings" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Meetings</a>
+      <a href="forum.html" data-nav="Forums" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Forums</a>
+      <a href="inverted-project-management-system.html" data-nav="Projects" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block">Projects</a>
+      <button type="button" data-modal-open="new-petition" class="hidden rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker lg:inline-block">Submit Petition</button>
+    </nav>
+  </div>
+</div>
+<!-- Mobile nav menu (below lg): same destinations as the top bar + main nav -->
+<div id="mobile-nav-menu" class="hidden border-b-4 border-[#80b0dc] bg-white lg:hidden">
+  <nav class="mx-auto flex max-w-7xl flex-col px-4 py-2" aria-label="Mobile">
+    <a href="index.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Home</a>
+    <a href="townhall.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">TownHall</a>
+    <a href="blog.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Blog</a>
+    <a href="board-meetings.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Meetings</a>
+    <a href="forum.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Forums</a>
+    <a href="inverted-project-management-system.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Projects</a>
+    <a href="cooperative-webhosting.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">Cooperative Web Hosting</a>
+    <a href="how-townhall-works.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">How TownHall Works</a>
+    <a href="about-us.html" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">About Us</a>
+    <button type="button" data-modal-open="new-petition" class="mt-3 rounded-md bg-[#155282] px-6 py-3 font-semibold text-white transition hover:bg-brand-darker">Submit Petition</button>
+  </nav>
+</div>
+<!-- ============ /Header ============ -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<nav class="border-b border-gray-200" aria-label="Breadcrumb"><div class="mx-auto max-w-7xl px-4 py-3 text-lg">
+<a href="index.html" class="hover:underline">Home</a><span aria-hidden="true"> &raquo; </span>
+<a href="documentation.html" class="dashed-link" aria-current="page">Support</a></div></nav>
+<main class="mx-auto max-w-7xl px-4 py-10">
+<div class="doc-wrap">
+<div class="doc-toc rounded-xl border border-[#dbe9f3] bg-white p-4 shadow-sm"><nav aria-label="Support contents"><h2>Contents</h2><ol><li><a href="#support-start">Start here</a></li><li><a href="#support-home">Home page</a></li><li><a href="#support-petitions">Petitions and voting</a></li><li><a href="#support-blog">Blog and comments</a></li><li><a href="#support-meetings">Meetings, Zoom and Roberts Rules</a></li><li><a href="#support-forums">Forums</a></li><li><a href="#support-projects">Projects, roadmap and releases</a></li><li><a href="#support-profile">Your profile and Complete Profile</a></li><li><a href="#support-account">Account settings, privacy and security</a></li><li><a href="#support-notifications">Notifications</a></li><li><a href="#support-admin">For administrators, board members and moderators</a></li><li><a href="#support-help">Still stuck?</a></li></ol></nav></div>
+<article class="doc-body"><section id="support-start"><h2>Start here: signing in and finding your way around</h2>
+<p>TownHall is where members read news, discuss ideas, vote, attend meetings and follow projects. You do not need to learn everything at once — most people only use a few parts.</p>
+<ol><li><strong>Join:</strong> click <strong>Join Now</strong>, fill in your name, email and a password, then submit. You are signed in straight away.</li>
+<li><strong>Sign in:</strong> click <strong>Login</strong> and enter your email (or username) and password. Tick <em>Remember me</em> only on your own computer.</li>
+<li><strong>Forgot your password?</strong> Click <em>Forgot Password?</em> on the login page and follow the steps shown.</li>
+<li><strong>Move around:</strong> use the menu at the top — Home, TownHall, Blog, Meetings, Forums and Projects. On a phone, tap the menu button (three lines) first.</li>
+<li><strong>Your account:</strong> click your name or picture at the top for Account Settings and Log Out. Always log out on a shared computer.</li></ol>
+<p><strong>Tip:</strong> small <strong>?</strong> buttons explain things where you see them. Hover, tap, or press Tab to reach one.</p></section><section id="support-home"><h2>Home page</h2>
+<p>The home page shows the newest featured blog posts in the large slider at the top. Use the arrows or the small pictures underneath to move between stories, and click a story to read it. Below the slider you will find current petitions and other highlights — click any title to open it.</p></section><section id="support-petitions"><h2>Petitions and voting</h2>
+<p>A petition is a proposal members vote on.</p>
+<ol><li>Open <strong>TownHall</strong> from the top menu to see petitions. Use the category tabs or search to narrow the list.</li>
+<li>Click a petition title to read the full proposal, who wrote it, and the discussion.</li>
+<li>To vote, sign in first, then choose your vote on the petition. Your status changes to <strong>COMPLETE</strong>.</li>
+<li>You can change or withdraw your vote for <strong>one hour</strong> after you first vote. After that hour it locks for you and shows <strong>CLOSED</strong> — other members can still vote.</li>
+<li><strong>INCOMPLETE</strong> simply means you have not voted on that petition yet.</li></ol>
+<h4>Start your own petition</h4>
+<ol><li>Click <strong>Submit Petition</strong> in the top menu.</li><li>Give it a clear title, pick a category, and explain what you want and why.</li><li>Submit it. It goes live for members to read and vote on, and you are taken to its page.</li></ol>
+<p>Be polite and stay on topic in comments. Use the thumbs up/down to show whether a comment was helpful.</p></section><section id="support-blog"><h2>Blog and comments</h2>
+<ol><li>Open <strong>Blog</strong> to read announcements and articles. Click a title or picture to open the full post.</li>
+<li>At the bottom of a post you can read comments. Sign in to join in: type in the comment box and post.</li>
+<li>Reply to a specific person with <strong>Reply</strong> under their comment.</li>
+<li>Use the share buttons to share a post, and the comments-per-page menu if you want to see more comments at once.</li></ol>
+<p>If comment moderation is switched on, your comment may wait for a moderator before others see it — you will still see it yourself, marked as waiting.</p></section><section id="support-meetings"><h2>Meetings, Zoom and Roberts Rules</h2>
+<ol><li>Open <strong>Meetings</strong> to see upcoming board meetings, dates and agendas.</li>
+<li>If a meeting is online, a <strong>Join Meeting</strong> button appears when a join link is available. Click it at meeting time — you may be asked to allow your camera and microphone.</li>
+<li>After a meeting, open <strong>Minutes Published</strong> to read, download or print the minutes.</li>
+<li>New to meeting procedure? The <strong>Roberts Rules</strong> assistant explains motions, seconds and voting in plain steps.</li></ol></section><section id="support-forums"><h2>Forums</h2>
+<p>Forums are discussion boards, organised by topic.</p>
+<ol><li>Open <strong>Forums</strong> and click a category to expand it and see its discussion threads.</li>
+<li>Click a thread title to read it. Use the stars to rate how useful it was, and <strong>Helpful</strong> on replies that helped you.</li>
+<li>To join in, sign in and write a reply under the thread. Reply to a specific comment to keep conversations tidy.</li>
+<li>To start a topic, click <strong>Write a New Thread</strong>, choose the category, give it a clear title, and explain your question or idea.</li>
+<li>See something abusive? Use <strong>Report Abuse</strong> and a moderator will look at it.</li></ol></section><section id="support-projects"><h2>Projects, roadmap and releases</h2>
+<ol><li>Open <strong>Projects</strong> to see what the organisation is working on and how each project is progressing.</li>
+<li>Click a project to see its tasks, milestones and updates.</li>
+<li>The <strong>Roadmap &amp; Priorities</strong> page shows what is planned and what matters most.</li>
+<li><strong>Releases</strong> lists finished work. Click a ticket number to see the details behind a release.</li>
+<li>Reports show simple charts of activity — you can print them with the Print button.</li></ol></section><section id="support-profile"><h2>Your profile and Complete Profile</h2>
+<p>Your profile tells other members who you are.</p>
+<ol><li>Open <strong>My Profile</strong>. If you see a <strong>Complete Profile</strong> list, click each item — a small window opens where you fill it in and save. A tick appears when it is done, and the list disappears when everything is complete.</li>
+<li>You can add a username, profile link, profile and cover photos, an About description and video, an experience paragraph, expert tags, your occupation and company logo, a portfolio link, and gallery photos (several at once).</li>
+<li>Sections you have not filled in stay hidden, so only add what you are comfortable sharing.</li>
+<li>Your photo, occupation and links update everywhere they appear once you save.</li></ol></section><section id="support-account"><h2>Account settings, privacy and security</h2>
+<p>Click your name at the top, then <strong>Account Settings</strong>.</p>
+<ul><li><strong>Profile:</strong> change your name, username, photo, about text, website, GitHub and social links, phone, country and language. Press Save when done; Cancel undoes unsaved typing.</li>
+<li><strong>Notifications:</strong> choose which updates you want to hear about.</li>
+<li><strong>Privacy:</strong> choose what other members can see on your profile.</li>
+<li><strong>Password:</strong> enter your current password, then your new one twice. Use a long password you do not use elsewhere.</li>
+<li><strong>Two-factor authentication (2FA):</strong> adds a code from an authenticator app when you sign in. Keep the backup codes somewhere safe.</li>
+<li><strong>Sessions and login history:</strong> see where you are signed in and sign out devices you do not recognise.</li>
+<li><strong>Deactivate or delete:</strong> at the bottom of settings. Read carefully — deleting cannot be undone.</li></ul></section><section id="support-notifications"><h2>Notifications</h2>
+<p>The bell shows updates meant for you — replies, petition news and meeting reminders. Click a notification to go straight to it. If you get too many, turn some off in Account Settings under Notifications.</p></section><section id="support-admin"><h2>For administrators, board members and moderators</h2>
+<p>If you help run TownHall, sign in at the <strong>admin login</strong> (your site address followed by <code>/admin</code>). Only administrators, board members and moderators can enter.</p>
+<ul><li><strong>Overview</strong> shows the key numbers and what needs attention.</li>
+<li><strong>Petitions &amp; Voting / Voting Categories:</strong> approve, flag, pass or delete petitions and organise categories. Changes show immediately, without refreshing.</li>
+<li><strong>Blog Posts:</strong> write and edit posts with the full editor, upload a featured image, and publish or unpublish.</li>
+<li><strong>Meetings:</strong> add meetings, publish minutes, and connect Zoom so Join buttons appear.</li>
+<li><strong>Members / Roles &amp; Permissions:</strong> manage accounts and decide who may do what.</li>
+<li><strong>Comments / Moderation:</strong> approve, remove or warn, and handle abuse reports.</li>
+<li><strong>Projects / PMS / Reports:</strong> track work, sprints and releases, and view or print statistics.</li>
+<li><strong>Template:</strong> change the logo, colours, font, navigation links, header/footer layout and background images.</li>
+<li><strong>Security &amp; Audit / Settings:</strong> review sign-ins and requests, and switch site features on or off.</li>
+<li><strong>Documentation</strong> in the admin menu opens the complete guide without leaving the panel.</li></ul>
+<p>Most buttons update the page straight away. If something looks unchanged, wait a second before clicking again.</p></section><section id="support-help"><h2>Still stuck?</h2>
+<ul><li>Check you are signed in — voting, commenting and posting need an account.</li>
+<li>Refresh the page once. If a button still does nothing, try another browser or turn off browser extensions for this site.</li>
+<li>On a phone, turn it sideways for wide tables, or use the menu button to find pages.</li>
+<li>Forgot your password? Use <em>Forgot Password?</em> on the login page.</li>
+<li>For anything else, contact your organisation's TownHall administrator and tell them the page name and what you clicked.</li></ul></section></article>
+</div>
+<script>(function(){var links=[].slice.call(document.querySelectorAll('.doc-toc a'));var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});function spy(){var cur=null;Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=160)cur=id});links.forEach(function(a){a.classList.toggle('active',a===map[cur])})}addEventListener('scroll',spy,{passive:true});spy();})();</script>
+</main>
+<!-- ============ Footer ============ -->
+<footer class="site-footer footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
+  <div class="site-footer-inner mx-auto max-w-7xl px-4 py-12">
+    <div class="site-footer-top flex flex-wrap items-center justify-center gap-8 md:justify-between">
+      <img src="images/uploaded/Header-Footer/logo-footer.svg" alt="WebHosting.coop — Internet Cooperative Association" class="site-footer-logo mx-auto h-16 w-auto md:mx-0" />
+      <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
+        <a href="townhall.html" class="hover:underline">TownHall</a>
+        <a href="blog.html" class="hover:underline">Blog</a>
+        <a href="board-meetings.html" class="hover:underline">Meetings</a>
+        <a href="forum.html" class="hover:underline">Forums</a>
+        <a href="about-us.html" class="hover:underline">About Us</a>
+        <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
+        <a href="support.html" class="hover:underline">Support</a>
+      </nav>
+    </div>
+    <hr class="site-footer-rule mt-10 border-white/40" />
+    <div class="site-footer-bottom mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
+      <p class="site-footer-copyright text-center md:text-left">Copyright © 2026 WebHosting.coop</p>
+      <nav class="flex justify-center gap-8 md:justify-start" aria-label="Legal">
+        <a href="privacy.html" class="hover:underline">Privacy Policy</a>
+        <a href="terms-of-service.html" class="hover:underline">Terms of Service</a>
+        <a href="cookie-policy.html" class="hover:underline">Cookie Policy</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div id="modal-root"></div>
+<script src="js/site.js"></script>
+<script src="js/modals.js"></script>
+</body>
+</html>

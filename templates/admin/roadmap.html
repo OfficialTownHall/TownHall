@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roadmap &amp; Priorities — TownHall Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="bg-[#f3f4f5] font-sans text-slate-800 antialiased">
+  <div id="admin-overlay" class="fixed inset-0 z-30 hidden bg-navy/60 lg:hidden"></div>
+  <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-navy text-white transition-transform duration-300 lg:translate-x-0">
+    <div class="flex flex-col items-start gap-2 px-5 py-5">
+      <div class="flex items-center justify-center rounded-lg bg-white px-2 py-1.5"><img src="../images/uploaded/logo.svg" alt="TownHall logo" class="h-10 w-auto"></div>
+      <div class="min-w-0">
+        <p class="truncate text-base font-bold leading-tight">TownHall</p>
+        <p class="truncate text-xs text-brand-light">Admin Dashboard</p>
+      </div>
+    </div>
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Admin">
+          <a href="index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Overview</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Governance</p>
+          <a href="petitions.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M9 16h6"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Petitions &amp; Voting</span></a>
+          <a href="categories.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Voting Categories</span></a>
+          <a href="roadmap.html" aria-current="page" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white bg-brand text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M5 16.5v-4a2 2 0 0 1 2-2h7a2 2 0 0 0 2-2V7.5"/></svg><span>Roadmap &amp; Priorities</span></a>
+          <a href="meetings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Board Meetings</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Content</p>
+          <a href="blog.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Blog Posts</span></a>
+          <a href="policies.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7l7-4 7 4"/><path d="M3 13l2-6 2 6a3.5 3.5 0 0 1-4 0ZM17 13l2-6 2 6a3.5 3.5 0 0 1-4 0Z"/><path d="M8 21h8"/></svg><span>Policy Pages</span></a>
+          <a href="notifications.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span>Notifications</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Community</p>
+          <a href="members.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15.3c1.6.7 2.7 2.2 3 4.7"/></svg><span>Members</span></a>
+          <a href="roles.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M12 12v3"/></svg><span>Roles &amp; Permissions</span></a>
+          <a href="comments.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg><span>Comments</span></a>
+          <a href="forums.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10h8M8 13.5h5"/><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span>Forums</span></a>
+          <a href="moderation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="M9 12l2 2 4-4"/></svg><span>Moderation</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Projects</p>
+          <a href="projects.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>Projects</span></a>
+          <a href="pms.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="5" height="14" rx="1"/></svg><span>PMS: Sprints &amp; Releases</span></a>
+          <a href="reports.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports &amp; Analytics</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Template</p>
+          <a href="settings.html#styles-section" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21c-1 0-1.5-.8-1.5-1.7 0-1.2 1-1.8 2.3-1.8H15a6 6 0 0 0 6-6"/></svg><span>Styles</span></a>
+          <a href="navigation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg><span>Navigation</span></a>
+          <a href="header-footer.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18"/></svg><span>Header &amp; Footer</span></a>
+          <a href="theme.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-4.5-4.5L9 19"/></svg><span>Theme</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">System</p>
+          <a href="security.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg><span>Security &amp; Audit</span></a>
+          <a href="settings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg><span>Settings</span></a>
+          <a href="documentation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg><span>Documentation</span></a>
+          <div class="my-3 border-t border-white/10"></div>
+          <a href="../index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg><span>View Site</span></a>
+    </nav>
+  </aside>
+  <div class="lg:pl-64">
+    <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+      <button type="button" data-admin-menu-btn class="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 lg:hidden" aria-label="Open admin menu"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <h1 class="min-w-0 truncate text-lg font-semibold sm:text-xl">Roadmap &amp; Priorities</h1>
+      <div class="flex-1"></div>
+      <a href="../notifications.html" class="relative rounded-full border border-slate-300 p-2 text-slate-600 hover:bg-slate-50" aria-label="Notifications"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-accent"></span></a>
+      <div class="flex items-center gap-2">
+        <img src="../images/avatar-default.svg" alt="Brian" class="h-9 w-9 rounded-full object-cover">
+        <span class="hidden text-sm font-medium sm:block">Brian</span>
+      </div>
+    </header>
+    <main class="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
+      <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Roadmap Items</p><p class="mt-2 text-3xl font-bold text-navy">7</p><p class="mt-1 text-sm text-slate-500">In priority order, top first</p></div>
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">In Progress</p><p class="mt-2 text-3xl font-bold text-navy">2</p><p class="mt-1 text-sm text-slate-500">Currently being built</p></div>
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Scheduled</p><p class="mt-2 text-3xl font-bold text-navy">1</p><p class="mt-1 text-sm text-slate-500">Approved and queued</p></div>
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Total Priority Votes</p><p class="mt-2 text-3xl font-bold text-navy">571</p><p class="mt-1 text-sm text-slate-500">Cast by members on these items</p></div>
+      </section>
+      <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-base font-semibold text-navy">Prioritised Roadmap<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-roadmap-list" aria-label="About the prioritised roadmap">?</button><span class="tip-bubble" id="tip-roadmap-list" role="tooltip" hidden>The public roadmap in priority order, top first. Members vote on priority; the board decides what moves into production.</span></span></h2>
+        <p class="mt-1 text-sm text-slate-500">Members vote on project priority and the board approves what moves into production. Use Up / Down to change the order shown on the public roadmap.</p>
+      </section>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+        <table id="roadmap-table" class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"><tr>
+            <th class="px-4 py-3">Priority<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-roadmap-priority" aria-label="About roadmap priority order">?</button><span class="tip-bubble" id="tip-roadmap-priority" role="tooltip" hidden>Use Up and Down to change the order shown on the public roadmap. Reordering does not change votes or status.</span></span></th><th class="px-4 py-3">Item</th><th class="px-4 py-3">Timeframe</th><th class="px-4 py-3">Votes</th><th class="px-4 py-3">Linked Petition / Project<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-roadmap-linked-col" aria-label="About the linked petition or project">?</button><span class="tip-bubble" id="tip-roadmap-linked-col" role="tooltip" hidden>The petition or project this roadmap item came from, so members can trace it back to the vote or the work in progress.</span></span></th><th class="px-4 py-3">Status<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-roadmap-status-col" aria-label="About roadmap statuses">?</button><span class="tip-bubble" id="tip-roadmap-status-col" role="tooltip" hidden>Backlog: not yet scheduled. Scheduled: approved and queued. In Progress: being built. Completed: shipped. The status shows on the public roadmap.</span></span></th><th class="px-4 py-3">Actions</th>
+          </tr></thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr data-status="in-progress" class="hover:bg-slate-50">
+              <td class="px-4 py-3 text-lg font-bold text-navy"><span class="priority-num">1</span></td>
+              <td class="min-w-64 px-4 py-3"><p class="roadmap-title font-medium text-slate-800">Add website statistics to the homepage</p><p class="mt-1 text-xs text-slate-500">Make it easy to access website traffic reports from the homepage</p></td>
+              <td class="roadmap-when px-4 py-3 text-slate-600">Dec 2026</td>
+              <td class="px-4 py-3 text-slate-600">134</td>
+              <td class="roadmap-linked min-w-48 px-4 py-3 text-slate-600">Project: Homepage Statistics</td>
+              <td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-sky-100 text-sky-700">In Progress</span><select aria-label="Change roadmap item status" class="roadmap-status mt-2 block w-full max-w-40 rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"><option value="draft">Backlog</option><option value="scheduled">Scheduled</option><option value="in-progress" selected>In Progress</option><option value="completed">Completed</option></select></td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2">
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-up" aria-label="Move Add website statistics to the homepage up">↑ Up</button>
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-down" aria-label="Move Add website statistics to the homepage down">↓ Down</button>
+                <button type="button" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark edit-item">Edit</button>
+              </div></td>
+            </tr>
+<tr data-status="in-progress" class="hover:bg-slate-50">
+              <td class="px-4 py-3 text-lg font-bold text-navy"><span class="priority-num">2</span></td>
+              <td class="min-w-64 px-4 py-3"><p class="roadmap-title font-medium text-slate-800">Upgrade RAM on all servers</p><p class="mt-1 text-xs text-slate-500">Reinvest funds to make server architecture faster and more redundant</p></td>
+              <td class="roadmap-when px-4 py-3 text-slate-600">Dec 2026</td>
+              <td class="px-4 py-3 text-slate-600">122</td>
+              <td class="roadmap-linked min-w-48 px-4 py-3 text-slate-600">Petition: Upgrade RAM on all servers</td>
+              <td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-sky-100 text-sky-700">In Progress</span><select aria-label="Change roadmap item status" class="roadmap-status mt-2 block w-full max-w-40 rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"><option value="draft">Backlog</option><option value="scheduled">Scheduled</option><option value="in-progress" selected>In Progress</option><option value="completed">Completed</option></select></td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2">
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-up" aria-label="Move Upgrade RAM on all servers up">↑ Up</button>
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-down" aria-label="Move Upgrade RAM on all servers down">↓ Down</button>
+                <button type="button" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark edit-item">Edit</button>
+              </div></td>
+            </tr>
+<tr data-status="draft" class="hover:bg-slate-50">
+              <td class="px-4 py-3 text-lg font-bold text-navy"><span class="priority-num">3</span></td>
+              <td class="min-w-64 px-4 py-3"><p class="roadmap-title font-medium text-slate-800">Update to the TOS</p><p class="mt-1 text-xs text-slate-500">Turn the approved terms of service into an understandable video</p></td>
+              <td class="roadmap-when px-4 py-3 text-slate-600">Dec 2026</td>
+              <td class="px-4 py-3 text-slate-600">111</td>
+              <td class="roadmap-linked min-w-48 px-4 py-3 text-slate-600">Petition: Update to the TOS</td>
+              <td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-slate-200 text-slate-600">Backlog</span><select aria-label="Change roadmap item status" class="roadmap-status mt-2 block w-full max-w-40 rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"><option value="draft" selected>Backlog</option><option value="scheduled">Scheduled</option><option value="in-progress">In Progress</option><option value="completed">Completed</option></select></td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2">
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-up" aria-label="Move Update to the TOS up">↑ Up</button>
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-down" aria-label="Move Update to the TOS down">↓ Down</button>
+                <button type="button" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark edit-item">Edit</button>
+              </div></td>
+            </tr>
+<tr data-status="draft" class="hover:bg-slate-50">
+              <td class="px-4 py-3 text-lg font-bold text-navy"><span class="priority-num">4</span></td>
+              <td class="min-w-64 px-4 py-3"><p class="roadmap-title font-medium text-slate-800">Infrastructure and Financial Reporting</p><p class="mt-1 text-xs text-slate-500">Detailed reports with diagrams explaining the network and its capital</p></td>
+              <td class="roadmap-when px-4 py-3 text-slate-600">Dec 2026</td>
+              <td class="px-4 py-3 text-slate-600">60</td>
+              <td class="roadmap-linked min-w-48 px-4 py-3 text-slate-600">Petition: Infrastructure and Financial Reporting</td>
+              <td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-slate-200 text-slate-600">Backlog</span><select aria-label="Change roadmap item status" class="roadmap-status mt-2 block w-full max-w-40 rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"><option value="draft" selected>Backlog</option><option value="scheduled">Scheduled</option><option value="in-progress">In Progress</option><option value="completed">Completed</option></select></td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2">
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-up" aria-label="Move Infrastructure and Financial Reporting up">↑ Up</button>
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-down" aria-label="Move Infrastructure and Financial Reporting down">↓ Down</button>
+                <button type="button" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark edit-item">Edit</button>
+              </div></td>
+            </tr>
+<tr data-status="scheduled" class="hover:bg-slate-50">
+              <td class="px-4 py-3 text-lg font-bold text-navy"><span class="priority-num">5</span></td>
+              <td class="min-w-64 px-4 py-3"><p class="roadmap-title font-medium text-slate-800">Fund a community support fund</p><p class="mt-1 text-xs text-slate-500">A member-funded pool for members facing hardship</p></td>
+              <td class="roadmap-when px-4 py-3 text-slate-600">Q1 2027</td>
+              <td class="px-4 py-3 text-slate-600">58</td>
+              <td class="roadmap-linked min-w-48 px-4 py-3 text-slate-600">Petition: Fund a community support fund</td>
+              <td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-sky-100 text-sky-700">Scheduled</span><select aria-label="Change roadmap item status" class="roadmap-status mt-2 block w-full max-w-40 rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"><option value="draft">Backlog</option><option value="scheduled" selected>Scheduled</option><option value="in-progress">In Progress</option><option value="completed">Completed</option></select></td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2">
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-up" aria-label="Move Fund a community support fund up">↑ Up</button>
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-down" aria-label="Move Fund a community support fund down">↓ Down</button>
+                <button type="button" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark edit-item">Edit</button>
+              </div></td>
+            </tr>
+<tr data-status="draft" class="hover:bg-slate-50">
+              <td class="px-4 py-3 text-lg font-bold text-navy"><span class="priority-num">6</span></td>
+              <td class="min-w-64 px-4 py-3"><p class="roadmap-title font-medium text-slate-800">Add two-factor authentication for member accounts</p><p class="mt-1 text-xs text-slate-500">Optional authenticator-app codes on top of passwords</p></td>
+              <td class="roadmap-when px-4 py-3 text-slate-600">Q1 2027</td>
+              <td class="px-4 py-3 text-slate-600">47</td>
+              <td class="roadmap-linked min-w-48 px-4 py-3 text-slate-600">Project: Account Security</td>
+              <td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-slate-200 text-slate-600">Backlog</span><select aria-label="Change roadmap item status" class="roadmap-status mt-2 block w-full max-w-40 rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"><option value="draft" selected>Backlog</option><option value="scheduled">Scheduled</option><option value="in-progress">In Progress</option><option value="completed">Completed</option></select></td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2">
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-up" aria-label="Move Add two-factor authentication for member accounts up">↑ Up</button>
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-down" aria-label="Move Add two-factor authentication for member accounts down">↓ Down</button>
+                <button type="button" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark edit-item">Edit</button>
+              </div></td>
+            </tr>
+<tr data-status="draft" class="hover:bg-slate-50">
+              <td class="px-4 py-3 text-lg font-bold text-navy"><span class="priority-num">7</span></td>
+              <td class="min-w-64 px-4 py-3"><p class="roadmap-title font-medium text-slate-800">Member directory with expertise search</p><p class="mt-1 text-xs text-slate-500">Find members by hosting, security, and development skills</p></td>
+              <td class="roadmap-when px-4 py-3 text-slate-600">Q2 2027</td>
+              <td class="px-4 py-3 text-slate-600">39</td>
+              <td class="roadmap-linked min-w-48 px-4 py-3 text-slate-600">Petition: Member expertise directory</td>
+              <td class="px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-slate-200 text-slate-600">Backlog</span><select aria-label="Change roadmap item status" class="roadmap-status mt-2 block w-full max-w-40 rounded-lg border border-slate-300 px-2 py-1.5 text-xs focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"><option value="draft" selected>Backlog</option><option value="scheduled">Scheduled</option><option value="in-progress">In Progress</option><option value="completed">Completed</option></select></td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2">
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-up" aria-label="Move Member directory with expertise search up">↑ Up</button>
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-down" aria-label="Move Member directory with expertise search down">↓ Down</button>
+                <button type="button" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark edit-item">Edit</button>
+              </div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 id="roadmap-form-heading" class="text-base font-semibold text-navy">Add Roadmap Item<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-roadmap-add" aria-label="About adding a roadmap item">?</button><span class="tip-bubble" id="tip-roadmap-add" role="tooltip" hidden>New items join the bottom of the priority list with no votes; move them up once added. Editing an item loads it into this form.</span></span></h2>
+        <p class="mt-1 text-sm text-slate-500">New items join the bottom of the priority list; move them up once added. Editing loads an item here and saving updates its row.</p>
+        <form id="roadmap-form" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2" novalidate>
+          <div><label for="roadmap-title" class="mb-1 block text-sm font-medium text-slate-700">Title</label>
+            <input id="roadmap-title" type="text" placeholder="e.g. Dark mode for the member dashboard" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"></div>
+          <div><label for="roadmap-when" class="mb-1 block text-sm font-medium text-slate-700">Quarter / Timeframe<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-roadmap-when-field" aria-label="About the timeframe">?</button><span class="tip-bubble" id="tip-roadmap-when-field" role="tooltip" hidden>Free text shown on the public roadmap, e.g. “Q3 2027” or “Dec 2026”. It is a target, not a committed ship date.</span></span></label>
+            <input id="roadmap-when" type="text" placeholder="e.g. Q3 2027" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"></div>
+          <div><label for="roadmap-status" class="mb-1 block text-sm font-medium text-slate-700">Status</label>
+            <select id="roadmap-status" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"><option value="draft">Backlog</option><option value="scheduled">Scheduled</option><option value="in-progress">In Progress</option><option value="completed">Completed</option></select></div>
+          <div><label for="roadmap-linked" class="mb-1 block text-sm font-medium text-slate-700">Linked Petition / Project<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-roadmap-linked-field" aria-label="About linking a petition or project">?</button><span class="tip-bubble" id="tip-roadmap-linked-field" role="tooltip" hidden>Name the source, e.g. “Petition: Dark mode” or “Project: Homepage Statistics”, so the roadmap entry points back to its origin.</span></span></label>
+            <input id="roadmap-linked" type="text" placeholder="e.g. Petition: Dark mode" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"></div>
+          <p id="roadmap-error" class="hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 sm:col-span-2" role="alert"></p>
+          <div class="flex flex-wrap gap-3 sm:col-span-2">
+            <button type="submit" id="roadmap-submit" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Add item</button>
+            <button type="button" id="roadmap-cancel" class="hidden rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel edit</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script src="js/admin.js"></script>
+  <script>
+    (function () {
+      var tbody = document.querySelector("#roadmap-table tbody");
+      var form = document.getElementById("roadmap-form");
+      var error = document.getElementById("roadmap-error");
+      var editingRow = null;
+      var STATUS = {
+        "draft": ["Backlog", "bg-slate-200 text-slate-600"],
+        "scheduled": ["Scheduled", "bg-sky-100 text-sky-700"],
+        "in-progress": ["In Progress", "bg-sky-100 text-sky-700"],
+        "completed": ["Completed", "bg-emerald-100 text-emerald-700"]
+      };
+      var ALL_CLASSES = ["bg-slate-200", "text-slate-600", "bg-sky-100", "text-sky-700",
+                         "bg-emerald-100", "text-emerald-700"];
+
+      function renumber() {
+        var rows = tbody.querySelectorAll("tr");
+        rows.forEach(function (row, index) {
+          row.querySelector(".priority-num").textContent = index + 1;
+          row.querySelector(".move-up").disabled = index === 0;
+          row.querySelector(".move-down").disabled = index === rows.length - 1;
+          row.querySelector(".move-up").classList.toggle("opacity-40", index === 0);
+          row.querySelector(".move-down").classList.toggle("opacity-40", index === rows.length - 1);
+        });
+      }
+      function applyStatus(row, status) {
+        row.setAttribute("data-status", status);
+        var pill = row.querySelector(".status-pill");
+        pill.textContent = STATUS[status][0];
+        ALL_CLASSES.forEach(function (cls) { pill.classList.remove(cls); });
+        STATUS[status][1].split(" ").forEach(function (cls) { pill.classList.add(cls); });
+        row.querySelector(".roadmap-status").value = status;
+      }
+      function titleOf(row) { return row.querySelector(".roadmap-title").textContent; }
+
+      tbody.addEventListener("click", function (event) {
+        var button = event.target.closest("button");
+        if (!button) return;
+        var row = button.closest("tr");
+        if (button.classList.contains("move-up") && row.previousElementSibling) {
+          tbody.insertBefore(row, row.previousElementSibling);
+          renumber();
+          window.adminToast(titleOf(row) + " moved to priority " +
+            row.querySelector(".priority-num").textContent + "");
+        } else if (button.classList.contains("move-down") && row.nextElementSibling) {
+          tbody.insertBefore(row.nextElementSibling, row);
+          renumber();
+          window.adminToast(titleOf(row) + " moved to priority " +
+            row.querySelector(".priority-num").textContent + "");
+        } else if (button.classList.contains("edit-item")) {
+          editingRow = row;
+          document.getElementById("roadmap-title").value = titleOf(row);
+          document.getElementById("roadmap-when").value =
+            row.querySelector(".roadmap-when").textContent.trim();
+          document.getElementById("roadmap-status").value = row.getAttribute("data-status");
+          document.getElementById("roadmap-linked").value =
+            row.querySelector(".roadmap-linked").textContent.trim();
+          document.getElementById("roadmap-form-heading").textContent = "Edit Roadmap Item";
+          document.getElementById("roadmap-submit").textContent = "Save changes";
+          document.getElementById("roadmap-cancel").classList.remove("hidden");
+          document.getElementById("roadmap-title").focus();
+        }
+      });
+      tbody.addEventListener("change", function (event) {
+        if (!event.target.classList.contains("roadmap-status")) return;
+        var row = event.target.closest("tr");
+        applyStatus(row, event.target.value);
+        window.adminToast(titleOf(row) + " is now " + STATUS[event.target.value][0] + "");
+      });
+      document.getElementById("roadmap-cancel").addEventListener("click", function () {
+        editingRow = null;
+        form.reset();
+        document.getElementById("roadmap-form-heading").textContent = "Add Roadmap Item";
+        document.getElementById("roadmap-submit").textContent = "Add item";
+        this.classList.add("hidden");
+      });
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var title = document.getElementById("roadmap-title").value.trim();
+        var when = document.getElementById("roadmap-when").value.trim();
+        var status = document.getElementById("roadmap-status").value;
+        var linked = document.getElementById("roadmap-linked").value.trim() || "—";
+        if (!title || !when) {
+          error.textContent = "A title and a quarter / timeframe are both required.";
+          error.classList.remove("hidden");
+          return;
+        }
+        error.classList.add("hidden");
+        if (editingRow) {
+          editingRow.querySelector(".roadmap-title").textContent = title;
+          editingRow.querySelector(".roadmap-when").textContent = when;
+          editingRow.querySelector(".roadmap-linked").textContent = linked;
+          applyStatus(editingRow, status);
+          window.adminToast("Roadmap item updated: " + title + "");
+          document.getElementById("roadmap-cancel").click();
+          return;
+        }
+        var row = tbody.querySelector("tr").cloneNode(true);
+        row.querySelector(".roadmap-title").textContent = title;
+        row.querySelector(".roadmap-title").nextElementSibling.textContent = "Added from the admin dashboard.";
+        row.querySelector(".roadmap-when").textContent = when;
+        row.querySelector(".roadmap-linked").textContent = linked;
+        row.children[3].textContent = "0";
+        tbody.appendChild(row);
+        applyStatus(row, status);
+        renumber();
+        form.reset();
+        window.adminToast(title + " added at priority " +
+          row.querySelector(".priority-num").textContent + "");
+      });
+      renumber();
+    })();
+  </script>
+</body>
+</html>

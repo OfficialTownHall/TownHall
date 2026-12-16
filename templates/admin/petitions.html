@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petitions &amp; Voting — TownHall Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="bg-[#f3f4f5] font-sans text-slate-800 antialiased">
+  <div id="admin-overlay" class="fixed inset-0 z-30 hidden bg-navy/60 lg:hidden"></div>
+
+  <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-navy text-white transition-transform duration-300 lg:translate-x-0">
+    <div class="flex flex-col items-start gap-2 px-5 py-5">
+      <span class="flex shrink-0 items-center justify-center rounded-lg bg-white px-2 py-1.5">
+        <img src="../images/uploaded/logo.svg" alt="WebHosting.coop logo" class="h-10 w-auto">
+      </span>
+      <span class="min-w-0">
+        <span class="block text-base font-bold leading-tight">TownHall</span>
+        <span class="block text-xs font-medium text-brand-light">Admin Dashboard</span>
+      </span>
+    </div>
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Admin">
+          <a href="index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Overview</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Governance</p>
+          <a href="petitions.html" aria-current="page" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white bg-brand text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M9 16h6"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Petitions &amp; Voting</span></a>
+          <a href="categories.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Voting Categories</span></a>
+          <a href="roadmap.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M5 16.5v-4a2 2 0 0 1 2-2h7a2 2 0 0 0 2-2V7.5"/></svg><span>Roadmap &amp; Priorities</span></a>
+          <a href="meetings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Board Meetings</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Content</p>
+          <a href="blog.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Blog Posts</span></a>
+          <a href="policies.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7l7-4 7 4"/><path d="M3 13l2-6 2 6a3.5 3.5 0 0 1-4 0ZM17 13l2-6 2 6a3.5 3.5 0 0 1-4 0Z"/><path d="M8 21h8"/></svg><span>Policy Pages</span></a>
+          <a href="notifications.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span>Notifications</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Community</p>
+          <a href="members.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15.3c1.6.7 2.7 2.2 3 4.7"/></svg><span>Members</span></a>
+          <a href="roles.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M12 12v3"/></svg><span>Roles &amp; Permissions</span></a>
+          <a href="comments.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg><span>Comments</span></a>
+          <a href="forums.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10h8M8 13.5h5"/><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span>Forums</span></a>
+          <a href="moderation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="M9 12l2 2 4-4"/></svg><span>Moderation</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Projects</p>
+          <a href="projects.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>Projects</span></a>
+          <a href="pms.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="5" height="14" rx="1"/></svg><span>PMS: Sprints &amp; Releases</span></a>
+          <a href="reports.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports &amp; Analytics</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Template</p>
+          <a href="settings.html#styles-section" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21c-1 0-1.5-.8-1.5-1.7 0-1.2 1-1.8 2.3-1.8H15a6 6 0 0 0 6-6"/></svg><span>Styles</span></a>
+          <a href="navigation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg><span>Navigation</span></a>
+          <a href="header-footer.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18"/></svg><span>Header &amp; Footer</span></a>
+          <a href="theme.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-4.5-4.5L9 19"/></svg><span>Theme</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">System</p>
+          <a href="security.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg><span>Security &amp; Audit</span></a>
+          <a href="settings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg><span>Settings</span></a>
+          <a href="documentation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg><span>Documentation</span></a>
+          <div class="my-3 border-t border-white/10"></div>
+          <a href="../index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg><span>View Site</span></a>
+    </nav>
+  </aside>
+
+  <div class="lg:pl-64">
+    <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+      <button type="button" data-admin-menu-btn class="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 lg:hidden" aria-label="Open admin menu"><svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg></button>
+      <h1 class="min-w-0 truncate text-lg font-semibold sm:text-xl">Petitions &amp; Voting</h1>
+      <div class="flex-1"></div>
+      <a href="../notifications.html" class="relative shrink-0 rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700" aria-label="Notifications">
+        <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" /></svg>
+        <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-accent"></span>
+      </a>
+      <div class="flex shrink-0 items-center gap-2">
+        <img src="../images/avatar-default.svg" alt="Brian" class="h-9 w-9 rounded-full object-cover">
+        <span class="hidden text-sm font-semibold sm:block">Brian</span>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <p class="min-w-0 flex-1 text-sm text-slate-600">Review member petitions, follow the Yes/No vote, and approve, flag, or delete proposals before they go to the board.</p>
+        <button type="button" id="new-petition-btn" class="shrink-0 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">New Petition</button>
+      </div>
+      <section class="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"><span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500"></span>Active</p>
+          <p class="mt-2 text-3xl font-bold text-slate-900">12</p>
+          <p class="mt-1 text-xs text-slate-500">Open for member voting</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"><span class="h-2 w-2 shrink-0 rounded-full bg-accent"></span>Pending Review<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-petitions-pending-stat" aria-label="About pending review petitions">?</button><span class="tip-bubble" id="tip-petitions-pending-stat" role="tooltip" hidden>Petitions an admin has not decided on yet. They are not held back: member submissions go live for voting immediately, and this count is the review backlog.</span></span></p>
+          <p class="mt-2 text-3xl font-bold text-slate-900">0</p>
+          <p class="mt-1 text-xs text-slate-500">Waiting on an admin decision</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"><span class="h-2 w-2 shrink-0 rounded-full bg-brand"></span>Passed</p>
+          <p class="mt-2 text-3xl font-bold text-slate-900">0</p>
+          <p class="mt-1 text-xs text-slate-500">Approved by member vote</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"><span class="h-2 w-2 shrink-0 rounded-full bg-red-500"></span>Flagged<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-petitions-flagged-stat" aria-label="About flagged petitions">?</button><span class="tip-bubble" id="tip-petitions-flagged-stat" role="tooltip" hidden>Petitions flagged for moderator attention. Flagging removes a petition from the public index and TownHall listings until an admin approves or closes it.</span></span></p>
+          <p class="mt-2 text-3xl font-bold text-slate-900">0</p>
+          <p class="mt-1 text-xs text-slate-500">Needs moderator attention</p>
+        </div>
+      </section>
+      <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="voting-close-heading">
+        <div class="flex flex-wrap items-end gap-3">
+          <div class="min-w-0 flex-1 basis-64">
+            <h2 id="voting-close-heading" class="text-base font-semibold text-navy">Voting close time</h2>
+            <p class="mt-1 text-sm text-slate-600">Each member can vote at any time. Their personal countdown starts when they cast their vote: they can change or withdraw it within this time after voting, after which their vote is <strong>CLOSED</strong> and locked. Edit a petition to set its own per-member duration.</p>
+          </div>
+          <div>
+            <label for="voting-window-value" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Default duration</label>
+            <div class="mt-1 flex gap-2">
+              <input type="number" id="voting-window-value" min="1" step="1" value="1" class="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30">
+              <select id="voting-window-unit" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30" aria-label="Duration unit">
+                <option value="1">minutes</option>
+                <option value="60" selected>hours</option>
+                <option value="1440">days</option>
+              </select>
+              <button type="button" id="voting-window-save" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Save</button>
+            </div>
+            <p id="voting-window-current" class="mt-1 text-xs text-slate-500">Current default: 1 hour</p>
+          </div>
+        </div>
+      </section>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <input type="search" data-table-search="#petitions-table" placeholder="Search petitions…" aria-label="Search petitions…" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 sm:max-w-xs">
+        <select data-status-filter="#petitions-table" aria-label="Filter petitions by status" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 sm:w-auto">
+          <option value="all">All Statuses</option>
+          <option value="active">Active</option>
+          <option value="pending-review">Pending Review</option>
+          <option value="passed">Passed</option>
+          <option value="flagged">Flagged</option>
+          <option value="closed">Closed</option>
+        </select>
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+        <table id="petitions-table" class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <tr><th scope="col" class="px-4 py-3">Petition</th><th scope="col" class="px-4 py-3">Author</th><th scope="col" class="px-4 py-3">Votes</th><th scope="col" class="px-4 py-3">Status<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-petitions-status" aria-label="About petition statuses">?</button><span class="tip-bubble" id="tip-petitions-status" role="tooltip" hidden>Active: open for voting. Pending Review: awaiting an admin decision but already live. Passed: approved. Flagged: pulled from public listings for review. Closed: voting ended and no longer listed as active.</span></span></th><th scope="col" class="px-4 py-3">Submitted</th><th scope="col" class="px-4 py-3">Actions<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-petitions-actions" aria-label="About petition actions">?</button><span class="tip-bubble" id="tip-petitions-actions" role="tooltip" hidden>Approve makes a pending petition Active (Mark Passed once Active). Flag pulls it from public listings for moderator review. Delete removes the petition after confirmation.</span></span></th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr data-status="active" data-label="I petition to require two-factor authentication for member accounts" class="hover:bg-slate-50">
+              <td class="min-w-[240px] px-4 py-3">
+                <p class="font-medium text-slate-900">I petition to require two-factor authentication for member accounts</p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Cyber Security</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Nora Fitzgerald</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="text-slate-400">No votes yet</span></td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Active</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Dec 10, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-action="approve" data-target-status="passed" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Mark Passed</button><button type="button" data-action="flag" data-target-status="flagged" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Flag</button><button type="button" data-action="delete" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button></div></td>
+            </tr>
+            <tr data-status="active" data-label="I petition to offer free site migration help for new members" class="hover:bg-slate-50">
+              <td class="min-w-[240px] px-4 py-3">
+                <p class="font-medium text-slate-900">I petition to offer free site migration help for new members</p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Web Hosting</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Diego Alvarez</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="text-slate-400">No votes yet</span></td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Active</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Dec 9, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-action="approve" data-target-status="passed" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Mark Passed</button><button type="button" data-action="flag" data-target-status="flagged" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Flag</button><button type="button" data-action="delete" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button></div></td>
+            </tr>
+            <tr data-status="active" data-label="I petition to enable IPv6 for all member sites" class="hover:bg-slate-50">
+              <td class="min-w-[240px] px-4 py-3">
+                <p class="font-medium text-slate-900">I petition to enable IPv6 for all member sites</p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Networking</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Lars Johansson</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="text-slate-400">No votes yet</span></td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Active</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Dec 8, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-action="approve" data-target-status="passed" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Mark Passed</button><button type="button" data-action="flag" data-target-status="flagged" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Flag</button><button type="button" data-action="delete" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button></div></td>
+            </tr>
+            <tr data-status="active" data-label="I petition to add an AI help assistant to the member dashboard" class="hover:bg-slate-50">
+              <td class="min-w-[240px] px-4 py-3">
+                <p class="font-medium text-slate-900">I petition to add an AI help assistant to the member dashboard</p>
+                <p class="mt-0.5 text-xs font-medium text-brand">AI</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Ken Watanabe</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="text-slate-400">No votes yet</span></td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Active</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Dec 6, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-action="approve" data-target-status="passed" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Mark Passed</button><button type="button" data-action="flag" data-target-status="flagged" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Flag</button><button type="button" data-action="delete" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button></div></td>
+            </tr>
+            <tr data-status="active" data-label="I petition to publish a public uptime report every month" class="hover:bg-slate-50">
+              <td class="min-w-[240px] px-4 py-3">
+                <p class="font-medium text-slate-900">I petition to publish a public uptime report every month</p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Coop</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Sarah Lindqvist</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="text-slate-400">No votes yet</span></td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Active</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Dec 4, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-action="approve" data-target-status="passed" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Mark Passed</button><button type="button" data-action="flag" data-target-status="flagged" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Flag</button><button type="button" data-action="delete" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button></div></td>
+            </tr>
+            <tr data-status="active" data-label="I petition to add automatic daily backups for every member site" class="hover:bg-slate-50">
+              <td class="min-w-[240px] px-4 py-3">
+                <p class="font-medium text-slate-900">I petition to add automatic daily backups for every member site</p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Web Hosting</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Brian Modansky</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="text-slate-400">No votes yet</span></td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Active</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Dec 2, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-action="approve" data-target-status="passed" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Mark Passed</button><button type="button" data-action="flag" data-target-status="flagged" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Flag</button><button type="button" data-action="delete" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button></div></td>
+            </tr>
+            <tr data-status="active" data-label="I petition to add one-click WordPress installs for all members" class="hover:bg-slate-50">
+              <td class="min-w-[240px] px-4 py-3">
+                <p class="font-medium text-slate-900">I petition to add one-click WordPress installs for all members</p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Development</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Priya Nair</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="text-slate-400">No votes yet</span></td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Active</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Nov 28, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-action="approve" data-target-status="passed" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Mark Passed</button><button type="button" data-action="flag" data-target-status="flagged" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Flag</button><button type="button" data-action="delete" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button></div></td>
+            </tr>
+            <tr data-status="active" data-label="I petition to create a member-run support forum" class="hover:bg-slate-50">
+              <td class="min-w-[240px] px-4 py-3">
+                <p class="font-medium text-slate-900">I petition to create a member-run support forum</p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Coop</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Emily Chen</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="text-slate-400">No votes yet</span></td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Active</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Nov 21, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-action="approve" data-target-status="passed" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Mark Passed</button><button type="button" data-action="flag" data-target-status="flagged" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Flag</button><button type="button" data-action="delete" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button></div></td>
+            </tr>
+            <tr data-status="active" data-label="I petition to offer free email hosting with every plan" class="hover:bg-slate-50">
+              <td class="min-w-[240px] px-4 py-3">
+                <p class="font-medium text-slate-900">I petition to offer free email hosting with every plan</p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Web Hosting</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Tom Becker</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="text-slate-400">No votes yet</span></td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Active</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Nov 15, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-action="approve" data-target-status="passed" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Mark Passed</button><button type="button" data-action="delete" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button></div></td>
+            </tr>
+            <tr data-status="active" data-label="I petition to run free monthly web skills workshops for members" class="hover:bg-slate-50">
+              <td class="min-w-[240px] px-4 py-3">
+                <p class="font-medium text-slate-900">I petition to run free monthly web skills workshops for members</p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Coop</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Marcus Webb</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="text-slate-400">No votes yet</span></td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Active</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Nov 10, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-action="delete" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button></div></td>
+            </tr>
+            <tr data-status="active" data-label="I petition to fund a green-energy upgrade for the server hall" class="hover:bg-slate-50">
+              <td class="min-w-[240px] px-4 py-3">
+                <p class="font-medium text-slate-900">I petition to fund a green-energy upgrade for the server hall</p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Innovation</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Aisha Rahman</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="text-slate-400">No votes yet</span></td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Active</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Oct 27, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-action="delete" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button></div></td>
+            </tr>
+            <tr data-status="active" data-label="I petition to hold quarterly open town hall meetings online" class="hover:bg-slate-50">
+              <td class="min-w-[240px] px-4 py-3">
+                <p class="font-medium text-slate-900">I petition to hold quarterly open town hall meetings online</p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Coop</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Brian Modansky</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="text-slate-400">No votes yet</span></td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Active</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Sep 30, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-action="approve" data-target-status="passed" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Mark Passed</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+
+  <!-- Petition detail modal -->
+  <div id="petition-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="petition-detail-title">
+    <div class="absolute inset-0 bg-navy/60" data-close-modal></div>
+    <div class="relative max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] max-w-2xl overflow-y-auto rounded-xl bg-white p-5 shadow-xl sm:p-6">
+      <div class="flex items-start gap-3">
+        <div class="min-w-0 flex-1">
+          <p id="petition-detail-category" class="text-xs font-semibold uppercase tracking-wide text-brand"></p>
+          <h2 id="petition-detail-title" class="mt-1 text-lg font-semibold text-slate-900"></h2>
+          <p id="petition-detail-meta" class="mt-1 text-xs text-slate-500"></p>
+        </div>
+        <span id="petition-detail-pill" class="status-pill inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-slate-200 text-slate-600"></span>
+        <button type="button" data-close-modal aria-label="Close petition details" class="shrink-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Close</button>
+      </div>
+      <p id="petition-detail-desc" class="mt-4 text-sm leading-relaxed text-slate-600"></p>
+      <div class="mt-5 rounded-lg bg-slate-50 p-4">
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <span id="petition-detail-yes" class="font-semibold text-emerald-600"></span>
+          <span class="text-slate-400">·</span>
+          <span id="petition-detail-no" class="font-semibold text-red-500"></span>
+          <span class="flex-1"></span>
+          <span id="petition-detail-comments" class="text-xs font-medium text-slate-500"></span>
+        </div>
+        <span class="mt-2 block h-2 overflow-hidden rounded-full bg-slate-200"><span id="petition-detail-bar" class="block h-full rounded-full bg-emerald-500" style="width:0%"></span></span>
+        <p id="petition-detail-deadline" class="mt-2 text-xs text-slate-500"></p>
+      </div>
+      <div class="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+        <button type="button" id="petition-detail-approve" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Approve</button>
+        <button type="button" id="petition-detail-flag" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Flag</button>
+        <button type="button" id="petition-detail-close" class="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">Delete Petition</button>
+        <span class="flex-1"></span>
+        <button type="button" id="petition-detail-edit" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Edit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Petition create/edit modal -->
+  <div id="petition-form-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="petition-form-title">
+    <div class="absolute inset-0 bg-navy/60" data-close-modal></div>
+    <div class="relative max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] max-w-2xl overflow-y-auto rounded-xl bg-white p-5 shadow-xl sm:p-6">
+      <div class="flex items-start gap-3">
+        <h2 id="petition-form-title" class="min-w-0 flex-1 text-lg font-semibold text-slate-900">New Petition</h2>
+        <button type="button" data-close-modal aria-label="Close petition form" class="shrink-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Close</button>
+      </div>
+      <form id="petition-form" class="mt-4 space-y-4" novalidate>
+        <div>
+          <label for="petition-title-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Title *<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-petition-form-title" aria-label="About the petition title">?</button><span class="tip-bubble" id="tip-petition-form-title" role="tooltip" hidden>Required. Shown as the petition heading and used for its page link, so keep it a clear one-line proposal, e.g. “I petition to…”.</span></span></label>
+          <input type="text" id="petition-title-input" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30" placeholder="I petition to…">
+          <p id="petition-title-error" class="mt-1 hidden text-xs font-medium text-red-600">Please enter a petition title.</p>
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="petition-category-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Category<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-petition-form-category" aria-label="About the petition category">?</button><span class="tip-bubble" id="tip-petition-form-category" role="tooltip" hidden>The voting category the petition is filed under. Only enabled categories are offered to members; Featured is curated by admins.</span></span></label>
+            <select id="petition-category-input" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30">
+              <option>Featured</option><option>Web Hosting</option><option>Cyber Security</option><option>Development</option><option>AI</option><option>Networking</option><option>Coop</option><option>Innovation</option>
+            </select>
+          </div>
+          <div>
+            <label for="petition-status-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Status<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-petition-form-status" aria-label="About the petition status field">?</button><span class="tip-bubble" id="tip-petition-form-status" role="tooltip" hidden>Sets the status on save. Active opens voting straight away; Pending Review still shows publicly; Flagged and Closed keep it out of the active listings.</span></span></label>
+            <select id="petition-status-input" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30">
+              <option value="pending-review">Pending Review</option><option value="active">Active</option><option value="passed">Passed</option><option value="flagged">Flagged</option><option value="closed">Closed</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="petition-desc-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Description *</label>
+          <textarea id="petition-desc-input" rows="4" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30" placeholder="Explain what you are proposing and why it helps members…"></textarea>
+          <p id="petition-desc-error" class="mt-1 hidden text-xs font-medium text-red-600">Please add a short description.</p>
+        </div>
+        <div>
+          <label for="petition-deadline-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Voting deadline<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-petition-form-deadline" aria-label="About the voting deadline">?</button><span class="tip-bubble" id="tip-petition-form-deadline" role="tooltip" hidden>Optional date voting is meant to close. Leave blank to use the default voting window from Settings; close the petition manually when the result is decided.</span></span></label>
+          <input type="date" id="petition-deadline-input" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 sm:max-w-xs">
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="petition-voting-window-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Voting duration (minutes)</label>
+            <input type="number" id="petition-voting-window-input" min="1" step="1" placeholder="60" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30">
+            <p class="mt-1 text-xs text-slate-500">Time after a member votes to change or withdraw their vote. Blank uses the default above.</p>
+          </div>
+          <div>
+            <label for="petition-voting-closes-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Exact voting close time (legacy)</label>
+            <input type="datetime-local" id="petition-voting-closes-input" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30">
+            <p class="mt-1 text-xs text-slate-500">No longer closes voting for members who have not voted; the per-member countdown above governs vote changes.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+          <button type="submit" id="petition-save-btn" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Create Petition</button>
+          <button type="button" data-close-modal class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/admin.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var PILL = {
+      "active": "bg-emerald-100 text-emerald-700",
+      "passed": "bg-brand/10 text-brand-dark",
+      "pending-review": "bg-amber-100 text-amber-700",
+      "flagged": "bg-amber-100 text-amber-700",
+      "closed": "bg-slate-200 text-slate-600"
+    };
+    var LABEL = { "active": "Active", "passed": "Passed", "pending-review": "Pending Review", "flagged": "Flagged", "closed": "Closed" };
+    var DETAILS = [
+      { yes: 0, no: 0, comments: 9, deadline: "2027-01-08", desc: "Require two-factor authentication for all member accounts to protect sites and billing details if a password is ever compromised." },
+      { yes: 0, no: 0, comments: 4, deadline: "2027-01-05", desc: "Offer free hands-on migration help for new members moving an existing site to the cooperative, including files, databases, and email." },
+      { yes: 0, no: 0, comments: 6, deadline: "2027-01-06", desc: "Enable IPv6 for all member sites alongside IPv4 so member sites are reachable on modern networks everywhere." },
+      { yes: 45, no: 28, comments: 44, deadline: "2026-12-27", desc: "Add an AI help assistant to the member dashboard that can answer common hosting questions and guide members through routine tasks." },
+      { yes: 54, no: 12, comments: 23, deadline: "2026-12-22", desc: "Publish a simple public uptime report each month showing server availability, incidents, and response times, so members can see how the cooperative is performing." },
+      { yes: 108, no: 14, comments: 46, deadline: "2026-12-20", desc: "Every member site should be backed up automatically once a day, with at least seven restore points kept, so nobody loses their site to a bad update or a mistake. Backups would be included in every plan at no extra cost." },
+      { yes: 87, no: 19, comments: 38, deadline: "2026-12-18", desc: "Add one-click WordPress installs to the member dashboard so any member can launch a site in minutes without manual database or file setup." },
+      { yes: 63, no: 21, comments: 52, deadline: "2026-12-15", desc: "Create a member-run support forum where members help each other with hosting and website questions, moderated by cooperative volunteers." },
+      { yes: 41, no: 37, comments: 74, deadline: "2026-12-12", desc: "Include free email hosting with every plan so members do not need a separate provider for addresses on their own domain. Flagged for review of the cost impact." },
+      { yes: 96, no: 8, comments: 61, deadline: "2026-11-24", desc: "Run a free monthly workshop for members covering practical web skills — from publishing a first site to basic security — taught by cooperative staff and experienced members." },
+      { yes: 112, no: 9, comments: 57, deadline: "2026-11-10", desc: "Fund a green-energy upgrade for the server hall, starting with renewable electricity purchasing and more efficient cooling." },
+      { yes: 78, no: 6, comments: 31, deadline: "2026-10-21", desc: "Hold quarterly open town hall meetings online where any member can ask the board questions and hear cooperative updates." }
+    ];
+    var tbody = document.querySelector("#petitions-table tbody");
+    var detailModal = document.getElementById("petition-detail-modal");
+    var formModal = document.getElementById("petition-form-modal");
+    var currentRow = null;
+    var editingRow = null;
+
+    function esc(v) { return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function openModal(m) { m.classList.remove("hidden"); m.classList.add("flex"); var f = m.querySelector("input, select, textarea, button"); if (f) f.focus(); }
+    function closeModal(m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+    [detailModal, formModal].forEach(function (m) {
+      m.querySelectorAll("[data-close-modal]").forEach(function (el) { el.addEventListener("click", function () { closeModal(m); }); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      [detailModal, formModal].forEach(function (m) { if (!m.classList.contains("hidden")) closeModal(m); });
+    });
+
+    function setPill(pill, status) {
+      pill.className = "status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold " + (PILL[status] || PILL.closed);
+      pill.textContent = LABEL[status] || status;
+    }
+    var store = window.TownhallPetitions;
+    function rowSlug(row) {
+      return row.getAttribute("data-petition-slug") ||
+        (store ? store.slugify(row.getAttribute("data-label") || "") : "");
+    }
+    function updateStats() {
+      var counts = { active: 0, "pending-review": 0, passed: 0, flagged: 0 };
+      tbody.querySelectorAll("tr").forEach(function (row) {
+        var st = row.getAttribute("data-status");
+        if (counts[st] !== undefined) counts[st]++;
+      });
+      document.querySelectorAll("main section p.text-3xl").forEach(function (valueEl) {
+        var card = valueEl.closest("div");
+        var labelEl = card && card.querySelector("p.uppercase");
+        if (!labelEl) return;
+        var labelClone = labelEl.cloneNode(true);
+        labelClone.querySelectorAll(".tip-wrap").forEach(function (el) { el.remove(); });
+        var label = labelClone.textContent.trim().toLowerCase();
+        var key = label === "pending review" ? "pending-review" : label;
+        if (counts[key] !== undefined) valueEl.textContent = counts[key];
+      });
+    }
+    function refreshRowActions(row) {
+      var wrap = row.querySelectorAll("td")[5].querySelector("div");
+      if (wrap) wrap.innerHTML = actionsHtml(row.getAttribute("data-status"));
+      bindRowActions(row);
+    }
+    function applyStatus(row, status, verb) {
+      row.setAttribute("data-status", status);
+      var pill = row.querySelector(".status-pill");
+      if (pill) setPill(pill, status);
+      /* Persist the decision so it survives reload and reaches the
+         public listings (js/petition-store.js). */
+      if (store) store.setStatus(rowSlug(row), status);
+      refreshRowActions(row);
+      updateStats();
+      window.adminToast((row.getAttribute("data-label") || "Petition") + " — " + verb + "");
+    }
+    function deleteRow(row) {
+      var title = row.getAttribute("data-label") || "this petition";
+      if (!window.confirm('Delete "' + title + '"? This removes the petition from the admin list and the public listings.')) return;
+      if (store) store.deletePetition(rowSlug(row));
+      row.remove();
+      updateStats();
+      window.adminToast(title + " — deleted");
+    }
+    /* admin.js binds data-action at load with a non-persisting handler;
+       replace those buttons with clones so only this handler runs. */
+    function bindRowActions(row) {
+      row.querySelectorAll("[data-action]").forEach(function (btn) {
+        var clone = btn.cloneNode(true);
+        btn.replaceWith(clone);
+        clone.addEventListener("click", function () {
+          if (clone.getAttribute("data-action") === "delete") { deleteRow(row); return; }
+          var target = clone.getAttribute("data-target-status");
+          if (!target) return;
+          var action = clone.getAttribute("data-action");
+          var verb = action === "approve"
+            ? (target === "passed" ? "approved and marked Passed" : "approved and now Active on the public listings")
+            : action === "flag" ? "flagged for moderation and removed from the public listings"
+            : action === "close" ? "closed and removed from the public listings"
+            : "status set to " + (LABEL[target] || target);
+          applyStatus(row, target, verb);
+        });
+      });
+    }
+
+    function rowData(row) { return row._petition; }
+    function initRow(row, i) {
+      var cells = row.querySelectorAll("td");
+      var d = DETAILS[i] || { yes: 0, no: 0, comments: 0, deadline: "", desc: "" };
+      row._petition = {
+        title: cells[0].querySelector("p").textContent.trim(),
+        category: cells[0].querySelectorAll("p")[1].textContent.trim(),
+        author: cells[1].textContent.trim(),
+        submitted: cells[4].textContent.trim(),
+        yes: d.yes, no: d.no, comments: d.comments, deadline: d.deadline, desc: d.desc
+      };
+    }
+    tbody.querySelectorAll("tr").forEach(initRow);
+    /* Admin-created petitions persist in the store; add their rows. */
+    if (store) {
+      store.created().forEach(function (p) {
+        var row = document.createElement("tr");
+        row.className = "hover:bg-slate-50";
+        row.setAttribute("data-status", p.status || "pending-review");
+        row.setAttribute("data-label", p.title);
+        row.setAttribute("data-petition-slug", p.slug);
+        row.innerHTML =
+          '<td class="min-w-[240px] px-4 py-3"><p class="font-medium text-slate-900">' + esc(p.title) + '</p><p class="mt-0.5 text-xs font-medium text-brand">' + esc(p.category || "") + '</p></td>'
+          + '<td class="whitespace-nowrap px-4 py-3 text-slate-600">' + esc(p.author || "Brian Modansky") + '</td>'
+          + '<td class="whitespace-nowrap px-4 py-3"><span class="text-slate-400">No votes yet</span></td>'
+          + '<td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ' + (PILL[p.status] || PILL.closed) + '">' + (LABEL[p.status] || p.status) + '</span></td>'
+          + '<td class="whitespace-nowrap px-4 py-3 text-slate-600">' + esc(p.submittedLabel || p.submitted || "") + '</td>'
+          + '<td class="px-4 py-3"><div class="flex flex-wrap gap-2"></div></td>';
+        row._petition = { title: p.title, category: p.category, author: p.author || "Brian Modansky",
+          submitted: p.submittedLabel || p.submitted, submittedIso: p.submitted,
+          yes: 0, no: 0, comments: 0, deadline: p.deadline || "", desc: p.desc || "" };
+        tbody.appendChild(row);
+      });
+    }
+    /* Apply stored admin decisions, then list most recent first. */
+    if (store) {
+      tbody.querySelectorAll("tr").forEach(function (row) {
+        if (store.isDeleted(rowSlug(row))) row.remove();
+      });
+    }
+    tbody.querySelectorAll("tr").forEach(function (row) {
+      var slug = rowSlug(row);
+      row.setAttribute("data-petition-slug", slug);
+      if (store) {
+        var status = store.statusFor(slug, row.getAttribute("data-status"));
+        row.setAttribute("data-status", status);
+        var pill = row.querySelector(".status-pill");
+        if (pill) setPill(pill, status);
+      }
+      refreshRowActions(row);
+    });
+    Array.prototype.slice.call(tbody.querySelectorAll("tr"))
+      .sort(function (a, b) {
+        var da = Date.parse((a._petition && (a._petition.submittedIso || a._petition.submitted)) || "") || 0;
+        var db = Date.parse((b._petition && (b._petition.submittedIso || b._petition.submitted)) || "") || 0;
+        return db - da;
+      })
+      .forEach(function (row) { tbody.appendChild(row); });
+    updateStats();
+
+    function fmtDate(iso) {
+      if (!iso) return "No deadline set";
+      var parts = iso.split("-");
+      var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function openDetail(row) {
+      currentRow = row;
+      var d = rowData(row);
+      var status = row.getAttribute("data-status");
+      document.getElementById("petition-detail-category").textContent = d.category;
+      document.getElementById("petition-detail-title").textContent = d.title;
+      document.getElementById("petition-detail-meta").textContent = "By " + d.author + " · Submitted " + d.submitted;
+      document.getElementById("petition-detail-desc").textContent = d.desc;
+      document.getElementById("petition-detail-yes").textContent = d.yes + " Yes";
+      document.getElementById("petition-detail-no").textContent = d.no + " No";
+      document.getElementById("petition-detail-comments").textContent = d.comments + " comments";
+      var total = d.yes + d.no;
+      document.getElementById("petition-detail-bar").style.width = (total ? Math.round(d.yes / total * 100) : 0) + "%";
+      document.getElementById("petition-detail-deadline").textContent = "Voting deadline: " + fmtDate(d.deadline);
+      var pill = document.getElementById("petition-detail-pill");
+      setPill(pill, status);
+      /* Approve target mirrors the row buttons: pending/flagged/closed -> active, active -> passed. */
+      var approveBtn = document.getElementById("petition-detail-approve");
+      approveBtn.textContent = status === "active" ? "Mark Passed" : "Approve";
+      approveBtn.classList.toggle("hidden", status === "passed");
+      openModal(detailModal);
+    }
+    function detailAction(status, verb) {
+      if (!currentRow) return;
+      applyStatus(currentRow, status, verb);
+      setPill(document.getElementById("petition-detail-pill"), status);
+      var approveBtn = document.getElementById("petition-detail-approve");
+      approveBtn.textContent = status === "active" ? "Mark Passed" : "Approve";
+      approveBtn.classList.toggle("hidden", status === "passed");
+    }
+    document.getElementById("petition-detail-approve").addEventListener("click", function () {
+      var status = currentRow && currentRow.getAttribute("data-status");
+      detailAction(status === "active" ? "passed" : "active", status === "active" ? "approved and marked passed" : "approved");
+    });
+    document.getElementById("petition-detail-flag").addEventListener("click", function () { detailAction("flagged", "flagged for moderation"); });
+    document.getElementById("petition-detail-close").addEventListener("click", function () {
+      if (!currentRow) return;
+      var row = currentRow;
+      closeModal(detailModal);
+      deleteRow(row);
+    });
+    document.getElementById("petition-detail-edit").addEventListener("click", function () {
+      closeModal(detailModal);
+      if (currentRow) openForm(currentRow);
+    });
+
+    var titleInput = document.getElementById("petition-title-input");
+    var categoryInput = document.getElementById("petition-category-input");
+    var statusInput = document.getElementById("petition-status-input");
+    var descInput = document.getElementById("petition-desc-input");
+    var deadlineInput = document.getElementById("petition-deadline-input");
+    var windowInput = document.getElementById("petition-voting-window-input");
+    var closesInput = document.getElementById("petition-voting-closes-input");
+
+    function openForm(row) {
+      editingRow = row || null;
+      document.getElementById("petition-form-title").textContent = row ? "Edit Petition" : "New Petition";
+      document.getElementById("petition-save-btn").textContent = row ? "Save Changes" : "Create Petition";
+      document.getElementById("petition-title-error").classList.add("hidden");
+      document.getElementById("petition-desc-error").classList.add("hidden");
+      if (row) {
+        var d = rowData(row);
+        titleInput.value = d.title;
+        categoryInput.value = d.category;
+        statusInput.value = row.getAttribute("data-status");
+        descInput.value = d.desc;
+        deadlineInput.value = d.deadline || "";
+        windowInput.value = d.votingWindowMinutes || "";
+        closesInput.value = d.votingClosesAt
+          ? new Date(d.votingClosesAt).toISOString().slice(0, 16) : "";
+      } else {
+        titleInput.value = ""; categoryInput.value = "Web Hosting";
+        statusInput.value = "pending-review"; descInput.value = ""; deadlineInput.value = "";
+        windowInput.value = ""; closesInput.value = "";
+      }
+      openModal(formModal);
+    }
+    document.getElementById("new-petition-btn").addEventListener("click", function () { openForm(null); });
+
+    tbody.addEventListener("click", function (e) {
+      var view = e.target.closest("[data-view]");
+      var edit = e.target.closest("[data-edit]");
+      if (view) openDetail(view.closest("tr"));
+      else if (edit) openForm(edit.closest("tr"));
+    });
+
+    function actionsHtml(status) {
+      var html = '<button type="button" data-view class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button>'
+        + '<button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button>';
+      /* Approve is for petitions awaiting a decision (pending, flagged
+         or closed -> Active). Once Active the next step is Mark
+         Passed; once Passed there is nothing left to approve. */
+      if (status === "active") {
+        html += '<button type="button" data-action="approve" data-target-status="passed" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Mark Passed</button>';
+      } else if (status !== "passed") {
+        html += '<button type="button" data-action="approve" data-target-status="active" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Approve</button>';
+      }
+      if (status !== "flagged" && status !== "passed" && status !== "closed") html += '<button type="button" data-action="flag" data-target-status="flagged" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Flag</button>';
+      html += '<button type="button" data-action="delete" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Delete</button>';
+      return html;
+    }
+
+    document.getElementById("petition-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var title = titleInput.value.trim();
+      var desc = descInput.value.trim();
+      var valid = true;
+      document.getElementById("petition-title-error").classList.toggle("hidden", !!title);
+      document.getElementById("petition-desc-error").classList.toggle("hidden", !!desc);
+      if (!title || !desc) { valid = false; }
+      if (!valid) { window.adminToast("Please complete the required fields"); return; }
+      var category = categoryInput.value;
+      var status = statusInput.value;
+      if (editingRow) {
+        var d = rowData(editingRow);
+        d.title = title; d.category = category; d.desc = desc; d.deadline = deadlineInput.value;
+        editingRow.setAttribute("data-label", title);
+        editingRow.setAttribute("data-status", status);
+        var ps = editingRow.querySelectorAll("td")[0].querySelectorAll("p");
+        ps[0].textContent = title; ps[1].textContent = category;
+        setPill(editingRow.querySelector(".status-pill"), status);
+        if (store) {
+          store.setStatus(rowSlug(editingRow), status);
+          var existing = store.created().filter(function (p) { return p.slug === rowSlug(editingRow); })[0];
+          if (existing) {
+            existing.title = title; existing.category = category; existing.desc = desc;
+            existing.deadline = deadlineInput.value; existing.status = status;
+            store.saveCreated(existing);
+          }
+        }
+        refreshRowActions(editingRow);
+        updateStats();
+        closeModal(formModal);
+        window.adminToast("Petition updated");
+      } else {
+        var today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        var row = document.createElement("tr");
+        row.className = "hover:bg-slate-50";
+        row.setAttribute("data-status", status);
+        row.setAttribute("data-label", title);
+        row.innerHTML =
+          '<td class="min-w-[240px] px-4 py-3"><p class="font-medium text-slate-900">' + esc(title) + '</p><p class="mt-0.5 text-xs font-medium text-brand">' + esc(category) + '</p></td>'
+          + '<td class="whitespace-nowrap px-4 py-3 text-slate-600">Brian Modansky</td>'
+          + '<td class="whitespace-nowrap px-4 py-3"><span class="text-slate-400">No votes yet</span></td>'
+          + '<td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ' + (PILL[status] || PILL.closed) + '">' + (LABEL[status] || status) + '</span></td>'
+          + '<td class="whitespace-nowrap px-4 py-3 text-slate-600">' + today + '</td>'
+          + '<td class="px-4 py-3"><div class="flex flex-wrap gap-2">' + actionsHtml(status) + '</div></td>';
+        var slug = store ? store.slugify(title) : title;
+        var submittedIso = new Date().toISOString().slice(0, 10);
+        row.setAttribute("data-petition-slug", slug);
+        row._petition = { title: title, category: category, author: "Brian Modansky", submitted: today, submittedIso: submittedIso, yes: 0, no: 0, comments: 0, deadline: deadlineInput.value, desc: desc };
+        if (store) {
+          store.saveCreated({ slug: slug, title: title, category: category, author: "Brian Modansky",
+            submitted: submittedIso, submittedLabel: today, status: status,
+            deadline: deadlineInput.value, desc: desc });
+          store.setStatus(slug, status);
+        }
+        tbody.insertBefore(row, tbody.firstChild);
+        refreshRowActions(row);
+        updateStats();
+        closeModal(formModal);
+        window.adminToast("Petition created with 0 votes");
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

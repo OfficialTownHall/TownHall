@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voting Categories — TownHall Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="bg-[#f3f4f5] font-sans text-slate-800 antialiased">
+  <div id="admin-overlay" class="fixed inset-0 z-30 hidden bg-navy/60 lg:hidden"></div>
+  <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-navy text-white transition-transform duration-300 lg:translate-x-0">
+    <div class="flex flex-col items-start gap-2 px-5 py-5">
+      <div class="flex items-center justify-center rounded-lg bg-white px-2 py-1.5"><img src="../images/uploaded/logo.svg" alt="TownHall logo" class="h-10 w-auto"></div>
+      <div class="min-w-0">
+        <p class="truncate text-base font-bold leading-tight">TownHall</p>
+        <p class="truncate text-xs text-brand-light">Admin Dashboard</p>
+      </div>
+    </div>
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Admin">
+          <a href="index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Overview</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Governance</p>
+          <a href="petitions.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M9 16h6"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Petitions &amp; Voting</span></a>
+          <a href="categories.html" aria-current="page" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white bg-brand text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Voting Categories</span></a>
+          <a href="roadmap.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M5 16.5v-4a2 2 0 0 1 2-2h7a2 2 0 0 0 2-2V7.5"/></svg><span>Roadmap &amp; Priorities</span></a>
+          <a href="meetings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Board Meetings</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Content</p>
+          <a href="blog.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Blog Posts</span></a>
+          <a href="policies.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7l7-4 7 4"/><path d="M3 13l2-6 2 6a3.5 3.5 0 0 1-4 0ZM17 13l2-6 2 6a3.5 3.5 0 0 1-4 0Z"/><path d="M8 21h8"/></svg><span>Policy Pages</span></a>
+          <a href="notifications.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span>Notifications</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Community</p>
+          <a href="members.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15.3c1.6.7 2.7 2.2 3 4.7"/></svg><span>Members</span></a>
+          <a href="roles.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M12 12v3"/></svg><span>Roles &amp; Permissions</span></a>
+          <a href="comments.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg><span>Comments</span></a>
+          <a href="forums.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10h8M8 13.5h5"/><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span>Forums</span></a>
+          <a href="moderation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="M9 12l2 2 4-4"/></svg><span>Moderation</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Projects</p>
+          <a href="projects.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>Projects</span></a>
+          <a href="pms.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="5" height="14" rx="1"/></svg><span>PMS: Sprints &amp; Releases</span></a>
+          <a href="reports.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports &amp; Analytics</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Template</p>
+          <a href="settings.html#styles-section" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21c-1 0-1.5-.8-1.5-1.7 0-1.2 1-1.8 2.3-1.8H15a6 6 0 0 0 6-6"/></svg><span>Styles</span></a>
+          <a href="navigation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg><span>Navigation</span></a>
+          <a href="header-footer.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18"/></svg><span>Header &amp; Footer</span></a>
+          <a href="theme.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-4.5-4.5L9 19"/></svg><span>Theme</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">System</p>
+          <a href="security.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg><span>Security &amp; Audit</span></a>
+          <a href="settings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg><span>Settings</span></a>
+          <a href="documentation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg><span>Documentation</span></a>
+          <div class="my-3 border-t border-white/10"></div>
+          <a href="../index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg><span>View Site</span></a>
+    </nav>
+  </aside>
+  <div class="lg:pl-64">
+    <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+      <button type="button" data-admin-menu-btn class="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 lg:hidden" aria-label="Open admin menu"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <h1 class="min-w-0 truncate text-lg font-semibold sm:text-xl">Voting Categories</h1>
+      <div class="flex-1"></div>
+      <a href="../notifications.html" class="relative rounded-full border border-slate-300 p-2 text-slate-600 hover:bg-slate-50" aria-label="Notifications"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-accent"></span></a>
+      <div class="flex items-center gap-2">
+        <img src="../images/avatar-default.svg" alt="Brian" class="h-9 w-9 rounded-full object-cover">
+        <span class="hidden text-sm font-medium sm:block">Brian</span>
+      </div>
+    </header>
+    <main class="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
+      <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Categories</p><p class="mt-2 text-3xl font-bold text-navy">8</p><p class="mt-1 text-sm text-slate-500">Shown in the petition filters</p></div>
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Petitions Categorised</p><p class="mt-2 text-3xl font-bold text-navy">64</p><p class="mt-1 text-sm text-slate-500">Across all categories</p></div>
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Votes in Categories</p><p class="mt-2 text-3xl font-bold text-navy">0</p><p class="mt-1 text-sm text-slate-500">Yes and no votes combined</p></div>
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Enabled</p><p class="mt-2 text-3xl font-bold text-navy">8 of 8</p><p class="mt-1 text-sm text-slate-500">Visible to members</p></div>
+      </section>
+      <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-navy">Voting Categories<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-categories-list" aria-label="About voting categories">?</button><span class="tip-bubble" id="tip-categories-list" role="tooltip" hidden>The categories members filter petitions by, in display order. Featured is curated: admins place petitions there rather than members filing into it.</span></span></h2>
+            <p class="mt-1 text-sm text-slate-500">The categories members filter petitions by, in display order. <strong class="font-semibold text-slate-700">Featured</strong> is a curated category — petitions are placed there by admins rather than filed by members.</p>
+          </div>
+          <a href="petitions.html" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Petitions &amp; Voting →</a>
+        </div>
+      </section>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+        <table id="categories-table" class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"><tr>
+            <th class="px-4 py-3">Order<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-categories-order" aria-label="About category order">?</button><span class="tip-bubble" id="tip-categories-order" role="tooltip" hidden>Use the up and down arrows to reorder. This is the order categories appear in the public petition filters.</span></span></th><th class="px-4 py-3">Category</th><th class="px-4 py-3">Petitions</th><th class="px-4 py-3">Votes</th><th class="px-4 py-3">Enabled<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-categories-enabled" aria-label="About enabling a category">?</button><span class="tip-bubble" id="tip-categories-enabled" role="tooltip" hidden>On: members see the category and can file and vote on its petitions. Off: the category disappears from public lists and new petitions and votes in it are blocked; existing petitions are kept.</span></span></th><th class="px-4 py-3">Actions<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-categories-actions" aria-label="About renaming a category">?</button><span class="tip-bubble" id="tip-categories-actions" role="tooltip" hidden>Rename changes the display name members see. The category keeps its petitions and votes; only the label changes.</span></span></th>
+          </tr></thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3"><div class="flex gap-1.5">
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-up" aria-label="Move Featured up">↑</button>
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-down" aria-label="Move Featured down">↓</button>
+              </div></td>
+              <td class="min-w-56 px-4 py-3"><p class="font-medium text-slate-800"><span class="category-name">Featured</span> <span class="ml-1 inline-flex items-center rounded-full bg-brand/10 px-2 py-0.5 text-xs font-semibold text-brand-dark">Curated</span></p><p class="mt-1 text-xs text-slate-500">Hand-picked petitions promoted on the TownHall homepage</p></td>
+              <td class="px-4 py-3 text-slate-600">9</td>
+              <td class="px-4 py-3 text-slate-600">0</td>
+              <td class="px-4 py-3"><button type="button" role="switch" aria-checked="true" data-toggle  aria-label="Featured category" data-toggle-label="Featured category" class="relative h-6 w-11 shrink-0 rounded-full bg-brand transition-colors"><span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"></span></button></td>
+              <td class="px-4 py-3"><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 rename-category">Rename</button></td>
+            </tr>
+<tr class="hover:bg-slate-50">
+              <td class="px-4 py-3"><div class="flex gap-1.5">
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-up" aria-label="Move Web Hosting up">↑</button>
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-down" aria-label="Move Web Hosting down">↓</button>
+              </div></td>
+              <td class="min-w-56 px-4 py-3"><p class="font-medium text-slate-800"><span class="category-name">Web Hosting</span></p><p class="mt-1 text-xs text-slate-500">Servers, plans, performance, and infrastructure</p></td>
+              <td class="px-4 py-3 text-slate-600">14</td>
+              <td class="px-4 py-3 text-slate-600">0</td>
+              <td class="px-4 py-3"><button type="button" role="switch" aria-checked="true" data-toggle  aria-label="Web Hosting category" data-toggle-label="Web Hosting category" class="relative h-6 w-11 shrink-0 rounded-full bg-brand transition-colors"><span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"></span></button></td>
+              <td class="px-4 py-3"><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 rename-category">Rename</button></td>
+            </tr>
+<tr class="hover:bg-slate-50">
+              <td class="px-4 py-3"><div class="flex gap-1.5">
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-up" aria-label="Move Cyber Security up">↑</button>
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-down" aria-label="Move Cyber Security down">↓</button>
+              </div></td>
+              <td class="min-w-56 px-4 py-3"><p class="font-medium text-slate-800"><span class="category-name">Cyber Security</span></p><p class="mt-1 text-xs text-slate-500">Account safety, abuse prevention, and hardening</p></td>
+              <td class="px-4 py-3 text-slate-600">7</td>
+              <td class="px-4 py-3 text-slate-600">0</td>
+              <td class="px-4 py-3"><button type="button" role="switch" aria-checked="true" data-toggle  aria-label="Cyber Security category" data-toggle-label="Cyber Security category" class="relative h-6 w-11 shrink-0 rounded-full bg-brand transition-colors"><span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"></span></button></td>
+              <td class="px-4 py-3"><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 rename-category">Rename</button></td>
+            </tr>
+<tr class="hover:bg-slate-50">
+              <td class="px-4 py-3"><div class="flex gap-1.5">
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-up" aria-label="Move Development up">↑</button>
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-down" aria-label="Move Development down">↓</button>
+              </div></td>
+              <td class="min-w-56 px-4 py-3"><p class="font-medium text-slate-800"><span class="category-name">Development</span></p><p class="mt-1 text-xs text-slate-500">New features and improvements to TownHall itself</p></td>
+              <td class="px-4 py-3 text-slate-600">11</td>
+              <td class="px-4 py-3 text-slate-600">0</td>
+              <td class="px-4 py-3"><button type="button" role="switch" aria-checked="true" data-toggle  aria-label="Development category" data-toggle-label="Development category" class="relative h-6 w-11 shrink-0 rounded-full bg-brand transition-colors"><span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"></span></button></td>
+              <td class="px-4 py-3"><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 rename-category">Rename</button></td>
+            </tr>
+<tr class="hover:bg-slate-50">
+              <td class="px-4 py-3"><div class="flex gap-1.5">
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-up" aria-label="Move AI up">↑</button>
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-down" aria-label="Move AI down">↓</button>
+              </div></td>
+              <td class="min-w-56 px-4 py-3"><p class="font-medium text-slate-800"><span class="category-name">AI</span></p><p class="mt-1 text-xs text-slate-500">AI assistants and automation for the cooperative</p></td>
+              <td class="px-4 py-3 text-slate-600">6</td>
+              <td class="px-4 py-3 text-slate-600">0</td>
+              <td class="px-4 py-3"><button type="button" role="switch" aria-checked="true" data-toggle  aria-label="AI category" data-toggle-label="AI category" class="relative h-6 w-11 shrink-0 rounded-full bg-brand transition-colors"><span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"></span></button></td>
+              <td class="px-4 py-3"><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 rename-category">Rename</button></td>
+            </tr>
+<tr class="hover:bg-slate-50">
+              <td class="px-4 py-3"><div class="flex gap-1.5">
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-up" aria-label="Move Networking up">↑</button>
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-down" aria-label="Move Networking down">↓</button>
+              </div></td>
+              <td class="min-w-56 px-4 py-3"><p class="font-medium text-slate-800"><span class="category-name">Networking</span></p><p class="mt-1 text-xs text-slate-500">Bandwidth, peering, DNS, and connectivity</p></td>
+              <td class="px-4 py-3 text-slate-600">5</td>
+              <td class="px-4 py-3 text-slate-600">0</td>
+              <td class="px-4 py-3"><button type="button" role="switch" aria-checked="true" data-toggle  aria-label="Networking category" data-toggle-label="Networking category" class="relative h-6 w-11 shrink-0 rounded-full bg-brand transition-colors"><span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"></span></button></td>
+              <td class="px-4 py-3"><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 rename-category">Rename</button></td>
+            </tr>
+<tr class="hover:bg-slate-50">
+              <td class="px-4 py-3"><div class="flex gap-1.5">
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-up" aria-label="Move Coop up">↑</button>
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-down" aria-label="Move Coop down">↓</button>
+              </div></td>
+              <td class="min-w-56 px-4 py-3"><p class="font-medium text-slate-800"><span class="category-name">Coop</span></p><p class="mt-1 text-xs text-slate-500">Governance, membership, and cooperative policy</p></td>
+              <td class="px-4 py-3 text-slate-600">8</td>
+              <td class="px-4 py-3 text-slate-600">0</td>
+              <td class="px-4 py-3"><button type="button" role="switch" aria-checked="true" data-toggle  aria-label="Coop category" data-toggle-label="Coop category" class="relative h-6 w-11 shrink-0 rounded-full bg-brand transition-colors"><span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"></span></button></td>
+              <td class="px-4 py-3"><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 rename-category">Rename</button></td>
+            </tr>
+<tr class="hover:bg-slate-50">
+              <td class="px-4 py-3"><div class="flex gap-1.5">
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-up" aria-label="Move Innovation up">↑</button>
+                <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 move-down" aria-label="Move Innovation down">↓</button>
+              </div></td>
+              <td class="min-w-56 px-4 py-3"><p class="font-medium text-slate-800"><span class="category-name">Innovation</span></p><p class="mt-1 text-xs text-slate-500">Experiments and longer-term ideas</p></td>
+              <td class="px-4 py-3 text-slate-600">4</td>
+              <td class="px-4 py-3 text-slate-600">0</td>
+              <td class="px-4 py-3"><button type="button" role="switch" aria-checked="true" data-toggle  aria-label="Innovation category" data-toggle-label="Innovation category" class="relative h-6 w-11 shrink-0 rounded-full bg-brand transition-colors"><span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"></span></button></td>
+              <td class="px-4 py-3"><button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 rename-category">Rename</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-base font-semibold text-navy">Add Category<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-categories-add" aria-label="About adding a category">?</button><span class="tip-bubble" id="tip-categories-add" role="tooltip" hidden>New categories start empty, enabled, and at the end of the display order. Move them up with the arrows once created.</span></span></h2>
+        <p class="mt-1 text-sm text-slate-500">New categories start empty, enabled, and at the end of the display order.</p>
+        <form id="category-form" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2" novalidate>
+          <div><label for="category-name" class="mb-1 block text-sm font-medium text-slate-700">Name</label>
+            <input id="category-name" type="text" placeholder="e.g. Sustainability" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"></div>
+          <div><label for="category-description" class="mb-1 block text-sm font-medium text-slate-700">Description<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-category-description-field" aria-label="About the category description">?</button><span class="tip-bubble" id="tip-category-description-field" role="tooltip" hidden>One line explaining what belongs in this category, shown under its name here to help admins file petitions consistently.</span></span></label>
+            <input id="category-description" type="text" placeholder="What belongs in this category?" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"></div>
+          <p id="category-error" class="hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 sm:col-span-2" role="alert"></p>
+          <div class="sm:col-span-2"><button type="submit" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Add category</button></div>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script src="js/admin.js"></script>
+  <script>
+    (function () {
+      var tbody = document.querySelector("#categories-table tbody");
+      var form = document.getElementById("category-form");
+      var error = document.getElementById("category-error");
+
+      function nameOf(row) { return row.querySelector(".category-name").textContent; }
+      function refreshMoveButtons() {
+        var rows = tbody.querySelectorAll("tr");
+        rows.forEach(function (row, index) {
+          row.querySelector(".move-up").disabled = index === 0;
+          row.querySelector(".move-down").disabled = index === rows.length - 1;
+          row.querySelector(".move-up").classList.toggle("opacity-40", index === 0);
+          row.querySelector(".move-down").classList.toggle("opacity-40", index === rows.length - 1);
+        });
+      }
+
+      tbody.addEventListener("click", function (event) {
+        var button = event.target.closest("button");
+        if (!button) return;
+        var row = button.closest("tr");
+        if (button.classList.contains("move-up") && row.previousElementSibling) {
+          tbody.insertBefore(row, row.previousElementSibling);
+          refreshMoveButtons();
+          window.adminToast(nameOf(row) + " moved up in the category order");
+        } else if (button.classList.contains("move-down") && row.nextElementSibling) {
+          tbody.insertBefore(row.nextElementSibling, row);
+          refreshMoveButtons();
+          window.adminToast(nameOf(row) + " moved down in the category order");
+        } else if (button.classList.contains("rename-category")) {
+          var nameSpan = row.querySelector(".category-name");
+          if (row.querySelector(".rename-input")) return;
+          var wrap = document.createElement("span");
+          wrap.className = "inline-flex flex-wrap items-center gap-2";
+          var input = document.createElement("input");
+          input.type = "text";
+          input.value = nameSpan.textContent;
+          input.className = "rename-input w-44 rounded-lg border border-slate-300 px-2 py-1 text-sm " +
+            "focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30";
+          input.setAttribute("aria-label", "New category name");
+          var save = document.createElement("button");
+          save.type = "button";
+          save.textContent = "Save";
+          save.className = "save-rename rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark";
+          var cancel = document.createElement("button");
+          cancel.type = "button";
+          cancel.textContent = "Cancel";
+          cancel.className = "cancel-rename rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50";
+          wrap.appendChild(input);
+          wrap.appendChild(save);
+          wrap.appendChild(cancel);
+          nameSpan.hidden = true;
+          nameSpan.parentNode.insertBefore(wrap, nameSpan);
+          input.focus();
+          input.select();
+        } else if (button.classList.contains("save-rename")) {
+          var inputEl = row.querySelector(".rename-input");
+          var newName = inputEl.value.trim();
+          if (!newName) {
+            window.adminToast("Category name cannot be empty");
+            inputEl.focus();
+            return;
+          }
+          var span = row.querySelector(".category-name");
+          var oldName = span.textContent;
+          span.textContent = newName;
+          span.hidden = false;
+          inputEl.parentNode.remove();
+          window.adminToast("Category renamed from " + oldName + " to " + newName + "");
+        } else if (button.classList.contains("cancel-rename")) {
+          row.querySelector(".category-name").hidden = false;
+          button.parentNode.remove();
+        } else if (button.hasAttribute("data-dynamic-toggle")) {
+          /* Rows added after load are not bound by admin.js, so flip them here. */
+          var on = button.getAttribute("aria-checked") !== "true";
+          button.setAttribute("aria-checked", on ? "true" : "false");
+          button.classList.toggle("bg-brand", on);
+          button.classList.toggle("bg-slate-300", !on);
+          window.adminToast(nameOf(row) + " category turned " + (on ? "on" : "off") + "");
+        }
+      });
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var name = document.getElementById("category-name").value.trim();
+        var description = document.getElementById("category-description").value.trim();
+        if (!name) {
+          error.textContent = "Give the new category a name first.";
+          error.classList.remove("hidden");
+          return;
+        }
+        error.classList.add("hidden");
+        var row = tbody.querySelector("tr").cloneNode(true);
+        var badge = row.querySelector(".category-name").parentNode.querySelector("span:not(.category-name)");
+        if (badge) badge.remove();
+        row.querySelector(".category-name").textContent = name;
+        row.querySelector(".category-name").parentNode.nextElementSibling.textContent =
+          description || "No description yet.";
+        row.children[2].textContent = "0";
+        row.children[3].textContent = "0";
+        var toggleBtn = row.querySelector("[data-toggle]");
+        toggleBtn.setAttribute("aria-checked", "true");
+        toggleBtn.setAttribute("aria-label", name + " category");
+        toggleBtn.setAttribute("data-toggle-label", name + " category");
+        toggleBtn.setAttribute("data-dynamic-toggle", "");
+        toggleBtn.classList.add("bg-brand");
+        toggleBtn.classList.remove("bg-slate-300");
+        row.querySelector(".move-up").setAttribute("aria-label", "Move " + name + " up");
+        row.querySelector(".move-down").setAttribute("aria-label", "Move " + name + " down");
+        tbody.appendChild(row);
+        refreshMoveButtons();
+        form.reset();
+        window.adminToast(name + " category added with 0 petitions");
+      });
+      refreshMoveButtons();
+    })();
+  </script>
+</body>
+</html>

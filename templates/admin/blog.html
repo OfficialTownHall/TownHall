@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog Posts — TownHall Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+  <style>
+    /* Blog post modal: expand-to-full-screen toggle + resizable editor */
+    #post-form-modal.is-fullscreen{padding:0}
+    #post-form-modal.is-fullscreen #post-form-panel{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0}
+    #post-body-editor{width:100%;min-height:180px}
+    .tox-tinymce{border-radius:8px}
+    #post-excerpt-input{resize:vertical}
+  </style>
+</head>
+<body class="bg-[#f3f4f5] font-sans text-slate-800 antialiased">
+  <div id="admin-overlay" class="fixed inset-0 z-30 hidden bg-navy/60 lg:hidden"></div>
+
+  <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-navy text-white transition-transform duration-300 lg:translate-x-0">
+    <div class="flex flex-col items-start gap-2 px-5 py-5">
+      <span class="flex shrink-0 items-center justify-center rounded-lg bg-white px-2 py-1.5">
+        <img src="../images/uploaded/logo.svg" alt="WebHosting.coop logo" class="h-10 w-auto">
+      </span>
+      <span class="min-w-0">
+        <span class="block text-base font-bold leading-tight">TownHall</span>
+        <span class="block text-xs font-medium text-brand-light">Admin Dashboard</span>
+      </span>
+    </div>
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Admin">
+          <a href="index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Overview</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Governance</p>
+          <a href="petitions.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M9 16h6"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Petitions &amp; Voting</span></a>
+          <a href="categories.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Voting Categories</span></a>
+          <a href="roadmap.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M5 16.5v-4a2 2 0 0 1 2-2h7a2 2 0 0 0 2-2V7.5"/></svg><span>Roadmap &amp; Priorities</span></a>
+          <a href="meetings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Board Meetings</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Content</p>
+          <a href="blog.html" aria-current="page" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white bg-brand text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Blog Posts</span></a>
+          <a href="policies.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7l7-4 7 4"/><path d="M3 13l2-6 2 6a3.5 3.5 0 0 1-4 0ZM17 13l2-6 2 6a3.5 3.5 0 0 1-4 0Z"/><path d="M8 21h8"/></svg><span>Policy Pages</span></a>
+          <a href="notifications.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span>Notifications</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Community</p>
+          <a href="members.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15.3c1.6.7 2.7 2.2 3 4.7"/></svg><span>Members</span></a>
+          <a href="roles.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M12 12v3"/></svg><span>Roles &amp; Permissions</span></a>
+          <a href="comments.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg><span>Comments</span></a>
+          <a href="forums.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10h8M8 13.5h5"/><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span>Forums</span></a>
+          <a href="moderation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="M9 12l2 2 4-4"/></svg><span>Moderation</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Projects</p>
+          <a href="projects.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>Projects</span></a>
+          <a href="pms.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="5" height="14" rx="1"/></svg><span>PMS: Sprints &amp; Releases</span></a>
+          <a href="reports.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports &amp; Analytics</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Template</p>
+          <a href="settings.html#styles-section" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21c-1 0-1.5-.8-1.5-1.7 0-1.2 1-1.8 2.3-1.8H15a6 6 0 0 0 6-6"/></svg><span>Styles</span></a>
+          <a href="navigation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg><span>Navigation</span></a>
+          <a href="header-footer.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18"/></svg><span>Header &amp; Footer</span></a>
+          <a href="theme.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-4.5-4.5L9 19"/></svg><span>Theme</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">System</p>
+          <a href="security.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg><span>Security &amp; Audit</span></a>
+          <a href="settings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg><span>Settings</span></a>
+          <a href="documentation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg><span>Documentation</span></a>
+          <div class="my-3 border-t border-white/10"></div>
+          <a href="../index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg><span>View Site</span></a>
+    </nav>
+  </aside>
+
+  <div class="lg:pl-64">
+    <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+      <button type="button" data-admin-menu-btn class="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 lg:hidden" aria-label="Open admin menu"><svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg></button>
+      <h1 class="min-w-0 truncate text-lg font-semibold sm:text-xl">Blog Posts</h1>
+      <div class="flex-1"></div>
+      <a href="../notifications.html" class="relative shrink-0 rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700" aria-label="Notifications">
+        <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" /></svg>
+        <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-accent"></span>
+      </a>
+      <div class="flex shrink-0 items-center gap-2">
+        <img src="../images/avatar-default.svg" alt="Brian" class="h-9 w-9 rounded-full object-cover">
+        <span class="hidden text-sm font-semibold sm:block">Brian</span>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <p class="min-w-0 flex-1 text-sm text-slate-600">Publish cooperative news, guides, and updates. Feature a post to pin it to the blog hero slider.</p>
+        <button type="button" id="new-post-btn" class="shrink-0 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">New Post</button>
+      </div>
+      <section class="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"><span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500"></span>Published</p>
+          <p class="mt-2 text-3xl font-bold text-slate-900">12</p>
+          <p class="mt-1 text-xs text-slate-500">Live on the blog</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"><span class="h-2 w-2 shrink-0 rounded-full bg-slate-400"></span>Drafts</p>
+          <p class="mt-2 text-3xl font-bold text-slate-900">0</p>
+          <p class="mt-1 text-xs text-slate-500">Not yet published</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"><span class="h-2 w-2 shrink-0 rounded-full bg-accent"></span>Scheduled<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-blog-scheduled-stat" aria-label="About scheduled posts">?</button><span class="tip-bubble" id="tip-blog-scheduled-stat" role="tooltip" hidden>Posts queued with a future date. They are not public until published; use Publish to make one live immediately.</span></span></p>
+          <p class="mt-2 text-3xl font-bold text-slate-900">0</p>
+          <p class="mt-1 text-xs text-slate-500">Queued to publish</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"><span class="h-2 w-2 shrink-0 rounded-full bg-brand"></span>Total Views</p>
+          <p class="mt-2 text-3xl font-bold text-slate-900">20,790</p>
+          <p class="mt-1 text-xs text-slate-500">Across published posts</p>
+        </div>
+      </section>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <input type="search" data-table-search="#posts-table" placeholder="Search posts…" aria-label="Search posts…" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 sm:max-w-xs">
+        <select data-status-filter="#posts-table" aria-label="Filter posts by status" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 sm:w-auto">
+          <option value="all">All Statuses</option>
+          <option value="published">Published</option>
+          <option value="draft">Draft</option>
+          <option value="scheduled">Scheduled</option>
+        </select>
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+        <table id="posts-table" class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <tr><th scope="col" class="px-4 py-3">Post</th><th scope="col" class="px-4 py-3">Author</th><th scope="col" class="px-4 py-3">Status<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-blog-status-col" aria-label="About post statuses">?</button><span class="tip-bubble" id="tip-blog-status-col" role="tooltip" hidden>Published: live on the blog. Draft: admin-only, not listed. Scheduled: dated ahead and not public until published. Unpublish returns a post to draft.</span></span></th><th scope="col" class="px-4 py-3">Views</th><th scope="col" class="px-4 py-3">Comments</th><th scope="col" class="px-4 py-3">Date</th><th scope="col" class="px-4 py-3">Actions<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-blog-actions" aria-label="About post actions">?</button><span class="tip-bubble" id="tip-blog-actions" role="tooltip" hidden>Edit opens the post form. Publish makes the post live; Unpublish returns it to draft. Feature pins a published post into the homepage hero slider.</span></span></th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr data-status="published" data-label="WebHosting.coop Added New Servers" class="hover:bg-slate-50">
+              <td class="min-w-[260px] px-4 py-3">
+                <p class="font-medium text-slate-900"><a href="../blog-post.html?slug=webhosting-coop-added-new-servers" class="text-brand hover:underline">WebHosting.coop Added New Servers</a> <span class="ml-1 inline-flex items-center rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Featured</span></p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Web Hosting</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Brian Modansky</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Published</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">4,820</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">34</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Dec 12, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><a href="../blog-post.html?slug=webhosting-coop-added-new-servers" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 inline-block">View</a><button type="button" data-action="unpublish" data-target-status="draft" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unpublish</button><button type="button" data-action="feature" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unfeature</button></div></td>
+            </tr>
+            <tr data-status="published" data-label="Inside the Server Hall: Faster, Cooler, Quieter" class="hover:bg-slate-50">
+              <td class="min-w-[260px] px-4 py-3">
+                <p class="font-medium text-slate-900"><a href="../blog-post.html?slug=inside-the-server-hall-faster-cooler-quieter" class="text-brand hover:underline">Inside the Server Hall: Faster, Cooler, Quieter</a> <span class="ml-1 inline-flex items-center rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Featured</span></p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Web Hosting</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Aisha Rahman</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Published</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">640</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">0</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Dec 11, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><a href="../blog-post.html?slug=inside-the-server-hall-faster-cooler-quieter" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 inline-block">View</a><button type="button" data-action="unpublish" data-target-status="draft" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unpublish</button><button type="button" data-action="feature" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unfeature</button></div></td>
+            </tr>
+            <tr data-status="published" data-label="How Server Redundancy Keeps Your Site Online" class="hover:bg-slate-50">
+              <td class="min-w-[260px] px-4 py-3">
+                <p class="font-medium text-slate-900"><a href="../blog-post.html?slug=how-server-redundancy-keeps-your-site-online" class="text-brand hover:underline">How Server Redundancy Keeps Your Site Online</a> <span class="ml-1 inline-flex items-center rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Featured</span></p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Web Hosting</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Brian Modansky</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Published</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">0</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">0</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Dec 10, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><a href="../blog-post.html?slug=how-server-redundancy-keeps-your-site-online" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 inline-block">View</a><button type="button" data-action="unpublish" data-target-status="draft" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unpublish</button><button type="button" data-action="feature" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unfeature</button></div></td>
+            </tr>
+            <tr data-status="published" data-label="Reading the Numbers: What Our Uptime Data Tells Us" class="hover:bg-slate-50">
+              <td class="min-w-[260px] px-4 py-3">
+                <p class="font-medium text-slate-900"><a href="../blog-post.html?slug=reading-the-numbers-what-our-uptime-data-tells-us" class="text-brand hover:underline">Reading the Numbers: What Our Uptime Data Tells Us</a> <span class="ml-1 inline-flex items-center rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Featured</span></p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Coop</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Sarah Lindqvist</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Published</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">0</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">0</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Dec 9, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><a href="../blog-post.html?slug=reading-the-numbers-what-our-uptime-data-tells-us" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 inline-block">View</a><button type="button" data-action="unpublish" data-target-status="draft" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unpublish</button><button type="button" data-action="feature" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unfeature</button></div></td>
+            </tr>
+            <tr data-status="published" data-label="Why We Chose NVIDIA for Our Next Servers" class="hover:bg-slate-50">
+              <td class="min-w-[260px] px-4 py-3">
+                <p class="font-medium text-slate-900"><a href="../blog-post.html?slug=why-we-chose-nvidia-for-our-next-servers" class="text-brand hover:underline">Why We Chose NVIDIA for Our Next Servers</a> <span class="ml-1 inline-flex items-center rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Featured</span></p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Innovation</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Ken Watanabe</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Published</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">0</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">0</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Dec 8, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><a href="../blog-post.html?slug=why-we-chose-nvidia-for-our-next-servers" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 inline-block">View</a><button type="button" data-action="unpublish" data-target-status="draft" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unpublish</button><button type="button" data-action="feature" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unfeature</button></div></td>
+            </tr>
+            <tr data-status="published" data-label="Monthly Meeting Coming Soon" class="hover:bg-slate-50">
+              <td class="min-w-[260px] px-4 py-3">
+                <p class="font-medium text-slate-900"><a href="../blog-post.html?slug=monthly-meeting-coming-soon" class="text-brand hover:underline">Monthly Meeting Coming Soon</a></p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Coop</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Emily Chen</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Published</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">310</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">0</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Dec 8, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><a href="../blog-post.html?slug=monthly-meeting-coming-soon" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 inline-block">View</a><button type="button" data-action="unpublish" data-target-status="draft" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unpublish</button><button type="button" data-action="feature" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Feature</button></div></td>
+            </tr>
+            <tr data-status="published" data-label="How AI Is Changing the Way We Write Code" class="hover:bg-slate-50">
+              <td class="min-w-[260px] px-4 py-3">
+                <p class="font-medium text-slate-900"><a href="../blog-post.html?slug=how-ai-is-changing-the-way-we-write-code" class="text-brand hover:underline">How AI Is Changing the Way We Write Code</a> <span class="ml-1 inline-flex items-center rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Featured</span></p>
+                <p class="mt-0.5 text-xs font-medium text-brand">AI</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Priya Nair</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Published</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">0</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">0</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Dec 7, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><a href="../blog-post.html?slug=how-ai-is-changing-the-way-we-write-code" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 inline-block">View</a><button type="button" data-action="unpublish" data-target-status="draft" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unpublish</button><button type="button" data-action="feature" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unfeature</button></div></td>
+            </tr>
+            <tr data-status="published" data-label="What Members Decided at the Last Board Meeting" class="hover:bg-slate-50">
+              <td class="min-w-[260px] px-4 py-3">
+                <p class="font-medium text-slate-900"><a href="../blog-post.html?slug=what-members-decided-at-the-last-board-meeting" class="text-brand hover:underline">What Members Decided at the Last Board Meeting</a> <span class="ml-1 inline-flex items-center rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Featured</span></p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Coop</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Emily Chen</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Published</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">0</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">0</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Dec 6, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><a href="../blog-post.html?slug=what-members-decided-at-the-last-board-meeting" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 inline-block">View</a><button type="button" data-action="unpublish" data-target-status="draft" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unpublish</button><button type="button" data-action="feature" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unfeature</button></div></td>
+            </tr>
+            <tr data-status="published" data-label="Voting System Comes Online" class="hover:bg-slate-50">
+              <td class="min-w-[260px] px-4 py-3">
+                <p class="font-medium text-slate-900"><a href="../blog-post.html?slug=voting-system-comes-online" class="text-brand hover:underline">Voting System Comes Online</a></p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Coop</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Sarah Lindqvist</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Published</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">3,915</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">58</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Nov 24, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><a href="../blog-post.html?slug=voting-system-comes-online" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 inline-block">View</a><button type="button" data-action="unpublish" data-target-status="draft" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unpublish</button><button type="button" data-action="feature" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Feature</button></div></td>
+            </tr>
+            <tr data-status="published" data-label="The Future of Programming" class="hover:bg-slate-50">
+              <td class="min-w-[260px] px-4 py-3">
+                <p class="font-medium text-slate-900"><a href="../blog-post.html?slug=the-future-of-programming" class="text-brand hover:underline">The Future of Programming</a></p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Development</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Marcus Webb</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Published</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">3,260</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">41</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Nov 17, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><a href="../blog-post.html?slug=the-future-of-programming" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 inline-block">View</a><button type="button" data-action="unpublish" data-target-status="draft" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unpublish</button><button type="button" data-action="feature" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Feature</button></div></td>
+            </tr>
+            <tr data-status="published" data-label="What Is Next.js? Why We&#x27;re Building the Coop Townhall with Next.js" class="hover:bg-slate-50">
+              <td class="min-w-[260px] px-4 py-3">
+                <p class="font-medium text-slate-900"><a href="../blog-post.html?slug=what-is-next-js-why-we-re-building-the-coop-townhall-with-next-js" class="text-brand hover:underline">What Is Next.js? Why We&#x27;re Building the Coop Townhall with Next.js</a></p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Development</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Brian Modansky</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Published</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">5,105</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">67</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Nov 9, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><a href="../blog-post.html?slug=what-is-next-js-why-we-re-building-the-coop-townhall-with-next-js" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 inline-block">View</a><button type="button" data-action="unpublish" data-target-status="draft" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unpublish</button><button type="button" data-action="feature" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Feature</button></div></td>
+            </tr>
+            <tr data-status="published" data-label="nVidea Comes Out With New Chip" class="hover:bg-slate-50">
+              <td class="min-w-[260px] px-4 py-3">
+                <p class="font-medium text-slate-900"><a href="../blog-post.html?slug=nvidea-comes-out-with-new-chip" class="text-brand hover:underline">nVidea Comes Out With New Chip</a></p>
+                <p class="mt-0.5 text-xs font-medium text-brand">Innovation</p>
+              </td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Ken Watanabe</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Published</span></td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">2,740</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">19</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Oct 30, 2026</td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><a href="../blog-post.html?slug=nvidea-comes-out-with-new-chip" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 inline-block">View</a><button type="button" data-action="unpublish" data-target-status="draft" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unpublish</button><button type="button" data-action="feature" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Feature</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+
+  <!-- Post editor modal -->
+  <div id="post-form-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="post-form-title">
+    <div class="absolute inset-0 bg-navy/60" data-close-modal></div>
+    <div id="post-form-panel" class="relative max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] max-w-2xl overflow-y-auto rounded-xl bg-white p-5 shadow-xl sm:p-6">
+      <div class="flex items-start gap-3">
+        <h2 id="post-form-title" class="min-w-0 flex-1 text-lg font-semibold text-slate-900">New Post</h2>
+        <button type="button" id="post-modal-expand" aria-label="Expand post editor to full screen" aria-pressed="false" title="Expand to full screen" class="shrink-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"><svg width="14" height="14" style="display:block" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path data-expand-icon d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
+        <button type="button" data-close-modal aria-label="Close post editor" class="shrink-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Close</button>
+      </div>
+      <form id="post-form" class="mt-4 space-y-4" novalidate>
+        <div>
+          <label for="post-title-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Title *<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-post-title-field" aria-label="About the post title">?</button><span class="tip-bubble" id="tip-post-title-field" role="tooltip" hidden>Required. The headline, and the basis for the post page address (blog-post.html?slug=…), so changing it later changes the link.</span></span></label>
+          <input type="text" id="post-title-input" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30" placeholder="Post title">
+          <p id="post-title-error" class="mt-1 hidden text-xs font-medium text-red-600">Please enter a post title.</p>
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="post-category-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Category<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-post-category-field" aria-label="About the post category">?</button><span class="tip-bubble" id="tip-post-category-field" role="tooltip" hidden>The blog section the post is filed under, shown on the listing card. Uses the same categories as petitions.</span></span></label>
+            <select id="post-category-input" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30">
+              <option>Web Hosting</option><option>Cyber Security</option><option>Development</option><option>AI</option><option>Networking</option><option>Coop</option><option>Innovation</option>
+            </select>
+          </div>
+          <div>
+            <label for="post-status-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Status<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-post-status-field" aria-label="About the post status field">?</button><span class="tip-bubble" id="tip-post-status-field" role="tooltip" hidden>Draft keeps the post admin-only. Published makes it live on save. Scheduled dates it ahead; it still needs Publish to go live.</span></span></label>
+            <select id="post-status-input" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30">
+              <option value="published" selected>Published</option><option value="draft">Draft</option><option value="scheduled">Scheduled</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="post-excerpt-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Excerpt<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-post-excerpt-field" aria-label="About the excerpt">?</button><span class="tip-bubble" id="tip-post-excerpt-field" role="tooltip" hidden>One or two sentences shown on the blog listing card and in the hero slider. If left blank, readers see the start of the body instead.</span></span></label>
+          <textarea id="post-excerpt-input" rows="2" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30" placeholder="One or two sentences shown in the blog listing…"></textarea>
+        </div>
+        <div>
+          <label id="post-body-label" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Body *<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-post-body-field" aria-label="About the post body">?</button><span class="tip-bubble" id="tip-post-body-field" role="tooltip" hidden>Required. The full article text. Use the toolbar for headings, lists, links and quotes; formatting is cleaned up and shown on the post page exactly as written here.</span></span></label>
+          <!-- TinyMCE body editor (self-hosted, ../js/vendor/tinymce/;
+               ../js/tinymce-blog-editor.js, wired in admin-wiring.js) -->
+          <div class="mt-1">
+            <textarea id="post-body-editor" rows="10" aria-labelledby="post-body-label" placeholder="Write the post…"></textarea>
+          </div>
+          <!-- Hidden field the editor syncs sanitized HTML into; the
+               create/edit submit reads this, as before. -->
+          <textarea id="post-body-input" rows="7" class="hidden" aria-hidden="true" tabindex="-1"></textarea>
+          <p id="post-body-error" class="mt-1 hidden text-xs font-medium text-red-600">Please write the post body.</p>
+        </div>
+        <div class="flex items-center gap-3 rounded-lg bg-slate-50 p-3">
+          <button type="button" id="post-featured-toggle" role="switch" aria-checked="false" aria-label="Featured post" data-toggle data-toggle-label="Featured post" class="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition-colors"><span data-toggle-knob class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"></span></button>
+          <span class="text-sm text-slate-600"><span class="font-semibold text-slate-900">Featured</span><span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-post-featured-toggle" aria-label="About featuring a post">?</button><span class="tip-bubble" id="tip-post-featured-toggle" role="tooltip" hidden>On: a published post joins the homepage hero slider and blog hero, linking to its post page. Off: it appears only in the normal listing. Featuring a draft has no public effect until it is published.</span></span> — pin this post to the blog hero slider</span>
+        </div>
+        <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+          <button type="submit" id="post-save-btn" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Create Post</button>
+          <button type="button" data-close-modal class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../js/blog-html.js"></script>
+  <script src="../js/vendor/tinymce/tinymce.min.js"></script>
+  <script src="../js/tinymce-blog-editor.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var PILL = {
+      "published": "bg-emerald-100 text-emerald-700",
+      "draft": "bg-slate-200 text-slate-600",
+      "scheduled": "bg-sky-100 text-sky-700"
+    };
+    var LABEL = { "published": "Published", "draft": "Draft", "scheduled": "Scheduled" };
+    var CONTENT = [
+      { excerpt: "We have added new servers to the cooperative fleet, giving every member site more room to grow.", body: "WebHosting.coop has added new servers to the cooperative fleet.\n\nThe extra capacity means faster page loads for member sites, more headroom during traffic spikes, and room to keep growing without raising prices.\n\nExisting sites are being balanced across the new machines over the coming weeks — no action is needed from members." },
+      { excerpt: "The TownHall voting system is live: members can now petition, debate, and vote on cooperative decisions.", body: "The TownHall voting system is now online.\n\nAny member can submit a petition, discuss it with other members, and vote Yes or No. Petitions that pass go to the board for implementation.\n\nTry it from the TownHall page and cast your first vote today." },
+      { excerpt: "Where programming is heading next, and what it means for the cooperative and its members.", body: "Programming is changing faster than at any point in the last decade.\n\nNew tools are lowering the barrier to building for the web, while the fundamentals — clear thinking, testing, and care for users — matter more than ever.\n\nHere is what we are watching, and how the cooperative is preparing." },
+      { excerpt: "Why we chose Next.js to build the cooperative Townhall, and what we learned along the way.", body: "What is Next.js, and why are we building the Coop Townhall with it?\n\nNext.js gives us fast pages, a component model the whole team can share, and a straightforward path from prototype to production.\n\nThis post walks through the decision and the trade-offs we considered." },
+      { excerpt: "A look at the newest AI chip announcements and what they could mean for hosting.", body: "A new generation of AI chips has been announced, promising more performance per watt.\n\nFor a hosting cooperative, efficiency matters: it lowers costs and our energy footprint at the same time.\n\nWe break down the announcement and what we will be testing." },
+      { excerpt: "Draft: a tour of the upgraded server hall — faster, cooler, and quieter than before.", body: "Draft — inside the server hall.\n\nNotes for the tour post: new cooling, quieter fans, and the before/after photos still to be added." },
+      { excerpt: "Draft: announcing the next monthly member meeting and how to join.", body: "Draft — monthly meeting coming soon.\n\nAdd the date, agenda highlights, and the video room link before publishing." },
+      { excerpt: "Scheduled: how AI assistants are changing the way developers write and review code.", body: "AI is changing the way we write code — from first drafts to code review.\n\nThis post looks at where the tools genuinely help, where they mislead, and how our team uses them without giving up judgment." }
+    ];
+    var tbody = document.querySelector("#posts-table tbody");
+    var formModal = document.getElementById("post-form-modal");
+    var editingRow = null;
+
+    function esc(v) { return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function openModal(m) { m.classList.remove("hidden"); m.classList.add("flex"); var f = m.querySelector("input, select, textarea, button"); if (f) f.focus(); }
+    function closeModal(m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+    formModal.querySelectorAll("[data-close-modal]").forEach(function (el) {
+      el.addEventListener("click", function () { closeModal(formModal); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !formModal.classList.contains("hidden")) closeModal(formModal);
+    });
+
+    var toggle = document.getElementById("post-featured-toggle");
+    function setToggle(on) {
+      toggle.setAttribute("aria-checked", on ? "true" : "false");
+      toggle.classList.toggle("bg-brand", on);
+      toggle.classList.toggle("bg-slate-300", !on);
+      /* Knob offset: aria-checked + admin.css only (see admin.js). */
+    }
+    function toggleOn() { return toggle.getAttribute("aria-checked") === "true"; }
+
+    function setPill(row, status) {
+      var pill = row.querySelector(".status-pill");
+      pill.className = "status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold " + (PILL[status] || PILL.draft);
+      pill.textContent = LABEL[status] || status;
+      row.setAttribute("data-status", status);
+    }
+    /* admin.js binds data-action at load; replicate it for rows added later. */
+    function bindRowActions(row) {
+      row.querySelectorAll("[data-action]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var toast = btn.getAttribute("data-toast");
+          var target = btn.getAttribute("data-target-status");
+          if (target) {
+            setPill(row, target);
+            row._post.status = target;
+            window.adminToast(row._post.title + " — status set to " + (LABEL[target] || target) + "");
+          } else if (toast) {
+            window.adminToast(toast);
+          }
+        });
+      });
+    }
+    function featuredBadge(on) {
+      return on ? ' <span class="ml-1 inline-flex items-center rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Featured</span>' : "";
+    }
+    function renderTitleCell(row) {
+      var d = row._post;
+      var ps = row.querySelectorAll("td")[0].querySelectorAll("p");
+      ps[0].innerHTML = esc(d.title) + featuredBadge(d.featured);
+      ps[1].textContent = d.category;
+      row.setAttribute("data-label", d.title);
+    }
+
+    tbody.querySelectorAll("tr").forEach(function (row, i) {
+      var cells = row.querySelectorAll("td");
+      var titleP = cells[0].querySelectorAll("p")[0];
+      var c = CONTENT[i] || { excerpt: "", body: "" };
+      row._post = {
+        title: titleP.childNodes[0].textContent.trim(),
+        category: cells[0].querySelectorAll("p")[1].textContent.trim(),
+        author: cells[1].textContent.trim(),
+        status: row.getAttribute("data-status"),
+        featured: !!titleP.querySelector("span"),
+        excerpt: c.excerpt,
+        body: c.body
+      };
+    });
+
+    var titleInput = document.getElementById("post-title-input");
+    var categoryInput = document.getElementById("post-category-input");
+    var statusInput = document.getElementById("post-status-input");
+    var excerptInput = document.getElementById("post-excerpt-input");
+    var bodyInput = document.getElementById("post-body-input");
+
+    function openForm(row) {
+      editingRow = row || null;
+      document.getElementById("post-form-title").textContent = row ? "Edit Post" : "New Post";
+      document.getElementById("post-save-btn").textContent = row ? "Save Changes" : "Create Post";
+      document.getElementById("post-title-error").classList.add("hidden");
+      document.getElementById("post-body-error").classList.add("hidden");
+      if (row) {
+        var d = row._post;
+        /* Status may have changed via row actions; trust the row attribute. */
+        d.status = row.getAttribute("data-status");
+        titleInput.value = d.title;
+        categoryInput.value = d.category;
+        statusInput.value = d.status;
+        excerptInput.value = d.excerpt;
+        bodyInput.value = d.body;
+        setToggle(d.featured);
+      } else {
+        titleInput.value = ""; categoryInput.value = "Web Hosting";
+        statusInput.value = "published"; excerptInput.value = ""; bodyInput.value = "";
+        setToggle(false);
+      }
+      openModal(formModal);
+    }
+    document.getElementById("new-post-btn").addEventListener("click", function () { openForm(null); });
+    tbody.addEventListener("click", function (e) {
+      var edit = e.target.closest("[data-edit]");
+      if (edit) openForm(edit.closest("tr"));
+    });
+
+    function actionsHtml(status) {
+      var html = '<button type="button" data-edit class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button>';
+      if (status === "published") {
+        html += '<button type="button" data-action="unpublish" data-target-status="draft" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unpublish</button>'
+          + '<button type="button" data-action="feature" data-toast="Post featured in the blog hero" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Feature</button>';
+      } else {
+        html += '<button type="button" data-action="publish" data-target-status="published" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Publish</button>';
+        if (status === "scheduled") {
+          html += '<button type="button" data-action="unpublish" data-target-status="draft" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Unpublish</button>';
+        }
+      }
+      return html;
+    }
+
+    document.getElementById("post-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var title = titleInput.value.trim();
+      var body = bodyInput.value.trim();
+      document.getElementById("post-title-error").classList.toggle("hidden", !!title);
+      document.getElementById("post-body-error").classList.toggle("hidden", !!body);
+      if (!title || !body) { window.adminToast("Please complete the required fields"); return; }
+      var status = statusInput.value;
+      if (editingRow) {
+        var d = editingRow._post;
+        d.title = title; d.category = categoryInput.value; d.status = status;
+        d.excerpt = excerptInput.value.trim(); d.body = body; d.featured = toggleOn();
+        renderTitleCell(editingRow);
+        setPill(editingRow, status);
+        closeModal(formModal);
+        window.adminToast("Post updated");
+      } else {
+        var today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        var row = document.createElement("tr");
+        row.className = "hover:bg-slate-50";
+        row.innerHTML =
+          '<td class="min-w-[260px] px-4 py-3"><p class="font-medium text-slate-900"></p><p class="mt-0.5 text-xs font-medium text-brand"></p></td>'
+          + '<td class="whitespace-nowrap px-4 py-3 text-slate-600">Brian Modansky</td>'
+          + '<td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ' + (PILL[status] || PILL.draft) + '">' + (LABEL[status] || status) + '</span></td>'
+          + '<td class="whitespace-nowrap px-4 py-3 text-slate-600">0</td>'
+          + '<td class="whitespace-nowrap px-4 py-3 text-slate-600">0</td>'
+          + '<td class="whitespace-nowrap px-4 py-3 text-slate-600">' + today + '</td>'
+          + '<td class="px-4 py-3"><div class="flex flex-wrap gap-2">' + actionsHtml(status) + '</div></td>';
+        row._post = {
+          title: title, category: categoryInput.value, author: "Brian Modansky", status: status,
+          featured: toggleOn(), excerpt: excerptInput.value.trim(), body: body
+        };
+        renderTitleCell(row);
+        setPill(row, status);
+        tbody.insertBefore(row, tbody.firstChild);
+        bindRowActions(row);
+        closeModal(formModal);
+        window.adminToast("Post created as " + (LABEL[status] || status) + "");
+      }
+    });
+  })();
+  </script>
+  <script>
+  /* Blog post modal expand-to-full-screen toggle (icon beside Close).
+     Toggling back, closing the modal, or pressing Escape while expanded
+     restores the normal size. TinyMCE itself is drag-resizable via
+     its status-bar handle and grows with the full-screen panel. */
+  (function () {
+    "use strict";
+    var modal = document.getElementById("post-form-modal");
+    var btn = document.getElementById("post-modal-expand");
+    if (!modal || !btn) return;
+    var icon = btn.querySelector("[data-expand-icon]");
+    var EXPAND = "M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3";
+    var COMPRESS = "M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3";
+    function setExpanded(on) {
+      modal.classList.toggle("is-fullscreen", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.setAttribute("aria-label", on ? "Exit full screen post editor" : "Expand post editor to full screen");
+      btn.title = on ? "Exit full screen" : "Expand to full screen";
+      if (icon) icon.setAttribute("d", on ? COMPRESS : EXPAND);
+      if (window.__thBlogEditor) window.__thBlogEditor.setFullscreen(on);
+    }
+    btn.addEventListener("click", function () {
+      setExpanded(!modal.classList.contains("is-fullscreen"));
+    });
+    modal.querySelectorAll("[data-close-modal]").forEach(function (el) {
+      el.addEventListener("click", function () { setExpanded(false); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && modal.classList.contains("is-fullscreen")) {
+        e.stopPropagation();
+        setExpanded(false);
+      }
+    }, true);
+  })();
+  </script>
+</body>
+</html>

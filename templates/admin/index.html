@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Overview — TownHall Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="bg-[#f3f4f5] font-sans text-slate-800 antialiased">
+
+  <div id="admin-overlay" class="fixed inset-0 z-30 hidden bg-navy/60 lg:hidden"></div>
+
+  <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-navy text-white transition-transform duration-300 lg:translate-x-0">
+    <div class="flex flex-col items-start gap-2 px-5 py-5">
+      <span class="flex shrink-0 items-center justify-center rounded-lg bg-white px-2 py-1.5">
+        <img src="../images/uploaded/logo.svg" alt="WebHosting.coop logo" class="h-10 w-auto" />
+      </span>
+      <span class="min-w-0">
+        <span class="block text-base font-bold leading-tight">TownHall</span>
+        <span class="block text-xs font-medium text-brand-light">Admin Dashboard</span>
+      </span>
+    </div>
+
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Admin">
+          <a href="index.html" aria-current="page" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white bg-brand text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Overview</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Governance</p>
+          <a href="petitions.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M9 16h6"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Petitions &amp; Voting</span></a>
+          <a href="categories.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Voting Categories</span></a>
+          <a href="roadmap.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M5 16.5v-4a2 2 0 0 1 2-2h7a2 2 0 0 0 2-2V7.5"/></svg><span>Roadmap &amp; Priorities</span></a>
+          <a href="meetings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Board Meetings</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Content</p>
+          <a href="blog.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Blog Posts</span></a>
+          <a href="policies.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7l7-4 7 4"/><path d="M3 13l2-6 2 6a3.5 3.5 0 0 1-4 0ZM17 13l2-6 2 6a3.5 3.5 0 0 1-4 0Z"/><path d="M8 21h8"/></svg><span>Policy Pages</span></a>
+          <a href="notifications.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span>Notifications</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Community</p>
+          <a href="members.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15.3c1.6.7 2.7 2.2 3 4.7"/></svg><span>Members</span></a>
+          <a href="roles.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M12 12v3"/></svg><span>Roles &amp; Permissions</span></a>
+          <a href="comments.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg><span>Comments</span></a>
+          <a href="forums.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10h8M8 13.5h5"/><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span>Forums</span></a>
+          <a href="moderation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="M9 12l2 2 4-4"/></svg><span>Moderation</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Projects</p>
+          <a href="projects.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>Projects</span></a>
+          <a href="pms.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="5" height="14" rx="1"/></svg><span>PMS: Sprints &amp; Releases</span></a>
+          <a href="reports.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports &amp; Analytics</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Template</p>
+          <a href="settings.html#styles-section" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21c-1 0-1.5-.8-1.5-1.7 0-1.2 1-1.8 2.3-1.8H15a6 6 0 0 0 6-6"/></svg><span>Styles</span></a>
+          <a href="navigation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg><span>Navigation</span></a>
+          <a href="header-footer.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18"/></svg><span>Header &amp; Footer</span></a>
+          <a href="theme.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-4.5-4.5L9 19"/></svg><span>Theme</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">System</p>
+          <a href="security.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg><span>Security &amp; Audit</span></a>
+          <a href="settings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg><span>Settings</span></a>
+          <a href="documentation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg><span>Documentation</span></a>
+          <div class="my-3 border-t border-white/10"></div>
+          <a href="../index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg><span>View Site</span></a>
+    </nav>
+  </aside>
+
+  <div class="lg:pl-64">
+    <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+      <button type="button" data-admin-menu-btn aria-label="Open admin menu" aria-expanded="false" aria-controls="admin-sidebar" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg>
+      </button>
+      <h1 class="text-lg font-semibold sm:text-xl">Overview</h1>
+      <div class="flex-1"></div>
+      <a href="../notifications.html" aria-label="Notifications" class="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" /></svg>
+        <span class="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-white" aria-hidden="true"></span>
+      </a>
+      <div class="flex items-center gap-2.5">
+        <img src="../images/avatar-default.svg" alt="Brian" class="h-9 w-9 rounded-full object-cover" />
+        <span class="hidden text-sm font-semibold sm:block">Brian</span>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
+
+      <p class="text-sm text-slate-500">Welcome back, Brian. Here is what is happening across the co-op today.</p>
+
+      <!-- Stat cards -->
+      <section aria-label="Key figures" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-3">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Total Members</p>
+            <span class="rounded-lg bg-brand/10 p-2 text-brand">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" /></svg>
+            </span>
+          </div>
+          <p class="mt-1 text-3xl font-bold text-navy">2,847</p>
+          <p class="mt-1 text-xs text-slate-500"><span class="font-semibold text-emerald-600">▲ 91 this month</span> · +3.3% vs last month</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-3">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Active Petitions<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-overview-active-petitions" aria-label="About active petitions">?</button><span class="tip-bubble" id="tip-overview-active-petitions" role="tooltip" hidden>Petitions currently open for member voting. New member petitions publish immediately and appear here and on TownHall; flagging or closing one in Petitions &amp; Voting removes it from the public listings.</span></span></p>
+            <span class="rounded-lg bg-brand/10 p-2 text-brand">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </span>
+          </div>
+          <p class="mt-1 text-3xl font-bold text-navy">64</p>
+          <p class="mt-1 text-xs text-slate-500"><span class="font-semibold text-emerald-600">▲ 8 new this week</span> · 4 awaiting review</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-3">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Votes Cast</p>
+            <span class="rounded-lg bg-brand/10 p-2 text-brand">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M9 12.75V9m0 3.75H5.25m3.75 0h3.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </span>
+          </div>
+          <p class="mt-1 text-3xl font-bold text-navy">0</p>
+          <p class="mt-1 text-xs text-slate-500">No votes yet</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-3">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Open Projects</p>
+            <span class="rounded-lg bg-brand/10 p-2 text-brand">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" /></svg>
+            </span>
+          </div>
+          <p class="mt-1 text-3xl font-bold text-navy">33</p>
+          <p class="mt-1 text-xs text-slate-500"><span class="font-semibold text-slate-600">14 in progress</span> · 5 pending review</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-3">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Blog Posts</p>
+            <span class="rounded-lg bg-brand/10 p-2 text-brand">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" /></svg>
+            </span>
+          </div>
+          <p class="mt-1 text-3xl font-bold text-navy">128</p>
+          <p class="mt-1 text-xs text-slate-500"><span class="font-semibold text-emerald-600">▲ 6 published this month</span> · 3 drafts</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-3">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Upcoming Meetings</p>
+            <span class="rounded-lg bg-brand/10 p-2 text-brand">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" /></svg>
+            </span>
+          </div>
+          <p class="mt-1 text-3xl font-bold text-navy">5</p>
+          <p class="mt-1 text-xs text-slate-500"><span class="font-semibold text-slate-600">Next: Jan 14, 2027</span> · monthly board meeting</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-3">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Comments in Review<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-overview-comments-review" aria-label="About comments in review">?</button><span class="tip-bubble" id="tip-overview-comments-review" role="tooltip" hidden>Flagged and pending comments waiting in the moderation queue. With Comment Moderation on in Settings, every new comment is held pending until a moderator approves it.</span></span></p>
+            <span class="rounded-lg bg-brand/10 p-2 text-brand">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 01-.923 1.785A5.969 5.969 0 006 21c1.31 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337z" /></svg>
+            </span>
+          </div>
+          <p class="mt-1 text-3xl font-bold text-navy">17</p>
+          <p class="mt-1 text-xs text-slate-500"><span class="font-semibold text-amber-600">9 flagged</span> · <a href="moderation.html" class="font-semibold text-brand hover:text-brand-dark">open moderation queue</a></p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-3">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Notifications Sent<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-overview-notifications" aria-label="About notifications sent">?</button><span class="tip-bubble" id="tip-overview-notifications" role="tooltip" hidden>In-app notifications delivered this month. Email is not wired up yet, so nothing is actually emailed even where a template lists an email channel.</span></span></p>
+            <span class="rounded-lg bg-brand/10 p-2 text-brand">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" /></svg>
+            </span>
+          </div>
+          <p class="mt-1 text-3xl font-bold text-navy">4,210</p>
+          <p class="mt-1 text-xs text-slate-500"><span class="font-semibold text-emerald-600">98.2% delivered</span> · this month</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-3">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Deactivation Requests<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-overview-deactivations" aria-label="About deactivation requests">?</button><span class="tip-bubble" id="tip-overview-deactivations" role="tooltip" hidden>Members who asked to deactivate or close their account. Review each request under Security &amp; Audit; approving records the decision on the request.</span></span></p>
+            <span class="rounded-lg bg-brand/10 p-2 text-brand">
+              <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" /></svg>
+            </span>
+          </div>
+          <p class="mt-1 text-3xl font-bold text-navy">3</p>
+          <p class="mt-1 text-xs text-slate-500"><span class="font-semibold text-amber-600">Awaiting review</span> · <a href="security.html" class="font-semibold text-brand hover:text-brand-dark">review in Security</a></p>
+        </div>
+      </section>
+
+      <!-- Manage quick links -->
+      <section aria-label="Manage" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-base font-semibold text-navy">Manage TownHall</h2>
+        <p class="mt-1 text-sm text-slate-500">Every feature of the site has a management section in this dashboard.</p>
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Governance</p>
+            <ul class="mt-2 space-y-1.5 text-sm">
+              <li><a href="petitions.html" class="font-medium text-brand hover:text-brand-dark">Petitions &amp; Voting</a></li>
+              <li><a href="categories.html" class="font-medium text-brand hover:text-brand-dark">Voting Categories</a></li>
+              <li><a href="roadmap.html" class="font-medium text-brand hover:text-brand-dark">Roadmap &amp; Priorities</a></li>
+              <li><a href="meetings.html" class="font-medium text-brand hover:text-brand-dark">Board Meetings</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Content</p>
+            <ul class="mt-2 space-y-1.5 text-sm">
+              <li><a href="blog.html" class="font-medium text-brand hover:text-brand-dark">Blog Posts</a></li>
+              <li><a href="policies.html" class="font-medium text-brand hover:text-brand-dark">Policy Pages</a></li>
+              <li><a href="notifications.html" class="font-medium text-brand hover:text-brand-dark">Notifications</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Community</p>
+            <ul class="mt-2 space-y-1.5 text-sm">
+              <li><a href="members.html" class="font-medium text-brand hover:text-brand-dark">Members</a></li>
+              <li><a href="roles.html" class="font-medium text-brand hover:text-brand-dark">Roles &amp; Permissions</a></li>
+              <li><a href="comments.html" class="font-medium text-brand hover:text-brand-dark">Comments</a></li>
+              <li><a href="moderation.html" class="font-medium text-brand hover:text-brand-dark">Moderation</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Projects</p>
+            <ul class="mt-2 space-y-1.5 text-sm">
+              <li><a href="projects.html" class="font-medium text-brand hover:text-brand-dark">Projects</a></li>
+              <li><a href="pms.html" class="font-medium text-brand hover:text-brand-dark">PMS: Sprints &amp; Releases</a></li>
+              <li><a href="reports.html" class="font-medium text-brand hover:text-brand-dark">Reports &amp; Analytics</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">System</p>
+            <ul class="mt-2 space-y-1.5 text-sm">
+              <li><a href="security.html" class="font-medium text-brand hover:text-brand-dark">Security &amp; Audit</a></li>
+              <li><a href="settings.html" class="font-medium text-brand hover:text-brand-dark">Settings</a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Charts -->
+      <section aria-label="Charts" class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-base font-semibold text-navy">Votes per Month</h2>
+            <span class="text-xs text-slate-500">Last 12 months</span>
+          </div>
+          <div class="relative mt-4 h-72">
+            <canvas id="chart-votes" aria-label="Line chart of votes cast per month" role="img"></canvas>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-base font-semibold text-navy">Petitions by Category</h2>
+            <span class="text-xs text-slate-500">64 active</span>
+          </div>
+          <div class="relative mt-4 h-72">
+            <canvas id="chart-petitions" aria-label="Doughnut chart of petitions by category" role="img"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Activity + pending approvals -->
+      <section class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-navy">Recent Activity</h2>
+          <ul class="mt-4 space-y-4 text-sm">
+            <li class="flex gap-3">
+              <span class="mt-0.5 shrink-0 rounded-full bg-brand/10 p-1.5 text-brand">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+              </span>
+              <div class="min-w-0">
+                <p><span class="font-semibold">Petition submitted</span> — “Add two-factor authentication for member accounts”</p>
+                <p class="mt-0.5 text-xs text-slate-500">2 hours ago · Cyber Security</p>
+              </div>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-0.5 shrink-0 rounded-full bg-accent/15 p-1.5 text-amber-600">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              </span>
+              <div class="min-w-0">
+                <p><span class="font-semibold">Vote milestone</span> — “Upgrade shared servers to PHP 8.3” is open for voting</p>
+                <p class="mt-0.5 text-xs text-slate-500">5 hours ago · Web Hosting</p>
+              </div>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-0.5 shrink-0 rounded-full bg-emerald-100 p-1.5 text-emerald-600">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM3 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 019.374 21c-2.331 0-4.512-.645-6.374-1.766z" /></svg>
+              </span>
+              <div class="min-w-0">
+                <p><span class="font-semibold">New member joined</span> — membership is now 2,847</p>
+                <p class="mt-0.5 text-xs text-slate-500">Yesterday · Members</p>
+              </div>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-0.5 shrink-0 rounded-full bg-brand/10 p-1.5 text-brand">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" /></svg>
+              </span>
+              <div class="min-w-0">
+                <p><span class="font-semibold">Meeting scheduled</span> — Monthly Board Meeting, Jan 14, 2027</p>
+                <p class="mt-0.5 text-xs text-slate-500">Yesterday · Board Meetings</p>
+              </div>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-0.5 shrink-0 rounded-full bg-red-100 p-1.5 text-red-600">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5" /></svg>
+              </span>
+              <div class="min-w-0">
+                <p><span class="font-semibold">Comment flagged</span> — awaiting moderation on “Voting System Comes Online”</p>
+                <p class="mt-0.5 text-xs text-slate-500">2 days ago · Moderation</p>
+              </div>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-0.5 shrink-0 rounded-full bg-sky-100 p-1.5 text-sky-600">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 010 1.972l-11.54 6.347a1.125 1.125 0 01-1.667-.986V5.653z" /></svg>
+              </span>
+              <div class="min-w-0">
+                <p><span class="font-semibold">Sprint started</span> — TownHall voting improvements, 12 issues</p>
+                <p class="mt-0.5 text-xs text-slate-500">3 days ago · Projects</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-base font-semibold text-navy">Pending Approvals<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-overview-pending-approvals" aria-label="About pending approvals">?</button><span class="tip-bubble" id="tip-overview-pending-approvals" role="tooltip" hidden>The newest petitions awaiting an admin decision. Approve makes a petition Active on the public listings; Flag marks it for moderator attention and keeps it out of the public listings.</span></span></h2>
+            <a href="petitions.html" class="text-xs font-semibold text-brand hover:text-brand-dark">View all petitions →</a>
+          </div>
+          <ul id="pending-approvals-list" class="mt-4 divide-y divide-slate-100">
+            <li data-status="pending" data-label="Two-factor authentication petition" class="flex flex-wrap items-center gap-3 py-3.5 first:pt-1">
+              <div class="min-w-0 flex-1 basis-56">
+                <p class="truncate text-sm font-semibold">Add two-factor authentication for member accounts</p>
+                <p class="mt-0.5 text-xs text-slate-500">Cyber Security · submitted 2 hours ago</p>
+              </div>
+              <span class="status-pill inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">Pending</span>
+              <div class="flex gap-2">
+                <button type="button" data-action="approve" data-target-status="Approved" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Approve</button>
+                <button type="button" data-action="flag" data-target-status="Flagged" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Flag</button>
+              </div>
+            </li>
+            <li data-status="pending" data-label="Quarterly transparency report petition" class="flex flex-wrap items-center gap-3 py-3.5">
+              <div class="min-w-0 flex-1 basis-56">
+                <p class="truncate text-sm font-semibold">Publish a quarterly transparency report for members</p>
+                <p class="mt-0.5 text-xs text-slate-500">Coop · submitted yesterday</p>
+              </div>
+              <span class="status-pill inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">Pending</span>
+              <div class="flex gap-2">
+                <button type="button" data-action="approve" data-target-status="Approved" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Approve</button>
+                <button type="button" data-action="flag" data-target-status="Flagged" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Flag</button>
+              </div>
+            </li>
+            <li data-status="pending" data-label="AI support assistant petition" class="flex flex-wrap items-center gap-3 py-3.5">
+              <div class="min-w-0 flex-1 basis-56">
+                <p class="truncate text-sm font-semibold">Pilot an AI support assistant for common hosting questions</p>
+                <p class="mt-0.5 text-xs text-slate-500">AI · submitted 2 days ago</p>
+              </div>
+              <span class="status-pill inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">Pending</span>
+              <div class="flex gap-2">
+                <button type="button" data-action="approve" data-target-status="Approved" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Approve</button>
+                <button type="button" data-action="flag" data-target-status="Flagged" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Flag</button>
+              </div>
+            </li>
+            <li data-status="pending" data-label="IPv6 networking petition" class="flex flex-wrap items-center gap-3 py-3.5 last:pb-1">
+              <div class="min-w-0 flex-1 basis-56">
+                <p class="truncate text-sm font-semibold">Enable IPv6 on all shared hosting servers</p>
+                <p class="mt-0.5 text-xs text-slate-500">Networking · submitted 3 days ago</p>
+              </div>
+              <span class="status-pill inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">Pending</span>
+              <div class="flex gap-2">
+                <button type="button" data-action="approve" data-target-status="Approved" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Approve</button>
+                <button type="button" data-action="flag" data-target-status="Flagged" class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50">Flag</button>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Upcoming meetings -->
+      <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-base font-semibold text-navy">Upcoming Meetings</h2>
+          <a href="meetings.html" class="text-xs font-semibold text-brand hover:text-brand-dark">View all meetings →</a>
+        </div>
+        <ul class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <li class="flex items-center gap-4 rounded-lg border border-slate-100 bg-slate-50 px-4 py-3.5">
+            <span class="shrink-0 rounded-lg bg-navy px-3 py-2 text-center text-white">
+              <span class="block text-[11px] font-semibold uppercase tracking-wide text-brand-light">Jan</span>
+              <span class="block text-lg font-bold leading-tight">14</span>
+            </span>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold">Monthly Board Meeting</p>
+              <p class="mt-0.5 text-xs text-slate-500">Jan 14, 2027 · 7:00 PM EST · Online</p>
+            </div>
+          </li>
+          <li class="flex items-center gap-4 rounded-lg border border-slate-100 bg-slate-50 px-4 py-3.5">
+            <span class="shrink-0 rounded-lg bg-navy px-3 py-2 text-center text-white">
+              <span class="block text-[11px] font-semibold uppercase tracking-wide text-brand-light">Jan</span>
+              <span class="block text-lg font-bold leading-tight">21</span>
+            </span>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold">Petition Review Committee</p>
+              <p class="mt-0.5 text-xs text-slate-500">Jan 21, 2027 · 6:30 PM EST · Online</p>
+            </div>
+          </li>
+          <li class="flex items-center gap-4 rounded-lg border border-slate-100 bg-slate-50 px-4 py-3.5">
+            <span class="shrink-0 rounded-lg bg-navy px-3 py-2 text-center text-white">
+              <span class="block text-[11px] font-semibold uppercase tracking-wide text-brand-light">Feb</span>
+              <span class="block text-lg font-bold leading-tight">4</span>
+            </span>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold">TownHall Q&amp;A with Members</p>
+              <p class="mt-0.5 text-xs text-slate-500">Feb 4, 2027 · 7:00 PM EST · Online</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="../js/vendor/chart.umd.min.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

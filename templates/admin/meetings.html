@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Board Meetings — TownHall Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="bg-[#f3f4f5] font-sans text-slate-800 antialiased">
+  <div id="admin-overlay" class="fixed inset-0 z-30 hidden bg-navy/60 lg:hidden"></div>
+
+  <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-navy text-white transition-transform duration-300 lg:translate-x-0">
+    <div class="flex flex-col items-start gap-2 px-5 py-5">
+      <span class="flex shrink-0 items-center justify-center rounded-lg bg-white px-2 py-1.5">
+        <img src="../images/uploaded/logo.svg" alt="WebHosting.coop logo" class="h-10 w-auto">
+      </span>
+      <span class="min-w-0">
+        <span class="block text-base font-bold leading-tight">TownHall</span>
+        <span class="block text-xs font-medium text-brand-light">Admin Dashboard</span>
+      </span>
+    </div>
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Admin">
+          <a href="index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Overview</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Governance</p>
+          <a href="petitions.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M9 16h6"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Petitions &amp; Voting</span></a>
+          <a href="categories.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Voting Categories</span></a>
+          <a href="roadmap.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M5 16.5v-4a2 2 0 0 1 2-2h7a2 2 0 0 0 2-2V7.5"/></svg><span>Roadmap &amp; Priorities</span></a>
+          <a href="meetings.html" aria-current="page" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white bg-brand text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Board Meetings</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Content</p>
+          <a href="blog.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Blog Posts</span></a>
+          <a href="policies.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7l7-4 7 4"/><path d="M3 13l2-6 2 6a3.5 3.5 0 0 1-4 0ZM17 13l2-6 2 6a3.5 3.5 0 0 1-4 0Z"/><path d="M8 21h8"/></svg><span>Policy Pages</span></a>
+          <a href="notifications.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span>Notifications</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Community</p>
+          <a href="members.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15.3c1.6.7 2.7 2.2 3 4.7"/></svg><span>Members</span></a>
+          <a href="roles.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M12 12v3"/></svg><span>Roles &amp; Permissions</span></a>
+          <a href="comments.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg><span>Comments</span></a>
+          <a href="forums.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10h8M8 13.5h5"/><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span>Forums</span></a>
+          <a href="moderation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="M9 12l2 2 4-4"/></svg><span>Moderation</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Projects</p>
+          <a href="projects.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>Projects</span></a>
+          <a href="pms.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="5" height="14" rx="1"/></svg><span>PMS: Sprints &amp; Releases</span></a>
+          <a href="reports.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports &amp; Analytics</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Template</p>
+          <a href="settings.html#styles-section" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21c-1 0-1.5-.8-1.5-1.7 0-1.2 1-1.8 2.3-1.8H15a6 6 0 0 0 6-6"/></svg><span>Styles</span></a>
+          <a href="navigation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg><span>Navigation</span></a>
+          <a href="header-footer.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18"/></svg><span>Header &amp; Footer</span></a>
+          <a href="theme.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-4.5-4.5L9 19"/></svg><span>Theme</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">System</p>
+          <a href="security.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg><span>Security &amp; Audit</span></a>
+          <a href="settings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg><span>Settings</span></a>
+          <a href="documentation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg><span>Documentation</span></a>
+          <div class="my-3 border-t border-white/10"></div>
+          <a href="../index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg><span>View Site</span></a>
+    </nav>
+  </aside>
+
+  <div class="lg:pl-64">
+    <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+      <button type="button" data-admin-menu-btn class="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 lg:hidden" aria-label="Open admin menu"><svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg></button>
+      <h1 class="min-w-0 truncate text-lg font-semibold sm:text-xl">Board Meetings</h1>
+      <div class="flex-1"></div>
+      <a href="../notifications.html" class="relative shrink-0 rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700" aria-label="Notifications">
+        <svg class="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" /></svg>
+        <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-accent"></span>
+      </a>
+      <div class="flex shrink-0 items-center gap-2">
+        <img src="../images/avatar-default.svg" alt="Brian" class="h-9 w-9 rounded-full object-cover">
+        <span class="hidden text-sm font-semibold sm:block">Brian</span>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <p class="min-w-0 flex-1 text-sm text-slate-600">Schedule board and member meetings, track RSVPs and motions, and publish minutes for the cooperative record.</p>
+        <button type="button" id="schedule-meeting-btn" class="shrink-0 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Schedule Meeting</button>
+      </div>
+      <section class="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"><span class="h-2 w-2 shrink-0 rounded-full bg-brand"></span>Upcoming</p>
+          <p class="mt-2 text-3xl font-bold text-slate-900">3</p>
+          <p class="mt-1 text-xs text-slate-500">Meetings on the calendar</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"><span class="h-2 w-2 shrink-0 rounded-full bg-accent"></span>This Month</p>
+          <p class="mt-2 text-3xl font-bold text-slate-900">2</p>
+          <p class="mt-1 text-xs text-slate-500">Meetings in December 2026</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"><span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500"></span>Motions Passed</p>
+          <p class="mt-2 text-3xl font-bold text-slate-900">21</p>
+          <p class="mt-1 text-xs text-slate-500">Across the last 6 meetings</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"><span class="h-2 w-2 shrink-0 rounded-full bg-brand-dark"></span>Avg Attendance</p>
+          <p class="mt-2 text-3xl font-bold text-slate-900">79%</p>
+          <p class="mt-1 text-xs text-slate-500">Across the last 6 meetings</p>
+        </div>
+      </section>
+      <section class="space-y-4">
+        <h2 class="text-base font-semibold text-slate-900">Upcoming Meetings<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-meetings-upcoming" aria-label="About upcoming meetings">?</button><span class="tip-bubble" id="tip-meetings-upcoming" role="tooltip" hidden>Scheduled board and member meetings. Members RSVP attending or maybe from the public meetings page; the counts on each card are those RSVPs.</span></span></h2>
+        <div id="upcoming-meetings" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <article class="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wide text-brand">Wed, Dec 16, 2026 · 7:00 PM EST</p>
+          <h3 class="mt-1.5 text-base font-semibold text-slate-900">Board of Directors Meeting</h3>
+          <p class="mt-0.5 text-xs text-slate-500">Online — TownHall video room</p>
+          <ul class="mt-3 flex-1 space-y-1.5 text-sm text-slate-600">
+              <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span><span>Approve November meeting minutes</span></li>
+              <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span><span>Vote: daily backups petition results</span></li>
+              <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span><span>Q1 server budget review</span></li>
+          </ul>
+          <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+            <span class="text-xs font-medium text-slate-600"><span class="font-bold text-slate-900">18</span> attending · <span class="font-bold text-slate-900">3</span> maybe</span>
+            <span class="flex-1"></span>
+            <button type="button" data-view-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button>
+          </div>
+        </article>
+        <article class="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wide text-brand">Fri, Dec 18, 2026 · 6:30 PM EST</p>
+          <h3 class="mt-1.5 text-base font-semibold text-slate-900">Member Town Hall — Open Forum</h3>
+          <p class="mt-0.5 text-xs text-slate-500">Online — TownHall video room</p>
+          <ul class="mt-3 flex-1 space-y-1.5 text-sm text-slate-600">
+              <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span><span>Member Q&amp;A with the board</span></li>
+              <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span><span>Workshops program kickoff</span></li>
+              <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span><span>New member introductions</span></li>
+          </ul>
+          <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+            <span class="text-xs font-medium text-slate-600"><span class="font-bold text-slate-900">42</span> attending · <span class="font-bold text-slate-900">11</span> maybe</span>
+            <span class="flex-1"></span>
+            <button type="button" data-view-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button>
+          </div>
+        </article>
+        <article class="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wide text-brand">Wed, Jan 13, 2027 · 7:00 PM EST</p>
+          <h3 class="mt-1.5 text-base font-semibold text-slate-900">Board of Directors Meeting</h3>
+          <p class="mt-0.5 text-xs text-slate-500">Online — TownHall video room</p>
+          <ul class="mt-3 flex-1 space-y-1.5 text-sm text-slate-600">
+              <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span><span>Annual membership report</span></li>
+              <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span><span>Green-energy upgrade timeline</span></li>
+              <li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span><span>Election committee appointments</span></li>
+          </ul>
+          <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+            <span class="text-xs font-medium text-slate-600"><span class="font-bold text-slate-900">15</span> attending · <span class="font-bold text-slate-900">5</span> maybe</span>
+            <span class="flex-1"></span>
+            <button type="button" data-view-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button>
+          </div>
+        </article>
+        </div>
+      </section>
+      <h2 class="text-base font-semibold text-slate-900">Past Meetings<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-meetings-past" aria-label="About past meetings and minutes">?</button><span class="tip-bubble" id="tip-meetings-past" role="tooltip" hidden>Completed meetings and their minutes. Minutes stay draft until published; only published minutes are the public cooperative record.</span></span></h2>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <input type="search" data-table-search="#meetings-table" placeholder="Search meetings…" aria-label="Search meetings…" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 sm:max-w-xs">
+        <select data-status-filter="#meetings-table" aria-label="Filter meetings by minutes status" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 sm:w-auto">
+          <option value="all">All Minutes</option>
+          <option value="published">Minutes Published</option>
+          <option value="draft">Minutes Draft</option>
+        </select>
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+        <table id="meetings-table" class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <tr><th scope="col" class="px-4 py-3">Meeting</th><th scope="col" class="px-4 py-3">Date</th><th scope="col" class="px-4 py-3">Minutes<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-meetings-minutes-col" aria-label="About minutes status">?</button><span class="tip-bubble" id="tip-meetings-minutes-col" role="tooltip" hidden>Published minutes are visible to members as the official record. Draft minutes are admin-only until you publish them.</span></span></th><th scope="col" class="px-4 py-3">Actions</th></tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr data-status="published" data-label="Board of Directors Meeting — Nov 18, 2026" class="hover:bg-slate-50">
+              <td class="min-w-[220px] px-4 py-3 font-medium text-slate-900">Board of Directors Meeting</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Nov 18, 2026</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Published</span></td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-edit-minutes class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit Minutes</button></div></td>
+            </tr>
+            <tr data-status="published" data-label="Board of Directors Meeting — Oct 21, 2026" class="hover:bg-slate-50">
+              <td class="min-w-[220px] px-4 py-3 font-medium text-slate-900">Board of Directors Meeting</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Oct 21, 2026</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Published</span></td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-edit-minutes class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit Minutes</button></div></td>
+            </tr>
+            <tr data-status="published" data-label="Board of Directors Meeting — Sep 16, 2026" class="hover:bg-slate-50">
+              <td class="min-w-[220px] px-4 py-3 font-medium text-slate-900">Board of Directors Meeting</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Sep 16, 2026</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Published</span></td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-edit-minutes class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit Minutes</button></div></td>
+            </tr>
+            <tr data-status="published" data-label="Member Town Hall — Open Forum — Aug 19, 2026" class="hover:bg-slate-50">
+              <td class="min-w-[220px] px-4 py-3 font-medium text-slate-900">Member Town Hall — Open Forum</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Aug 19, 2026</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-700">Published</span></td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-edit-minutes class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit Minutes</button></div></td>
+            </tr>
+            <tr data-status="draft" data-label="Board of Directors Meeting — Jul 15, 2026" class="hover:bg-slate-50">
+              <td class="min-w-[220px] px-4 py-3 font-medium text-slate-900">Board of Directors Meeting</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Jul 15, 2026</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-amber-100 text-amber-700">Draft</span></td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-edit-minutes class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit Minutes</button><button type="button" data-action="publish-minutes" data-target-status="published" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Publish Minutes</button></div></td>
+            </tr>
+            <tr data-status="draft" data-label="Board of Directors Meeting — Jun 17, 2026" class="hover:bg-slate-50">
+              <td class="min-w-[220px] px-4 py-3 font-medium text-slate-900">Board of Directors Meeting</td>
+              <td class="whitespace-nowrap px-4 py-3 text-slate-600">Jun 17, 2026</td>
+              <td class="whitespace-nowrap px-4 py-3"><span class="status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-amber-100 text-amber-700">Draft</span></td>
+              <td class="px-4 py-3"><div class="flex flex-wrap gap-2"><button type="button" data-view-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button><button type="button" data-edit-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button><button type="button" data-edit-minutes class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit Minutes</button><button type="button" data-action="publish-minutes" data-target-status="published" class="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-dark">Publish Minutes</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+
+  <!-- Meeting detail modal -->
+  <div id="meeting-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="meeting-detail-title">
+    <div class="absolute inset-0 bg-navy/60" data-close-modal></div>
+    <div class="relative max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] max-w-2xl overflow-y-auto rounded-xl bg-white p-5 shadow-xl sm:p-6">
+      <div class="flex items-start gap-3">
+        <div class="min-w-0 flex-1">
+          <p id="meeting-detail-when" class="text-xs font-semibold uppercase tracking-wide text-brand"></p>
+          <h2 id="meeting-detail-title" class="mt-1 text-lg font-semibold text-slate-900"></h2>
+          <p id="meeting-detail-where" class="mt-0.5 text-xs text-slate-500"></p>
+        </div>
+        <button type="button" data-close-modal aria-label="Close meeting details" class="shrink-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Close</button>
+      </div>
+      <h3 id="meeting-detail-list-heading" class="mt-5 text-sm font-semibold text-slate-900">Agenda</h3>
+      <ul id="meeting-detail-agenda" class="mt-2 space-y-1.5 text-sm text-slate-600"></ul>
+      <p id="meeting-detail-extra" class="mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-600"></p>
+      <div class="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+        <button type="button" id="meeting-detail-edit" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Edit Meeting</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Meeting create/edit modal -->
+  <div id="meeting-form-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="meeting-form-title">
+    <div class="absolute inset-0 bg-navy/60" data-close-modal></div>
+    <div class="relative max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] max-w-2xl overflow-y-auto rounded-xl bg-white p-5 shadow-xl sm:p-6">
+      <div class="flex items-start gap-3">
+        <h2 id="meeting-form-title" class="min-w-0 flex-1 text-lg font-semibold text-slate-900">Schedule Meeting</h2>
+        <button type="button" data-close-modal aria-label="Close meeting form" class="shrink-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Close</button>
+      </div>
+      <form id="meeting-form" class="mt-4 space-y-4" novalidate>
+        <div>
+          <label for="meeting-title-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Title *</label>
+          <input type="text" id="meeting-title-input" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30" placeholder="Board of Directors Meeting">
+          <p id="meeting-title-error" class="mt-1 hidden text-xs font-medium text-red-600">Please enter a meeting title.</p>
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label for="meeting-date-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Date *<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-meeting-date-field" aria-label="About the meeting date">?</button><span class="tip-bubble" id="tip-meeting-date-field" role="tooltip" hidden>Required. The day the meeting is held; it decides where the meeting sits in the upcoming and past lists.</span></span></label>
+            <input type="date" id="meeting-date-input" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30">
+            <p id="meeting-date-error" class="mt-1 hidden text-xs font-medium text-red-600">Please pick a date.</p>
+          </div>
+          <div>
+            <label for="meeting-time-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Time (EST)<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-meeting-time-field" aria-label="About the meeting time">?</button><span class="tip-bubble" id="tip-meeting-time-field" role="tooltip" hidden>Start time in Eastern Time, shown to members with the date. Leave blank if the time is not set yet.</span></span></label>
+            <input type="time" id="meeting-time-input" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30">
+          </div>
+        </div>
+        <div>
+          <label for="meeting-location-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Location / link<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-meeting-location-field" aria-label="About the meeting location">?</button><span class="tip-bubble" id="tip-meeting-location-field" role="tooltip" hidden>Where members join, e.g. “Online — TownHall video room” or a full video-call URL. Shown on the public meeting listing.</span></span></label>
+          <input type="text" id="meeting-location-input" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30" placeholder="Online — TownHall video room">
+        </div>
+        <div>
+          <label for="meeting-agenda-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Agenda (one item per line)<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-meeting-agenda-field" aria-label="About the agenda field">?</button><span class="tip-bubble" id="tip-meeting-agenda-field" role="tooltip" hidden>One agenda item per line. Each line becomes a bullet members see before the meeting; use Add Item to append a single item.</span></span></label>
+          <textarea id="meeting-agenda-input" rows="4" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30" placeholder="Approve previous meeting minutes&#10;Member Q&amp;A"></textarea>
+          <ul id="meeting-agenda-list" class="mt-2 space-y-1.5"></ul>
+          <div class="mt-2 flex gap-2">
+            <input type="text" id="meeting-agenda-add-input" aria-label="New agenda item" class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30" placeholder="Add an agenda item…">
+            <button type="button" id="meeting-agenda-add-btn" class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Add Item</button>
+          </div>
+        </div>
+        <div class="rounded-lg bg-slate-50 p-3">
+          <label for="meeting-create-zoom" class="flex items-start gap-2 text-sm font-medium text-slate-700">
+            <input type="checkbox" id="meeting-create-zoom" checked class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300">
+            <span>Create Zoom meeting<span class="block text-xs text-slate-500">Uses Admin &gt; Settings &gt; Zoom. If Zoom is off, not configured, or fails, the meeting still saves and you will see a notice.</span></span>
+          </label>
+          <div class="mt-3">
+            <label for="meeting-manual-zoom-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Manual Zoom join link (fallback)</label>
+            <input type="url" id="meeting-manual-zoom-input" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30" placeholder="https://zoom.us/j/…">
+            <p class="mt-1 text-xs text-slate-500">Paste an existing Zoom join link if you are not creating one automatically. Members get a Launch Zoom Meeting button.</p>
+            <p id="meeting-manual-zoom-error" class="mt-1 hidden text-xs font-medium text-red-600">Enter a valid https:// Zoom join link, or leave it blank.</p>
+          </div>
+          <p id="meeting-zoom-existing" class="mt-2 hidden text-xs font-medium text-slate-600"></p>
+        </div>
+        <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+          <button type="submit" id="meeting-save-btn" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Schedule Meeting</button>
+          <button type="button" data-close-modal class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Minutes editor modal -->
+  <div id="minutes-form-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="minutes-form-title">
+    <div class="absolute inset-0 bg-navy/60" data-close-modal></div>
+    <div class="relative max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] max-w-2xl overflow-y-auto rounded-xl bg-white p-5 shadow-xl sm:p-6">
+      <div class="flex items-start gap-3">
+        <div class="min-w-0 flex-1">
+          <h2 id="minutes-form-title" class="text-lg font-semibold text-slate-900">Edit Minutes</h2>
+          <p id="minutes-form-meta" class="mt-0.5 text-xs text-slate-500"></p>
+        </div>
+        <button type="button" data-close-modal aria-label="Close minutes editor" class="shrink-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Close</button>
+      </div>
+      <form id="minutes-form" class="mt-4 space-y-4" novalidate>
+        <div>
+          <label for="minutes-input" class="text-xs font-semibold uppercase tracking-wide text-slate-500">Minutes *<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-minutes-field" aria-label="About the minutes field">?</button><span class="tip-bubble" id="tip-minutes-field" role="tooltip" hidden>Required. The official record: call to order, motions, vote results and adjournment. Publish Minutes makes it public; Save Draft keeps it admin-only.</span></span></label>
+          <textarea id="minutes-input" rows="9" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30" placeholder="Call to order, motions, votes, adjournment…"></textarea>
+          <p id="minutes-error" class="mt-1 hidden text-xs font-medium text-red-600">Minutes cannot be empty.</p>
+        </div>
+        <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+          <button type="button" id="minutes-publish-btn" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Publish Minutes</button>
+          <button type="submit" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Save Draft</button>
+          <button type="button" data-close-modal class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/admin.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var UPCOMING = [
+      { date: "2026-12-16", time: "19:00", attending: 18, maybe: 3 },
+      { date: "2026-12-18", time: "18:30", attending: 42, maybe: 11 },
+      { date: "2027-01-13", time: "19:00", attending: 15, maybe: 5 }
+    ];
+    var MINUTES = [
+      "Call to order at 7:02 PM EST. October minutes approved. Motion to fund the workshops program passed 8–1. Motion to publish monthly uptime reports passed unanimously. Adjourned at 8:15 PM.",
+      "Call to order at 7:00 PM EST. September minutes approved. Green-energy upgrade funding approved. Election committee report received. Adjourned at 8:40 PM.",
+      "Call to order at 7:05 PM EST. All five motions passed, including quarterly open town hall meetings online. Adjourned at 8:20 PM.",
+      "Open forum: member Q&A with the board, new member introductions, and a preview of the voting system launch.",
+      "Draft — call to order at 7:01 PM EST. Motion on member support forum passed. Budget items still to be confirmed before publishing.",
+      "Draft — call to order at 7:00 PM EST. Four motions passed. Attendance and vote counts to be verified before publishing."
+    ];
+    var grid = document.getElementById("upcoming-meetings");
+    var tbody = document.querySelector("#meetings-table tbody");
+    var detailModal = document.getElementById("meeting-detail-modal");
+    var formModal = document.getElementById("meeting-form-modal");
+    var minutesModal = document.getElementById("minutes-form-modal");
+    var editingCard = null;
+    var editingRow = null;
+    var detailCard = null;
+    var minutesRow = null;
+
+    function esc(v) { return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function openModal(m) { m.classList.remove("hidden"); m.classList.add("flex"); var f = m.querySelector("input, select, textarea, button"); if (f) f.focus(); }
+    function closeModal(m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+    [detailModal, formModal, minutesModal].forEach(function (m) {
+      m.querySelectorAll("[data-close-modal]").forEach(function (el) { el.addEventListener("click", function () { closeModal(m); }); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      [detailModal, formModal, minutesModal].forEach(function (m) { if (!m.classList.contains("hidden")) closeModal(m); });
+    });
+
+    function fmtWhen(date, time) {
+      var parts = date.split("-");
+      var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      var day = dt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+      if (!time) return day;
+      var tp = time.split(":");
+      var h = Number(tp[0]);
+      var ampm = h >= 12 ? "PM" : "AM";
+      var h12 = h % 12 === 0 ? 12 : h % 12;
+      return day + " · " + h12 + ":" + tp[1] + " " + ampm + " EST";
+    }
+    function agendaItems(text) {
+      return text.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+    }
+    function agendaListHtml(items) {
+      if (!items.length) return '<li class="text-slate-400">No agenda items yet.</li>';
+      return items.map(function (item) {
+        return '<li class="flex gap-2"><span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span><span>' + esc(item) + '</span></li>';
+      }).join("");
+    }
+
+    function renderCard(card) {
+      var d = card._meeting;
+      card.querySelector("p").textContent = fmtWhen(d.date, d.time);
+      card.querySelector("h3").textContent = d.title;
+      card.querySelectorAll("p")[1].textContent = d.location;
+      card.querySelector("ul").innerHTML = agendaListHtml(d.agenda);
+      var rsvp = card.querySelector("[data-rsvp]");
+      if (rsvp) rsvp.innerHTML = '<span class="font-bold text-slate-900">' + d.attending + '</span> attending · <span class="font-bold text-slate-900">' + d.maybe + '</span> maybe';
+    }
+    grid.querySelectorAll("article").forEach(function (card, i) {
+      var base = UPCOMING[i] || { date: "", time: "", attending: 0, maybe: 0 };
+      var footerSpan = card.querySelector("div span");
+      footerSpan.setAttribute("data-rsvp", "");
+      card._meeting = {
+        title: card.querySelector("h3").textContent.trim(),
+        location: card.querySelectorAll("p")[1].textContent.trim(),
+        agenda: Array.prototype.map.call(card.querySelectorAll("ul li span:last-child"), function (el) { return el.textContent.trim(); }),
+        date: base.date, time: base.time, attending: base.attending, maybe: base.maybe
+      };
+    });
+
+    tbody.querySelectorAll("tr").forEach(function (row, i) {
+      var cells = row.querySelectorAll("td");
+      var parsedDate = new Date(cells[1].textContent.trim());
+      row._past = {
+        title: cells[0].textContent.trim(),
+        date: cells[1].textContent.trim(),
+        dateISO: isNaN(parsedDate) ? "" : parsedDate.getFullYear() + "-" +
+          String(parsedDate.getMonth() + 1).padStart(2, "0") + "-" +
+          String(parsedDate.getDate()).padStart(2, "0"),
+        time: "19:00",
+        location: "Online — TownHall video room",
+        agenda: [],
+        minutes: MINUTES[i] || ""
+      };
+    });
+
+    function openCardDetail(card) {
+      detailCard = card;
+      var d = card._meeting;
+      document.getElementById("meeting-detail-when").textContent = fmtWhen(d.date, d.time);
+      document.getElementById("meeting-detail-title").textContent = d.title;
+      document.getElementById("meeting-detail-where").textContent = d.location;
+      document.getElementById("meeting-detail-list-heading").textContent = "Agenda";
+      document.getElementById("meeting-detail-agenda").innerHTML = agendaListHtml(d.agenda);
+      document.getElementById("meeting-detail-extra").textContent = d.attending + " attending · " + d.maybe + " maybe (RSVPs)";
+      document.getElementById("meeting-detail-edit").textContent = "Edit Meeting";
+      openModal(detailModal);
+    }
+    function openPastDetail(row) {
+      detailCard = null;
+      var d = row._past;
+      var published = row.getAttribute("data-status") === "published";
+      document.getElementById("meeting-detail-when").textContent = d.date;
+      document.getElementById("meeting-detail-title").textContent = d.title;
+      document.getElementById("meeting-detail-where").textContent = d.location || "";
+      document.getElementById("meeting-detail-list-heading").textContent = "Minutes (" + (published ? "Published" : "Draft") + ")";
+      document.getElementById("meeting-detail-agenda").innerHTML = '<li class="leading-relaxed">' + esc(d.minutes) + '</li>';
+      document.getElementById("meeting-detail-extra").textContent = published ? "Minutes are published for the cooperative record." : "Minutes are still a draft — use Edit Minutes to finish and publish them.";
+      var editBtn = document.getElementById("meeting-detail-edit");
+      editBtn.textContent = "Edit Minutes";
+      editBtn._row = row;
+      openModal(detailModal);
+    }
+    document.getElementById("meeting-detail-edit").addEventListener("click", function () {
+      closeModal(detailModal);
+      if (detailCard) openForm(detailCard);
+      else if (this._row) openMinutes(this._row);
+    });
+
+    var titleInput = document.getElementById("meeting-title-input");
+    var dateInput = document.getElementById("meeting-date-input");
+    var timeInput = document.getElementById("meeting-time-input");
+    var locationInput = document.getElementById("meeting-location-input");
+    var agendaInput = document.getElementById("meeting-agenda-input");
+    var agendaList = document.getElementById("meeting-agenda-list");
+    var agendaAddInput = document.getElementById("meeting-agenda-add-input");
+
+    function renderAgendaEditor() {
+      var items = agendaItems(agendaInput.value);
+      agendaList.innerHTML = items.map(function (item, i) {
+        return '<li class="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">'
+          + '<span class="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span>'
+          + '<span class="min-w-0 flex-1">' + esc(item) + '</span>'
+          + '<button type="button" data-remove-agenda="' + i + '" aria-label="Remove agenda item" class="shrink-0 rounded-lg border border-red-200 px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">Remove</button></li>';
+      }).join("");
+    }
+    agendaInput.addEventListener("input", renderAgendaEditor);
+    agendaList.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-remove-agenda]");
+      if (!btn) return;
+      var items = agendaItems(agendaInput.value);
+      items.splice(Number(btn.getAttribute("data-remove-agenda")), 1);
+      agendaInput.value = items.join("\n");
+      renderAgendaEditor();
+    });
+    function addAgendaItem() {
+      var value = agendaAddInput.value.trim();
+      if (!value) { window.adminToast("Type an agenda item first"); return; }
+      var items = agendaItems(agendaInput.value);
+      items.push(value);
+      agendaInput.value = items.join("\n");
+      agendaAddInput.value = "";
+      renderAgendaEditor();
+      agendaAddInput.focus();
+    }
+    document.getElementById("meeting-agenda-add-btn").addEventListener("click", addAgendaItem);
+    agendaAddInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); addAgendaItem(); }
+    });
+
+    function openForm(card, row) {
+      editingCard = card || null;
+      editingRow = row || null;
+      document.getElementById("meeting-form-title").textContent = (card || row) ? "Edit Meeting" : "Schedule Meeting";
+      document.getElementById("meeting-save-btn").textContent = (card || row) ? "Save Changes" : "Schedule Meeting";
+      document.getElementById("meeting-title-error").classList.add("hidden");
+      document.getElementById("meeting-date-error").classList.add("hidden");
+      agendaAddInput.value = "";
+      if (card) {
+        var d = card._meeting;
+        titleInput.value = d.title; dateInput.value = d.date; timeInput.value = d.time;
+        locationInput.value = d.location; agendaInput.value = d.agenda.join("\n");
+      } else if (row) {
+        /* Past meeting: prefill from the row; admin-wiring then overwrites
+           every field with the API record (agenda/location/Zoom included). */
+        var p = row._past;
+        titleInput.value = p.title; dateInput.value = p.dateISO || ""; timeInput.value = p.time || "19:00";
+        locationInput.value = p.location || "Online — TownHall video room";
+        agendaInput.value = (p.agenda || []).join("\n");
+      } else {
+        titleInput.value = ""; dateInput.value = ""; timeInput.value = "19:00";
+        locationInput.value = "Online — TownHall video room"; agendaInput.value = "";
+      }
+      renderAgendaEditor();
+      openModal(formModal);
+    }
+    document.getElementById("schedule-meeting-btn").addEventListener("click", function () { openForm(null); });
+    grid.addEventListener("click", function (e) {
+      var view = e.target.closest("[data-view-meeting]");
+      var edit = e.target.closest("[data-edit-meeting]");
+      if (view) openCardDetail(view.closest("article"));
+      else if (edit) openForm(edit.closest("article"));
+    });
+
+    document.getElementById("meeting-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var title = titleInput.value.trim();
+      var date = dateInput.value;
+      document.getElementById("meeting-title-error").classList.toggle("hidden", !!title);
+      document.getElementById("meeting-date-error").classList.toggle("hidden", !!date);
+      if (!title || !date) { window.adminToast("Please complete the required fields"); return; }
+      var data = {
+        title: title, date: date, time: timeInput.value,
+        location: locationInput.value.trim() || "Online — TownHall video room",
+        agenda: agendaItems(agendaInput.value)
+      };
+      if (editingCard) {
+        Object.assign(editingCard._meeting, data);
+        renderCard(editingCard);
+        closeModal(formModal);
+        window.adminToast(title + " updated");
+      } else if (editingRow) {
+        Object.assign(editingRow._past, {
+          title: data.title, dateISO: data.date, time: data.time,
+          location: data.location, agenda: data.agenda,
+          date: new Date(data.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+        });
+        var rowCells = editingRow.querySelectorAll("td");
+        rowCells[0].textContent = data.title;
+        rowCells[1].textContent = editingRow._past.date;
+        editingRow.setAttribute("data-label", data.title + " — " + editingRow._past.date);
+        closeModal(formModal);
+        window.adminToast(title + " updated");
+      } else {
+        var card = document.createElement("article");
+        card.className = "flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm";
+        card.innerHTML =
+          '<p class="text-xs font-semibold uppercase tracking-wide text-brand"></p>'
+          + '<h3 class="mt-1.5 text-base font-semibold text-slate-900"></h3>'
+          + '<p class="mt-0.5 text-xs text-slate-500"></p>'
+          + '<ul class="mt-3 flex-1 space-y-1.5 text-sm text-slate-600"></ul>'
+          + '<div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">'
+          + '<span data-rsvp class="text-xs font-medium text-slate-600"></span><span class="flex-1"></span>'
+          + '<button type="button" data-view-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">View</button>'
+          + '<button type="button" data-edit-meeting class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Edit</button>'
+          + ''
+          + '</div>';
+        card._meeting = Object.assign({ attending: 0, maybe: 0 }, data);
+        renderCard(card);
+        grid.appendChild(card);
+        closeModal(formModal);
+        window.adminToast(title + " scheduled for " + fmtWhen(date, data.time) + "");
+      }
+    });
+
+    var minutesInput = document.getElementById("minutes-input");
+    function openMinutes(row) {
+      minutesRow = row;
+      document.getElementById("minutes-form-meta").textContent = row._past.title + " — " + row._past.date;
+      document.getElementById("minutes-error").classList.add("hidden");
+      minutesInput.value = row._past.minutes;
+      openModal(minutesModal);
+    }
+    function setMinutesStatus(row, status) {
+      row.setAttribute("data-status", status);
+      var pill = row.querySelector(".status-pill");
+      pill.className = "status-pill inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold "
+        + (status === "published" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700");
+      pill.textContent = status === "published" ? "Published" : "Draft";
+    }
+    function saveMinutes(status) {
+      var text = minutesInput.value.trim();
+      document.getElementById("minutes-error").classList.toggle("hidden", !!text);
+      if (!text) { window.adminToast("Minutes cannot be empty"); return; }
+      minutesRow._past.minutes = text;
+      setMinutesStatus(minutesRow, status);
+      closeModal(minutesModal);
+      window.adminToast("Minutes " + (status === "published" ? "published" : "saved as draft") + " for " + minutesRow._past.date + "");
+    }
+    document.getElementById("minutes-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      saveMinutes("draft");
+    });
+    document.getElementById("minutes-publish-btn").addEventListener("click", function () { saveMinutes("published"); });
+
+    tbody.addEventListener("click", function (e) {
+      var view = e.target.closest("[data-view-meeting]");
+      var editMeeting = e.target.closest("[data-edit-meeting]");
+      var edit = e.target.closest("[data-edit-minutes]");
+      if (view) openPastDetail(view.closest("tr"));
+      else if (editMeeting) openForm(null, editMeeting.closest("tr"));
+      else if (edit) openMinutes(edit.closest("tr"));
+    });
+  })();
+  </script>
+</body>
+</html>
