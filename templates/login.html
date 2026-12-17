@@ -88,7 +88,22 @@
       </div>
 
       <div class="md:border-l md:border-dashed md:border-[#7fa8cf] md:pl-16">
-        <img src="images/login-hero.png" alt="Server racks behind a globe balanced on scales with a ballot box" class="mx-auto w-full max-w-2xl" />
+        <div class="relative mx-auto w-full max-w-2xl">
+          <img src="images/login-hero.png" alt="Server racks behind a globe balanced on scales with a ballot box" class="w-full" />
+          <button type="button" id="explainer-play" aria-label="Play What is TownHall video" class="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center focus:outline-none" style="flex-direction:column;gap:12px;background:none;border:0;cursor:pointer">
+            <span class="flex h-20 w-20 items-center justify-center rounded-full text-white shadow-2xl transition hover:scale-105" style="background:rgba(21,82,130,.92);box-shadow:0 0 0 4px rgba(255,255,255,.85),0 25px 50px rgba(0,0,0,.35)"><svg aria-hidden="true" viewBox="0 0 24 24" class="ml-1 h-10 w-10 fill-current"><path d="M8 5v14l11-7z"/></svg></span>
+            <span style="background:rgba(13,27,46,.88);color:#fff;border-radius:999px;padding:6px 16px;font-size:14px;font-weight:600;box-shadow:0 10px 25px rgba(0,0,0,.25);white-space:nowrap">Watch: What Is TownHall?</span>
+          </button>
+        </div>
+        <div id="explainer-modal" hidden role="dialog" aria-modal="true" aria-label="What is TownHall video" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4">
+          <div class="relative w-full max-w-5xl">
+            <button type="button" id="explainer-close" aria-label="Close video" class="absolute -top-12 right-0 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl font-bold text-[#0d1b2e] shadow-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-[#f59e0b]">&times;</button>
+            <video id="explainer-video" class="aspect-video w-full rounded-xl bg-black shadow-2xl" controls playsinline preload="auto" poster="videos/what-is-townhall.jpg">
+              <source src="videos/what-is-townhall.mp4" type="video/mp4" />
+              <track kind="captions" src="videos/what-is-townhall.vtt" srclang="en" label="English" default />
+            </video>
+          </div>
+        </div>
       </div>
     </div>
   </main>
@@ -110,5 +125,6 @@
 <script src="js/login.js"></script>
   <div id="modal-root"></div>
   <script src="js/modals.js"></script>
+<script src="js/explainer-video.js"></script>
 </body>
 </html>
