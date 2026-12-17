@@ -1,0 +1,39 @@
+What Is TownHall? — Explainer Video Transcript (app only, clean)
+
+[TownHall] Welcome to TownHall. TownHall is a complete governance and community platform that gives member organizations one trusted home to discuss, decide, and get things done together.
+
+[What is TownHall?] Instead of scattering decisions across email threads, chat apps, spreadsheets, and disconnected websites, TownHall brings petitions and voting, meetings, forums, projects, publishing, and member profiles together in a single, organized system.
+
+[What is TownHall?] Members arrive at a clear home page with featured stories, active petitions, upcoming meetings, and the latest community activity, so everyone can see what matters right now.
+
+[Who is it for?] TownHall is made for organizations that answer to their members: cooperatives, non-profits, credit unions and financial institutions, homeowners associations, local and city governments, schools, healthcare and energy organizations, media and publishing groups, and professional and trade associations.
+
+[Who is it for?] Every member has a real profile with their background, occupation, subject-matter expertise, and contribution history, so the community knows who is speaking and where their experience lies.
+
+[Petitions & Voting] At the heart of TownHall is democratic decision-making. Members submit petitions, the community discusses them, and voting happens with clear, visible status, so no proposal disappears into a black box.
+
+[Petitions & Voting] Each petition has its own page showing the author, the full proposal, discussion comments, and live vote progress. Members can change their vote within their personal voting window, and then their decision is locked in.
+
+[Blog & Publishing] TownHall includes a full publishing system. Administrators and authors write rich blog posts with images and categories, members comment and react, and author cards connect every story to a real person.
+
+[Meetings & Zoom] Meetings are organized in one calendar with agendas, published minutes, and one-click video joining through Zoom integration, plus a Roberts Rules guide to help chairs run fair, orderly sessions.
+
+[Forums] Structured forums keep discussion organized by category and thread, with ratings, helpful votes, pinned topics, and moderation tools, so good conversations stay findable instead of scrolling away.
+
+[Projects & Roadmap] For getting work done, TownHall tracks projects, sprints, backlogs, releases, and a public roadmap with live statistics, so members can follow progress from idea to delivery.
+
+[Notifications] Smart notifications keep members informed about votes, replies, meetings, and decisions that affect them, with personal controls for what they receive and how.
+
+[Account & Security] Accounts are protected with modern security: strong passwords, two-factor authentication with backup codes, session management, login history, and privacy controls each member manages themselves.
+
+[Administration] Behind the scenes, a complete admin panel lets your team manage members, petitions, blog posts, meetings, forums, projects, roles and permissions, reports, and site settings, with changes taking effect immediately.
+
+[Your Brand] TownHall adapts to your organization. Change the logo, colors, fonts, navigation, header and footer layouts, and background imagery, so the platform looks and feels like your own.
+
+[Support & Tutorials] Built-in documentation and narrated video tutorials explain every feature for members and administrators, so new people can learn the system quickly and confidently.
+
+[Installation] Getting started is straightforward. A guided installation wizard walks you through setup on your own domain, connects your database, creates your administrator account, and can load demo data so you can explore right away.
+
+[How it works] So how does it work in practice? A member raises an idea as a petition or forum thread. The community discusses and refines it. Members vote, the result is recorded, and approved work moves into projects and sprints, with progress visible to everyone until it is done.
+
+[TownHall] TownHall gives your members a real voice, your leaders real accountability, and your organization one trusted place to govern itself. Welcome to TownHall.
