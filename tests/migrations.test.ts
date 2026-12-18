@@ -46,3 +46,16 @@ test("installers run the legacy-migration rename shim before migrate deploy", ()
   assert.match(shim, /\["0_init", "00_init"\]/);
   assert.match(shim, /\["9_user_social_urls", "09_user_social_urls"\]/);
 });
+
+// Regression (2026-12-18 installer verification): on a server where
+// the database itself does not exist yet, the shim crashed querying
+// _prisma_migrations ("Database ... does not exist") and the CLI
+// install died before migrate deploy — which also cannot create
+// the database with a database-scoped user (P1010). The shim must
+// create the database first (server-level connection, path "/").
+test("rename shim creates the database when it does not exist yet", () => {
+  const shim = readFileSync(
+    path.join(process.cwd(), "scripts/rename-legacy-migrations.mjs"), "utf8");
+  assert.match(shim, /CREATE DATABASE IF NOT EXISTS/);
+  assert.match(shim, /url\.pathname = "\/"/);
+});

@@ -389,8 +389,10 @@ test("installer sources: mandatory build, dev deps, shim env, scrub, panel", () 
   assert.match(srv, /rename-legacy-migrations\.mjs"\], \{ env: \{ DATABASE_URL: dbUrl \} \}/);
   assert.match(srv, /finally \{\s*scrubSeedPasswords\(\);/);
   assert.ok(!/if \(options\.build\)/.test(srv), "no build opt-out path");
-  assert.match(srv, /const zoomKey = rand\(32\);\s*\n\s*const totpKey = rand\(32\);/,
-    "independent Zoom/TOTP keys");
+  assert.match(srv, /const zoomKey = existingEnv\.get\("ZOOM_CONFIG_ENCRYPTION_KEY"\)\?\.value \|\| rand\(32\);/,
+    "Zoom key preserved, generated only if absent");
+  assert.match(srv, /const totpKey = existingEnv\.get\("TOTP_ENCRYPTION_KEY"\)\?\.value \|\| rand\(32\);/,
+    "TOTP key preserved, generated only if absent");
   assert.match(srv, /panelPort:/);
   assert.match(srv, /panelBasePath:/);
   assert.match(srv, /MySQL 8 or MariaDB 10\.4\+/);
@@ -410,4 +412,77 @@ test("installer sources: mandatory build, dev deps, shim env, scrub, panel", () 
   const sh = read("install-web.sh");
   assert.match(sh, /19\.0-19\.7/);
   assert.match(sh, /minor >= 18/);
+});
+
+// Regression (2026-12-18 installer verification): the CLI installers
+// rely on ./.env for DATABASE_URL; leaving that to Prisma's own
+// .env lookup resolves relative to the generated client and can
+// silently pick up a different project's database. The shared
+// script parses ./.env itself (environment still wins).
+test("apply: DATABASE_URL parsed from .env text, last wins, quotes stripped", () => {
+  assert.equal(
+    apply.parseDatabaseUrl('DATABASE_URL="mysql://u:p@127.0.0.1:3316/townhall"\n'),
+    "mysql://u:p@127.0.0.1:3316/townhall");
+  assert.equal(
+    apply.parseDatabaseUrl(
+      "DATABASE_URL=mysql://u:p@old:3306/a\n# comment\nexport DATABASE_URL='mysql://u:p@new:3306/b'\n"),
+    "mysql://u:p@new:3306/b");
+  assert.equal(apply.parseDatabaseUrl("PORT=3000\n"), "");
+  const src = read("scripts/apply-install-settings.mjs");
+  assert.match(src, /parseDatabaseUrl\(\s*fs\.readFileSync/);
+});
+
+// Regression (2026-12-18 installer verification audit): graphical
+// validate() must reject seeded demo emails when seeding (unique
+// constraint mid-seed), require the wipe confirmation, and reject
+// decimal/out-of-range ports.
+test("validate: demo email, wipe confirmation, port shape", () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const p: any = validPayload();
+  p.options.seed = true; p.options.demoDataAnswered = true;
+  assert.match(server.validate(p), /replaces existing TownHall data/);
+  p.options.confirmDemoWipe = true;
+  assert.equal(server.validate(p), "");
+  p.site.adminEmail = "Emily@TownHall.local";
+  assert.match(server.validate(p), /demo-data account/);
+  p.options.seed = false;
+  assert.equal(server.validate(p), "", "demo email allowed without seed");
+  p.site.adminEmail = "jane@example.org";
+  p.site.port = 3000.5;
+  assert.match(server.validate(p), /valid app port/);
+  p.site.port = 70000;
+  assert.match(server.validate(p), /valid app port/);
+  p.site.port = "3000";
+  assert.equal(server.validate(p), "");
+  p.database.port = "3306.5";
+  assert.match(server.validate(p), /database port/);
+});
+
+// Regression (audit): envQuote must round-trip through @next/env
+// (dotenv + expand), which only unescapes \$ and double-quoted
+// \n/\r. Values with backslash/quote/backtick use single/backtick
+// quoting instead of corrupting escapes.
+test("envQuote: quoting rule per value shape", () => {
+  assert.equal(server.envQuote("plain"), '"plain"');
+  assert.equal(server.envQuote("pa$$word"), '"pa\\$\\$word"');
+  assert.equal(server.envQuote("DOMAIN\\user"), "'DOMAIN\\user'");
+  assert.equal(server.envQuote('say "hi"'), '\'say "hi"\'');
+  assert.equal(server.envQuote("it's \\here"), "`it's \\here`");
+  assert.equal(server.envQuote("a'b\"c"), "`a'b\"c`");
+});
+
+test("normalizeBasePath: dot segments rejected", () => {
+  assert.equal(server.normalizeBasePath("/townhall/demo"), "/townhall/demo");
+  assert.equal(server.normalizeBasePath("/."), null);
+  assert.equal(server.normalizeBasePath("/townhall/../demo"), null);
+  assert.equal(server.normalizeBasePath(""), "");
+});
+
+test("validPort: integer 1-65535 only", () => {
+  assert.equal(server.validPort(3000), true);
+  assert.equal(server.validPort("3306"), true);
+  assert.equal(server.validPort(3000.5), false);
+  assert.equal(server.validPort("3000.5"), false);
+  assert.equal(server.validPort(0), false);
+  assert.equal(server.validPort(65536), false);
 });

@@ -108,7 +108,7 @@ instructions follow after it.
 | Requirement | Next.js + MySQL app |
 | --- | --- |
 | Web browser | Yes |
-| Node.js + npm | Yes — Node.js 18.18 or newer (20 LTS recommended; Next.js 15 requires 18.18+) |
+| Node.js + npm | Yes — Node.js 18.18 or newer, except 19.0–19.7 (20 LTS recommended; Next.js 15 requires 18.18+, and 19.0–19.7 is not supported) |
 | MySQL 8 / MariaDB 10.4+ | Yes — your own MySQL 8 or MariaDB 10.4-or-newer server with a database/user that can create and alter tables (the installers have no Docker option) |
 | Disk / internet | Writable app folder, 2 GB+ free recommended; outbound internet for npm downloads |
 | Free ports | 3000 (app); MySQL reachable from the app server only |
@@ -119,9 +119,11 @@ Your host can confirm these requirements for your domain before you start.
 
 On cPanel/shared hosting, MySQL database and user names are usually
 prefixed with your account name (for example `account_townhall`).
-Create the database and user in cPanel first, add the user to the
-database with **All Privileges**, and enter the full prefixed names in
-the wizard exactly as cPanel shows them.
+Create the user in cPanel first, add the user to the database with
+**All Privileges**, and enter the full prefixed names in the wizard
+exactly as cPanel shows them. The installer creates the database if
+it is missing and your database user is allowed to; if your host does
+not allow that, create the database in your hosting panel first.
 
 ### Website installer (graphical)
 
@@ -157,7 +159,8 @@ TownHall ships a **graphical website installer** — use this first:
         subdomain) where TownHall will live, for example
         `yourdomain.com`, with nothing after it.
       - **Node.js version:** choose **20 LTS** if offered, or the
-        newest version that is 18.18 or higher.
+        newest version that is 18.18 or higher — but not 19.0–19.7,
+        which is not supported.
       - **Application root:** the folder you uploaded in step 2 —
         the `townhall-nextjs` folder. (If you uploaded the
         *contents* of that folder into your domain's folder instead,
@@ -174,12 +177,14 @@ TownHall ships a **graphical website installer** — use this first:
       log shows your private installation link, which looks like
       `https://yourdomain.com/install?token=…` with a long secret
       code after `token=`. Copy the whole link. Do not share it
-      with anyone — whoever has it can run your installer.
+      with anyone — whoever has it can run your installer. The link
+      stays valid until the Node.js app is restarted (it is not
+      used up by opening it), so treat it like a password.
    7. If the app will not start, or the log shows an error, check
       the three most common mistakes first: the application root
       points at the folder containing `server.js`; the startup file
       says exactly `server.js`; and the Node.js version is 18.18 or
-      newer. Then click **Restart** once more. If it still fails,
+      newer (but not 19.0–19.7). Then click **Restart** once more. If it still fails,
       contact your host's support and tell them: “Please start a
       Node.js app on my domain with application root set to my
       uploaded `townhall-nextjs` folder and startup file
@@ -209,7 +214,7 @@ TownHall ships a **graphical website installer** — use this first:
 
       | cPanel field | What to enter or choose |
       | --- | --- |
-      | **Node.js version** | **20 LTS** if offered; otherwise the newest version that is **18.18 or higher**. Do not choose 16 or lower. |
+      | **Node.js version** | **20 LTS** if offered; otherwise the newest version that is **18.18 or higher**. Do not choose 16 or lower, and do not choose 19.0–19.7 (not supported). |
       | **Application mode** | **Production** |
       | **Application root** | The uploaded folder that contains `server.js`. If you uploaded the folder beside `public_html`, enter `townhall-nextjs`. If you uploaded it inside `public_html`, enter `public_html/townhall-nextjs`. If you uploaded the *contents* of the folder directly into the domain folder, enter that domain folder instead. |
       | **Application URL** | Choose **yourdomain.com** (your real domain). For a domain-root install leave the path box after it **blank** — TownHall opens at your domain and the installer at `https://yourdomain.com/install`. For a subpath install, type the path instead, for example `townhall/demo` — TownHall then opens at `https://yourdomain.com/townhall/demo` and the installer at `https://yourdomain.com/townhall/demo/install`. Do not add a port number. |
@@ -247,8 +252,9 @@ TownHall ships a **graphical website installer** — use this first:
    **If cPanel shows an error or a 503 page:** check that
    **Application root** points to the folder containing
    `server.js`, **Application startup file** says exactly
-   `server.js`, the Node.js version is 18.18 or newer, and the
-   **Application URL** path matches your install location (blank for
+   `server.js`, the Node.js version is 18.18 or newer (not
+   19.0–19.7), and the **Application URL** path matches your install
+   location (blank for
    root, or your subpath with `TOWNHALL_BASE_PATH` set to match).
    Save any correction,
    click **Restart**, wait a few seconds, and reload the
@@ -274,7 +280,7 @@ TownHall ships a **graphical website installer** — use this first:
 The wizard steps are:
 
 1. **Welcome** — lists the **server requirements** first (Node.js
-   18.18+ with npm; a MySQL 8 / MariaDB 10.4+ database server with a database/user
+   18.18+ with npm, except Node 19.0–19.7; a MySQL 8 / MariaDB 10.4+ database server with a database/user
    that can create and alter tables; a writable app folder with
    2 GB+ free disk recommended; outbound internet for npm downloads;
    a free app port, plus a domain and HTTPS reverse proxy for a
@@ -282,17 +288,20 @@ The wizard steps are:
 2. **Database** — enter **your own MySQL 8 / MariaDB 10.4+** host, port, database
    name, username and password (there is no Docker install option).
    **Test connection** verifies the login and creates the database
-   if your user is allowed to.
+   if it is missing and your user is allowed to; otherwise create
+   the database in your hosting panel first, then test again.
 3. **Your site** — site name, company/copyright name, domain,
    **application path** (blank for a domain-root install, or your
    subpath such as `/townhall/demo`), app port, and the
    administrator's name, email and password, an optional
    member/demo password, and an optional notification From address
-   (blank = `notifications@<your domain>`; use an address on the
-   same domain as the site). Passwords must be at least 8
-   characters; use 12+ mixed characters for the administrator. If
-   you leave the member password blank, a generated one is used but
-   never shown and cannot be recovered (see below).
+   (use an address on the same domain as the site; leaving it blank
+   in the wizard stores nothing, so no email is sent until you set a
+   From address in Admin → Notifications). Passwords must be at
+   least 8 characters; use 12+ mixed characters for the
+   administrator. If you leave the member password blank in the
+   wizard, a generated one is used but never shown and cannot be
+   recovered (see below).
 4. **Logo** — upload your logo (PNG/JPG/SVG/WebP/GIF, up to 5 MB, with
    preview) or keep the **default TownHall logo** and change it later
    in Admin → Template → **Logo** (Styles is Colour Scheme + Site
@@ -303,7 +312,9 @@ The wizard steps are:
    Right + Nav Left**; footer **Standard** (default), **Columns**,
    **Centered** or **Minimal**. The choices are saved on install.
 6. **Options** — the wizard explicitly asks **“Install demo data?”**
-   (yes: 10 users with filled profiles and profile pictures, 15
+   and you must answer yes or no; choosing yes also requires ticking
+   a confirmation checkbox acknowledging that installing demo data
+   wipes/replaces existing content in the database (yes: 10 users with filled profiles and profile pictures, 15
    petitions with 0 votes, 23 blog posts with featured images and
    full content, 6 meetings, 6 forum categories with 48 relevant
    threads, 16 projects, 13 sprints, backlog, releases and roadmap;
@@ -325,10 +336,14 @@ The wizard steps are:
    and opens your TownHall site on your own domain. Restart the Node.js
    app in your hosting panel once after the wizard finishes.
 
-Safety: the wizard only works with your private one-time installation link and is reached on your own domain, never writes
-passwords to its log, and after a successful install writes both
-`install.lock` and `.townhall-installed` and refuses to run again
-while either file exists. Keep both (with `.env` and
+Safety: the wizard only works with your private installation link,
+reached on your own domain. The link's token is reusable until the
+Node.js app is restarted (the cookie it sets in your browser lasts
+24 hours), and with the token the install status can still be read
+after the installer has locked, so keep the link private. The wizard
+never writes passwords to its log, and after a successful install
+writes both `install.lock` and `.townhall-installed` and refuses to
+run again while either file exists. Keep both (with `.env` and
 `public/uploads/`) when updating — losing them lets the installer
 run again, and re-seeding wipes existing data.
 
@@ -343,7 +358,7 @@ does not print an actual password for any account.
 
 | Account | Username | Email (also accepted for sign-in) | Password | Where to sign in |
 | --- | --- | --- | --- | --- |
-| Administrator | `DavinciEffect` | The **Administrator email** you entered in the graphical installer; for a manual/CLI seed, `SEED_ADMIN_EMAIL` (or `admin@townhall.local` if that setting was left unset) | The **Administrator password** you entered during installation (manual/CLI: `SEED_ADMIN_PASSWORD`) | `https://yourdomain.com/admin` |
+| Administrator | `DavinciEffect` only if the administrator name entered is Brian Modansky; otherwise derived from the administrator email prefix | The **Administrator email** you entered in the graphical installer; for a manual/CLI seed, `SEED_ADMIN_EMAIL` (or `admin@townhall.local` if that setting was left unset) | The **Administrator password** you entered during installation (manual/CLI: `SEED_ADMIN_PASSWORD`) | `https://yourdomain.com/admin` |
 | Member (Emily Chen) | `emily.chen` | `emily@townhall.local` | The **Member / demo password** you entered during installation (manual/CLI: `SEED_MEMBER_PASSWORD`) | `https://yourdomain.com/login.html` |
 
 Replace `yourdomain.com` with your own domain; on a subpath install
@@ -355,14 +370,16 @@ accounts also use the member/demo password; the seeded board member and
 moderator can use `/admin`, while ordinary members use `login.html`.
 
 In both the graphical and command-line installers, the Member / demo
-password is optional. If you leave it blank and install demo data, a
-random member password is generated but **not shown anywhere** — not
-on the finish screen, not in the install log — and the seed passwords
-are scrubbed from `.env` after install, so **it cannot be
-recovered**. Enter a member password during installation if you want
-to sign in as Emily Chen (`emily.chen`) right away; otherwise sign in
-as the administrator and reset her password in Admin → Members →
-Change Password.
+password is optional. If you leave it blank in the **graphical
+installer** and install demo data, a random member password is
+generated but **not shown anywhere** — not on the finish screen, not
+in the install log — and the seed passwords are scrubbed from `.env`
+after install, so **it cannot be recovered**. Enter a member password
+during installation if you want to sign in as Emily Chen
+(`emily.chen`) right away; otherwise sign in as the administrator
+and reset her password in Admin → Members → Change Password. (The
+command-line installers instead print generated passwords once when
+they finish; save them then.)
 
 #### If you did not install demo data
 
@@ -386,9 +403,11 @@ install. Never publish or share `.env`.
    install, prefix the path: `https://yourdomain.com/townhall/demo/admin`).
    If you installed demo data and entered a member password, you can also
    sign in as the demo member `emily.chen` at
-   `https://yourdomain.com/login.html`; if you left the member password
-   blank, the generated one is not shown and cannot be recovered — reset
-   it in Admin → Members → Change Password.
+   `https://yourdomain.com/login.html`. If you left the member password
+   blank in the graphical installer, the generated one was not shown
+   and cannot be recovered — reset it in Admin → Members → Change
+   Password. (The command-line installers print generated passwords
+   once when they finish.)
 2. **Template → Logo:** upload your primary and footer logos (or keep
    the default TownHall logo). Logos live on the Logo page, not in
    Styles; the admin panel logo is permanent and always stays the
@@ -404,10 +423,12 @@ install. Never publish or share `.env`.
    **Copyright Name** shown in the footer.
 6. **Content → About Us:** replace the sample About page content,
    images and video with your own.
-7. **Admin → Notifications:** confirm the notification **From** name
-   and address (the installer pre-fills `notifications@yourdomain.com`
-   unless you entered another address — use an address on the same
-   domain as the site), save, then **Send test email**. If the From
+7. **Admin → Notifications:** set or confirm the notification
+   **From** name and address (leaving it blank in the graphical
+   wizard stored nothing, so no email is sent until you set it here;
+   the command-line installers default a blank From to
+   `notifications@yourdomain.com` — use an address on the same domain
+   as the site), save, then **Send test email**. If the From
    address is blank, no notification, broadcast or password-reset email
    is sent.
 8. **Overview:** check the dashboard — use the **Statistic** and
@@ -426,7 +447,7 @@ install. Never publish or share `.env`.
     administrator, keeps settings, policies, categories, roles and the
     audit log; uploaded files are not deleted).
 12. **Back up:** database + `public/uploads/` + `.env` + `install.lock`
-    (and `.townhall-installed` if present). Keep all of them when you
+    + `.townhall-installed`. Keep all of them when you
     update — losing the marker files lets the installer run again and
     re-seeding wipes existing data.
 
@@ -454,10 +475,16 @@ created there exist only in that one browser.
 
 Use the graphical installer above, or follow the advanced
 command-line/manual steps in **INSTALL.md**. Either way you need
-your own MySQL 8 / MariaDB 10.4+ database, the 20 migrations
+your own MySQL 8 / MariaDB 10.4+ database (the installer creates it
+if it is missing and your database user has permission to;
+otherwise create it in your hosting panel first), the 20 migrations
 applied, and — only if you want sample content — the demo-data
-seed (which wipes and recreates the sample dataset; never run it
-against a production database with real member data).
+seed. The wizard requires an explicit demo-data yes/no (yes also
+needs the wipe-confirmation checkbox), and a non-interactive
+command-line run seeds only when explicitly requested
+(`--demo-data yes`). The seed wipes and recreates the sample
+dataset; never run it against a production database with real
+member data.
 
 ### Environment variables
 
@@ -500,7 +527,7 @@ separate keys for `ZOOM_CONFIG_ENCRYPTION_KEY` and
   logo) and `19_company_name_townhall` (company name TownHall) —
   existing databases must apply them (the installers do this; see
   INSTALL.md for the advanced command), then restart. Before
-  migrating, the installers run the one-time rename shim
+  migrating, the installers run the legacy-migration rename shim
   (`scripts/rename-legacy-migrations.mjs`), which renames any legacy
   unpadded migration records to the current zero-padded names so
   they are not re-applied; it is a no-op on a fresh database.
@@ -864,9 +891,10 @@ Your browser does not support embedded video. <a href="../public/videos/03-blog-
   most 7 thumbnails visible, newest first). Each featured post uses one
   distinct, title-relevant image, identical in the hero, thumbnail, blog
   slider, listing, post page and sidebar tabs. On the Blog page, the
-  featured slider's thumbnails overlay the bottom of the featured
-  image, like the home hero thumbnail strip; clicking one jumps to
-  that post (on phones the strip shows thumbnail images only).
+  featured slider uses small circle indicators under the slider;
+  clicking a circle jumps to that post. No text overlays the
+  featured image: the post title sits under the image, with the
+  author and publish date directly underneath the title.
 - A blog post page shows the featured image, the post body, a
   **Blog Post Author** section above the comments, and the comment
   list. The author's picture, About text and social icons come from
@@ -1601,7 +1629,7 @@ Stat cards: Sent This Month, Delivery Rate, Unread, Active Templates.
   notifications for audience members who have not opted out.
 - **Recent Broadcasts** list and a **Delivery Stats** panel.
 
-**Notification Email:** set the From name and address at the top of Admin > Notifications. **Use an email address on the same domain as this site** (for example notifications@yourdomain.com) — email from a different domain is likely to be rejected or marked as spam (SPF/DKIM/DMARC). Save, then **Send test email**. Notification and broadcast emails are HTML with the logo from Template > Logo at the top, centred; broadcasts with the Email channel ticked email the chosen audience (members who disabled notifications are skipped), templates whose channel includes Email also email the member, and password-reset email uses the same From address. Sending uses SMTP settings from the server environment when set (`SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`), otherwise the host's sendmail (`TOWNHALL_SENDMAIL_PATH`), otherwise a local mail server. **If the From address is blank, no email is sent.** The installer pre-fills `notifications@yourdomain.com` unless another address was entered.
+**Notification Email:** set the From name and address at the top of Admin > Notifications. **Use an email address on the same domain as this site** (for example notifications@yourdomain.com) — email from a different domain is likely to be rejected or marked as spam (SPF/DKIM/DMARC). Save, then **Send test email**. Notification and broadcast emails are HTML with the logo from Template > Logo at the top, centred; broadcasts with the Email channel ticked email the chosen audience (members who disabled notifications are skipped), templates whose channel includes Email also email the member, and password-reset email uses the same From address. Sending uses SMTP settings from the server environment when set (`SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`), otherwise the host's sendmail (`TOWNHALL_SENDMAIL_PATH`), otherwise a local mail server. **If the From address is blank, no email is sent.** If you left the From address blank in the graphical installer, nothing was stored, so set it here before expecting any email; the command-line installers default a blank From to `notifications@yourdomain.com`.
 
 ### Members
 
@@ -2162,7 +2190,8 @@ Your browser does not support embedded video. <a href="../public/videos/guide-16
   to allowlist your connection / relax bot protection for cPanel.
 - **503 from cPanel/Passenger.** Check Application root contains
   `server.js`, startup file is exactly `server.js`, Node is 18.18+
-  (20 LTS recommended), then Restart the Node.js app and read its log.
+  (except 19.0–19.7; 20 LTS recommended), then Restart the Node.js
+  app and read its log.
 - **Two-factor code rejected.** Check the phone clock is automatic
   (codes are time-based), use the current 6-digit code, or use a
   one-time backup recovery code. Codes cannot be reused.

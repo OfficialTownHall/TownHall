@@ -8,8 +8,11 @@
  *
  * Environment contract (all values are strings; empty = not provided):
  *
- *   DATABASE_URL                     Required by Prisma (may come from
- *                                    ./.env, which Prisma loads itself).
+ *   DATABASE_URL                     Required by Prisma. The graphical
+ *                                    installer passes it explicitly;
+ *                                    otherwise it is read from ./.env
+ *                                    by this script (not left to
+ *                                    Prisma's client-relative lookup).
  *   INSTALL_MODE                     "first" (default) or "upgrade".
  *                                    first:   upsert the admin with the
  *                                             chosen password.
@@ -29,14 +32,22 @@
  *   INSTALL_COMPANY_NAME             Explicit copyright/company name
  *                                    (<=80 chars, no < or >). Stored
  *                                    with companyNameExplicit: true.
- *   INSTALL_LOGO_URL                 Explicit logo URL/path. An uploaded
- *                                    (non-default) logo also becomes
- *                                    footerLogoUrl, unless
+ *   INSTALL_LOGO_URL                 Explicit logo path: only an
+ *                                    uploaded /uploads/logo/<file> or
+ *                                    the shipped default
+ *                                    /images/app-logo.svg is honoured
+ *                                    by the app (lib/styles.ts); any
+ *                                    other value is rejected. An
+ *                                    uploaded (non-default) logo also
+ *                                    becomes footerLogoUrl, unless
  *                                    INSTALL_FOOTER_LOGO_URL is given.
- *                                    The shipped TownHall logo
- *                                    (/images/app-logo.svg) pairs with
- *                                    /images/app-logo-footer.svg.
- *   INSTALL_FOOTER_LOGO_URL          Explicit footer logo URL/path.
+ *                                    The shipped TownHall logo pairs
+ *                                    with /images/app-logo-footer.svg.
+ *   INSTALL_FOOTER_LOGO_URL          Explicit footer logo path: only
+ *                                    /uploads/logo/<file> or the
+ *                                    shipped default
+ *                                    /images/app-logo-footer.svg;
+ *                                    other values are rejected.
  *   INSTALL_HEADER_LAYOUT            logo-left | centered-logo |
  *                                    stacked | logo-right
  *   INSTALL_FOOTER_LAYOUT            standard | columns | centered |
@@ -80,6 +91,7 @@
  * Fields an admin has already customised are left alone.
  */
 import crypto from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -171,12 +183,25 @@ export function parseInstallEnv(env = process.env) {
     throw new Error("INSTALL_SITE_NAME must be 200 characters or fewer.");
   if (cfg.companyName && (cfg.companyName.length > 80 || /[<>]/.test(cfg.companyName)))
     throw new Error("INSTALL_COMPANY_NAME must be 80 characters or fewer and contain no < or >.");
-  for (const [name, value] of [["INSTALL_LOGO_URL", cfg.logoUrl],
-                               ["INSTALL_FOOTER_LOGO_URL", cfg.footerLogoUrl]]) {
-    if (value && (value.length > 500 || /[\s<>"]/.test(value) ||
-        !(/^\/[^/]/.test(value) || /^https?:\/\/[^/]/.test(value))))
-      throw new Error(`${name} must be a site path (/uploads/…) or an http(s) URL.`);
-  }
+  // Only two kinds of logo value are honoured by the app
+  // (lib/styles.ts isUploadedLogoUrl / sanitizeStyles): an uploaded
+  // /uploads/logo/<file> path, or the shipped default for that slot.
+  // Anything else (an external URL, another site path) would be
+  // stored and then silently ignored in favour of the default, so
+  // reject it here with a clear error instead.
+  const uploadedLogo = (v) =>
+    /^\/uploads\/logo\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(v) && !v.includes("..");
+  if (cfg.logoUrl && cfg.logoUrl !== DEFAULT_LOGO_URL && !uploadedLogo(cfg.logoUrl))
+    throw new Error(
+      `INSTALL_LOGO_URL must be ${DEFAULT_LOGO_URL} (the shipped default) ` +
+      "or an uploaded logo path (/uploads/logo/<file>); other values are " +
+      "not honoured by the app.");
+  if (cfg.footerLogoUrl && cfg.footerLogoUrl !== DEFAULT_FOOTER_LOGO_URL &&
+      !uploadedLogo(cfg.footerLogoUrl))
+    throw new Error(
+      `INSTALL_FOOTER_LOGO_URL must be ${DEFAULT_FOOTER_LOGO_URL} (the ` +
+      "shipped default) or an uploaded logo path (/uploads/logo/<file>); " +
+      "other values are not honoured by the app.");
   if (cfg.headerLayout && !HEADER_LAYOUTS.includes(cfg.headerLayout))
     throw new Error(`INSTALL_HEADER_LAYOUT must be one of: ${HEADER_LAYOUTS.join(", ")}.`);
   if (cfg.footerLayout && !FOOTER_LAYOUTS.includes(cfg.footerLayout))
@@ -440,11 +465,53 @@ export async function applyInstallSettings(cfg, prisma, bcrypt, log = console.lo
   }
 }
 
+/** DATABASE_URL from .env file text. Last occurrence wins (like
+ *  dotenv), an optional `export` prefix is allowed, one layer of
+ *  single/double quotes is stripped, and unescaping covers only
+ *  `\$` (plus `\n`/`\r` inside double quotes); every other
+ *  backslash is preserved. The migration rename shim carries a
+ *  standalone copy of this parser — keep the two in step.
+ *  Exported for tests. */
+export function parseDatabaseUrl(envText) {
+  let out = "";
+  for (const line of String(envText || "").split(/\r?\n/)) {
+    const m = /^\s*(?:export\s+)?DATABASE_URL\s*=(.*)$/.exec(line);
+    if (!m) continue;
+    let v = m[1].trim();
+    if (v.length >= 2 && v.startsWith('"') && v.endsWith('"')) {
+      v = v.slice(1, -1).replace(/\\(.)/g,
+        (s, c) => c === "n" ? "\n" : c === "r" ? "\r" : c === "$" ? "$" : s);
+    } else if (v.length >= 2 && v.startsWith("'") && v.endsWith("'")) {
+      v = v.slice(1, -1);
+    } else {
+      v = v.replace(/\\\$/g, "$");
+    }
+    out = v;
+  }
+  return out;
+}
+
 async function main() {
   const cfg = parseInstallEnv(process.env);
+  // The CLI installers rely on ./.env for DATABASE_URL. Read it
+  // explicitly instead of relying on Prisma's own .env lookup,
+  // which resolves relative to the generated client — wrong when
+  // node_modules is symlinked/shared, and silently picks up a
+  // different project's .env. The graphical installer passes
+  // DATABASE_URL in the environment, which always wins.
+  let databaseUrl = process.env.DATABASE_URL || "";
+  if (!databaseUrl) {
+    const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+    try {
+      databaseUrl = parseDatabaseUrl(
+        fs.readFileSync(path.join(root, ".env"), "utf8"));
+    } catch { /* no .env — Prisma reports the missing URL */ }
+  }
   const { PrismaClient } = await import("@prisma/client");
   const bcrypt = (await import("bcryptjs")).default;
-  const prisma = new PrismaClient();
+  const prisma = databaseUrl
+    ? new PrismaClient({ datasources: { db: { url: databaseUrl } } })
+    : new PrismaClient();
   try {
     await applyInstallSettings(cfg, prisma, bcrypt);
     console.log("Install settings applied.");

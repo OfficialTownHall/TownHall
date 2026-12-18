@@ -7,36 +7,47 @@ A no-dependency Node wizard that installs TownHall on a server.
 1. Unzip `townhall-nextjs.zip` on your computer.
 2. Upload the unzipped folder via FTP to your domain's server folder.
 3. In your hosting panel, start the Node.js app for your domain
-   with startup file `server.js` and Node 20 LTS (18.18+ minimum).
+   with startup file `server.js` and Node 20 LTS (18.18+ minimum,
+   except 19.0–19.7, which is not supported).
    Domain root: Application URL path blank, go to
    **`https://yourdomain.com/install`**. Subpath (e.g.
    `yourdomain.com/townhall/demo`): Application URL path
    `townhall/demo` plus environment variable
    `TOWNHALL_BASE_PATH=/townhall/demo` before starting, then go to
    **`https://yourdomain.com/townhall/demo/install`**. No port
-   number is needed. On cPanel, create the MySQL database/user first
-   and enter the full account-prefixed names in the wizard.
+   number is needed. On cPanel, create the MySQL user first and enter
+   the full account-prefixed names in the wizard; the installer
+   creates the database if it is missing and your user has
+   permission to, otherwise create the database in your hosting
+   panel first.
 4. Follow the wizard instructions.
 
 Use the full private, token-protected link
 `https://yourdomain.com/install?token=…` (the private token part is
-shown in the Node.js app log in your hosting panel). Open it in your
+shown in the Node.js app log in your hosting panel). Keep it private:
+the token is reusable until the Node.js app is restarted (the cookie
+it sets lasts 24 hours), and with the token the install status can
+still be read after the installer has locked. Open it in your
 browser and follow
 the steps: server requirements listed and checked → database (your
 own MySQL 8 or MariaDB 10.4+ host/port/database/username/password
-with a connection test that creates the database if permitted; no
-Docker option) → site and administrator questions (including the
+with a connection test that creates the database if it is missing
+and your user has permission to — otherwise create it in your
+hosting panel first; no Docker option) → site and administrator questions (including the
 optional application path for subpath installs, an optional
-member/demo password — blank means a generated password that is not
-shown and cannot be recovered, so enter one to sign in as
-`emily.chen` or reset it later in Admin → Members — and an optional
-notification From address, defaulting to
-`notifications@<your domain>`) → logo upload or keep the default
+member/demo password — in this graphical installer, blank means a
+generated password that is not shown and cannot be recovered, so
+enter one to sign in as `emily.chen` or reset it later in
+Admin → Members — and an optional notification From address; leaving
+it blank in the wizard stores nothing, so no email is sent until you
+set a From address in Admin → Notifications) → logo upload or keep the default
 TownHall logo (change it later in Admin → Template → Logo; Styles
 is Colour Scheme + Site Font only, and the admin logo is permanent)
 → header/footer layout choice with previews (same layouts as Admin
 → Template → Header & Footer, saved on install) → options (explicit
-“Install demo data?” yes/no — yes installs 10 users, 15 petitions
+“Install demo data?” yes/no, and choosing yes also requires ticking
+a confirmation checkbox acknowledging that demo data wipes/replaces
+existing content — yes installs 10 users, 15 petitions
 with 0 votes, 23 blog posts, 6 meetings, 6 forum categories with 48
 threads, 16 projects, 13 sprints, backlog/roadmap matching the
 demo; no still creates your administrator account — plus optional
@@ -45,8 +56,10 @@ install with progress (20 migrations, `00_init` through
 `19_company_name_townhall`; `APP_URL` written from your domain;
 separate generated Zoom and TOTP encryption keys; seed passwords
 scrubbed from `.env`; `deploy/nginx.conf` + `deploy/Caddyfile`
-written; both `install.lock` and `.townhall-installed` written) →
-finish instructions. Restart the Node.js app once after the wizard.
+written; both `install.lock` and `.townhall-installed` written,
+either of which locks the installer) → finish instructions. Restart
+the Node.js app in your hosting panel once after the wizard, then
+open your domain.
 Demo data can later be removed in Admin → Settings → Danger Zone →
 Delete All Demo Data (deletes all content and all users except the
 signed-in administrator; keeps settings/policies/categories/roles/
@@ -59,7 +72,10 @@ domain, with no port number. `INSTALLER_TOKEN` sets your own token.
 
 ## Safety
 
-- The wizard requires the private one-time installation link.
+- The wizard requires the private installation link. The token is
+  reusable until the Node.js app is restarted (the cookie it sets
+  lasts 24 hours), and with the token the install status can still
+  be read after the installer has locked — keep the link private.
 - Passwords are never shown in the review step or written to the log;
   the secret is stored AES-256-GCM encrypted in the database (never in `.env`).
 - After a successful install it writes both `install.lock` and
@@ -79,8 +95,9 @@ domain, with no port number. `INSTALLER_TOKEN` sets your own token.
    `#1b5e43`/`#b9975b`), **Styles** (Colour Scheme + Site Font),
    **Header & Footer** (Copyright Name).
 3. Content → **About Us**: replace the sample content.
-4. Admin → **Notifications**: confirm the same-domain From address,
-   save, **Send test email** (blank From = no email sent).
+4. Admin → **Notifications**: set/confirm the same-domain From
+   address (leaving it blank in the wizard stored nothing), save,
+   **Send test email** (blank From = no email sent).
 5. **Overview**: Statistic/Timeframe dropdowns, Download XLS, Print;
    hamburger collapses the sidebar to an icon rail.
 6. Footer **Support** + Admin **Documentation**: 16 video tutorials.

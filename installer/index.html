@@ -111,6 +111,7 @@ code{background:#eef4fa;padding:1px 5px;border-radius:5px}.hidden{display:none!i
 <label><input type="radio" name="demoData" value="yes"> Yes, install demo data<small>Sample content so you can explore right away: 10 members with filled profiles, petitions, 23 blog posts with featured images, meetings, 6 forum categories with 48 threads, projects, sprints, backlog and roadmap. Replace it with your real content before launch.</small></label>
 <label><input type="radio" name="demoData" value="no"> No, start empty<small>No sample content — just your administrator account and an empty site ready for real content.</small></label>
 </div></div>
+<div class="full hidden" id="demoWipeWrap"><label class="check"><input type="checkbox" id="confirmDemoWipe"> I understand demo data replaces existing TownHall data in this database</label></div>
 <p class="full" style="color:var(--muted);margin:0;line-height:1.55"><strong>Production build:</strong> the installer always runs <code>npm run build</code> at the end so the site can start with <code>npm start</code>. This step is required and cannot be skipped.</p>
 <p class="full" style="color:var(--muted);margin:0;line-height:1.55"><strong>Zoom (optional):</strong> enter all three Server-to-Server OAuth keys, or leave all three blank. The client secret is stored encrypted.</p>
 <div><label>Zoom account ID <span>(optional)</span></label><input id="zoomAccount" autocomplete="off"></div>
@@ -132,15 +133,16 @@ code{background:#eef4fa;padding:1px 5px;border-radius:5px}.hidden{display:none!i
 <script>
 const token=''; // HttpOnly cookie set by installer; token stripped from URL
 const names=['Welcome','Database','Your site','Logo','Layout','Options','Review','Install'];
-let step=0,logoData='',panelPort=null,panelBasePath=null;
+let step=0,logoData='',panelPort=null,panelBasePath=null,requirementsOk=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function showMsg(t,kind='bad'){const m=$('msg');m.textContent=t;m.className='msg show '+kind;if(!t)m.className='msg'}
 async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{'content-type':'application/json',...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('Request failed ('+r.status+')'));return d}
+function updateNextState(){$('next').disabled=(step===0&&requirementsOk!==true)}
 function renderSteps(){$('steps').innerHTML=names.map((n,i)=>`<li class="${i===step?'on':i<step?'done':''}">${i+1}. ${n}</li>`).join('');
 document.querySelectorAll('[data-step]').forEach(s=>s.classList.toggle('hidden',+s.dataset.step!==step));
 $('back').classList.toggle('hidden',step===0||step===7);$('next').classList.toggle('hidden',step>=6);
-$('installBtn').classList.toggle('hidden',step!==6);showMsg('')}
+$('installBtn').classList.toggle('hidden',step!==6);updateNextState();showMsg('')}
 function normBase(v){v=String(v||'').trim().replace(/\/+$/,'');return v==='/'?'':v}
 function panelWarnings(){const c=collect();const w=[];
 if(panelPort!==null&&c.site.port!==panelPort)w.push(`App port ${c.site.port} differs from your hosting panel's port (${panelPort}). The panel decides where the app is served — if the panel port is the one your domain forwards to, change the App port to ${panelPort}, or update the panel to match.`);
@@ -157,22 +159,27 @@ panelPort=(d.panelPort===undefined?null:d.panelPort);panelBasePath=(d.panelBaseP
 if(panelPort!==null&&$('port').value==='3000')$('port').value=panelPort;
 if(panelBasePath&&!$('basePath').value)$('basePath').value=panelBasePath;
 updatePanelWarn();
-$('req').innerHTML='<table><tr><th>Requirement</th><th>Status</th><th>Detail</th></tr>'+d.items.map(i=>`<tr><td>${esc(i.name)}</td><td><span class="pill ${i.ok?'ok':i.required?'bad':'warn'}">${i.ok?'OK':i.required?'Missing':'Optional'}</span></td><td>${esc(i.detail)}</td></tr>`).join('')+'</table>'+(d.locked?'<div class="msg show bad">TownHall is already installed (install.lock exists). Remove install.lock on the server only if you really want to run the installer again.</div>':'');
-}catch(e){$('req').innerHTML='';showMsg(e.message)}}
+const requiredFailed=d.items.some(i=>i.required&&!i.ok);
+requirementsOk=!d.locked&&!requiredFailed;updateNextState();
+$('req').innerHTML='<table><tr><th>Requirement</th><th>Status</th><th>Detail</th></tr>'+d.items.map(i=>`<tr><td>${esc(i.name)}</td><td><span class="pill ${i.ok?'ok':i.required?'bad':'warn'}">${i.ok?'OK':i.required?'Missing':'Optional'}</span></td><td>${esc(i.detail)}</td></tr>`).join('')+'</table>'+(d.locked?'<div class="msg show bad">TownHall is already installed (an install marker — install.lock or .townhall-installed — exists). Remove both markers on the server only if you really want to run the installer again.</div>':'')+(requiredFailed?'<div class="msg show bad">A required server requirement above is missing, so installation cannot continue. Fix it on the server, then reload this page.</div>':'');
+}catch(e){requirementsOk=false;updateNextState();$('req').innerHTML='';showMsg(e.message)}}
 $('testDb').onclick=async()=>{const m=$('dbMsg');m.className='msg show info';m.textContent='Testing…';
 try{const d=await api('install/api/test-db',{method:'POST',body:JSON.stringify(collect().database)});m.className='msg show ok';m.textContent=d.message}
 catch(e){m.className='msg show bad';m.textContent=e.message}};
 document.querySelectorAll('[name=logoMode]').forEach(r=>r.onchange=()=>$('logoUpload').classList.toggle('hidden',document.querySelector('[name=logoMode]:checked').value!=='upload'));
+document.querySelectorAll('[name=demoData]').forEach(r=>r.onchange=()=>$('demoWipeWrap').classList.toggle('hidden',document.querySelector('[name=demoData]:checked')?.value!=='yes'));
 $('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){showMsg('Logo is larger than 5 MB.');return}
 const rd=new FileReader();rd.onload=()=>{logoData=rd.result;$('logoPrev').src=logoData};rd.readAsDataURL(f)};
 function collect(){return{database:{mode:'external',host:$('dbHost').value.trim(),port:+$('dbPort').value,name:$('dbName').value.trim(),user:$('dbUser').value.trim(),password:$('dbPass').value},
 site:{siteName:$('siteName').value.trim(),companyName:$('companyName').value.trim(),domain:$('domain').value.trim(),basePath:$('basePath').value.trim(),port:+$('port').value,adminName:$('adminName').value.trim(),adminEmail:$('adminEmail').value.trim(),adminPassword:$('adminPass').value,memberPassword:$('memberPass').value,notificationFromEmail:$('notificationFromEmail').value.trim(),notificationFromName:$('notificationFromName').value.trim()},
 logo:{mode:document.querySelector('[name=logoMode]:checked').value,dataUrl:logoData},
 layout:{header:document.querySelector('[name=headerLayout]:checked').value,footer:document.querySelector('[name=footerLayout]:checked').value},
-options:{seed:document.querySelector('[name=demoData]:checked')?.value==='yes',demoDataAnswered:!!document.querySelector('[name=demoData]:checked'),build:true,zoomAccountId:$('zoomAccount').value.trim(),zoomClientId:$('zoomClient').value.trim(),zoomClientSecret:$('zoomSecret').value}}}
+options:{seed:document.querySelector('[name=demoData]:checked')?.value==='yes',demoDataAnswered:!!document.querySelector('[name=demoData]:checked'),confirmDemoWipe:$('confirmDemoWipe').checked,build:true,zoomAccountId:$('zoomAccount').value.trim(),zoomClientId:$('zoomClient').value.trim(),zoomClientSecret:$('zoomSecret').value}}}
 function validate(){const c=collect();
+if(step===0&&requirementsOk!==true)return requirementsOk===null?'Please wait while this server is checked…':'A required server requirement is missing (see above), so installation cannot continue. Fix it on the server, then reload this page.';
 if(step===1){if(!/^[A-Za-z0-9_]+$/.test(c.database.name))return 'Database name may contain only letters, numbers and underscores.';
-if(!c.database.host||!c.database.user||!c.database.password)return 'Enter the database host, username and password.'}
+if(!c.database.host||!c.database.user||!c.database.password)return 'Enter the database host, username and password.';
+if(!(Number.isInteger(c.database.port)&&c.database.port>=1&&c.database.port<=65535))return 'Enter a valid database port (a whole number from 1 to 65535).'}
 if(step===2){if(!c.site.siteName||!c.site.companyName)return 'Enter the site name and company name.';
 if(c.site.companyName.length>80||/[<>]/.test(c.site.companyName))return 'Company / copyright name must be 80 characters or fewer and contain no < or >.';
 if(c.site.domain&&!(c.site.domain.length<=253&&c.site.domain.split('.').length>=2&&c.site.domain.split('.').every(l=>/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(l))&&/^[A-Za-z]{2,63}$/.test(c.site.domain.split('.').pop())))return 'Enter a valid domain name (for example yourdomain.com), or leave it blank.';
@@ -182,10 +189,12 @@ if(!c.site.adminName)return 'Enter the administrator name.';
 if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.site.adminEmail))return 'Enter a valid administrator email.';
 if(c.site.adminPassword.length<8)return 'Administrator password must be at least 8 characters.';
 if(c.site.memberPassword&&c.site.memberPassword.length<8)return 'Member password must be at least 8 characters, or leave it blank.';
-if(!(c.site.port>=1&&c.site.port<=65535))return 'Enter a valid app port.';
-if(c.site.basePath&&!/^\/[A-Za-z0-9._~\/-]+$/.test(c.site.basePath))return 'Application path must look like /townhall/demo, or be left blank.'}
+if(!(Number.isInteger(c.site.port)&&c.site.port>=1&&c.site.port<=65535))return 'Enter a valid app port (a whole number from 1 to 65535).';
+if(c.site.basePath&&(!/^\/[A-Za-z0-9._~\/-]+$/.test(c.site.basePath)||c.site.basePath.includes('..')||c.site.basePath.includes('//')||c.site.basePath.split('/').some(s=>s==='.'||s==='..')))return 'Application path must look like /townhall/demo, or be left blank.'}
 if(step===3&&c.logo.mode==='upload'&&!c.logo.dataUrl)return 'Choose a logo file, or select the TownHall logo.';
 if(step===5&&!c.options.demoDataAnswered)return 'Please answer: install demo data — yes or no?';
+if(step===5&&c.options.seed&&!c.options.confirmDemoWipe)return 'Please tick the box confirming you understand demo data replaces existing TownHall data in this database, or choose not to install demo data.';
+if(step===5&&c.options.seed&&['sarah.lindqvist@example.com','marcus.webb@example.com','priya.nair@example.com','diego.alvarez@example.com','emily@townhall.local','tom.becker@example.com','aisha.rahman@example.com','nora.fitzgerald@example.com','ken.watanabe@example.com'].includes(c.site.adminEmail.trim().toLowerCase()))return 'That administrator email is used by a demo-data account, so installing demo data would collide with your administrator account. Go back and choose a different administrator email, or install without demo data.';
 if(step===5){const z=[c.options.zoomAccountId,c.options.zoomClientId,c.options.zoomClientSecret].filter(Boolean).length;
 if(z!==0&&z!==3)return 'Zoom needs all three of account ID, client ID and client secret, or leave all three blank.';
 if(c.options.zoomAccountId.length>128)return 'Zoom account ID must be 128 characters or fewer.';
@@ -198,18 +207,27 @@ function review(){const c=collect();const rows=[
 ['Administrator',`${c.site.adminName} <${c.site.adminEmail}>`],['Notification From',c.site.notificationFromEmail?`${c.site.notificationFromName||c.site.siteName} <${c.site.notificationFromEmail}>`:'Not set — set and test it in Admin → Notifications after installation'],['Logo',c.logo.mode==='upload'?'Uploaded logo':'TownHall logo (change later in Admin → Template → Logo)'],
 ['Header layout',{'logo-left':'Logo Left + Nav Right','centered-logo':'Centered Logo','stacked':'Stacked','logo-right':'Logo Right + Nav Left'}[c.layout.header]],
 ['Footer layout',{'standard':'Standard','columns':'Columns','centered':'Centered','minimal':'Minimal'}[c.layout.footer]],
-['Demo data',c.options.seed?'Yes':'No'],['Production build','Yes (required)'],
+['Demo data',c.options.seed?'Yes — confirmed: demo data replaces existing TownHall data in this database':'No'],['Production build','Yes (required)'],
 ['Zoom',c.options.zoomClientId?'Keys provided (stored encrypted)':'Not configured']];
 const warn=panelWarnings();if(!c.site.domain)warn.push('No domain entered: APP_URL will not be written to .env, so email links will be built from the request Host header until you set APP_URL and restart. See the finish screen.');
 $('review').innerHTML='<table>'+rows.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('')+'</table>'+(warn.length?`<div class="msg show info">${warn.map(esc).join('<br>')}</div>`:'')}
 $('next').onclick=()=>{const e=validate();if(e){showMsg(e);return}step=Math.min(6,step+1);if(step===6)review();renderSteps();scrollTo(0,0)};
 $('back').onclick=()=>{step=Math.max(0,step-1);renderSteps();scrollTo(0,0)};
-$('installBtn').onclick=async()=>{step=7;renderSteps();scrollTo(0,0);
-try{await api('install/api/install',{method:'POST',body:JSON.stringify(collect())});poll()}
-catch(e){$('installTitle').textContent='Installation could not start';showMsg(e.message)}};
-async function poll(){try{const d=await api('install/api/status');
+function showInstallRetry(){const f=$('finish');f.classList.remove('hidden');
+f.innerHTML='<p><button class="btn amber" id="retryInstall" type="button">Try installing again</button> <button class="btn secondary" id="backToReview" type="button">Back to review</button></p>';
+$('retryInstall').onclick=()=>startInstall();
+$('backToReview').onclick=()=>{step=6;review();renderSteps();scrollTo(0,0)}}
+async function startInstall(){const c=collect();
+if(c.options.seed&&!c.options.confirmDemoWipe){step=5;renderSteps();showMsg('Please tick the box confirming you understand demo data replaces existing TownHall data in this database, or choose not to install demo data.');scrollTo(0,0);return}
+step=7;renderSteps();scrollTo(0,0);
+$('installTitle').textContent='Installing TownHall…';$('installSub').textContent='Please keep this page open. Large steps (downloading packages, building) can take a few minutes.';
+$('finish').classList.add('hidden');$('finish').innerHTML='';$('bar').style.width='0%';$('stepNow').textContent='Starting…';$('log').textContent='';
+try{await api('install/api/install',{method:'POST',body:JSON.stringify(c)});poll(0)}
+catch(e){$('installTitle').textContent='Installation could not start';$('stepNow').textContent='';showMsg(e.message);showInstallRetry()}}
+$('installBtn').onclick=()=>startInstall();
+async function poll(failures=0){try{const d=await api('install/api/status');showMsg('');
 $('bar').style.width=d.percent+'%';$('stepNow').textContent=d.current||'';$('log').textContent=d.log.join('\n');$('log').scrollTop=1e9;
-if(d.state==='running'){setTimeout(poll,1200);return}
+if(d.state==='running'){setTimeout(()=>poll(0),1200);return}
 if(d.state==='done'){$('installTitle').textContent='TownHall is installed 🎉';$('installSub').textContent='The installer is now locked so it cannot be run again.';
 $('finish').classList.remove('hidden');$('finish').innerHTML=`<div class="msg show ok">Sign in as <strong>${esc(d.adminEmail)}</strong> with the administrator password you chose.</div>
 <p>Open your TownHall site at <a href="https://${esc(d.domain||'yourdomain.com')}${esc(d.basePath||'')}"><strong>https://${esc(d.domain||'yourdomain.com')}${esc(d.basePath||'')}</strong></a> and sign in. Administrator panel: <a href="https://${esc(d.domain||'yourdomain.com')}${esc(d.basePath||'')}/admin">https://${esc(d.domain||'yourdomain.com')}${esc(d.basePath||'')}/admin</a>.</p>
@@ -217,6 +235,14 @@ $('finish').classList.remove('hidden');$('finish').innerHTML=`<div class="msg sh
 ${(d.warnings||[]).map(w=>`<div class="msg show info"><strong>Please fix:</strong> ${esc(w)}</div>`).join('')}
 <p><strong>Notification email:</strong> ${collect().site.notificationFromEmail?`emails will be sent from <strong>${esc(collect().site.notificationFromEmail)}</strong>. Send yourself a test email in <strong>Admin → Notifications</strong> to confirm delivery.`:'no notification From address was set, so notification and password-reset email will not be sent yet. Set it (an address on your own domain) and send a test email in <strong>Admin → Notifications</strong>.'}</p>
 <p><strong>Logo:</strong> you can change the public-site logo any time in <strong>Admin → Template → Logo</strong>.</p>`}
-else{$('installTitle').textContent='Installation failed';showMsg(d.error||'See the log above, fix the problem, and try again.')}}catch(e){showMsg(e.message)}}
+else{$('installTitle').textContent='Installation failed';showMsg(d.error||'See the log above, fix the problem, and try again.');showInstallRetry()}}
+catch(e){// Transient network/server hiccups while polling should not
+// abandon a running install: retry a few times before giving up.
+if(failures<5){showMsg(`Lost contact with the installer — retrying (${failures+1}/5)…`,'info');setTimeout(()=>poll(failures+1),1500*(failures+1));return}
+showMsg(e.message+' The installation may still be running on the server — use “Check status again” before trying to install again.');
+const f=$('finish');f.classList.remove('hidden');
+f.innerHTML='<p><button class="btn amber" id="retryPoll" type="button">Check status again</button> <button class="btn secondary" id="backToReview" type="button">Back to review</button></p>';
+$('retryPoll').onclick=()=>{f.classList.add('hidden');f.innerHTML='';poll(0)};
+$('backToReview').onclick=()=>{step=6;review();renderSteps();scrollTo(0,0)}}}
 renderSteps();loadReq();
 </script></body></html>

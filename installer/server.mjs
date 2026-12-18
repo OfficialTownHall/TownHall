@@ -6,8 +6,11 @@
 // is set (no port in the URL either way) — by the
 // app entrypoint (server.js) behind your domain, or standalone via
 // ./install-web.sh. It prints a token-protected /install URL.
-// After a successful install it writes install.lock and refuses to run
-// again until that file is deleted on the server.
+// After a successful install it writes both install markers
+// (install.lock and .townhall-installed — the CLI installers write the
+// same pair) and refuses to run again until both are deleted on the
+// server. Either marker on its own also counts as installed, so an
+// install made by install.sh/install.ps1 locks this wizard too.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -17,24 +20,37 @@ import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const PROD = process.env.NODE_ENV === "production";
-const ROOT = (!PROD && process.env.INSTALLER_ROOT)
+// Test hooks (alternate root, stubbed commands) are honoured only when
+// NODE_ENV is explicitly "development" or "test" — never merely
+// because it is unset or some other non-production value, so a panel
+// that forgets NODE_ENV cannot accidentally enable them.
+const DEV_OR_TEST = process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test";
+const ROOT = (DEV_OR_TEST && process.env.INSTALLER_ROOT)
   ? path.resolve(process.env.INSTALLER_ROOT)
   : path.resolve(HERE, "..");
-const STUB = !PROD && process.env.INSTALLER_STUB === "1"; // test mode: no real commands
+const STUB = DEV_OR_TEST && process.env.INSTALLER_STUB === "1"; // test mode: no real commands
 const TOKEN = process.env.INSTALLER_TOKEN && process.env.INSTALLER_TOKEN.length >= 32
   ? process.env.INSTALLER_TOKEN
   : crypto.randomBytes(24).toString("hex");
 const HOST = process.env.INSTALLER_HOST || "0.0.0.0";
 const PORT = Number(process.env.INSTALLER_PORT || process.env.PORT || 3000);
 const LOCK = path.join(ROOT, "install.lock");
+const CLI_LOCK = path.join(ROOT, ".townhall-installed");
+/** Installed = either marker exists (graphical install.lock or the
+ *  CLI installers' .townhall-installed). */
+export function isInstalled() {
+  return fs.existsSync(LOCK) || fs.existsSync(CLI_LOCK);
+}
 // Subpath installs (cPanel Application URL yourdomain.com/townhall/demo):
 // server.js strips the prefix before this handler runs; redirects, the
 // installer cookie and printed URLs must still carry it.
-function normalizeBasePath(raw) {
+export function normalizeBasePath(raw) {
   const v = String(raw || "").trim();
   if (!v || v === "/") return "";
-  if (!/^\/[A-Za-z0-9._~\/-]+$/.test(v) || v.includes("..") || v.includes("//")) return null;
+  // Dot segments (/. and /..) are rejected outright: they would let
+  // the prefix escape itself when a proxy or browser normalises it.
+  if (!/^\/[A-Za-z0-9._~\/-]+$/.test(v) || v.includes("..") || v.includes("//") ||
+      v.split("/").some((segment) => segment === "." || segment === "..")) return null;
   return v.replace(/\/+$/, "");
 }
 const BASE_PATH = normalizeBasePath(process.env.TOWNHALL_BASE_PATH) || "";
@@ -84,6 +100,26 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rand = (n = 24) => crypto.randomBytes(n).toString("base64url");
 const ident = (v) => /^[A-Za-z0-9_]+$/.test(v || "");
 const emailOk = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v || "");
+/** A TCP port: an integer 1-65535, as a number or a digits-only
+ *  string. Rejects 3000.5 and "3000.5", which Number() would
+ *  otherwise wave through the range check. */
+export function validPort(v) {
+  if (typeof v === "string") {
+    if (!/^\d+$/.test(v.trim())) return false;
+    v = Number(v.trim());
+  }
+  return Number.isInteger(v) && v >= 1 && v <= 65535;
+}
+// Addresses the demo-data seed creates. If the administrator uses one
+// of them, the seed and the admin creation collide on the same
+// account, so validate() rejects the combination up front.
+const DEMO_EMAILS = new Set([
+  "sarah.lindqvist@example.com", "marcus.webb@example.com",
+  "priya.nair@example.com", "diego.alvarez@example.com",
+  "emily@townhall.local", "tom.becker@example.com",
+  "aisha.rahman@example.com", "nora.fitzgerald@example.com",
+  "ken.watanabe@example.com",
+]);
 
 /** Next.js needs Node >= 18.18, excluding 19.0-19.7. */
 export function nodeVersionOk(version) {
@@ -104,7 +140,7 @@ function requirements() {
   let writable = false;
   try { fs.accessSync(ROOT, fs.constants.W_OK); writable = true; } catch { /* no */ }
   return {
-    locked: fs.existsSync(LOCK),
+    locked: isInstalled(),
     // Hosting-panel values (cPanel sets PORT / TOWNHALL_BASE_PATH as
     // environment variables). null = panel did not provide one, so the
     // wizard cannot compare. The wizard warns when the entered app
@@ -134,19 +170,20 @@ function tcpCheck(host, port, timeout = 5000) {
   });
 }
 
-async function testDatabase(db) {
+export async function testDatabase(db) {
   if (!db || !ident(db.name)) throw new Error("Database name may contain only letters, numbers and underscores.");
+  if (db.port !== undefined && db.port !== null && db.port !== "" && !validPort(db.port))
+    throw new Error("Enter a valid database port (a whole number from 1 to 65535).");
   if (STUB) return { message: `[stub] Database “${db.name}” connection OK.` };
   if (!db.host || !db.user || !db.password) throw new Error("Enter the database host, username and password.");
   if (!hostOk(db.host)) throw new Error("Database host may contain only letters, numbers, dots, hyphens and underscores.");
   if (/^[\s-]/.test(db.user) || db.user.length > 128) throw new Error("Database username must not start with a space or hyphen.");
   const port = Number(db.port) || 3306;
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Enter a valid database port.");
   if (which("mysql")) {
     // Password goes via MYSQL_PWD, never on the command line / in logs.
     const env = { MYSQL_PWD: db.password };
     const args = ["-h", db.host, "-P", String(port), "-u", db.user, "-e",
-      `CREATE DATABASE IF NOT EXISTS \`${db.name}\`; SELECT 1;`];
+      `CREATE DATABASE IF NOT EXISTS \`${db.name}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; SELECT 1;`];
     const r = spawnSync("mysql", args, { encoding: "utf8", env: { ...process.env, ...env }, timeout: 15000 });
     if (r.status !== 0) {
       const err = redact((r.stderr || r.stdout || "Database connection failed").trim().split(/\r?\n/)[0]);
@@ -166,6 +203,8 @@ export function validate(c) {
   if (!db.host || !db.user || !db.password) return "Enter the database host, username and password.";
   if (!hostOk(db.host)) return "Database host may contain only letters, numbers, dots, hyphens and underscores.";
   if (/^[\s-]/.test(db.user)) return "Database username must not start with a space or hyphen.";
+  if (db.port !== undefined && db.port !== null && db.port !== "" && !validPort(db.port))
+    return "Enter a valid database port (a whole number from 1 to 65535).";
   if (!domainOk(site?.domain)) return "Enter a valid domain name, or leave it blank.";
   if (normalizeBasePath(site?.basePath) === null) return "Application path must look like /townhall/demo (letters, numbers, hyphens, underscores, slashes), or be left blank for a domain-root install.";
   if (!site?.siteName?.trim() || !site?.companyName?.trim()) return "Enter the site name and company name.";
@@ -179,6 +218,8 @@ export function validate(c) {
     return "Notification From name must be 80 characters or fewer and contain no <, > or quotes.";
   if (!site.adminName?.trim()) return "Enter the administrator name.";
   if (!emailOk(site.adminEmail)) return "Enter a valid administrator email.";
+  if (c.options?.seed === true && DEMO_EMAILS.has(site.adminEmail.trim().toLowerCase()))
+    return `That administrator email (${site.adminEmail.trim().toLowerCase()}) is used by a demo-data account, so installing demo data would collide with your administrator account. Choose a different administrator email, or install without demo data.`;
   if (!site.adminPassword || site.adminPassword.length < 8) return "Administrator password must be at least 8 characters.";
   if (Buffer.byteLength(site.adminPassword, "utf8") > 72) return "Administrator password must be 72 bytes or fewer.";
   if (site.memberPassword && site.memberPassword.length < 8) return "Member password must be at least 8 characters, or leave it blank.";
@@ -186,13 +227,17 @@ export function validate(c) {
   if (site.siteName.length > 200 ||
       site.adminName.length > 120 || site.adminEmail.length > 254)
     return "Site/admin name or email is too long.";
-  if (!(Number(site.port) >= 1 && Number(site.port) <= 65535)) return "Enter a valid app port.";
+  if (!validPort(site.port)) return "Enter a valid app port (a whole number from 1 to 65535).";
   if (logo?.mode === "upload" && !logo.dataUrl) return "Choose a logo file, or select the TownHall logo.";
   const headers = ["logo-left", "centered-logo", "stacked", "logo-right"];
   const footers = ["standard", "columns", "centered", "minimal"];
   if (!headers.includes(c.layout?.header)) return "Choose a header layout.";
   if (!footers.includes(c.layout?.footer)) return "Choose a footer layout.";
   if (typeof c.options?.seed !== "boolean" || c.options?.demoDataAnswered !== true) return "Please answer: install demo data — yes or no?";
+  // Seeding replaces whatever TownHall data is already in the
+  // database, so it needs an explicit confirmation, not just "yes".
+  if (c.options.seed === true && c.options.confirmDemoWipe !== true)
+    return "Please confirm you understand demo data replaces existing TownHall data in this database (tick the confirmation box in the Options step), or choose not to install demo data.";
   // Zoom: all three keys or none, with length caps (mirrors
   // scripts/apply-install-settings.mjs ZOOM_LIMITS). A partial set
   // would store a Zoom config that can never authenticate.
@@ -211,7 +256,7 @@ export function validate(c) {
 }
 
 const LOGO_TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/svg+xml": "svg", "image/webp": "webp", "image/gif": "gif" };
-function saveLogo(logo) {
+export function saveLogo(logo) {
   const dir = path.join(ROOT, "public", "uploads", "logo");
   fs.mkdirSync(dir, { recursive: true });
   if (logo.mode === "upload") {
@@ -247,7 +292,12 @@ function saveLogo(logo) {
       }[m[1]];
       if (!sig) throw new Error("That logo file does not match its image type.");
     }
-    const file = `installer-logo.${LOGO_TYPES[m[1]]}`;
+    // Content-hash suffix: uploaded logos are served with immutable
+    // caching, so a fixed filename would keep showing the previous
+    // logo after a reinstall with a different one. Same content
+    // keeps the same name; different content gets a new URL.
+    const hash = crypto.createHash("sha256").update(buf).digest("hex").slice(0, 16);
+    const file = `installer-logo-${hash}.${LOGO_TYPES[m[1]]}`;
     fs.writeFileSync(path.join(dir, file), buf);
     return `/uploads/logo/${file}`;
   }
@@ -256,14 +306,24 @@ function saveLogo(logo) {
   return "/images/app-logo.svg";
 }
 
-function envQuote(v) {
-  // Escape every character dotenv treats specially inside double
-  // quotes, including newlines (which would otherwise inject extra
-  // environment variables into .env).
-  return '"' + String(v)
-    .replace(/\\/g, "\\\\").replace(/"/g, '\\"')
-    .replace(/\$/g, "\\$").replace(/`/g, "\\`")
-    .replace(/\r/g, "\\r").replace(/\n/g, "\\n") + '"';
+export function envQuote(v) {
+  // Quote a value for .env so @next/env/dotenv reads back exactly
+  // what was written. dotenv only unescapes \$ (plus \n/\r inside
+  // double quotes), so escaping \\, \" or \` the way a shell would
+  // corrupts the value with literal backslashes. Instead pick a
+  // quote character the value does not contain and escape only $
+  // (which dotenv would otherwise expand as a variable reference).
+  const s = String(v);
+  const escapeDollar = (t) => t.replace(/\$/g, "\\$");
+  if (!/[\\"`\n\r]/.test(s)) return '"' + escapeDollar(s) + '"';
+  if (!/['\n\r]/.test(s)) return "'" + escapeDollar(s) + "'";
+  if (!/[`\n\r]/.test(s)) return "`" + escapeDollar(s) + "`";
+  // Legacy fallback: the value contains every quote kind and/or a
+  // newline, so no clean quoting exists. Double-quote it, escaping
+  // $ and encoding newlines as \n/\r (which dotenv does expand
+  // back inside double quotes) and " as \".
+  return '"' + escapeDollar(s)
+    .replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/"/g, '\\"') + '"';
 }
 const hostOk = (v) => /^[A-Za-z0-9._-]+$/.test(v || "") && !String(v).startsWith("-");
 /** Blank is allowed; otherwise a real hostname: dot-separated labels
@@ -280,12 +340,55 @@ export function domainOk(v) {
   return /^[A-Za-z]{2,63}$/.test(labels[labels.length - 1]);
 }
 
+/** Parse an existing .env into a Map of name -> { line, value },
+ *  keeping the raw line (for carry-over) and the unquoted value
+ *  (for reusing encryption keys). Last occurrence wins, matching
+ *  dotenv. Unquoting mirrors envQuote: \$ is a literal $, and
+ *  \n/\r expand only inside double quotes. */
+export function parseExistingEnv(text) {
+  const entries = new Map();
+  for (const rawLine of String(text || "").split(/\r?\n/)) {
+    const m = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/.exec(rawLine);
+    if (!m) continue;
+    const [, name, rest] = m;
+    let value = rest.trim();
+    const quoted = /^"([\s\S]*)"$/.exec(value) || /^'([\s\S]*)'$/.exec(value) || /^`([\s\S]*)`$/.exec(value);
+    if (quoted) {
+      value = quoted[1].replace(/\\\$/g, "$");
+      if (rest.trim().startsWith('"'))
+        value = value.replace(/\\n/g, "\n").replace(/\\r/g, "\r").replace(/\\"/g, '"');
+    } else {
+      // Unquoted: drop a trailing comment the way dotenv does.
+      value = value.replace(/\s+#.*$/, "").replace(/\\\$/g, "$");
+    }
+    entries.set(name, { line: rawLine.trim(), value });
+  }
+  return entries;
+}
+
+function readExistingEnv() {
+  try { return parseExistingEnv(fs.readFileSync(path.join(ROOT, ".env"), "utf8")); }
+  catch { return new Map(); }
+}
+
+// Operator settings a reinstall must not silently drop: mail
+// transport and the site URL are configured outside the wizard, so
+// their existing .env lines are carried over verbatim.
+const PRESERVED_ENV_KEYS = [
+  "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_SECURE",
+  "MAIL_FROM", "MAIL_FROM_NAME", "SITE_URL",
+];
+
 /** .env lines for a graphical install. APP_URL (the trusted origin
  *  email links are built from) is written only when a domain was
  *  entered; without it the app falls back to the request Host header
  *  until an operator sets APP_URL, which the finish screen warns
- *  about. Zoom/TOTP keys are independent random values. */
-export function buildEnvLines({ dbUrl, site, memberPassword, zoomKey, totpKey }) {
+ *  about. Zoom/TOTP keys are independent random values, unless
+ *  install() passes back the keys already in .env (rotating them
+ *  would make stored Zoom/TOTP secrets undecryptable).
+ *  preservedLines (existing SMTP/MAIL/SITE_URL lines) are appended
+ *  unless the wizard writes that key itself. */
+export function buildEnvLines({ dbUrl, site, memberPassword, zoomKey, totpKey, preservedLines = [] }) {
   const basePath = normalizeBasePath(site.basePath) || "";
   const lines = [
     "# Written by the TownHall graphical installer. Never commit this file.",
@@ -303,6 +406,11 @@ export function buildEnvLines({ dbUrl, site, memberPassword, zoomKey, totpKey })
     `ZOOM_CONFIG_ENCRYPTION_KEY=${envQuote(zoomKey)}`,
     `TOTP_ENCRYPTION_KEY=${envQuote(totpKey)}`,
   );
+  const written = new Set(lines.map((line) => /^([A-Za-z_][A-Za-z0-9_]*)=/.exec(line)?.[1]).filter(Boolean));
+  for (const line of preservedLines) {
+    const name = /^([A-Za-z_][A-Za-z0-9_]*)=/.exec(line)?.[1];
+    if (name && !written.has(name)) { lines.push(line); written.add(name); }
+  }
   return lines;
 }
 
@@ -322,12 +430,22 @@ function scrubSeedPasswords() {
 async function install(c) {
   const { database: db, site, logo, options } = c;
   const memberPassword = site.memberPassword || rand(12);
+  // Read any existing .env BEFORE overwriting it: encryption keys
+  // already in use must be reused, never rotated (stored Zoom and
+  // TOTP secrets would become undecryptable), and operator mail /
+  // site-URL settings the wizard does not ask about are carried
+  // over instead of being silently dropped on a reinstall.
+  const existingEnv = readExistingEnv();
   // Independent keys: sharing one value would let a leak of either
   // decrypt both the Zoom secret and members' TOTP secrets.
-  const zoomKey = rand(32);
-  const totpKey = rand(32);
+  const zoomKey = existingEnv.get("ZOOM_CONFIG_ENCRYPTION_KEY")?.value || rand(32);
+  const totpKey = existingEnv.get("TOTP_ENCRYPTION_KEY")?.value || rand(32);
+  const preservedLines = PRESERVED_ENV_KEYS
+    .filter((name) => existingEnv.has(name))
+    .map((name) => existingEnv.get(name).line);
   const dbUrl = `mysql://${encodeURIComponent(db.user)}:${encodeURIComponent(db.password)}@${db.host}:${Number(db.port) || 3306}/${db.name}`;
-  secrets.push(site.adminPassword, memberPassword, db.password, options.zoomClientSecret, zoomKey, totpKey, dbUrl);
+  secrets.push(site.adminPassword, memberPassword, db.password, options.zoomClientSecret, zoomKey, totpKey, dbUrl,
+    existingEnv.get("SMTP_PASS")?.value);
   job.warnings = site.domain ? [] : [
     "No domain was entered, so APP_URL was not written to .env. " +
     "Until you set APP_URL=https://yourdomain.com (plus your application path, if any) in .env and restart, " +
@@ -343,7 +461,7 @@ async function install(c) {
   // ZoomConfig with the secret AES-256-GCM encrypted, like the
   // Admin > Settings > Zoom form.
   fs.writeFileSync(path.join(ROOT, ".env"),
-    buildEnvLines({ dbUrl, site, memberPassword, zoomKey, totpKey }).join("\n") + "\n",
+    buildEnvLines({ dbUrl, site, memberPassword, zoomKey, totpKey, preservedLines }).join("\n") + "\n",
     { mode: 0o600 });
   try { fs.chmodSync(path.join(ROOT, ".env"), 0o600); } catch { /* windows */ }
 
@@ -381,7 +499,7 @@ async function install(c) {
     await applySettings({ site, logoUrl, layout: c.layout, options, zoomKey, dbUrl });
 
     // Mandatory: without a production build there is no .next for
-    // `npm start` to serve, and install.lock would then lock the
+    // `npm start` to serve, and the install markers would then lock the
     // wizard out of fixing it. There is no opt-out.
     step(86, "Building TownHall for production (npm run build)");
     await run("npm", ["run", "build"], { env: { NODE_ENV: "production" } });
@@ -389,11 +507,14 @@ async function install(c) {
     step(95, "Writing deploy files (systemd / nginx / Caddy)");
     writeDeploy(site);
 
+    // Both markers, mirroring the CLI installers, so either
+    // installer recognises the other's install as already-installed.
     fs.writeFileSync(LOCK, JSON.stringify({ installedAt: new Date().toISOString(), domain: site.domain || "", basePath: normalizeBasePath(site.basePath) || "", port: Number(site.port) }, null, 2) + "\n");
+    fs.writeFileSync(CLI_LOCK, "");
     job.percent = 100; job.current = "Done"; job.state = "done";
     job.adminEmail = site.adminEmail.toLowerCase(); job.port = Number(site.port); job.domain = site.domain || ""; job.basePath = normalizeBasePath(site.basePath) || "";
     for (const warning of job.warnings) log(`WARNING: ${warning}`);
-    log("Installation complete. Installer locked (install.lock).");
+    log("Installation complete. Installer locked (install.lock + .townhall-installed).");
   } finally {
     scrubSeedPasswords();
   }
@@ -437,11 +558,14 @@ async function applySettings({ site, logoUrl, layout, options, zoomKey, dbUrl })
   await run("node", ["scripts/apply-install-settings.mjs"], { env });
 }
 
-function writeDeploy(site) {
+export function writeDeploy(site) {
   const dir = path.join(ROOT, "deploy");
   fs.mkdirSync(dir, { recursive: true });
   const port = Number(site.port), domain = site.domain || "townhall.example.org";
   const basePath = normalizeBasePath(site.basePath) || "";
+  // systemd needs an absolute ExecStart; npm is not always in
+  // /usr/bin (nvm, panel Node installs), so resolve it from PATH.
+  const npmPath = which("npm") || "/usr/bin/npm";
   fs.writeFileSync(path.join(dir, "townhall.service"), `[Unit]
 Description=TownHall
 After=network.target
@@ -449,7 +573,7 @@ After=network.target
 [Service]
 Type=simple
 WorkingDirectory=${ROOT}
-ExecStart=/usr/bin/npm start
+ExecStart=${npmPath} start
 Environment=NODE_ENV=production
 Environment=PORT=${port}
 ${basePath ? `Environment=TOWNHALL_BASE_PATH=${basePath}\n` : ""}Restart=on-failure
@@ -458,21 +582,45 @@ User=${process.env.USER || "www-data"}
 [Install]
 WantedBy=multi-user.target
 `);
-  fs.writeFileSync(path.join(dir, "nginx.conf"), `server {
-    listen 80;
-    server_name ${domain};
-    location ${basePath ? basePath + "/" : "/"} {
-        proxy_pass http://127.0.0.1:${port}${basePath ? "/" : ""};
-        proxy_set_header Host $host;
+  // proxy_pass WITHOUT a URI part forwards the original path
+  // unchanged, prefix included — server.js strips the base path
+  // itself, so the proxy must not strip it first. The exact-match
+  // location sends the bare base path (no trailing slash) to the
+  // slash form, which the prefix location alone would not match.
+  const proxyHeaders = `        proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Proto $scheme;`;
+  fs.writeFileSync(path.join(dir, "nginx.conf"), basePath ? `server {
+    listen 80;
+    server_name ${domain};
+    client_max_body_size 64m;
+    location = ${basePath} {
+        return 308 ${basePath}/$is_args$args;
+    }
+    location ${basePath}/ {
+        proxy_pass http://127.0.0.1:${port};
+${proxyHeaders}
+    }
+}
+# Then add HTTPS, e.g.: sudo certbot --nginx -d ${domain}
+` : `server {
+    listen 80;
+    server_name ${domain};
+    client_max_body_size 64m;
+    location / {
+        proxy_pass http://127.0.0.1:${port};
+${proxyHeaders}
     }
 }
 # Then add HTTPS, e.g.: sudo certbot --nginx -d ${domain}
 `);
+  // handle (not handle_path): handle_path strips the matched prefix
+  // before proxying, but server.js expects the full base path. The
+  // exact handle forwards the bare base path too, so server.js can
+  // redirect it to the trailing-slash form.
   fs.writeFileSync(path.join(dir, "Caddyfile"), basePath
-    ? `${domain} {\n    handle_path ${basePath}/* {\n        reverse_proxy 127.0.0.1:${port}\n    }\n}\n`
+    ? `${domain} {\n    handle ${basePath} {\n        reverse_proxy 127.0.0.1:${port}\n    }\n    handle ${basePath}/* {\n        reverse_proxy 127.0.0.1:${port}\n    }\n}\n`
     : `${domain} {\n    reverse_proxy 127.0.0.1:${port}\n}\n`);
 }
 
@@ -513,6 +661,11 @@ function cookieToken(req) {
   try { return decodeURIComponent(match[1]); } catch { return match[1]; }
 }
 
+function installerCookieHeader(req) {
+  const secure = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim() === "https";
+  return `th_installer=${encodeURIComponent(TOKEN)}; Path=${BASE_PATH}/install; HttpOnly; SameSite=Strict; Max-Age=86400${secure ? "; Secure" : ""}`;
+}
+
 export async function installerHandler(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   const queryToken = url.searchParams.get("token");
@@ -529,37 +682,44 @@ export async function installerHandler(req, res) {
     if (!rec || rec.resetAt <= now) authAttempts.set(ip, { count: 1, resetAt: now + 15 * 60_000 });
     else if (++rec.count > 30) return send(res, 429, { error: "Too many installer attempts. Wait 15 minutes and use the full private link." });
   }
-  // Once installed, every installer API (including test-db) is dead,
-  // even for a holder of the old token.
+  // Once installed (either marker), every installer API (including
+  // test-db) is dead, even for a holder of the old token.
   // Status stays readable (token required below) so the wizard can
-  // show its finish screen after install.lock is written.
+  // show its finish screen after the markers are written.
   const isStatus = url.pathname === "/install/api/status" || url.pathname === "/api/status";
-  if (!isStatus && fs.existsSync(LOCK) && (url.pathname.startsWith("/install/api/") || url.pathname.startsWith("/api/"))) {
-    return send(res, 409, { error: "TownHall is already installed (install.lock exists). The installer is locked." });
+  if (!isStatus && isInstalled() && (url.pathname.startsWith("/install/api/") || url.pathname.startsWith("/api/"))) {
+    return send(res, 409, { error: "TownHall is already installed (an install marker — install.lock or .townhall-installed — exists). The installer is locked." });
   }
   try {
     if (url.pathname === "/" || url.pathname === "/index.html") {
       // Exchange a query token for an HttpOnly cookie immediately so it
       // does not linger in the address bar, history or proxy logs.
       const headers = { location: BASE_PATH + "/install", "cache-control": "no-store", "referrer-policy": "no-referrer" };
-      if (tokenMatches(queryToken)) {
-        const secure = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim() === "https";
-        headers["set-cookie"] = `th_installer=${encodeURIComponent(TOKEN)}; Path=${BASE_PATH}/install; HttpOnly; SameSite=Strict; Max-Age=86400${secure ? "; Secure" : ""}`;
-      }
+      if (tokenMatches(queryToken)) headers["set-cookie"] = installerCookieHeader(req);
       res.writeHead(302, headers);
       return res.end();
     }
-    if (url.pathname === "/install" || url.pathname === "/install/") {
+    if (url.pathname === "/install/") {
+      // Canonicalise to /install (no trailing slash): the wizard's
+      // relative URLs (install/api/…, install/townhall-logo.svg)
+      // would resolve under /install/ and break. A query token is
+      // still exchanged for the cookie, and an already-authed
+      // cookie request redirects the same way.
+      const headers = { location: BASE_PATH + "/install", "cache-control": "no-store", "referrer-policy": "no-referrer" };
+      if (tokenMatches(queryToken)) headers["set-cookie"] = installerCookieHeader(req);
+      res.writeHead(302, headers);
+      return res.end();
+    }
+    if (url.pathname === "/install") {
       if (tokenMatches(queryToken)) {
-        const secure = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim() === "https";
         res.writeHead(302, {
           location: BASE_PATH + "/install", "cache-control": "no-store", "referrer-policy": "no-referrer",
-          "set-cookie": `th_installer=${encodeURIComponent(TOKEN)}; Path=${BASE_PATH}/install; HttpOnly; SameSite=Strict; Max-Age=86400${secure ? "; Secure" : ""}`,
+          "set-cookie": installerCookieHeader(req),
         });
         return res.end();
       }
       if (!authed) return send(res, 401, "<h1>TownHall Installer</h1><p>Open the full private installation link for your domain: <code>https://yourdomain.com/install?token=…</code> (with your own domain and the private token for your installation).</p>", "text/html");
-      if (fs.existsSync(LOCK)) return send(res, 200, `<!doctype html><title>TownHall Installer</title><body style="font-family:system-ui;max-width:640px;margin:60px auto;padding:0 20px"><h1>TownHall is already installed</h1><p>The installer is locked (<code>install.lock</code> exists) so it cannot be run again by accident. Delete <code>install.lock</code> on the server only if you really want to reinstall.</p></body>`, "text/html");
+      if (isInstalled()) return send(res, 200, `<!doctype html><title>TownHall Installer</title><body style="font-family:system-ui;max-width:640px;margin:60px auto;padding:0 20px"><h1>TownHall is already installed</h1><p>The installer is locked (an install marker — <code>install.lock</code> or <code>.townhall-installed</code> — exists) so it cannot be run again by accident. Delete both <code>install.lock</code> and <code>.townhall-installed</code> on the server only if you really want to reinstall.</p></body>`, "text/html");
       return send(res, 200, fs.readFileSync(path.join(HERE, "index.html"), "utf8"), "text/html; charset=utf-8");
     }
     if (url.pathname === "/install/townhall-logo.svg" || url.pathname === "/townhall-logo.svg" ||
@@ -599,17 +759,37 @@ export async function installerHandler(req, res) {
       return send(res, 200, await testDatabase(body));
     }
     if (req.method === "POST" && (url.pathname === "/install/api/install" || url.pathname === "/api/install")) {
-      if (fs.existsSync(LOCK)) return send(res, 409, { error: "TownHall is already installed (install.lock exists). Delete install.lock on the server to run the installer again." });
+      if (isInstalled()) return send(res, 409, { error: "TownHall is already installed (an install marker — install.lock or .townhall-installed — exists). Delete both markers on the server to run the installer again." });
       if (job.state === "running") return send(res, 409, { error: "An installation is already running." });
-      const body = await readBody(req);
-      const problem = validate(body);
-      if (problem) return send(res, 400, { error: problem });
+      // Reserve the job synchronously, BEFORE awaiting the request
+      // body: checking "running" and only setting it after readBody
+      // let two concurrent POSTs both pass the check and install
+      // over each other. A second POST now sees state "running"
+      // and gets 409. Validation/read errors release the
+      // reservation back to idle so the wizard can retry.
       Object.assign(job, { state: "running", percent: 0, current: "Starting…", log: [], error: "", warnings: [] });
-      install(body).catch((e) => {
-        job.state = "failed"; job.error = redact(e.message || String(e)); job.current = "Failed";
-        log(`ERROR: ${job.error}`);
-      });
-      return send(res, 202, { ok: true });
+      let started = false;
+      try {
+        const body = await readBody(req);
+        const problem = validate(body);
+        if (problem) {
+          Object.assign(job, { state: "idle", percent: 0, current: "", error: "" });
+          return send(res, 400, { error: problem });
+        }
+        if (isInstalled()) {
+          Object.assign(job, { state: "idle", percent: 0, current: "", error: "" });
+          return send(res, 409, { error: "TownHall is already installed (an install marker — install.lock or .townhall-installed — exists). Delete both markers on the server to run the installer again." });
+        }
+        started = true;
+        install(body).catch((e) => {
+          job.state = "failed"; job.error = redact(e.message || String(e)); job.current = "Failed";
+          log(`ERROR: ${job.error}`);
+        });
+        return send(res, 202, { ok: true });
+      } catch (e) {
+        if (!started) Object.assign(job, { state: "idle", percent: 0, current: "", error: "" });
+        throw e;
+      }
     }
     return send(res, 404, { error: "Not found." });
   } catch (e) {
