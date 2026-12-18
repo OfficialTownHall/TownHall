@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>About WebHosting.coop — Member-Owned Hosting</title>
-  <meta name="description" content="Meet WebHosting.coop, the member-owned internet cooperative behind TownHall, and the principles that guide it." />
-  <meta property="og:title" content="About WebHosting.coop — Member-Owned Hosting" />
-  <meta property="og:description" content="Meet WebHosting.coop, the member-owned internet cooperative behind TownHall, and the principles that guide it." />
+  <title>About TownHall — Member-Owned Hosting</title>
+  <meta name="description" content="Meet TownHall, the member-owned internet cooperative behind TownHall, and the principles that guide it." />
+  <meta property="og:title" content="About TownHall — Member-Owned Hosting" />
+  <meta property="og:description" content="Meet TownHall, the member-owned internet cooperative behind TownHall, and the principles that guide it." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="images/hero-nextjs.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="About WebHosting.coop — Member-Owned Hosting" />
-  <meta name="twitter:description" content="Meet WebHosting.coop, the member-owned internet cooperative behind TownHall, and the principles that guide it." />
+  <meta name="twitter:title" content="About TownHall — Member-Owned Hosting" />
+  <meta name="twitter:description" content="Meet TownHall, the member-owned internet cooperative behind TownHall, and the principles that guide it." />
   <meta name="twitter:image" content="images/hero-nextjs.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -59,8 +59,8 @@
 <!-- ============ Main nav ============ -->
 <div class="border-t-4 border-b-4 border-[#80b0dc] bg-white">
   <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-    <a href="index.html" aria-label="WebHosting.coop home">
-      <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-16 w-auto" />
+    <a href="index.html" aria-label="TownHall home">
+      <img src="images/app-logo.svg" alt="TownHall" class="h-16 w-auto" />
     </a>
     <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -122,116 +122,122 @@
 
 
 <!-- ============ Page hero banner ============ -->
-<section class="hex-bg text-white">
+<section class="hex-bg text-white" data-about-section="hero">
   <div class="mx-auto max-w-7xl px-4 py-14">
-    <h1 class="text-4xl font-medium md:text-5xl">About Us</h1>
-    <p class="mt-3 text-xl font-light italic md:text-2xl">Your Voice Drives Change. Your Community Inspires Innovation</p>
+    <h1 class="text-4xl font-medium md:text-5xl" data-about-field="hero.heading">About Us</h1>
+    <p class="mt-3 text-xl font-light italic md:text-2xl" data-about-field="hero.subheading">Your Voice Drives Change. Your Community Inspires Innovation</p>
   </div>
 </section>
 
 <!-- ============ Breadcrumb ============ -->
-<nav class="border-b border-gray-200" aria-label="Breadcrumb">
+<nav class="border-b border-gray-200" aria-label="Breadcrumb" data-about-section="breadcrumb">
   <div class="mx-auto max-w-7xl px-4 py-3 text-lg">
     <a href="index.html" class="hover:underline">Home</a>
     <span aria-hidden="true"> &raquo; </span>
     <a href="blog.html" class="hover:underline">Blog</a>
     <span aria-hidden="true"> &raquo; </span>
-    <a href="about-us.html" class="dashed-link" aria-current="page">About Us</a>
+    <a href="about-us.html" class="dashed-link" aria-current="page" data-about-breadcrumb="current">About Us</a>
   </div>
 </nav>
 
 <main class="mx-auto max-w-7xl px-4 py-10">
   <!-- ============ Intro + video ============ -->
-  <section class="text-center">
-    <h2 class="text-4xl font-bold text-brand md:text-5xl">Cooperative Web Hosting</h2>
-    <p class="mt-3 text-2xl font-light text-brand md:text-3xl">Web Hosting Built by Members, Powered by Community</p>
+  <section class="text-center" data-about-section="intro">
+    <h2 class="text-4xl font-bold text-brand md:text-5xl" data-about-field="intro.heading">Cooperative Web Hosting</h2>
+    <p class="mt-3 text-2xl font-light text-brand md:text-3xl" data-about-field="intro.subheading">Web Hosting Built by Members, Powered by Community</p>
     <!-- The mockup's video player is replaced by the YouTube video below.
          Video: https://youtu.be/YUddTrEyuXk?si=PJT9iXY38zdxd7A1 — standard
          16:9 YouTube iframe embed (video ID YUddTrEyuXk; the share
          parameter is not part of the embed URL). Verified: the embed URL
          returns HTTP 200. -->
-    <div class="mx-auto mt-8 aspect-video max-w-5xl overflow-hidden rounded-lg bg-black shadow-lg">
-      <iframe src="https://www.youtube-nocookie.com/embed/YUddTrEyuXk" title="WebHosting.coop — About Us video" class="h-full w-full" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-presentation" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <div class="mx-auto mt-8 aspect-video max-w-5xl overflow-hidden rounded-lg bg-black shadow-lg" data-about-video="player">
+      <iframe src="https://www.youtube-nocookie.com/embed/YUddTrEyuXk" title="TownHall — About Us video" class="h-full w-full" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-presentation" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     </div>
   </section>
 
-  <!-- ============ Logo slider (5 logos per view, steps one logo at a time — js/about-us.js) ============ -->
+  <!-- ============ Press logo marquee (seamless, like the promo index) ============ -->
   <!-- NOTE: the 5 logos are the uploaded About Us/logo-slider/1-5.png
-       (CNN, WIRED, cnet, Microsoft, reddit), all rendered at one uniform
-       height (h-20). The track holds TWO copies of the 5 logos so the
-       window can step one logo at a time and wrap seamlessly (5 visible
-       on desktop, 3 on small screens, 2 on mobile). -->
-  <section class="mt-10 border-y-2 border-dashed border-gray-300 py-6" id="logo-slider" aria-label="Press logos">
-    <div class="relative">
-      <div class="overflow-hidden px-10">
-        <div class="slider-track flex items-center">
-          <div class="logo-slide flex w-1/2 shrink-0 items-center justify-center px-2 sm:w-1/3 md:w-1/5"><img src="images/uploaded/About%20Us/logo-slider/1.png" alt="CNN" class="h-20 w-auto object-contain" /></div>
-          <div class="logo-slide flex w-1/2 shrink-0 items-center justify-center px-2 sm:w-1/3 md:w-1/5"><img src="images/uploaded/About%20Us/logo-slider/2.png" alt="WIRED" class="h-20 w-auto object-contain" /></div>
-          <div class="logo-slide flex w-1/2 shrink-0 items-center justify-center px-2 sm:w-1/3 md:w-1/5"><img src="images/uploaded/About%20Us/logo-slider/3.png" alt="cnet" class="h-20 w-auto object-contain" /></div>
-          <div class="logo-slide flex w-1/2 shrink-0 items-center justify-center px-2 sm:w-1/3 md:w-1/5"><img src="images/uploaded/About%20Us/logo-slider/4.png" alt="Microsoft" class="h-20 w-auto object-contain" /></div>
-          <div class="logo-slide flex w-1/2 shrink-0 items-center justify-center px-2 sm:w-1/3 md:w-1/5"><img src="images/uploaded/About%20Us/logo-slider/5.png" alt="reddit" class="h-20 w-auto object-contain" /></div>
-          <div class="logo-slide flex w-1/2 shrink-0 items-center justify-center px-2 sm:w-1/3 md:w-1/5" aria-hidden="true"><img src="images/uploaded/About%20Us/logo-slider/1.png" alt="" class="h-20 w-auto object-contain" /></div>
-          <div class="logo-slide flex w-1/2 shrink-0 items-center justify-center px-2 sm:w-1/3 md:w-1/5" aria-hidden="true"><img src="images/uploaded/About%20Us/logo-slider/2.png" alt="" class="h-20 w-auto object-contain" /></div>
-          <div class="logo-slide flex w-1/2 shrink-0 items-center justify-center px-2 sm:w-1/3 md:w-1/5" aria-hidden="true"><img src="images/uploaded/About%20Us/logo-slider/3.png" alt="" class="h-20 w-auto object-contain" /></div>
-          <div class="logo-slide flex w-1/2 shrink-0 items-center justify-center px-2 sm:w-1/3 md:w-1/5" aria-hidden="true"><img src="images/uploaded/About%20Us/logo-slider/4.png" alt="" class="h-20 w-auto object-contain" /></div>
-          <div class="logo-slide flex w-1/2 shrink-0 items-center justify-center px-2 sm:w-1/3 md:w-1/5" aria-hidden="true"><img src="images/uploaded/About%20Us/logo-slider/5.png" alt="" class="h-20 w-auto object-contain" /></div>
-        </div>
+       (CNN, WIRED, cnet, Microsoft, reddit), each in one uniform box
+       (180x56, 150x48 on small screens, object-contain — css/input.css
+       .press-logo-img). The track holds TWO identical groups, each the
+       5-logo set repeated twice (group wider than the page container),
+       and animates translateX(-50%) linear infinite, so the loop is
+       seamless with no JS. Hover/focus pauses it; prefers-reduced-motion
+       stops it. Only the first set carries alt text; every repeat is
+       aria-hidden. Admin replacements (data-about-logo) rewrite the src
+       on ALL copies server-side (lib/about-page.ts). -->
+  <section class="press-logo-marquee mt-10 border-y-2 border-dashed border-gray-300 py-6" id="logo-slider" aria-label="Press logos" data-about-section="logos">
+    <div class="press-logo-track">
+      <div class="press-logo-group">
+        <img src="images/uploaded/About%20Us/logo-slider/1.png" alt="CNN" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="0" />
+        <img src="images/uploaded/About%20Us/logo-slider/2.png" alt="WIRED" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="1" />
+        <img src="images/uploaded/About%20Us/logo-slider/3.png" alt="cnet" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="2" />
+        <img src="images/uploaded/About%20Us/logo-slider/4.png" alt="Microsoft" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="3" />
+        <img src="images/uploaded/About%20Us/logo-slider/5.png" alt="reddit" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="4" />
+        <img src="images/uploaded/About%20Us/logo-slider/1.png" alt="" aria-hidden="true" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="0" />
+        <img src="images/uploaded/About%20Us/logo-slider/2.png" alt="" aria-hidden="true" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="1" />
+        <img src="images/uploaded/About%20Us/logo-slider/3.png" alt="" aria-hidden="true" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="2" />
+        <img src="images/uploaded/About%20Us/logo-slider/4.png" alt="" aria-hidden="true" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="3" />
+        <img src="images/uploaded/About%20Us/logo-slider/5.png" alt="" aria-hidden="true" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="4" />
       </div>
-      <button type="button" data-slider-prev class="absolute left-0 top-1/2 -translate-y-1/2 px-2 text-4xl leading-none text-gray-500 hover:text-brand" aria-label="Previous logo">&lsaquo;</button>
-      <button type="button" data-slider-next class="absolute right-0 top-1/2 -translate-y-1/2 px-2 text-4xl leading-none text-gray-500 hover:text-brand" aria-label="Next logo">&rsaquo;</button>
-    </div>
-    <div class="mt-4 flex justify-center gap-2" aria-label="Choose logo">
-      <button type="button" data-slide-to="0" class="transition slider-dot h-3 w-3 rounded-full bg-brand hover:bg-brand-darker" aria-label="Logo 1"></button>
-      <button type="button" data-slide-to="1" class="slider-dot h-3 w-3 rounded-full bg-gray-300" aria-label="Logo 2"></button>
-      <button type="button" data-slide-to="2" class="slider-dot h-3 w-3 rounded-full bg-gray-300" aria-label="Logo 3"></button>
-      <button type="button" data-slide-to="3" class="slider-dot h-3 w-3 rounded-full bg-gray-300" aria-label="Logo 4"></button>
-      <button type="button" data-slide-to="4" class="slider-dot h-3 w-3 rounded-full bg-gray-300" aria-label="Logo 5"></button>
+      <div class="press-logo-group" aria-hidden="true">
+        <img src="images/uploaded/About%20Us/logo-slider/1.png" alt="" aria-hidden="true" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="0" />
+        <img src="images/uploaded/About%20Us/logo-slider/2.png" alt="" aria-hidden="true" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="1" />
+        <img src="images/uploaded/About%20Us/logo-slider/3.png" alt="" aria-hidden="true" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="2" />
+        <img src="images/uploaded/About%20Us/logo-slider/4.png" alt="" aria-hidden="true" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="3" />
+        <img src="images/uploaded/About%20Us/logo-slider/5.png" alt="" aria-hidden="true" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="4" />
+        <img src="images/uploaded/About%20Us/logo-slider/1.png" alt="" aria-hidden="true" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="0" />
+        <img src="images/uploaded/About%20Us/logo-slider/2.png" alt="" aria-hidden="true" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="1" />
+        <img src="images/uploaded/About%20Us/logo-slider/3.png" alt="" aria-hidden="true" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="2" />
+        <img src="images/uploaded/About%20Us/logo-slider/4.png" alt="" aria-hidden="true" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="3" />
+        <img src="images/uploaded/About%20Us/logo-slider/5.png" alt="" aria-hidden="true" class="press-logo-img" loading="lazy" decoding="async" data-about-logo="4" />
+      </div>
     </div>
   </section>
 
   <!-- ============ Cooperative Web Hosting intro ============ -->
-  <section class="grid items-center gap-10 border-b-2 border-dashed border-gray-300 py-12 md:grid-cols-2">
+  <section class="grid items-center gap-10 border-b-2 border-dashed border-gray-300 py-12 md:grid-cols-2" data-about-section="cooperative">
     <div>
-      <h2 class="text-3xl font-light text-brand md:text-4xl">Cooperative <span class="font-bold">Web Hosting</span></h2>
-      <p class="mt-4 text-lg leading-relaxed text-gray-600">WebHosting.coop is a community-driven hosting cooperative built on collaboration, innovation, and member participation. Members can submit petitions, vote on ideas, and attend monthly conferences to shape the organization&rsquo;s future. Our mission is to create a more innovative, accessible, community-focused internet.</p>
+      <h2 class="text-3xl font-light text-brand md:text-4xl" data-about-heading="cooperative">Cooperative <span class="font-bold">Web Hosting</span></h2>
+      <p class="mt-4 text-lg leading-relaxed text-gray-600" data-about-body="cooperative">TownHall is a community-driven hosting cooperative built on collaboration, innovation, and member participation. Members can submit petitions, vote on ideas, and attend monthly conferences to shape the organization&rsquo;s future. Our mission is to create a more innovative, accessible, community-focused internet.</p>
       <ul class="mt-6 space-y-3 text-lg">
-        <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Member Innovation:</strong> <span class="text-gray-600">Submit ideas and shape web hosting.</span></span></li>
-        <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Community Collaboration:</strong> <span class="text-gray-600">Join monthly online conferences.</span></span></li>
-        <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Industry News:</strong> <span class="text-gray-600">Explore the latest hosting trends.</span></span></li>
+        <li class="flex gap-3" data-about-bullet="cooperative:0"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Member Innovation:</strong> <span class="text-gray-600">Submit ideas and shape web hosting.</span></span></li>
+        <li class="flex gap-3" data-about-bullet="cooperative:1"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Community Collaboration:</strong> <span class="text-gray-600">Join monthly online conferences.</span></span></li>
+        <li class="flex gap-3" data-about-bullet="cooperative:2"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Industry News:</strong> <span class="text-gray-600">Explore the latest hosting trends.</span></span></li>
       </ul>
     </div>
-    <img src="images/uploaded/About%20Us/servers.svg" alt="Server racks with the WebHosting.coop globe" class="order-first mx-auto w-full max-w-lg md:order-none" />
+    <img src="images/uploaded/About%20Us/servers.svg" alt="Server racks with the TownHall globe" class="order-first mx-auto w-full max-w-lg md:order-none" data-about-image="cooperative" />
   </section>
 
   <!-- ============ New Innovative Cooperative Features ============ -->
-  <section class="border-b-2 border-dashed border-gray-300 py-12">
-    <h2 class="text-center text-3xl font-light text-brand md:text-4xl">New <span class="font-bold">Innovative Cooperative Features</span></h2>
+  <section class="border-b-2 border-dashed border-gray-300 py-12" data-about-section="features">
+    <h2 class="text-center text-3xl font-light text-brand md:text-4xl" data-about-heading="features">New <span class="font-bold">Innovative Cooperative Features</span></h2>
     <div class="mt-10 grid items-start gap-10 md:grid-cols-3">
       <div class="space-y-8">
-        <div>
+        <div data-about-feature="0">
           <h3 class="text-xl font-bold text-brand">Cooperative Web Hosting</h3>
-          <p class="mt-1 text-lg leading-relaxed text-gray-600">WebHosting.coop is a community-driven hosting cooperative built on innovation and member collaboration.</p>
+          <p class="mt-1 text-lg leading-relaxed text-gray-600">TownHall is a community-driven hosting cooperative built on innovation and member collaboration.</p>
         </div>
-        <div>
+        <div data-about-feature="1">
           <h3 class="text-xl font-bold text-brand">Redundant Web Hosting</h3>
-          <p class="mt-1 text-lg leading-relaxed text-gray-600">WebHosting.coop delivers redundant hosting for improved uptime and reliability.</p>
+          <p class="mt-1 text-lg leading-relaxed text-gray-600">TownHall delivers redundant hosting for improved uptime and reliability.</p>
         </div>
-        <div>
+        <div data-about-feature="2">
           <h3 class="text-xl font-bold text-brand">Complete Transparency</h3>
-          <p class="mt-1 text-lg leading-relaxed text-gray-600">WebHosting.coop encourages openness, honesty, and transparent decision-making.</p>
+          <p class="mt-1 text-lg leading-relaxed text-gray-600">TownHall encourages openness, honesty, and transparent decision-making.</p>
         </div>
       </div>
-      <img src="images/uploaded/About%20Us/features.svg" alt="Online meeting on a laptop with music, video and photo icons" class="order-first mx-auto w-full max-w-md md:order-none" />
+      <img src="images/uploaded/About%20Us/features.svg" alt="Online meeting on a laptop with music, video and photo icons" class="order-first mx-auto w-full max-w-md md:order-none" data-about-image="features" />
       <div class="space-y-8">
-        <div>
+        <div data-about-feature="3">
           <h3 class="text-xl font-bold text-brand">Member Voting</h3>
-          <p class="mt-1 text-lg leading-relaxed text-gray-600">WebHosting.coop empowers members to vote on new features and future improvements.</p>
+          <p class="mt-1 text-lg leading-relaxed text-gray-600">TownHall empowers members to vote on new features and future improvements.</p>
         </div>
-        <div>
+        <div data-about-feature="4">
           <h3 class="text-xl font-bold text-brand">Online Director Meetings</h3>
-          <p class="mt-1 text-lg leading-relaxed text-gray-600">WebHosting.coop hosts monthly online board conferences to discuss ideas, progress, and future initiatives.</p>
+          <p class="mt-1 text-lg leading-relaxed text-gray-600">TownHall hosts monthly online board conferences to discuss ideas, progress, and future initiatives.</p>
         </div>
-        <div>
+        <div data-about-feature="5">
           <h3 class="text-xl font-bold text-brand">Web Hosting Blog and News</h3>
           <p class="mt-1 text-lg leading-relaxed text-gray-600">Stay informed with the latest web hosting news, industry trends, and updates on our blog.</p>
         </div>
@@ -240,67 +246,66 @@
   </section>
 
   <!-- ============ Member Voting ============ -->
-  <section class="grid items-center gap-10 border-b-2 border-dashed border-gray-300 py-12 md:grid-cols-2">
+  <section class="grid items-center gap-10 border-b-2 border-dashed border-gray-300 py-12 md:grid-cols-2" data-about-section="voting">
     <div class="md:border-r-2 md:border-dashed md:border-[#7fb3d9] md:pr-10">
-      <h2 class="text-3xl font-light text-brand md:text-4xl">Member <span class="font-bold">Voting</span></h2>
-      <p class="mt-4 text-lg leading-relaxed text-gray-600">WebHosting.coop empowers members to shape the company&rsquo;s future by voting on new features, policies, services, and ideas. Members can submit petitions and invite others to vote. Results are reviewed by the Board of Directors during monthly online conferences, giving members a voice in the company&rsquo;s direction.</p>
+      <h2 class="text-3xl font-light text-brand md:text-4xl" data-about-heading="voting">Member <span class="font-bold">Voting</span></h2>
+      <p class="mt-4 text-lg leading-relaxed text-gray-600" data-about-body="voting">TownHall empowers members to shape the company&rsquo;s future by voting on new features, policies, services, and ideas. Members can submit petitions and invite others to vote. Results are reviewed by the Board of Directors during monthly online conferences, giving members a voice in the company&rsquo;s direction.</p>
       <ul class="mt-6 space-y-3 text-lg">
-        <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Member Voting:</strong> <span class="text-gray-600">Vote on new features, policies, and services.</span></span></li>
-        <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Submit Petitions:</strong> <span class="text-gray-600">Share ideas and invite members to vote.</span></span></li>
-        <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Monthly Conferences:</strong> <span class="text-gray-600">Present results to the Board of Directors.</span></span></li>
+        <li class="flex gap-3" data-about-bullet="voting:0"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Member Voting:</strong> <span class="text-gray-600">Vote on new features, policies, and services.</span></span></li>
+        <li class="flex gap-3" data-about-bullet="voting:1"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Submit Petitions:</strong> <span class="text-gray-600">Share ideas and invite members to vote.</span></span></li>
+        <li class="flex gap-3" data-about-bullet="voting:2"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Monthly Conferences:</strong> <span class="text-gray-600">Present results to the Board of Directors.</span></span></li>
       </ul>
     </div>
-    <img src="images/uploaded/How%20TownHall%20Works/scale.svg" alt="A globe balanced on scales with a server and a member, beside a ballot box" class="order-first mx-auto w-full max-w-lg md:order-none" />
+    <img src="images/uploaded/How%20TownHall%20Works/scale.svg" alt="A globe balanced on scales with a server and a member, beside a ballot box" class="order-first mx-auto w-full max-w-lg md:order-none" data-about-image="voting" />
   </section>
 
   <!-- ============ Complete Transparency ============ -->
-  <section class="grid items-center gap-10 border-b-2 border-dashed border-gray-300 py-12 md:grid-cols-2">
-    <img src="images/uploaded/About%20Us/transparency.svg" alt="Servers and a performance chart behind glass panels" class="mx-auto w-full max-w-lg md:order-1" />
+  <section class="grid items-center gap-10 border-b-2 border-dashed border-gray-300 py-12 md:grid-cols-2" data-about-section="transparency">
+    <img src="images/uploaded/About%20Us/transparency.svg" alt="Servers and a performance chart behind glass panels" class="mx-auto w-full max-w-lg md:order-1" data-about-image="transparency" />
     <div class="md:order-2 md:border-l-2 md:border-dashed md:border-[#7fb3d9] md:pl-10">
-      <h2 class="text-3xl font-light text-brand md:text-4xl">Complete <span class="font-bold">Transparency</span></h2>
-      <p class="mt-4 text-lg leading-relaxed text-gray-600">WebHosting.coop values transparency and open communication. From server reports and hosting data to financial information and company decisions, we keep members informed. Our commitment builds trust and accountability.</p>
+      <h2 class="text-3xl font-light text-brand md:text-4xl" data-about-heading="transparency">Complete <span class="font-bold">Transparency</span></h2>
+      <p class="mt-4 text-lg leading-relaxed text-gray-600" data-about-body="transparency">TownHall values transparency and open communication. From server reports and hosting data to financial information and company decisions, we keep members informed. Our commitment builds trust and accountability.</p>
       <ul class="mt-6 space-y-3 text-lg">
-        <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Server Transparency:</strong> <span class="text-gray-600">Access hosting performance and infrastructure reports.</span></span></li>
-        <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Financial Transparency:</strong> <span class="text-gray-600">Review company financial information and resources.</span></span></li>
-        <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Open Governance:</strong> <span class="text-gray-600">Stay informed about company decisions and operations.</span></span></li>
+        <li class="flex gap-3" data-about-bullet="transparency:0"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Server Transparency:</strong> <span class="text-gray-600">Access hosting performance and infrastructure reports.</span></span></li>
+        <li class="flex gap-3" data-about-bullet="transparency:1"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Financial Transparency:</strong> <span class="text-gray-600">Review company financial information and resources.</span></span></li>
+        <li class="flex gap-3" data-about-bullet="transparency:2"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Open Governance:</strong> <span class="text-gray-600">Stay informed about company decisions and operations.</span></span></li>
       </ul>
     </div>
   </section>
 
   <!-- ============ Monthly Member Meetings ============ -->
-  <section class="grid items-center gap-10 border-b-2 border-dashed border-gray-300 py-12 md:grid-cols-2">
+  <section class="grid items-center gap-10 border-b-2 border-dashed border-gray-300 py-12 md:grid-cols-2" data-about-section="meetings">
     <div class="md:border-r-2 md:border-dashed md:border-[#7fb3d9] md:pr-10">
-      <h2 class="text-3xl font-light text-brand md:text-4xl">Monthly Member <span class="font-bold">Meetings</span></h2>
-      <p class="mt-4 text-lg leading-relaxed text-gray-600">WebHosting.coop holds monthly online board meetings to review member votes and petitions. Directors discuss the benefits and challenges of each proposal before deciding to approve or veto requests. Discussions keep members informed and ensure their ideas help shape the cooperative&rsquo;s future.</p>
+      <h2 class="text-3xl font-light text-brand md:text-4xl" data-about-heading="meetings">Monthly Member <span class="font-bold">Meetings</span></h2>
+      <p class="mt-4 text-lg leading-relaxed text-gray-600" data-about-body="meetings">TownHall holds monthly online board meetings to review member votes and petitions. Directors discuss the benefits and challenges of each proposal before deciding to approve or veto requests. Discussions keep members informed and ensure their ideas help shape the cooperative&rsquo;s future.</p>
       <ul class="mt-6 space-y-3 text-lg">
-        <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Monthly Board Meetings:</strong> <span class="text-gray-600">Attend online conferences with directors.</span></span></li>
-        <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Petition Reviews:</strong> <span class="text-gray-600">Discuss member votes and proposal benefits.</span></span></li>
-        <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Member Influence:</strong> <span class="text-gray-600">Help shape decisions and the cooperative&rsquo;s future.</span></span></li>
+        <li class="flex gap-3" data-about-bullet="meetings:0"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Monthly Board Meetings:</strong> <span class="text-gray-600">Attend online conferences with directors.</span></span></li>
+        <li class="flex gap-3" data-about-bullet="meetings:1"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Petition Reviews:</strong> <span class="text-gray-600">Discuss member votes and proposal benefits.</span></span></li>
+        <li class="flex gap-3" data-about-bullet="meetings:2"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Member Influence:</strong> <span class="text-gray-600">Help shape decisions and the cooperative&rsquo;s future.</span></span></li>
       </ul>
     </div>
-    <img src="images/uploaded/About%20Us/meetings.svg" alt="Online board meeting on a laptop" class="order-first mx-auto w-full max-w-lg md:order-none" />
+    <img src="images/uploaded/About%20Us/meetings.svg" alt="Online board meeting on a laptop" class="order-first mx-auto w-full max-w-lg md:order-none" data-about-image="meetings" />
   </section>
 
   <!-- ============ 100% Server Redundancy ============ -->
-  <section class="grid items-center gap-10 border-b-2 border-dashed border-gray-300 py-12 md:grid-cols-2">
-    <img src="images/uploaded/About%20Us/server-redundancy.svg" alt="Backup, production and mirror servers in a redundancy diagram" class="mx-auto w-full max-w-lg md:order-1" />
+  <section class="grid items-center gap-10 border-b-2 border-dashed border-gray-300 py-12 md:grid-cols-2" data-about-section="redundancy">
+    <img src="images/uploaded/About%20Us/server-redundancy.svg" alt="Backup, production and mirror servers in a redundancy diagram" class="mx-auto w-full max-w-lg md:order-1" data-about-image="redundancy" />
     <div class="md:order-2 md:border-l-2 md:border-dashed md:border-[#7fb3d9] md:pl-10">
-      <h2 class="text-3xl font-light text-brand md:text-4xl">100% Server <span class="font-bold">Redundancy</span></h2>
-      <p class="mt-4 text-lg leading-relaxed text-gray-600">WebHosting.coop uses server redundancy to keep websites online. Our infrastructure includes a production server, backup NAS, and mirrored round-robin server to take over if production becomes unreachable. This setup minimizes downtime and protects website availability.</p>
+      <h2 class="text-3xl font-light text-brand md:text-4xl" data-about-heading="redundancy">100% Server <span class="font-bold">Redundancy</span></h2>
+      <p class="mt-4 text-lg leading-relaxed text-gray-600" data-about-body="redundancy">TownHall uses server redundancy to keep websites online. Our infrastructure includes a production server, backup NAS, and mirrored round-robin server to take over if production becomes unreachable. This setup minimizes downtime and protects website availability.</p>
       <ul class="mt-6 space-y-3 text-lg">
-        <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Production Server:</strong> <span class="text-gray-600">Powers your website and daily operations.</span></span></li>
-        <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Backup NAS:</strong> <span class="text-gray-600">Provides additional data protection and recovery.</span></span></li>
-        <li class="flex gap-3"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Mirrored Server:</strong> <span class="text-gray-600">Maintains availability if production becomes unreachable.</span></span></li>
+        <li class="flex gap-3" data-about-bullet="redundancy:0"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Production Server:</strong> <span class="text-gray-600">Powers your website and daily operations.</span></span></li>
+        <li class="flex gap-3" data-about-bullet="redundancy:1"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Backup NAS:</strong> <span class="text-gray-600">Provides additional data protection and recovery.</span></span></li>
+        <li class="flex gap-3" data-about-bullet="redundancy:2"><span class="mt-2.5 h-3 w-3 shrink-0 rounded-full bg-brand" aria-hidden="true"></span><span><strong class="text-brand">Mirrored Server:</strong> <span class="text-gray-600">Maintains availability if production becomes unreachable.</span></span></li>
       </ul>
     </div>
   </section>
 
   <!-- ============ Closing panel ============ -->
-  <section class="mt-12 rounded-2xl bg-gray-100 px-6 py-12 text-center">
-    <h2 class="text-3xl font-light text-brand md:text-4xl">The New <span class="font-bold">WebHosting.coop</span></h2>
-    <p class="mx-auto mt-4 max-w-4xl text-lg leading-relaxed text-gray-600">WebHosting.coop is a community-driven hosting cooperative built on collaboration, transparency, and member participation. Members can vote on new features, submit petitions, and attend monthly online Board of Directors conferences to discuss ideas and future initiatives. Our blog keeps members informed about the latest hosting news and industry trends. Together, we&rsquo;re building a more innovative and collaborative future for web hosting.</p>
-    <!-- Placeholder link for now: no sign-up page exists in this site yet. -->
-    <a href="#" class="mt-8 inline-block rounded-md bg-[#155282] px-8 py-3 text-xl font-semibold text-white transition hover:bg-brand-darker">Sign Up Now</a>
+  <section class="mt-12 rounded-2xl bg-gray-100 px-6 py-12 text-center" data-about-section="closing">
+    <h2 class="text-3xl font-light text-brand md:text-4xl" data-about-heading="closing">The New <span class="font-bold">TownHall</span></h2>
+    <p class="mx-auto mt-4 max-w-4xl text-lg leading-relaxed text-gray-600" data-about-body="closing">TownHall is a community-driven hosting cooperative built on collaboration, transparency, and member participation. Members can vote on new features, submit petitions, and attend monthly online Board of Directors conferences to discuss ideas and future initiatives. Our blog keeps members informed about the latest hosting news and industry trends. Together, we&rsquo;re building a more innovative and collaborative future for web hosting.</p>
+    <a href="register.html" data-about-cta="button" class="mt-8 inline-block rounded-md bg-[#155282] px-8 py-3 text-xl font-semibold text-white transition hover:bg-brand-darker">Sign Up Now</a>
   </section>
 </main>
 
@@ -308,7 +313,7 @@
 <footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
   <div class="mx-auto max-w-7xl px-4 py-12">
     <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
-      <img src="images/uploaded/Header-Footer/logo-footer.svg" alt="WebHosting.coop — Internet Cooperative Association" class="mx-auto h-16 w-auto md:mx-0" />
+      <img src="images/app-logo-footer.svg" alt="TownHall" class="mx-auto h-16 w-auto md:mx-0" />
       <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
         <a href="townhall.html" class="hover:underline">TownHall</a>
         <a href="blog.html" class="hover:underline">Blog</a>
@@ -321,7 +326,7 @@
     </div>
     <hr class="mt-10 border-white/40" />
     <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
-      <p class="text-center md:text-left">Copyright © 2026 WebHosting.coop</p>
+      <p class="text-center md:text-left">Copyright © 2026 TownHall</p>
       <nav class="flex justify-center gap-8 md:justify-start" aria-label="Legal">
         <a href="privacy.html" class="hover:underline">Privacy Policy</a>
         <a href="terms-of-service.html" class="hover:underline">Terms of Service</a>
@@ -362,6 +367,5 @@
 <div id="modal-root"></div>
 <script src="js/site.js"></script>
 <script src="js/modals.js"></script>
-<script src="js/about-us.js"></script>
 </body>
 </html>

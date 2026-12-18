@@ -79,7 +79,11 @@ function escapeAttr(value: string): string {
 export function safeHref(raw: string): string | null {
   const href = raw.replace(/[\u0000-\u0020\u007f]/g, "");
   if (!href) return null;
-  if (href.startsWith("\\\\")) return null;
+  // Backslash forms are protocol-relative in browsers ("/\evil",
+  // "\/evil", "\\evil") — reject rather than emit a disguised
+  // off-site link. Plain "//host" is made explicit https.
+  if (/^[\\/]{2}/.test(href) && !href.startsWith("//")) return null;
+  if (href.startsWith("////")) return null;
   if (href.startsWith("//")) return "https:" + href;
   const scheme = href.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
   if (scheme) {
@@ -108,6 +112,14 @@ function safeStyle(raw?: string): string | null {
     if (!STYLE_PROPS.has(prop)) continue;
     if (!/^[a-zA-Z0-9#(),.%'" \-]+$/.test(val)) continue;
     if (/url|expression|javascript/i.test(val)) continue;
+    // Cap lengths: font-size:999999px / width:99999px etc. are
+    // page-defacement, not formatting. Percentages up to 100.
+    let bad = false;
+    for (const m of val.matchAll(/(-?\d+(?:\.\d+)?)(px|em|rem|%|pt|vw|vh)?/g)) {
+      const n = Math.abs(Number(m[1]));
+      if (m[2] === "%" ? n > 100 : m[2] ? n > 2000 : n > 100) bad = true;
+    }
+    if (bad) continue;
     out.push(`${prop}: ${val}`);
   }
   return out.length ? out.join("; ") : null;
@@ -116,9 +128,11 @@ function safeSrc(raw: string | undefined, allowDataImage: boolean): string | nul
   if (!raw) return null;
   const src = raw.replace(/[\u0000-\u0020\u007f]/g, "");
   if (allowDataImage && /^data:image\/(png|jpeg|gif|webp);base64,[a-z0-9+/=]+$/i.test(src)) return src;
+  if (/^[\\/]{2}/.test(src)) return null; // protocol-relative / backslash disguise
+  if (src.includes("\\")) return null;
   if (/^https?:/i.test(src)) return src;
-  if (/^(\/|\.\/|\.\.\/|#|\?)/.test(src) && !/^\/\//.test(src)) return src;
-  if (!/^[a-z][a-z0-9+.-]*:/i.test(src) && !/^\/\//.test(src)) return src;
+  if (/^(\/|\.\/|\.\.\/|#|\?)/.test(src)) return src;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(src)) return src;
   return null;
 }
 function safeEmbed(raw?: string): string | null {
@@ -217,6 +231,10 @@ function parseHtml(html: string): Node[] {
       if (["p", "h1", "h2", "h3", "h4", "h5", "h6"].includes(top().tag)) stack.pop();
       if (tag === "li" && top().tag === "li") stack.pop();
     }
+    // Depth cap: deeply nested markup (member forum bodies) must not
+    // stack-overflow the recursive serializer. Beyond the cap tags
+    // are unwrapped — text content is kept, structure is flattened.
+    if (stack.length > 60 && !VOID.has(tag)) continue;
     const node: Node = { kind: "element", tag, attrs: parseAttrs(attrSource), children: [] };
     top().children.push(node);
     if (!VOID.has(tag) && !selfClosing) stack.push({ tag, children: node.children });
@@ -288,13 +306,13 @@ function serialize(nodes: Node[], topLevel = false): string {
     // but keep media/table/accordion containers.
     if (!inner.replace(/<br>/g, "").trim() &&
         !/<(img|video|audio|iframe|table|hr|source|td|th)/.test(inner) && node.tag !== "table" &&
-        !(node.tag === "a" && (at.id || at.name)) &&
+        node.tag !== "a" &&
         !((node.tag === "video" || node.tag === "audio") && safeSrc(at.src, false))) continue;
     if (node.tag === "a") {
       const href = at.href ? safeHref(at.href) : null;
-      const anchorAttrs = ["id", "name"]
-        .filter((a) => at[a] && /^[A-Za-z][A-Za-z0-9_-]*$/.test(at[a]))
-        .map((a) => ` ${a}="${at[a]}"`).join("");
+      // No id/name: author-chosen ids enable DOM clobbering of
+      // page globals/elements the wiring looks up by id.
+      const anchorAttrs = "";
       if (!href) { out += anchorAttrs ? `<a${anchorAttrs}>${inner}</a>` : inner; continue; }
       const title = at.title ? ` title="${escapeAttr(at.title)}"` : "";
       const external = /^https?:/i.test(href);

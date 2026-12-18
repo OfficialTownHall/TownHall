@@ -24,4 +24,9 @@ public/uploads/profile/*
 !public/uploads/profile/.gitkeep
 public/uploads/theme/*
 !public/uploads/theme/.gitkeep
+public/uploads/login/*
+!public/uploads/login/.gitkeep
 install.lock
+
+public/uploads/about/*
+!public/uploads/about/.gitkeep

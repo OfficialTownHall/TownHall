@@ -152,11 +152,14 @@ const SELECTORS: Record<BackgroundArea, string> = {
   subpage: ".hex-bg:not([data-slider])",
 };
 
-function declarations(cfg: AreaBackground): string {
+function declarations(cfg: AreaBackground, area?: BackgroundArea, civil = false): string {
   switch (cfg.mode) {
     case "image":
       if (!cfg.image) return "";
-      return `background-image:url("${withBasePath(cfg.image)}") !important;` +
+      const veil = civil && area === "hero"
+        ? "linear-gradient(135deg, rgba(12,43,31,0.92) 0%, rgba(20,83,45,0.88) 58%, rgba(51,65,85,0.9) 130%),"
+        : "";
+      return `background-image:${veil}url("${withBasePath(cfg.image)}") !important;` +
         "background-size:cover !important;background-position:center !important;" +
         "background-repeat:no-repeat !important;background-color:#0d1b2e !important";
     case "solid":
@@ -172,17 +175,17 @@ function declarations(cfg: AreaBackground): string {
   }
 }
 
-export function themeBackgroundsCss(b: ThemeBackgrounds): string {
+export function themeBackgroundsCss(b: ThemeBackgrounds, civil = false): string {
   return BACKGROUND_AREAS.map((area) => {
-    const decl = declarations(b[area]);
+    const decl = declarations(b[area], area, civil);
     return decl ? `${SELECTORS[area]}{${decl}}` : "";
   }).filter(Boolean).join("\n");
 }
 
 /** Apply the backgrounds to a public page's HTML (no-op for defaults). */
-export function applyThemeBackgroundsToHtml(html: string, b: ThemeBackgrounds): string {
+export function applyThemeBackgroundsToHtml(html: string, b: ThemeBackgrounds, civil = false): string {
   if (isDefaultThemeBackgrounds(b)) return html;
-  const css = themeBackgroundsCss(b);
+  const css = themeBackgroundsCss(b, civil);
   if (!css) return html;
   const style = `<style id="th-theme-backgrounds">\n${css}\n</style>`;
   let out = /<\/head>/i.test(html)

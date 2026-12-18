@@ -1,11 +1,12 @@
 import { prisma } from "./prisma";
+import { adminChartData } from "./chart-data";
 
 export async function reportAggregates() {
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const activityStart = new Date(now.getFullYear(), now.getMonth() - 5, 1);
   const [members, petitions, votes, posts, meetings, projects, comments,
-    petitionByStatus, projectByStatus, membersByRole, categories, topPetitions, blogViews,
+    petitionByStatus, projectByStatus, membersByRole, categories, voteGroups, blogViews,
     votesThisMonth, newMembers, rsvpsGoing, rsvpsTotal, activityPetitions] =
     await Promise.all([
       prisma.user.count({ where: { status: { not: "DEACTIVATED" } } }),
@@ -15,12 +16,15 @@ export async function reportAggregates() {
       prisma.petition.groupBy({ by: ["status"], _count: { _all: true } }),
       prisma.project.groupBy({ by: ["status"], _count: { _all: true } }),
       prisma.user.groupBy({ by: ["role"], _count: { _all: true } }),
+      // Aggregates in the database, not every petition+vote row in
+      // memory (report endpoints must stay cheap as data grows).
       prisma.category.findMany({
         orderBy: { sortOrder: "asc" },
-        include: { petitions: { include: { votes: { select: { choice: true } } } } },
+        select: { id: true, name: true, slug: true,
+          _count: { select: { petitions: true } } },
       }),
-      prisma.petition.findMany({
-        include: { votes: { select: { choice: true } }, category: true, author: { select: { name: true } } },
+      prisma.vote.groupBy({
+        by: ["petitionId", "choice"], _count: { _all: true },
       }),
       prisma.blogPost.aggregate({ _sum: { views: true } }),
       prisma.vote.count({ where: { createdAt: { gte: monthStart } } }),
@@ -41,17 +45,31 @@ export async function reportAggregates() {
     ]);
   const group = (rows: { status?: string; role?: string; _count: { _all: number } }[], key: "status" | "role") =>
     Object.fromEntries(rows.map((r) => [String(r[key]), r._count._all]));
-  const yes = topPetitions.reduce((n, p) => n + p.votes.filter((v) => v.choice === "YES").length, 0);
+  const yes = voteGroups
+    .filter((g) => g.choice === "YES")
+    .reduce((n, g) => n + g._count._all, 0);
   const no = votes - yes;
-  const top = topPetitions
-    .map((p) => ({
-      id: p.id, title: p.title, status: p.status, category: p.category.name,
-      author: p.author.name,
-      yes: p.votes.filter((v) => v.choice === "YES").length,
-      no: p.votes.filter((v) => v.choice === "NO").length,
-      total: p.votes.length, createdAt: p.createdAt,
-    }))
-    .sort((a, b) => b.total - a.total).slice(0, 10);
+  const perPetition = new Map<number, { yes: number; no: number }>();
+  for (const g of voteGroups) {
+    const e = perPetition.get(g.petitionId) ?? { yes: 0, no: 0 };
+    if (g.choice === "YES") e.yes = g._count._all; else e.no = g._count._all;
+    perPetition.set(g.petitionId, e);
+  }
+  const topIds = [...perPetition.entries()]
+    .sort((a, b) => (b[1].yes + b[1].no) - (a[1].yes + a[1].no))
+    .slice(0, 10).map(([id]) => id);
+  const topRows = topIds.length ? await prisma.petition.findMany({
+    where: { id: { in: topIds } },
+    select: { id: true, title: true, status: true, createdAt: true,
+      category: { select: { name: true } },
+      author: { select: { name: true } } },
+  }) : [];
+  const top = topRows.map((p) => {
+    const e = perPetition.get(p.id) ?? { yes: 0, no: 0 };
+    return { id: p.id, title: p.title, status: p.status,
+      category: p.category.name, author: p.author.name,
+      yes: e.yes, no: e.no, total: e.yes + e.no, createdAt: p.createdAt };
+  }).sort((a, b) => b.total - a.total);
 
   const petitionsByStatus = group(petitionByStatus, "status");
   const passedPetitions = petitionsByStatus.APPROVED ?? 0;
@@ -90,14 +108,22 @@ export async function reportAggregates() {
     petitionsByStatus,
     projectsByStatus: group(projectByStatus, "status"),
     membersByRole: group(membersByRole, "role"),
-    votesByCategory: categories.map((c) => {
-      const all = c.petitions.flatMap((p) => p.votes);
-      return {
-        category: c.name, slug: c.slug, petitions: c.petitions.length,
-        yes: all.filter((v) => v.choice === "YES").length,
-        no: all.filter((v) => v.choice === "NO").length, total: all.length,
-      };
-    }),
+    votesByCategory: await (async () => {
+      const petitionCats = perPetition.size ? await prisma.petition.findMany({
+        where: { id: { in: [...perPetition.keys()] } },
+        select: { id: true, categoryId: true },
+      }) : [];
+      const catOf = new Map(petitionCats.map((p) => [p.id, p.categoryId]));
+      return categories.map((c) => {
+        let y = 0, n = 0;
+        for (const [pid, e] of perPetition) {
+          if (catOf.get(pid) === c.id) { y += e.yes; n += e.no; }
+        }
+        return { category: c.name, slug: c.slug,
+          petitions: c._count.petitions, yes: y, no: n, total: y + n };
+      });
+    })(),
     topPetitions: top,
+    charts: await adminChartData(),
   };
 }

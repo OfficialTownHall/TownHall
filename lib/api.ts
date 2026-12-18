@@ -11,11 +11,18 @@ export class ApiError extends Error {
 }
 
 export function json(data: unknown, status = 200, headers?: HeadersInit) {
-  return NextResponse.json(data as never, { status, headers });
+  // API payloads include account/admin data; never let a browser or
+  // shared proxy cache them. Callers may still override explicitly.
+  const h = new Headers(headers);
+  if (!h.has("cache-control")) h.set("cache-control", "no-store");
+  return NextResponse.json(data as never, { status, headers: h });
 }
 
 export function errorJson(status: number, message: string, code?: string) {
-  return NextResponse.json({ error: message, ...(code ? { code } : {}) }, { status });
+  return NextResponse.json(
+    { error: message, ...(code ? { code } : {}) },
+    { status, headers: { "cache-control": "no-store" } },
+  );
 }
 
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -67,14 +74,34 @@ export async function readBody(req: Request): Promise<Record<string, unknown>> {
   if (Number.isFinite(declared) && declared > MAX_JSON_BYTES) {
     throw new ApiError(413, "Request body is too large");
   }
+  // Stream with a hard cap: Content-Length can be absent (chunked)
+  // or wrong, and req.text() would buffer an unbounded body first.
   let text: string;
   try {
-    text = await req.text();
-  } catch {
+    if (!req.body) {
+      text = "";
+    } else {
+      const reader = req.body.getReader();
+      const chunks: Uint8Array[] = [];
+      let total = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > MAX_JSON_BYTES) {
+          try { reader.releaseLock(); } catch { /* stream already closed */ }
+          throw new ApiError(413, "Request body is too large");
+        }
+        chunks.push(value);
+      }
+      const buf = new Uint8Array(total);
+      let at = 0;
+      for (const c of chunks) { buf.set(c, at); at += c.byteLength; }
+      text = new TextDecoder().decode(buf);
+    }
+  } catch (e) {
+    if (e instanceof ApiError) throw e;
     return {};
-  }
-  if (new TextEncoder().encode(text).length > MAX_JSON_BYTES) {
-    throw new ApiError(413, "Request body is too large");
   }
   try {
     const data = JSON.parse(text || "{}");
@@ -143,4 +170,43 @@ export function assertUploadSize(req: Request, maxBytes: number): void {
   if (declared > maxBytes + 1024 * 1024) {
     throw new ApiError(413, "That upload is too large.");
   }
+}
+
+/**
+ * Parse a multipart upload with a hard streaming cap (file limit +
+ * framing overhead). req.formData() alone buffers whatever arrives,
+ * including chunked bodies with no Content-Length to pre-check.
+ * Returns null for a malformed multipart body (callers 400).
+ */
+export async function readFormDataCapped(
+  req: Request, maxFileBytes: number,
+): Promise<FormData | null> {
+  assertUploadSize(req, maxFileBytes);
+  const cap = maxFileBytes + 1024 * 1024;
+  if (!req.body) return null;
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > cap) {
+      try { reader.releaseLock(); } catch { /* stream already closed */ }
+      throw new ApiError(413, "That upload is too large.");
+    }
+    chunks.push(value);
+  }
+  const buf = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) { buf.set(c, at); at += c.byteLength; }
+  const contentType = req.headers.get("content-type") || "";
+  return new Response(buf, { headers: { "content-type": contentType } })
+    .formData().catch(() => null);
+}
+
+/** Search text for Prisma `contains`: length-capped, LIKE wildcards
+ *  escaped so "%"/"_" search literally instead of matching all rows. */
+export function searchTerm(v: string | null | undefined): string {
+  return (v ?? "").trim().slice(0, 100).replace(/[\\%_]/g, "\\$&");
 }

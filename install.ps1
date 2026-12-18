@@ -8,38 +8,103 @@
   $env:SEED_ADMIN_PASSWORD='...'; $env:SEED_MEMBER_PASSWORD='...'
   .\install.ps1 -Yes -DbHost db.internal
 
-  Lists server requirements, checks Node/npm, asks for your MySQL 8
-  database, header/footer layout and whether to install demo data,
-  generates secrets, writes .env, runs npm ci,
-  prisma migrate deploy, the seed (first run only) and the production
-  build, and writes deploy\ snippets. No default passwords exist:
-  seed passwords are prompted for, taken from the environment, or
-  generated and shown once. See INSTALL.md.
+  Lists server requirements, checks Node/npm, asks for your MySQL 8 /
+  MariaDB 10.4+ database, header/footer layout and whether to install
+  demo data, generates secrets, writes .env, runs npm ci
+  --include=dev, prisma migrate deploy, the seed (first run only),
+  scripts/apply-install-settings.mjs (creates the admin account +
+  default settings, also on a no-seed first install; on an upgrade
+  re-run it never resets the admin password and only applies layout
+  when explicitly requested) and the production build, scrubs seed
+  passwords from .env, writes BOTH install markers (install.lock +
+  .townhall-installed, the same markers the graphical installer uses,
+  so a CLI re-run never wipes a graphical install), and writes
+  deploy\ snippets. An existing .env is kept (only missing/blank keys
+  are backfilled; existing secrets are never rotated) unless
+  -ForceEnv is given. No default passwords exist: passwords are
+  prompted for, taken from the environment, or generated and shown
+  once. SMTP password comes from $env:SMTP_PASS or the prompt only,
+  never a parameter. See INSTALL.md.
 #>
 [CmdletBinding()]
 param(
   [string]$Domain = $env:TOWNHALL_DOMAIN,
   [string]$BasePath = $env:TOWNHALL_BASE_PATH,
+  [string]$AppUrl = $(if ($env:APP_URL) { $env:APP_URL } elseif ($env:SITE_URL) { $env:SITE_URL } else { '' }),
   [int]$Port = $(if ($env:PORT) { [int]$env:PORT } else { 3000 }),
-  [ValidateSet('logo-left','centered-logo','stacked','logo-right')][string]$HeaderLayout = $env:TOWNHALL_HEADER_LAYOUT,
-  [ValidateSet('standard','columns','centered','minimal')][string]$FooterLayout = $env:TOWNHALL_FOOTER_LAYOUT,
+  [ValidateSet('logo-left','centered-logo','stacked','logo-right')][string]$HeaderLayout = $(if ($env:TOWNHALL_HEADER_LAYOUT) { $env:TOWNHALL_HEADER_LAYOUT } else { $env:INSTALL_HEADER_LAYOUT }),
+  [ValidateSet('standard','columns','centered','minimal')][string]$FooterLayout = $(if ($env:TOWNHALL_FOOTER_LAYOUT) { $env:TOWNHALL_FOOTER_LAYOUT } else { $env:INSTALL_FOOTER_LAYOUT }),
   [ValidateSet('yes','no')][string]$DemoData = $env:TOWNHALL_DEMO_DATA,
   [string]$DbHost = $(if ($env:TOWNHALL_DB_HOST) { $env:TOWNHALL_DB_HOST } else { '127.0.0.1' }),
   [int]$DbPort = $(if ($env:TOWNHALL_DB_PORT) { [int]$env:TOWNHALL_DB_PORT } else { 3306 }),
   [string]$DbName = $(if ($env:TOWNHALL_DB_NAME) { $env:TOWNHALL_DB_NAME } else { 'townhall' }),
   [string]$DbUser = $(if ($env:TOWNHALL_DB_USER) { $env:TOWNHALL_DB_USER } else { 'townhall' }),
   [string]$DbPassword = $env:TOWNHALL_DB_PASSWORD,
-  [string]$AdminEmail = $(if ($env:SEED_ADMIN_EMAIL) { $env:SEED_ADMIN_EMAIL } else { 'admin@townhall.local' }),
+  [switch]$DbSsl,
+  [string]$AdminEmail = $(if ($env:SEED_ADMIN_EMAIL) { $env:SEED_ADMIN_EMAIL } elseif ($env:INSTALL_ADMIN_EMAIL) { $env:INSTALL_ADMIN_EMAIL } else { 'admin@townhall.local' }),
+  [string]$AdminName = $env:INSTALL_ADMIN_NAME,
+  [string]$SiteName = $env:INSTALL_SITE_NAME,
+  [string]$CompanyName = $env:INSTALL_COMPANY_NAME,
+  [string]$LogoUrl = $env:INSTALL_LOGO_URL,
+  [string]$FooterLogoUrl = $env:INSTALL_FOOTER_LOGO_URL,
+  [string]$SmtpHost = $env:SMTP_HOST,
+  [int]$SmtpPort = $(if ($env:SMTP_PORT) { [int]$env:SMTP_PORT } else { 587 }),
+  [string]$SmtpUser = $env:SMTP_USER,
+  [switch]$SmtpSecure,
+  [string]$MailFrom = $(if ($env:MAIL_FROM) { $env:MAIL_FROM } else { $env:INSTALL_NOTIFICATION_FROM_EMAIL }),
+  [string]$MailFromName = $(if ($env:MAIL_FROM_NAME) { $env:MAIL_FROM_NAME } elseif ($env:INSTALL_NOTIFICATION_FROM_NAME) { $env:INSTALL_NOTIFICATION_FROM_NAME } else { 'TownHall' }),
   [switch]$Start, [switch]$Seed, [switch]$SkipSeed, [switch]$SkipBuild,
   [switch]$ForceEnv, [switch]$Yes, [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
+$boundParams = $PSBoundParameters
+
+# Normalize nulls from unset environment variables.
+foreach ($name in @('Domain','BasePath','AppUrl','HeaderLayout','FooterLayout','DemoData',
+                    'DbPassword','AdminName','SiteName','CompanyName','LogoUrl',
+                    'FooterLogoUrl','SmtpHost','SmtpUser','MailFrom')) {
+  if (-not (Get-Variable $name -ValueOnly)) { Set-Variable $name '' }
+}
+if ($env:TOWNHALL_DB_SSL -eq '1') { $DbSsl = $true }
+$smtpSecureValue = ''
+if ($SmtpSecure -or $env:SMTP_SECURE) { $smtpSecureValue = "$env:SMTP_SECURE"; if ($SmtpSecure) { $smtpSecureValue = '1' } }
+$smtpPass = "$env:SMTP_PASS"   # env/prompt only - never a parameter
+$adminPassword  = $(if ($env:SEED_ADMIN_PASSWORD) { $env:SEED_ADMIN_PASSWORD } else { "$env:INSTALL_ADMIN_PASSWORD" })
+$memberPassword = "$env:SEED_MEMBER_PASSWORD"
+$generated = @()
+$backfill = [ordered]@{}
+
+# Which settings did the user explicitly give (parameter or env var)?
+$explicit = @{
+  Domain       = ($boundParams.ContainsKey('Domain') -or [bool]$env:TOWNHALL_DOMAIN)
+  BasePath     = ($boundParams.ContainsKey('BasePath') -or [bool]$env:TOWNHALL_BASE_PATH)
+  AppUrl       = ($boundParams.ContainsKey('AppUrl') -or [bool]$env:APP_URL -or [bool]$env:SITE_URL)
+  Port         = ($boundParams.ContainsKey('Port') -or [bool]$env:PORT)
+  HeaderLayout = ($boundParams.ContainsKey('HeaderLayout') -or [bool]$env:TOWNHALL_HEADER_LAYOUT -or [bool]$env:INSTALL_HEADER_LAYOUT)
+  FooterLayout = ($boundParams.ContainsKey('FooterLayout') -or [bool]$env:TOWNHALL_FOOTER_LAYOUT -or [bool]$env:INSTALL_FOOTER_LAYOUT)
+  DbHost       = ($boundParams.ContainsKey('DbHost') -or [bool]$env:TOWNHALL_DB_HOST)
+  DbPort       = ($boundParams.ContainsKey('DbPort') -or [bool]$env:TOWNHALL_DB_PORT)
+  DbName       = ($boundParams.ContainsKey('DbName') -or [bool]$env:TOWNHALL_DB_NAME)
+  DbUser       = ($boundParams.ContainsKey('DbUser') -or [bool]$env:TOWNHALL_DB_USER)
+  SmtpHost     = ($boundParams.ContainsKey('SmtpHost') -or [bool]$env:SMTP_HOST)
+  SmtpPort     = ($boundParams.ContainsKey('SmtpPort') -or [bool]$env:SMTP_PORT)
+  SmtpUser     = ($boundParams.ContainsKey('SmtpUser') -or [bool]$env:SMTP_USER)
+  SmtpSecure   = ($boundParams.ContainsKey('SmtpSecure') -or [bool]$env:SMTP_SECURE)
+  MailFrom     = ($boundParams.ContainsKey('MailFrom') -or [bool]$env:MAIL_FROM -or [bool]$env:INSTALL_NOTIFICATION_FROM_EMAIL)
+  MailFromName = ($boundParams.ContainsKey('MailFromName') -or [bool]$env:MAIL_FROM_NAME -or [bool]$env:INSTALL_NOTIFICATION_FROM_NAME)
+  AdminEmail   = ($boundParams.ContainsKey('AdminEmail') -or [bool]$env:SEED_ADMIN_EMAIL -or [bool]$env:INSTALL_ADMIN_EMAIL)
+  AdminName    = ($boundParams.ContainsKey('AdminName') -or [bool]$env:INSTALL_ADMIN_NAME)
+}
 
 function Say($m) { Write-Host "`n==> $m" }
+function Warn($m) { Write-Host "WARNING: $m" }
 function Run([string[]]$Cmd) {
   if ($DryRun) { Write-Host "[dry-run] $($Cmd -join ' ')" }
-  else { & $Cmd[0] $Cmd[1..($Cmd.Length-1)]; if ($LASTEXITCODE -ne 0) { throw "Command failed: $($Cmd -join ' ')" } }
+  else {
+    if ($Cmd.Length -gt 1) { & $Cmd[0] $Cmd[1..($Cmd.Length-1)] } else { & $Cmd[0] }
+    if ($LASTEXITCODE -ne 0) { throw "Command failed: $($Cmd -join ' ')" }
+  }
 }
 function New-Secret {
   $bytes = New-Object byte[] 24
@@ -48,16 +113,163 @@ function New-Secret {
 }
 function Prompt($Question, $Default) {
   if ($Yes) { return $Default }
-  $ans = Read-Host "$Question [$Default]"
+  if ($Default) { $ans = Read-Host "$Question [$Default]" } else { $ans = Read-Host $Question }
   if ([string]::IsNullOrWhiteSpace($ans)) { return $Default } else { return $ans }
 }
-function Env-Quote($Value) { return ($Value | ConvertTo-Json -Compress) }
-function Prompt-Secret($Question) {
+function Prompt-Secret($Question, $Suffix = '(leave empty to generate)') {
   if ($Yes) { return '' }
-  $secure = Read-Host "$Question (leave empty to generate)" -AsSecureString
+  $secure = Read-Host "$Question $Suffix" -AsSecureString
   $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
   try { return [Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr) }
   finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr); $secure.Dispose() }
+}
+# dotenv-safe double quoting (escapes $, `, ", \, newlines) - same as the
+# graphical installer, so secrets containing $ are not expanded by dotenv.
+function Env-Quote($Value) {
+  $v = "$Value" -replace '\\', '\\\\' -replace '"', '\"' -replace '\$', '\$$' `
+       -replace '`', '\`' -replace "`r", '\r' -replace "`n", '\n'
+  return '"' + $v + '"'
+}
+function Test-Email($Value) {
+  return ("$Value" -match '^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$')
+}
+function Test-AppUrl($Value) {
+  $uri = $null
+  if (-not [uri]::TryCreate("$Value", [uriKind]::Absolute, [ref]$uri)) { return $false }
+  return (($uri.Scheme -eq 'http' -or $uri.Scheme -eq 'https') -and $uri.Host -and -not $uri.UserInfo)
+}
+function Assert-Password($Label, $Value) {
+  # bcrypt limit is 8-72 BYTES; multi-byte characters count for more.
+  $n = [Text.Encoding]::UTF8.GetByteCount("$Value")
+  if ($n -lt 8 -or $n -gt 72) {
+    throw "$Label must be 8-72 bytes long (got $n bytes; bcrypt ignores anything past 72 bytes)."
+  }
+}
+# Seeded demo accounts (prisma/seed.ts): the ADMIN email must not collide.
+$demoEmails = @('sarah.lindqvist@example.com','marcus.webb@example.com',
+  'priya.nair@example.com','diego.alvarez@example.com','emily@townhall.local',
+  'tom.becker@example.com','aisha.rahman@example.com',
+  'nora.fitzgerald@example.com','ken.watanabe@example.com')
+function Assert-AdminEmail($Value) {
+  if (-not (Test-Email $Value)) { throw "Enter a valid ADMIN email address (got '$Value')." }
+  if ($demoEmails -contains "$Value".ToLowerInvariant()) {
+    throw "ADMIN email '$Value' is one of the seeded demo accounts - choose a different admin email."
+  }
+}
+function Ensure-Password($Value, $Label) {
+  if ($Value) { return $Value }
+  if ($DryRun) { return 'dry-run-placeholder' }
+  $pw = New-Secret
+  $script:generated += "$Label  $pw"
+  return $pw
+}
+function Warn-Conflict($Flag, $ExplicitValue, $KeptValue, $EnvKey) {
+  if ($ExplicitValue -and $KeptValue -and "$ExplicitValue" -ne "$KeptValue") {
+    Warn "$Flag '$ExplicitValue' ignored - keeping $EnvKey='$KeptValue' from the existing .env (use -ForceEnv to rewrite .env)."
+  }
+}
+# Kept .env wins (with a conflict warning); otherwise explicit
+# parameter/env, then the old .env value as default, then fallback.
+function Resolve-Kept($Flag, $IsExplicit, $ExplicitValue, $OldValue, $EnvKey, $Fallback) {
+  if ($script:keepEnv -and $OldValue) {
+    if ($IsExplicit) { Warn-Conflict $Flag $ExplicitValue $OldValue $EnvKey }
+    return "$OldValue"
+  }
+  if ($IsExplicit) { return "$ExplicitValue" }
+  if ($OldValue) { return "$OldValue" }
+  return "$Fallback"
+}
+function Queue-Backfill($Key, $Value) { $script:backfill[$Key] = "$Value" }
+function Write-EnvFile($Content) {
+  # UTF-8 without BOM; writing to the existing path preserves its ACL.
+  [IO.File]::WriteAllText((Join-Path $PWD '.env'), $Content, (New-Object Text.UTF8Encoding($false)))
+}
+function Apply-Backfill {
+  if ($script:backfill.Count -eq 0) { return }
+  $keys = @($script:backfill.Keys) -join ' '
+  if ($DryRun) {
+    Write-Host "[dry-run] would backfill missing/blank .env keys (values not shown): $keys"
+    return
+  }
+  Write-Host "Backfilling missing/blank .env keys: $keys"
+  $lines = [System.Collections.ArrayList]@([IO.File]::ReadAllLines((Join-Path $PWD '.env')))
+  foreach ($k in @($script:backfill.Keys)) {
+    $line = "$k=$(Env-Quote $script:backfill[$k])"
+    $found = -1
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+      if ($lines[$i] -match "^\s*$k\s*=") { $found = $i; break }
+    }
+    if ($found -ge 0) { $lines[$found] = $line } else { [void]$lines.Add($line) }
+  }
+  Write-EnvFile (($lines -join "`n") + "`n")
+}
+function Scrub-SeedPasswords {
+  # After a successful install (seeded or not) the seed passwords must
+  # not sit in .env. Rewriting the same path preserves the ACL.
+  if (-not (Test-Path .env)) { return }
+  if ($DryRun) {
+    Write-Host '[dry-run] would remove SEED_ADMIN_PASSWORD/SEED_MEMBER_PASSWORD lines from .env'
+    return
+  }
+  $kept = [IO.File]::ReadAllLines((Join-Path $PWD '.env')) |
+    Where-Object { $_ -notmatch '^SEED_(ADMIN|MEMBER)_PASSWORD=' }
+  Write-EnvFile (($kept -join "`n") + "`n")
+}
+function Write-Markers {
+  # BOTH markers, same JSON shape as the graphical installer, so either
+  # installer recognises the other's install as already-installed.
+  if ($DryRun) {
+    Write-Host '[dry-run] would write install.lock (installedAt/domain/basePath/port) and .townhall-installed'
+    return
+  }
+  $lock = [ordered]@{
+    installedAt = [DateTime]::UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
+    domain = $Domain; basePath = $BasePath; port = [int]$Port
+  }
+  [IO.File]::WriteAllText((Join-Path $PWD 'install.lock'),
+    (($lock | ConvertTo-Json) + "`n"), (New-Object Text.UTF8Encoding($false)))
+  New-Item -ItemType File -Force .townhall-installed | Out-Null
+}
+function Set-InstallEnv($Name, $Value) {
+  if ([string]::IsNullOrEmpty("$Value")) {
+    [Environment]::SetEnvironmentVariable($Name, $null)
+  } else {
+    [Environment]::SetEnvironmentVariable($Name, "$Value")
+  }
+}
+function Get-RedirectLocation($Response) {
+  if (-not $Response) { return '' }
+  try { $loc = $Response.Headers['Location']; if ($loc) { return [string]$loc } } catch { }
+  try { $loc = $Response.Headers.Location; if ($loc) { return [string]$loc } } catch { }
+  return ''
+}
+function Health-Check {
+  $url = "http://127.0.0.1:$Port$BasePath/"
+  Write-Host "Health check $url"
+  $status = 0
+  foreach ($i in 1..30) {
+    $status = 0; $location = ''
+    try {
+      $r = Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 3 -MaximumRedirection 0
+      $status = [int]$r.StatusCode
+      $location = Get-RedirectLocation $r
+    } catch {
+      $resp = $_.Exception.Response
+      if ($resp) {
+        $status = [int]$resp.StatusCode
+        $location = Get-RedirectLocation $resp
+      }
+    }
+    if ($location -match '^([^?#]*/)?install([/?#]|$)') {
+      throw "Health check FAILED: $url redirects to $location - the app still thinks TownHall is not installed (install.lock not seen by the running server, or the wrong app folder/port). Check that install.lock exists in $PWD and restart the app."
+    }
+    if ($status -in @(200,301,302,307,308)) {
+      Write-Host "Health check -> HTTP $status OK"
+      return
+    }
+    Start-Sleep 2
+  }
+  Warn "App did not answer on port $Port yet (last HTTP $status). Check the process/logs."
 }
 
 if (-not (Test-Path package.json) -or -not (Test-Path prisma\schema.prisma)) {
@@ -66,7 +278,7 @@ if (-not (Test-Path package.json) -or -not (Test-Path prisma\schema.prisma)) {
 
 Say 'Server requirements'
 Write-Host '  * Node.js 18.18+ (20 LTS recommended) with npm'
-Write-Host '  * MySQL 8 database server + database/user that can create/alter tables'
+Write-Host '  * MySQL 8 or MariaDB 10.4+ database server + database/user that can create/alter tables'
 Write-Host '  * Writable app folder, 2 GB+ free disk recommended'
 Write-Host '  * Outbound internet for npm downloads; free TCP port for the app'
 Say 'Checking prerequisites'
@@ -76,134 +288,391 @@ $nodeVer = (node -p 'process.versions.node')
 node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>18||(a===18&&b>=18)?0:1)'
 if ($LASTEXITCODE -ne 0) { throw "Node.js $nodeVer is too old - TownHall needs 18.18+ (20 LTS recommended)." }
 Write-Host "Node.js $nodeVer, npm $(npm --version)"
+Write-Host 'Database: your own MySQL 8 or MariaDB 10.4+ server'
 
-Write-Host 'Database: your own MySQL 8 server'
-if (-not $HeaderLayout) { $HeaderLayout = 'logo-left'
-  if (-not $Yes) { Write-Host 'Header layout: 1) Logo Left + Nav Right (default)  2) Centered Logo  3) Stacked  4) Logo Right + Nav Left'
-    switch (Prompt 'Choose header layout (1-4)' '1') { '1'{$HeaderLayout='logo-left'} '2'{$HeaderLayout='centered-logo'} '3'{$HeaderLayout='stacked'} '4'{$HeaderLayout='logo-right'} default{throw 'Choose 1, 2, 3 or 4.'} } } }
-if (-not $FooterLayout) { $FooterLayout = 'standard'
-  if (-not $Yes) { Write-Host 'Footer layout: 1) Standard (default)  2) Columns  3) Centered  4) Minimal'
-    switch (Prompt 'Choose footer layout (1-4)' '1') { '1'{$FooterLayout='standard'} '2'{$FooterLayout='columns'} '3'{$FooterLayout='centered'} '4'{$FooterLayout='minimal'} default{throw 'Choose 1, 2, 3 or 4.'} } } }
-Write-Host "Header layout: $HeaderLayout; footer layout: $FooterLayout"
-if (-not $DemoData -and -not $SkipSeed -and -not $Seed -and -not $Yes) {
-  do { $DemoData = (Read-Host 'Install demo data? (yes/no)').ToLower() } while ($DemoData -notin @('yes','no'))
+# Either marker = already installed (graphical installer writes
+# install.lock; older CLI installs wrote .townhall-installed).
+$alreadyInstalled = (Test-Path install.lock) -or (Test-Path .townhall-installed)
+if ($alreadyInstalled) {
+  $markers = @()
+  if (Test-Path install.lock) { $markers += 'install.lock' }
+  if (Test-Path .townhall-installed) { $markers += '.townhall-installed' }
+  Write-Host "Existing TownHall install detected ($($markers -join ' ')) - running as an upgrade:"
+  Write-Host '  no seed/wipe, admin password unchanged, layout kept unless explicitly given.'
 }
+
+# ------------------------------------------------------------- seed decision
 if ($DemoData -eq 'no') { $SkipSeed = $true }
 if ($DemoData -eq 'yes') { $Seed = $true }
+if (-not $DemoData -and -not $SkipSeed -and -not $Seed -and -not $alreadyInstalled -and -not $Yes) {
+  do { $DemoData = (Read-Host 'Install demo data? (yes/no)').ToLower() } while ($DemoData -notin @('yes','no'))
+  if ($DemoData -eq 'no') { $SkipSeed = $true }
+  if ($DemoData -eq 'yes') { $Seed = $true }
+}
+$doSeed = (-not $SkipSeed) -and ($Seed -or -not $alreadyInstalled)
+if ($doSeed -and $alreadyInstalled) {
+  if ($DryRun) {
+    Write-Host "[dry-run] re-seeding an installed site would require typing 'seed' (interactive) or TOWNHALL_FORCE_SEED=1 (non-interactive)."
+  } elseif (-not $Yes) {
+    $confirm = Read-Host "Seeding WIPES all TownHall tables and recreates sample data. Type 'seed' to continue"
+    if ($confirm -ne 'seed') { $doSeed = $false; Write-Host 'Seed skipped - continuing as an upgrade.' }
+  } elseif ($env:TOWNHALL_FORCE_SEED -ne '1') {
+    throw 'Refusing to re-seed (destructive) an already-installed site non-interactively. Set TOWNHALL_FORCE_SEED=1 only if you intend to wipe TownHall tables.'
+  }
+}
+# first = create admin + defaults (incl. after a destructive re-seed);
+# upgrade = never reset the admin password, layout only if explicit.
+$installMode = $(if ($doSeed -or -not $alreadyInstalled) { 'first' } else { 'upgrade' })
+$needAdminCreds = ($installMode -eq 'first')
 
-$adminPassword  = $env:SEED_ADMIN_PASSWORD
-$memberPassword = $env:SEED_MEMBER_PASSWORD
-$generated = @()
+# ------------------------------------------------------------------- layout
+if ($installMode -eq 'first') {
+  if (-not $HeaderLayout) { $HeaderLayout = 'logo-left'
+    if (-not $Yes) { Write-Host 'Header layout: 1) Logo Left + Nav Right (default)  2) Centered Logo  3) Stacked  4) Logo Right + Nav Left'
+      switch (Prompt 'Choose header layout (1-4)' '1') { '1'{$HeaderLayout='logo-left'} '2'{$HeaderLayout='centered-logo'} '3'{$HeaderLayout='stacked'} '4'{$HeaderLayout='logo-right'} default{throw 'Choose 1, 2, 3 or 4.'} } } }
+  if (-not $FooterLayout) { $FooterLayout = 'standard'
+    if (-not $Yes) { Write-Host 'Footer layout: 1) Standard (default)  2) Columns  3) Centered  4) Minimal'
+      switch (Prompt 'Choose footer layout (1-4)' '1') { '1'{$FooterLayout='standard'} '2'{$FooterLayout='columns'} '3'{$FooterLayout='centered'} '4'{$FooterLayout='minimal'} default{throw 'Choose 1, 2, 3 or 4.'} } } }
+  Write-Host "Header layout: $HeaderLayout; footer layout: $FooterLayout"
+} else {
+  if ($explicit.HeaderLayout -or $explicit.FooterLayout) {
+    $h = $(if ($HeaderLayout) { $HeaderLayout } else { 'unchanged' })
+    $f = $(if ($FooterLayout) { $FooterLayout } else { 'unchanged' })
+    Write-Host "Upgrade: applying explicitly requested layout (header: $h, footer: $f)."
+  } else {
+    Write-Host 'Upgrade: keeping the existing header/footer layout (pass -HeaderLayout/-FooterLayout to change it).'
+  }
+}
 
-if ((Test-Path .env) -and -not $ForceEnv) {
-  Say 'Existing .env found - keeping it (use -ForceEnv to rewrite)'
-  Get-Content .env | ForEach-Object {
-    if ($_ -match '^\s*([A-Z_]+)=(.*)$') {
-      $v = $Matches[2].Trim('"')
-      switch ($Matches[1]) {
-        'PORT' { $Port = [int]$v }
-        'SEED_ADMIN_EMAIL' { $AdminEmail = $v }
-        'SEED_ADMIN_PASSWORD' { if (-not $adminPassword) { $adminPassword = $v } }
-        'SEED_MEMBER_PASSWORD' { if (-not $memberPassword) { $memberPassword = $v } }
-        'TOWNHALL_DOMAIN' { if ($v) { $Domain = $v } }
-        'TOWNHALL_BASE_PATH' { if ($v) { $BasePath = $v } }
+# ------------------------------------------------- existing .env (if any)
+$old = @{}
+if (Test-Path .env) {
+  foreach ($line in [IO.File]::ReadAllLines((Join-Path $PWD '.env'))) {
+    if ($line -match '^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$') {
+      $v = $Matches[2].Trim()
+      if ($v.Length -ge 2 -and $v.StartsWith('"') -and $v.EndsWith('"')) {
+        $v = $v.Substring(1, $v.Length - 2) -replace '\\(.)', '$1'
+      } elseif ($v.Length -ge 2 -and $v.StartsWith("'") -and $v.EndsWith("'")) {
+        $v = $v.Substring(1, $v.Length - 2)
       }
+      $old[$Matches[1]] = $v
     }
   }
-} else {
+}
+function Old($Key) { if ($old.ContainsKey($Key)) { return "$($old[$Key])" } else { return '' } }
+$keepEnv = (Test-Path .env) -and (-not $ForceEnv)
+$script:keepEnv = $keepEnv
+
+$Domain       = Resolve-Kept '-Domain'       $explicit.Domain       $Domain       (Old 'TOWNHALL_DOMAIN')    'TOWNHALL_DOMAIN'    ''
+$BasePath     = Resolve-Kept '-BasePath'     $explicit.BasePath     $BasePath     (Old 'TOWNHALL_BASE_PATH') 'TOWNHALL_BASE_PATH' ''
+$Port         = [int](Resolve-Kept '-Port'   $explicit.Port         $Port         (Old 'PORT')               'PORT'               3000)
+$SmtpHost     = Resolve-Kept '-SmtpHost'     $explicit.SmtpHost     $SmtpHost     (Old 'SMTP_HOST')          'SMTP_HOST'          ''
+$SmtpPort     = [int](Resolve-Kept '-SmtpPort' $explicit.SmtpPort   $SmtpPort     (Old 'SMTP_PORT')          'SMTP_PORT'          587)
+$SmtpUser     = Resolve-Kept '-SmtpUser'     $explicit.SmtpUser     $SmtpUser     (Old 'SMTP_USER')          'SMTP_USER'          ''
+$smtpSecureValue = Resolve-Kept '-SmtpSecure' $explicit.SmtpSecure  $smtpSecureValue (Old 'SMTP_SECURE')     'SMTP_SECURE'        ''
+$MailFrom     = Resolve-Kept '-MailFrom'     $explicit.MailFrom     $MailFrom     (Old 'MAIL_FROM')          'MAIL_FROM'          ''
+$MailFromName = Resolve-Kept '-MailFromName' $explicit.MailFromName $MailFromName (Old 'MAIL_FROM_NAME')     'MAIL_FROM_NAME'     'TownHall'
+# SMTP password: kept .env wins; $env:SMTP_PASS fills a blank; never a parameter.
+if ($keepEnv -and (Old 'SMTP_PASS')) {
+  if ($smtpPass -and $smtpPass -ne (Old 'SMTP_PASS')) {
+    Warn 'SMTP_PASS from the environment ignored - keeping the SMTP_PASS already in .env (use -ForceEnv to rewrite .env).'
+  }
+  $smtpPass = Old 'SMTP_PASS'
+} elseif (-not $smtpPass) {
+  $smtpPass = Old 'SMTP_PASS'
+}
+# APP_URL: kept wins; explicit next; default https://<domain><base-path>.
+$oldAppUrl = Old 'APP_URL'; if (-not $oldAppUrl) { $oldAppUrl = Old 'SITE_URL' }
+if ($keepEnv -and $oldAppUrl) {
+  if ($explicit.AppUrl) { Warn-Conflict '-AppUrl' $AppUrl $oldAppUrl 'APP_URL' }
+  $AppUrl = $oldAppUrl
+} elseif (-not $explicit.AppUrl -and $oldAppUrl -and $ForceEnv) {
+  $AppUrl = $oldAppUrl
+}
+if (-not $explicit.AdminEmail -and (Old 'SEED_ADMIN_EMAIL')) { $AdminEmail = Old 'SEED_ADMIN_EMAIL' }
+if ($keepEnv -and $explicit.AdminEmail -and (Old 'SEED_ADMIN_EMAIL') -and
+    $AdminEmail -ne (Old 'SEED_ADMIN_EMAIL') -and $installMode -eq 'upgrade') {
+  Warn "-AdminEmail '$AdminEmail' noted, but an upgrade never changes the existing admin account (sign in with the current admin; use Admin > Users to change it)."
+}
+if (-not $adminPassword)  { $adminPassword  = Old 'SEED_ADMIN_PASSWORD' }
+if (-not $memberPassword) { $memberPassword = Old 'SEED_MEMBER_PASSWORD' }
+
+# ------------------------------------------------------------------- inputs
+if (-not $keepEnv) {
   if (-not $Domain) { $Domain = Prompt 'Public domain (blank if none yet)' '' }
   $Port = [int](Prompt 'App port' $Port)
-  $DbHost = Prompt 'MySQL host' $DbHost
-  $DbPort = [int](Prompt 'MySQL port' $DbPort)
+} elseif (-not $Domain -and -not $Yes) {
+  $Domain = Prompt 'Public domain (blank if none yet)' ''
+}
+if ($Domain -and $Domain -notmatch '^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$') {
+  throw 'Enter a valid domain name, or leave it blank.'
+}
+if ($BasePath -and $BasePath -notmatch '^/[A-Za-z0-9._~/-]+$') { throw 'Base path must look like /townhall/demo, or be blank.' }
+if ($BasePath -match '\.\.|//') { throw 'Base path must look like /townhall/demo, or be blank.' }
+$BasePath = $BasePath.TrimEnd('/')
+
+if (-not $AppUrl -and $Domain) { $AppUrl = "https://$Domain$BasePath" }
+if (-not $keepEnv -and -not $explicit.AppUrl -and -not $Yes) {
+  $AppUrl = Prompt 'Public app URL (blank if none yet)' $AppUrl
+}
+if ($AppUrl) {
+  if (-not (Test-AppUrl $AppUrl)) { throw "-AppUrl must be an absolute http(s) URL without credentials (got '$AppUrl')." }
+  $AppUrl = $AppUrl.TrimEnd('/')
+}
+if (-not $MailFrom -and $Domain) { $MailFrom = "notifications@$Domain" }
+if (-not $keepEnv -and -not $Yes) {
+  $SmtpHost = Prompt 'SMTP host (blank = sendmail/localhost fallback)' $SmtpHost
+  if ($SmtpHost) {
+    $SmtpPort = [int](Prompt 'SMTP port' $SmtpPort)
+    $SmtpUser = Prompt 'SMTP username (blank = no SMTP auth)' $SmtpUser
+    if (-not $smtpPass -and $SmtpUser) { $smtpPass = Prompt-Secret 'SMTP password' '(leave empty for none)' }
+  }
+  $MailFrom = Prompt 'Notification From email (blank if none yet)' $MailFrom
+  $MailFromName = Prompt 'Notification From name' $MailFromName
+} elseif ($explicit.SmtpHost -and $SmtpUser -and -not $smtpPass -and -not $Yes) {
+  $smtpPass = Prompt-Secret 'SMTP password' '(leave empty for none)'
+}
+if ($SmtpHost -and $SmtpHost -notmatch '^[A-Za-z0-9._-]+$') { throw 'SMTP host may contain only letters, numbers, dots, hyphens and underscores.' }
+if ($SmtpHost -and $SmtpPort -eq 465 -and -not $smtpSecureValue) { $smtpSecureValue = '1' }
+if ($MailFrom -and -not (Test-Email $MailFrom)) { throw "Notification From must be a valid email address (got '$MailFrom')." }
+if ($SmtpHost -and $SmtpUser -and -not $smtpPass) {
+  Warn "SMTP user '$SmtpUser' set but no SMTP password (SMTP_PASS) - mail sending may fail unless your relay allows unauthenticated sending from this server."
+}
+
+# Admin/demo credentials - collected whenever they will be used: a
+# first install (seeded or not, the shared script creates the admin)
+# or a destructive re-seed. An upgrade never asks for / resets them.
+if ($needAdminCreds) {
+  # The shared script requires a name whenever an admin email is given.
+  if (-not $AdminName) { $AdminName = 'Administrator' }
+  if (-not $Yes) {
+    $AdminName = Prompt 'ADMIN name' $AdminName
+    $AdminEmail = Prompt 'ADMIN email' $AdminEmail
+  }
+  if (-not $AdminName -or $AdminName.Length -gt 120) { throw 'ADMIN name must be 1-120 characters.' }
+  $AdminEmail = "$AdminEmail".ToLowerInvariant()
+  Assert-AdminEmail $AdminEmail
+  if (-not $adminPassword) { $adminPassword = Prompt-Secret 'ADMIN password (8-72 bytes)' }
+  $adminPassword = Ensure-Password $adminPassword "ADMIN  $AdminEmail"
+  Assert-Password 'ADMIN password' $adminPassword
+}
+if ($doSeed) {
+  if (-not $memberPassword) {
+    $memberPassword = Prompt-Secret 'Demo member password - shared by ALL seeded demo accounts, incl. Board/Moderator (8-72 bytes)'
+  }
+  $memberPassword = Ensure-Password $memberPassword 'DEMO MEMBER (shared by ALL seeded demo accounts, incl. Board/Moderator - change/delete demo accounts before real use)  emily@townhall.local'
+  Assert-Password 'Demo member password' $memberPassword
+}
+
+if ($SiteName.Length -gt 200) { throw '-SiteName must be 200 characters or fewer.' }
+if ($CompanyName.Length -gt 80 -or $CompanyName -match '[<>]') { throw '-CompanyName must be 80 characters or fewer and contain no < or >.' }
+if ($MailFromName.Length -gt 80 -or $MailFromName -match '[<>"]') { throw '-MailFromName must be 80 characters or fewer and contain no <, > or quotes.' }
+
+# The shared settings script must exist before we write/migrate anything.
+$applyScript = 'scripts/apply-install-settings.mjs'
+if (-not (Test-Path $applyScript)) {
+  if ($DryRun) {
+    Warn "$applyScript not found - a real install would stop here (it creates the admin account + default settings)."
+  } else {
+    throw "$applyScript not found. It is part of the TownHall package and creates the admin account + default settings; re-upload the complete project and re-run."
+  }
+}
+
+# ------------------------------------------------------------ .env handling
+if ($keepEnv) {
+  Say 'Existing .env found - keeping it (use -ForceEnv to rewrite)'
+  if ((Old 'NODE_ENV') -and (Old 'NODE_ENV') -ne 'production') {
+    Warn "NODE_ENV in .env is '$(Old 'NODE_ENV')', not 'production' - leaving it as-is."
+  }
+  # Database parameters cannot change a kept DATABASE_URL; say so plainly.
+  $dbUri = $null
+  [void][uri]::TryCreate((Old 'DATABASE_URL'), [uriKind]::Absolute, [ref]$dbUri)
+  if ($dbUri) {
+    if ($explicit.DbHost) { Warn-Conflict '-DbHost' $DbHost $dbUri.Host 'DATABASE_URL' }
+    if ($explicit.DbPort) { Warn-Conflict '-DbPort' $DbPort $(if ($dbUri.Port -gt 0) { $dbUri.Port } else { 3306 }) 'DATABASE_URL' }
+    if ($explicit.DbName) { Warn-Conflict '-DbName' $DbName $dbUri.AbsolutePath.TrimStart('/') 'DATABASE_URL' }
+    if ($explicit.DbUser) { Warn-Conflict '-DbUser' $DbUser ([uri]::UnescapeDataString($dbUri.UserInfo.Split(':')[0])) 'DATABASE_URL' }
+  }
+  if ($DbSsl -and (Old 'DATABASE_URL') -notmatch 'sslaccept=') {
+    Warn '-DbSsl ignored - the DATABASE_URL in the existing .env has no sslaccept parameter (use -ForceEnv to rewrite .env).'
+  }
+  # Backfill only missing/blank keys. Existing secrets are never
+  # rotated; Zoom and TOTP keys are independent values on first install.
+  if (-not (Old 'ZOOM_CONFIG_ENCRYPTION_KEY')) { Queue-Backfill 'ZOOM_CONFIG_ENCRYPTION_KEY' "$(New-Secret)$(New-Secret)" }
+  if (-not (Old 'TOTP_ENCRYPTION_KEY'))        { Queue-Backfill 'TOTP_ENCRYPTION_KEY' "$(New-Secret)$(New-Secret)" }
+  if (-not (Old 'NODE_ENV'))                   { Queue-Backfill 'NODE_ENV' 'production' }
+  if (-not (Old 'TOWNHALL_DOMAIN') -and $Domain)     { Queue-Backfill 'TOWNHALL_DOMAIN' $Domain }
+  if (-not (Old 'TOWNHALL_BASE_PATH') -and $BasePath) { Queue-Backfill 'TOWNHALL_BASE_PATH' $BasePath }
+  if (-not (Old 'PORT'))                       { Queue-Backfill 'PORT' $Port }
+  if (-not $oldAppUrl -and $AppUrl)            { Queue-Backfill 'APP_URL' $AppUrl }
+  if (-not (Old 'SMTP_HOST') -and $SmtpHost)   { Queue-Backfill 'SMTP_HOST' $SmtpHost }
+  if (-not (Old 'SMTP_PORT') -and $SmtpHost)   { Queue-Backfill 'SMTP_PORT' $SmtpPort }
+  if (-not (Old 'SMTP_USER') -and $SmtpUser)   { Queue-Backfill 'SMTP_USER' $SmtpUser }
+  if (-not (Old 'SMTP_PASS') -and $smtpPass)   { Queue-Backfill 'SMTP_PASS' $smtpPass }
+  if (-not (Old 'SMTP_SECURE') -and $smtpSecureValue) { Queue-Backfill 'SMTP_SECURE' $smtpSecureValue }
+  if (-not (Old 'MAIL_FROM') -and $MailFrom)   { Queue-Backfill 'MAIL_FROM' $MailFrom }
+  if (-not (Old 'MAIL_FROM_NAME') -and $MailFrom) { Queue-Backfill 'MAIL_FROM_NAME' $MailFromName }
+  if ($needAdminCreds -and -not (Old 'SEED_ADMIN_EMAIL')) { Queue-Backfill 'SEED_ADMIN_EMAIL' $AdminEmail }
+  Apply-Backfill
+} else {
+  # Fresh .env (or -ForceEnv). Old Zoom/TOTP keys are preserved even
+  # here: rotating them would orphan the encrypted Zoom secret / TOTP
+  # secrets. Missing ones are generated independently.
+  $DbHost = Prompt 'MySQL/MariaDB host' $DbHost
+  $DbPort = [int](Prompt 'MySQL/MariaDB port' $DbPort)
   $DbName = Prompt 'Database name' $DbName
   $DbUser = Prompt 'Database user' $DbUser
-  if (-not $DbPassword) { $DbPassword = Prompt-Secret 'Database password' }
-  if (-not $DbPassword) { throw 'Database needs a password. Create the database/user first - see INSTALL.md.' }
-  $AdminEmail = Prompt 'Seeded ADMIN email' $AdminEmail
-  if (-not $adminPassword)  { $adminPassword  = Prompt-Secret 'Seeded ADMIN password (min 8 chars)' }
-  if (-not $memberPassword) { $memberPassword = Prompt-Secret 'Seeded member password (min 8 chars)' }
-  if (-not $adminPassword)  { $adminPassword  = New-Secret; $generated += "ADMIN  $AdminEmail  $adminPassword" }
-  if (-not $memberPassword) { $memberPassword = New-Secret; $generated += "MEMBER emily@townhall.local  $memberPassword" }
-  if ($adminPassword.Length -lt 8 -or $memberPassword.Length -lt 8) {
-    throw 'Seed passwords must be at least 8 characters.'
-  }
-  if ($BasePath -and $BasePath -notmatch '^/[A-Za-z0-9._~/-]+$') { throw 'Base path must look like /townhall/demo, or be blank.' }
-  $BasePath = $BasePath.TrimEnd('/')
-  if ($Domain -and $Domain -notmatch '^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$') { throw 'Enter a valid domain name, or leave it blank.' }
+  if (-not $DbPassword) { $DbPassword = Prompt-Secret 'Database password' '(required)' }
+  if (-not $DbPassword) { throw 'External database needs a password. Create the database/user first - see INSTALL.md.' }
   if ($DbHost -notmatch '^[A-Za-z0-9._-]+$' -or $DbHost.StartsWith('-')) { throw 'Database host may contain only letters, numbers, dots, hyphens and underscores.' }
   if ($DbName -notmatch '^[A-Za-z0-9_]+$') { throw 'Database name may contain only letters, numbers and underscores.' }
   if ($DbUser -notmatch '^[A-Za-z0-9._-]+$' -or $DbUser.StartsWith('-')) { throw 'Database user may contain only letters, numbers, dots, hyphens and underscores.' }
+  $zoomKey = Old 'ZOOM_CONFIG_ENCRYPTION_KEY'; if (-not $zoomKey) { $zoomKey = "$(New-Secret)$(New-Secret)" }
+  $totpKey = Old 'TOTP_ENCRYPTION_KEY';        if (-not $totpKey) { $totpKey = "$(New-Secret)$(New-Secret)" }
   $enc = [uri]::EscapeDataString($DbPassword)
   $encUser = [uri]::EscapeDataString($DbUser)
-  $zoomKey = "$(New-Secret)$(New-Secret)"
+  $dbUrl = "mysql://${encUser}:${enc}@${DbHost}:${DbPort}/$DbName"
+  if ($DbSsl) { $dbUrl = "$dbUrl`?sslaccept=strict" }
   Say 'Writing .env'
   if ($DryRun) {
-    Write-Host "[dry-run] would write .env (DATABASE_URL=mysql://${DbUser}:****@${DbHost}:${DbPort}/$DbName, PORT=$Port)"
+    Write-Host "[dry-run] would write .env (DATABASE_URL=mysql://${DbUser}:****@${DbHost}:${DbPort}/$DbName, PORT=$Port, APP_URL=$AppUrl, SMTP_HOST=$SmtpHost, MAIL_FROM=$MailFrom, generated/preserved Zoom+TOTP keys)"
   } else {
-    @"
-# Written by install.ps1. Never commit this file.
-DATABASE_URL="mysql://${encUser}:${enc}@${DbHost}:${DbPort}/$DbName"
-PORT=$Port
-TOWNHALL_DOMAIN=$(Env-Quote $Domain)
-TOWNHALL_BASE_PATH=$(Env-Quote $BasePath)
-SEED_ADMIN_EMAIL=$(Env-Quote $AdminEmail)
-SEED_ADMIN_PASSWORD=$(Env-Quote $adminPassword)
-SEED_MEMBER_PASSWORD=$(Env-Quote $memberPassword)
-ZOOM_CONFIG_ENCRYPTION_KEY=$(Env-Quote $zoomKey)
-TOTP_ENCRYPTION_KEY=$(Env-Quote $zoomKey)
-NODE_ENV=production
-"@ | Set-Content -Encoding utf8 .env
+    $lines = @(
+      '# Written by install.ps1. Never commit this file.'
+      "DATABASE_URL=$(Env-Quote $dbUrl)"
+      "PORT=$Port"
+      '# HOSTNAME=0.0.0.0  # optional listen address (default: all interfaces via server.js)'
+      "TOWNHALL_DOMAIN=$(Env-Quote $Domain)"
+      "TOWNHALL_BASE_PATH=$(Env-Quote $BasePath)"
+      "APP_URL=$(Env-Quote $AppUrl)"
+      '# SITE_URL=  # optional alias for APP_URL (APP_URL wins when both are set)'
+      "SEED_ADMIN_EMAIL=$(Env-Quote $AdminEmail)"
+    )
+    # Seed passwords are written only when seeding (the seed reads them
+    # from the environment either way) and scrubbed after success.
+    if ($doSeed) {
+      $lines += "SEED_ADMIN_PASSWORD=$(Env-Quote $adminPassword)"
+      $lines += "SEED_MEMBER_PASSWORD=$(Env-Quote $memberPassword)"
+    }
+    $lines += @(
+      "SMTP_HOST=$(Env-Quote $SmtpHost)"
+      "SMTP_PORT=$SmtpPort"
+      "SMTP_USER=$(Env-Quote $SmtpUser)"
+      "SMTP_PASS=$(Env-Quote $smtpPass)"
+      "SMTP_SECURE=$(Env-Quote $smtpSecureValue)"
+      "MAIL_FROM=$(Env-Quote $MailFrom)"
+      "MAIL_FROM_NAME=$(Env-Quote $MailFromName)"
+      '# TOWNHALL_SENDMAIL_PATH=/usr/lib/sendmail  # optional sendmail override when SMTP_HOST is blank'
+      "ZOOM_CONFIG_ENCRYPTION_KEY=$(Env-Quote $zoomKey)"
+      "TOTP_ENCRYPTION_KEY=$(Env-Quote $totpKey)"
+      'NODE_ENV=production'
+    )
+    Write-EnvFile (($lines -join "`n") + "`n")
     try {
       $acl = Get-Acl .env
       $acl.SetAccessRuleProtection($true, $false)
       $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
       $acl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule($me,'FullControl','Allow')))
       Set-Acl .env $acl
-    } catch { Write-Host 'Warning: could not restrict .env permissions; restrict it manually.' }
+    } catch { Warn 'Could not restrict .env permissions; restrict it manually.' }
   }
 }
 
+# ------------------------------------------------------- install + migrate
 Say 'Installing dependencies'
-if (Test-Path package-lock.json) { Run @('npm','ci') } else { Run @('npm','install') }
+if (Test-Path package-lock.json) { Run @('npm','ci','--include=dev') } else { Run @('npm','install','--include=dev') }
 
 Say 'Applying database migrations (prisma migrate deploy)'
+Run @('node','scripts/rename-legacy-migrations.mjs')
 Run @('npx','prisma','migrate','deploy')
 
-$marker = '.townhall-installed'
-$doSeed = (-not $SkipSeed) -and ($Seed -or -not (Test-Path $marker))
-if ($doSeed -and (Test-Path $marker) -and $Yes -and $env:TOWNHALL_FORCE_SEED -ne '1') { throw 'Refusing to re-seed (destructive) non-interactively. Set TOWNHALL_FORCE_SEED=1 only if you intend to wipe TownHall tables.' }
-if ($doSeed -and (Test-Path $marker) -and -not $Yes) {
-  $confirm = Read-Host "Seeding WIPES all TownHall tables. Type 'seed' to continue"
-  if ($confirm -ne 'seed') { $doSeed = $false; Write-Host 'Seed skipped.' }
-}
 if ($doSeed) {
-  Say "Seeding sample data (admin: $AdminEmail)"
+  Say "Seeding demo data (admin: $AdminEmail)"
+  Write-Host 'Note: the demo member password is shared by ALL seeded demo accounts,'
+  Write-Host 'including Board and Moderator - change/delete demo accounts before real use.'
   if ($DryRun) { Write-Host '[dry-run] npm run db:seed (SEED_*_PASSWORD set)' }
   else {
     $env:SEED_ADMIN_EMAIL = $AdminEmail
     $env:SEED_ADMIN_PASSWORD = $adminPassword
     $env:SEED_MEMBER_PASSWORD = $memberPassword
-    Run @('npm','run','db:seed')
-    if (Test-Path .env) { (Get-Content .env | Where-Object { $_ -notmatch '^SEED_(ADMIN|MEMBER)_PASSWORD=' }) | Set-Content -Encoding utf8 .env }
+    try { Run @('npm','run','db:seed') }
+    finally {
+      [Environment]::SetEnvironmentVariable('SEED_ADMIN_PASSWORD', $null)
+      [Environment]::SetEnvironmentVariable('SEED_MEMBER_PASSWORD', $null)
+    }
   }
-} else { Write-Host 'Seed skipped (already installed; use -Seed to re-seed destructively).' }
-
-Say "Applying header/footer layout ($HeaderLayout / $FooterLayout)"
-if ($DryRun) { Write-Host "[dry-run] save header_footer_layout header=$HeaderLayout footer=$FooterLayout" }
-else {
-  $env:HEADER_LAYOUT = $HeaderLayout; $env:FOOTER_LAYOUT = $FooterLayout
-  node -e 'const { PrismaClient } = require("@prisma/client"); (async () => { const prisma = new PrismaClient(); const row = await prisma.siteSetting.findUnique({ where: { key: "header_footer_layout" } }).catch(() => null); let hf = {}; try { hf = JSON.parse(row?.value || "{}"); } catch {} const value = JSON.stringify({ navigation: "horizontal", ...hf, header: process.env.HEADER_LAYOUT, footer: process.env.FOOTER_LAYOUT, companyName: hf.companyName || "WebHosting.coop" }); await prisma.siteSetting.upsert({ where: { key: "header_footer_layout" }, create: { key: "header_footer_layout", value }, update: { value } }); await prisma.$disconnect(); console.log("Layout saved."); })().catch((e) => { console.error(e.message); process.exit(1); });'
-  if ($LASTEXITCODE -ne 0) { throw 'Saving the layout failed.' }
+} elseif ($installMode -eq 'upgrade') {
+  Write-Host 'Seed skipped (already installed; use -Seed to re-seed destructively).'
+} else {
+  Write-Host 'Demo data skipped - creating the admin account + default settings only.'
 }
+
+# Shared settings step (same contract as the graphical installer):
+# creates the admin + default settings on first install (seeded or
+# not); on upgrade it never resets the admin password and layout is
+# passed only when explicitly requested. Every contract variable is
+# set or unset explicitly so a stale environment cannot leak in.
+Say "Applying install settings (mode: $installMode)"
+if ($DryRun) {
+  Write-Host "[dry-run] INSTALL_MODE=$installMode node $applyScript"
+  $adminNote = $(if ($needAdminCreds) { "$AdminEmail (password ****)" } else { 'unchanged (upgrade)' })
+  $hNote = $(if ($HeaderLayout) { $HeaderLayout } else { '<unchanged>' })
+  $fNote = $(if ($FooterLayout) { $FooterLayout } else { '<unchanged>' })
+  Write-Host "[dry-run]   admin: $adminNote"
+  Write-Host "[dry-run]   layout: header=$hNote footer=$fNote"
+  Write-Host "[dry-run]   notification From: $MailFrom ($MailFromName)"
+} else {
+  Set-InstallEnv 'INSTALL_MODE' $installMode
+  if ($needAdminCreds) {
+    Set-InstallEnv 'INSTALL_ADMIN_EMAIL' $AdminEmail
+    Set-InstallEnv 'INSTALL_ADMIN_PASSWORD' $adminPassword
+  } else {
+    # Upgrade: pass no admin vars at all - the existing admin (and
+    # password) is left untouched, and a settings-only run cannot
+    # fail for want of an admin password.
+    Set-InstallEnv 'INSTALL_ADMIN_PASSWORD' ''
+    Set-InstallEnv 'INSTALL_ADMIN_EMAIL' ''
+    Set-InstallEnv 'INSTALL_ADMIN_NAME' ''
+  }
+  if ($needAdminCreds) { Set-InstallEnv 'INSTALL_ADMIN_NAME' $AdminName }
+  Set-InstallEnv 'INSTALL_ZOOM_ACCOUNT_ID' ''
+  Set-InstallEnv 'INSTALL_ZOOM_CLIENT_ID' ''
+  Set-InstallEnv 'INSTALL_ZOOM_CLIENT_SECRET' ''
+  Set-InstallEnv 'INSTALL_SITE_NAME' $SiteName
+  Set-InstallEnv 'INSTALL_COMPANY_NAME' $CompanyName
+  Set-InstallEnv 'INSTALL_LOGO_URL' $LogoUrl
+  Set-InstallEnv 'INSTALL_FOOTER_LOGO_URL' $FooterLogoUrl
+  if ($installMode -eq 'first' -or $explicit.HeaderLayout) {
+    Set-InstallEnv 'INSTALL_HEADER_LAYOUT' $HeaderLayout
+  } else { Set-InstallEnv 'INSTALL_HEADER_LAYOUT' '' }
+  if ($installMode -eq 'first' -or $explicit.FooterLayout) {
+    Set-InstallEnv 'INSTALL_FOOTER_LAYOUT' $FooterLayout
+  } else { Set-InstallEnv 'INSTALL_FOOTER_LAYOUT' '' }
+  if ($MailFrom) {
+    Set-InstallEnv 'INSTALL_NOTIFICATION_FROM_EMAIL' $MailFrom
+    Set-InstallEnv 'INSTALL_NOTIFICATION_FROM_NAME' $MailFromName
+  } else {
+    Set-InstallEnv 'INSTALL_NOTIFICATION_FROM_EMAIL' ''
+    Set-InstallEnv 'INSTALL_NOTIFICATION_FROM_NAME' ''
+  }
+  try { Run @('node', $applyScript) }
+  finally { [Environment]::SetEnvironmentVariable('INSTALL_ADMIN_PASSWORD', $null) }
+}
+
 if (-not $SkipBuild) { Say 'Building for production'; Run @('npm','run','build') }
-if (-not $DryRun) { New-Item -ItemType File -Force $marker | Out-Null }
+
+# Success: scrub seed passwords from .env (seeded or not), then write
+# both install markers.
+Scrub-SeedPasswords
+Write-Markers
 
 Say 'Writing deploy\ snippets (nginx, Caddy)'
 if ($DryRun) { Write-Host '[dry-run] would write deploy\nginx-townhall.conf, deploy\Caddyfile.example' }
 else {
   New-Item -ItemType Directory -Force deploy, public\uploads | Out-Null
-  $serverName = if ($Domain) { $Domain } else { 'yourdomain.com' }
+  $serverName = $(if ($Domain) { $Domain } else { 'yourdomain.com' })
   @"
+# nginx reverse proxy for TownHall (your domain$BasePath, incl. $BasePath/install; no port in the URL)
 server {
     listen 80;
     server_name $serverName;
@@ -230,27 +699,43 @@ $serverName {
 
 if ($Start) {
   Say "Starting TownHall on port $Port"
-  if ($DryRun) { Write-Host "[dry-run] PORT=$Port npm start" }
+  if ($DryRun) { Write-Host "[dry-run] PORT=$Port npm start, then health-check http://127.0.0.1:$Port$BasePath/" }
   else {
     $env:NODE_ENV = 'production'; $env:PORT = $Port
     Start-Process npm -ArgumentList @('start') -RedirectStandardOutput townhall.log -RedirectStandardError townhall.err.log -NoNewWindow
-    foreach ($i in 1..30) {
-      try {
-        $r = Invoke-WebRequest "http://127.0.0.1:$Port/" -UseBasicParsing -TimeoutSec 3
-        Write-Host "Health check -> HTTP $($r.StatusCode) OK"; break
-      } catch { Start-Sleep 2 }
-    }
+    Health-Check
   }
 }
 
+$publicBase = $(if ($AppUrl) { $AppUrl } else { "https://$(if ($Domain) { $Domain } else { 'yourdomain.com' })$BasePath" })
 Say 'TownHall install complete'
-Write-Host "  Your domain: https://$(if ($Domain) {$Domain} else {'yourdomain.com' })/"
-if ($Domain) { Write-Host "  Domain     : https://$Domain/ (after reverse proxy + HTTPS, see deploy\)" }
-Write-Host "  Admin login: $AdminEmail (password you entered/generated); panel at /admin"
-Write-Host "  Start: `$env:PORT=$Port; npm start   # your domain and /install, no port in the URL"
-Write-Host '  Keep MySQL off the public internet; back up database + public\uploads together;'
-Write-Host '  .env holds secrets - never commit it. Seed password lines are removed from .env automatically after seeding.'
+Write-Host "  Your site  : $publicBase/"
+Write-Host "  Sign in    : $publicBase/login.html"
+Write-Host "  Admin panel: $publicBase/admin"
+if ($installMode -eq 'upgrade') {
+  $oldAdmin = Old 'SEED_ADMIN_EMAIL'
+  Write-Host "  Admin login: unchanged (upgrade - sign in with your existing admin account$(if ($oldAdmin) { "; .env records $oldAdmin" }))"
+} else {
+  Write-Host "  Admin login: $AdminEmail (password you entered/generated)"
+}
+if ($doSeed) {
+  Write-Host '  Demo data  : installed. The demo member password is shared by ALL seeded'
+  Write-Host '               demo accounts, including Board and Moderator - change their'
+  Write-Host '               passwords or delete the demo accounts before real use.'
+}
+Write-Host "  Start: `$env:PORT=$Port; npm start   # serves $publicBase/ (no port in the public URL)"
+Write-Host ''
+Write-Host 'Email / notifications:'
+Write-Host "  Notification From: $(if ($MailFrom) { $MailFrom } else { '<not set>' }) ($MailFromName)"
+Write-Host '  Set and test the From address in Admin > Notifications after signing in.'
+Write-Host '  The From address should be on the same domain as your site'
+Write-Host "  (e.g. notifications@$(if ($Domain) { $Domain } else { 'yourdomain.com' })) with SPF/DKIM/DMARC set up"
+Write-Host '  for that domain, or receiving servers may reject or spam-folder the mail.'
+Write-Host '  With no SMTP host configured, TownHall falls back to sendmail/localhost.'
+Write-Host ''
+Write-Host '  Keep MySQL/MariaDB off the public internet; back up database + public\uploads together;'
+Write-Host '  .env holds secrets - never commit it. Seed password lines have been removed from .env automatically.'
 if ($generated.Count) {
-  Write-Host "`nGenerated seed passwords - save these now, shown only once :"
+  Write-Host "`nGenerated passwords - save these now, shown only once (not kept in .env):"
   $generated | ForEach-Object { Write-Host "  $_" }
 }

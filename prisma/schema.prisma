@@ -144,6 +144,7 @@ model User {
   galleryPhotos       Json?
   portfolioUrl        String?
   companyLogo         String?
+  employmentHistory   Json?
   twoFactorEnabled Boolean               @default(false)
   twoFactorSecret  String?               @db.Text
   lastLoginAt      DateTime?

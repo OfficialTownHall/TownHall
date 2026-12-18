@@ -154,7 +154,7 @@ export function validateManualZoomUrl(v: string): string {
   } catch {
     throw new ZoomError("Manual Zoom join link must be a valid https:// URL.");
   }
-  if (url.protocol !== "https:")
+  if (url.protocol !== "https:" || url.username || url.password)
     throw new ZoomError("Manual Zoom join link must start with https://.");
   return url.toString();
 }
@@ -165,8 +165,20 @@ function zoomBase(raw: string | undefined, fallback: string): string {
   if (!raw) return fallback;
   const url = new URL(raw);
   const loopback = ["localhost", "127.0.0.1", "::1"].includes(url.hostname);
-  if (url.protocol !== "https:" && !(loopback && process.env.NODE_ENV !== "production")) {
+  if (process.env.NODE_ENV === "production") {
+    // Overrides are a test hook. In production credentials/tokens
+    // may only ever go to Zoom itself, whatever the env says.
+    const host = url.hostname.toLowerCase();
+    if (url.protocol !== "https:" ||
+        !(host === "zoom.us" || host.endsWith(".zoom.us"))) {
+      throw new ZoomError(
+        "Zoom endpoint overrides must be https://*.zoom.us in production.");
+    }
+  } else if (url.protocol !== "https:" && !loopback) {
     throw new ZoomError("Zoom endpoint overrides must use https://.");
+  }
+  if (url.username || url.password) {
+    throw new ZoomError("Zoom endpoint overrides must not contain credentials.");
   }
   return raw.replace(/\/+$/, "");
 }
@@ -181,7 +193,7 @@ async function zoomFetch(fetchFn: FetchFn, url: string, init: RequestInit): Prom
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10_000);
   try {
-    return await fetchFn(url, { ...init, signal: controller.signal });
+    return await fetchFn(url, { ...init, signal: controller.signal, redirect: "error" });
   } catch (e) {
     if ((e as Error)?.name === "AbortError")
       throw new ZoomError("Zoom API request timed out after 10 seconds.");
@@ -193,7 +205,8 @@ async function zoomFetch(fetchFn: FetchFn, url: string, init: RequestInit): Prom
 
 async function readJson(res: Response): Promise<Record<string, unknown>> {
   try {
-    const data = await res.json();
+    const text = (await res.text()).slice(0, 256 * 1024);
+    const data = JSON.parse(text);
     return data && typeof data === "object" ? (data as Record<string, unknown>) : {};
   } catch {
     return {};
@@ -325,12 +338,14 @@ export async function createZoomMeeting(
   );
   const body = await readJson(res);
   if (!res.ok) throw zoomApiError("Creating the Zoom meeting", res.status, body);
-  const joinUrl = typeof body.join_url === "string" ? body.join_url : "";
+  const joinUrl = typeof body.join_url === "string" &&
+    /^https:\/\//i.test(body.join_url) ? body.join_url : "";
   if (!joinUrl)
     throw new ZoomError("Zoom created a meeting but returned no join_url — check the meeting in Zoom and paste its join link manually.");
   return {
     zoomMeetingId: body.id !== undefined && body.id !== null ? String(body.id) : "",
     zoomJoinUrl: joinUrl,
-    zoomStartUrl: typeof body.start_url === "string" ? body.start_url : null,
+    zoomStartUrl: typeof body.start_url === "string" &&
+      /^https:\/\//i.test(body.start_url) ? body.start_url : null,
   };
 }

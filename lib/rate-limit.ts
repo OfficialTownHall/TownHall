@@ -16,8 +16,17 @@ export function clientIp(req: Request): string {
   // nginx / Caddy snippets set these). A directly exposed process can
   // have these spoofed, which is why sensitive limits also key on the
   // account identity where one is available.
-  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || req.headers.get("x-real-ip")?.trim() || "unknown";
+  // Rightmost X-Forwarded-For entry: the one appended by the nearest
+  // proxy. The leftmost entries are client-supplied and spoofable
+  // (rate-limit evasion / framing another IP in audit logs).
+  const parts = (req.headers.get("x-forwarded-for") || "")
+    .split(",").map((s) => s.trim()).filter(Boolean);
+  const candidate = parts[parts.length - 1] ||
+    req.headers.get("x-real-ip")?.trim() || "";
+  // Only accept IP-shaped values (v4/v6, optional zone stripped);
+  // anything else is header junk and keys as "unknown".
+  const ip = candidate.replace(/%[A-Za-z0-9_-]+$/, "");
+  return /^[0-9a-fA-F.:]{3,45}$/.test(ip) && /[0-9]/.test(ip) ? ip : "unknown";
 }
 
 export function rateLimit(
@@ -38,6 +47,14 @@ export function rateLimit(
   }
   bucket.count += 1;
   if (bucket.count > limit) throw new ApiError(429, message);
+}
+
+/** Non-throwing variant for soft limits (e.g. view counting). */
+export function checkRateLimit(
+  key: string, limit: number, windowMs: number,
+): { allowed: boolean } {
+  try { rateLimit(key, limit, windowMs); return { allowed: true }; }
+  catch { return { allowed: false }; }
 }
 
 export function rateLimitIp(

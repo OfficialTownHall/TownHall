@@ -2,10 +2,13 @@ import { createHash, randomBytes } from "crypto";
 import { BASE_PATH } from "@/lib/base-path";
 import bcrypt from "bcryptjs";
 import { prisma } from "./prisma";
+import { parseSkills } from "./skills";
 import { ApiError } from "./api";
 import { clientIp } from "./rate-limit";
 import { decryptTotpSecret, verifyTotp } from "./totp";
 import { hashRecoveryCode } from "./account-settings";
+import { sendMail } from "./mail";
+import { configuredOrigin } from "./site-origin";
 
 export const SESSION_COOKIE = "th_session";
 const SESSION_DAYS = 30;
@@ -29,6 +32,9 @@ export async function hashPassword(pw: string): Promise<string> {
   return bcrypt.hash(pw, 10);
 }
 export async function verifyPassword(pw: string, hash: string): Promise<boolean> {
+  // Bound bcrypt input: new passwords are <=72 bytes, so anything
+  // vastly longer can never match and only burns CPU.
+  if (typeof pw !== "string" || pw.length > 1024) return false;
   return bcrypt.compare(pw, hash).catch(() => false);
 }
 
@@ -59,7 +65,11 @@ export function cookieToken(req: Request): string | null {
   const header = req.headers.get("cookie") ?? "";
   for (const part of header.split(";")) {
     const [k, ...rest] = part.trim().split("=");
-    if (k === SESSION_COOKIE) return decodeURIComponent(rest.join("=")) || null;
+    if (k === SESSION_COOKIE) {
+      // A malformed % escape in a cookie must not 500 every request.
+      try { return decodeURIComponent(rest.join("=")) || null; }
+      catch { return rest.join("=") || null; }
+    }
   }
   return null;
 }
@@ -180,8 +190,8 @@ export async function createSession(userId: number, req: Request, remember = tru
     data: {
       userId,
       tokenHash: hashToken(token),
-      userAgent: req.headers.get("user-agent") ?? undefined,
-      ipAddress: clientIp(req),
+      userAgent: (req.headers.get("user-agent") || "").slice(0, 512) || undefined,
+      ipAddress: clientIp(req).slice(0, 64),
       expiresAt: new Date(Date.now() + (maxAgeSeconds ?? (remember ? SESSION_DAYS : 1) * 24 * 3600) * 1000),
     },
   });
@@ -237,17 +247,9 @@ export async function audit(
  * member's public profile; that is /api/members/:id, which applies
  * the privacy settings per field.
  */
-function parseExpertTags(v: unknown): string[] {
-  if (Array.isArray(v)) return v.filter((t): t is string => typeof t === "string");
-  if (typeof v === "string" && v.trim()) {
-    try {
-      const parsed = JSON.parse(v);
-      if (Array.isArray(parsed)) return parsed.filter((t) => typeof t === "string");
-    } catch { /* comma list fallback */ }
-    return v.split(",").map((t) => t.trim()).filter(Boolean);
-  }
-  return [];
-}
+/* Skills live in the expertTags column (see lib/skills.ts); the
+   legacy Account Settings comma list in `experience` is the
+   fallback until the next skills save. */
 
 export function publicUser(u: SessionUser | Record<string, unknown>) {
   const x = u as Record<string, unknown>;
@@ -264,8 +266,10 @@ export function publicUser(u: SessionUser | Record<string, unknown>) {
     companyLogo: x.companyLogo ?? null,
     aboutVideo: x.aboutVideo ?? null,
     experienceParagraph: x.experienceParagraph ?? null,
-    expertTags: parseExpertTags(x.expertTags),
+    expertTags: parseSkills(x.expertTags, x.experience),
+    skills: parseSkills(x.expertTags, x.experience),
     galleryPhotos: Array.isArray(x.galleryPhotos) ? x.galleryPhotos : [],
+    employmentHistory: Array.isArray(x.employmentHistory) ? x.employmentHistory : [],
     twoFactorEnabled: Boolean(x.twoFactorEnabled), createdAt: x.createdAt,
   };
 }
@@ -324,6 +328,34 @@ async function notificationAllowed(userId: number, type: string): Promise<boolea
 export async function notify(userId: number, type: string, title: string, body?: string, link?: string) {
   if (!(await notificationAllowed(userId, type).catch(() => true))) return;
   await prisma.notification.create({ data: { userId, type, title, body, link } }).catch(() => undefined);
+  /* Email channel: when the template for this type includes Email,
+     also send a real email from the From address configured in
+     Admin > Notifications (HTML, settings logo top-centred).
+     Fire-and-forget: a slow/absent mail transport must never block
+     or fail the action that triggered the notification, and with no
+     From address configured sendMail() sends nothing. */
+  void (async () => {
+    const gate = NOTIFY_GATES[type];
+    if (!gate) return;
+    const template = await prisma.notificationTemplate
+      .findUnique({ where: { key: gate.template } }).catch(() => null);
+    if (!template || !template.enabled || !/email/i.test(template.channel || "")) return;
+    const user = await prisma.user.findUnique({
+      where: { id: userId }, select: { email: true, status: true },
+    }).catch(() => null);
+    if (!user || user.status !== "ACTIVE" || !user.email) return;
+    const origin = configuredOrigin();
+    await sendMail({
+      to: [user.email],
+      subject: title,
+      text: body || title,
+      origin,
+      linkUrl: link && origin
+        ? `${origin}${BASE_PATH && link.startsWith("/") && !link.startsWith(BASE_PATH + "/") ? BASE_PATH : ""}${link.startsWith("/") ? "" : "/"}${link}`
+        : null,
+      linkLabel: "View in TownHall",
+    });
+  })().catch(() => undefined);
 }
 export async function notifyAdmins(type: string, title: string, body?: string, link?: string) {
   // Site toggles (admin/settings.html): New Petition Alerts / Moderation Alerts.
@@ -334,9 +366,7 @@ export async function notifyAdmins(type: string, title: string, body?: string, l
     where: { role: { in: [...ADMIN_ROLES] }, status: "ACTIVE" }, select: { id: true },
   });
   for (const a of admins) {
-    if (await notificationAllowed(a.id, type).catch(() => true)) {
-      await prisma.notification.create({ data: { userId: a.id, type, title, body, link } }).catch(() => undefined);
-    }
+    await notify(a.id, type, title, body, link);
   }
 }
 
@@ -346,13 +376,49 @@ export async function notifyAdmins(type: string, title: string, body?: string, l
  * self-asserted flag alone never counts. A backup recovery code is
  * accepted once and consumed.
  */
+// In-process replay guard: a TOTP code is valid for up to ~90s
+// (±1 step); without this, a captured code could sign in repeatedly
+// inside that window. Keyed by user + code hash, kept 2 minutes.
+// (Multi-process deployments: each process has its own guard, like
+// the rate limiter — a backstop, noted in the security docs.)
+const usedTotpCodes = new Map<string, number>();
+function claimTotpCode(userId: number, code: string): boolean {
+  const now = Date.now();
+  if (usedTotpCodes.size > 5000) {
+    for (const [k, exp] of usedTotpCodes) if (exp <= now) usedTotpCodes.delete(k);
+  }
+  const key = `${userId}:${hashToken(code)}`;
+  if ((usedTotpCodes.get(key) ?? 0) > now) return false;
+  usedTotpCodes.set(key, now + 2 * 60_000);
+  return true;
+}
+
 export async function assertSecondFactor(
   user: { id: number; twoFactorEnabled: boolean; twoFactorSecret?: string | null },
   code: string,
 ): Promise<void> {
-  if (!user.twoFactorEnabled || !user.twoFactorSecret) return;
+  if (!user.twoFactorEnabled) return;
+  // Enabled flag with no stored secret is a legacy/self-asserted
+  // state (older seeds set the flag without enrollment): there is
+  // no secret to verify against, so clear the stale flag instead
+  // of either locking the account out or leaving a phantom "2FA on"
+  // state that other checks might trust.
+  if (!user.twoFactorSecret) {
+    await prisma.user.update({
+      where: { id: user.id }, data: { twoFactorEnabled: false },
+    }).catch(() => undefined);
+    await prisma.userSettings.updateMany({
+      where: { userId: user.id }, data: { twoFactorEnabled: false },
+    }).catch(() => undefined);
+    return;
+  }
   const secret = decryptTotpSecret(user.twoFactorSecret);
-  if (secret && verifyTotp(secret, code)) return;
+  if (secret && verifyTotp(secret, code)) {
+    if (claimTotpCode(user.id, code.replace(/\s/g, ""))) return;
+    throw new ApiError(401,
+      "That two-factor code has already been used. Wait for the next " +
+      "code from your authenticator app and try again.", "TOTP_REQUIRED");
+  }
   if (code) {
     const recovery = (prisma as unknown as {
       recoveryCode: {

@@ -23,13 +23,16 @@ export const DEFAULT_NAV_LINKS: NavLink[] = [
   { label: "Projects", url: "inverted-project-management-system.html" },
 ];
 
+// Exactly the authored footer (no Home; Support last), so opening
+// the editor and saving untouched changes nothing on the front site.
 export const DEFAULT_FOOTER_LINKS: NavLink[] = [
-  { label: "Home", url: "index.html" },
   { label: "TownHall", url: "townhall.html" },
   { label: "Blog", url: "blog.html" },
   { label: "Meetings", url: "board-meetings.html" },
+  { label: "Forums", url: "forum.html" },
   { label: "About Us", url: "about-us.html" },
   { label: "Projects", url: "inverted-project-management-system.html" },
+  { label: "Support", url: "support.html" },
 ];
 
 export function isValidNavUrl(url: unknown): url is string {
@@ -95,7 +98,7 @@ export function applyFooterToHtml(html: string, links: NavLink[]): string {
   return html.replace(
     /(<nav[^>]*aria-label="Footer"[^>]*>)([\s\S]*?)(<\/nav>)/,
     (_m, open: string, _inner: string, close: string) =>
-      `${open}\n${links.map((l) => `        <a href="${esc(l.url)}" data-footer-nav="1" class="hover:underline">${esc(l.label)}</a>`).join("\n")}\n      ${close}`,
+      `${open}\n${links.map((l) => `        <a href="${esc(l.url)}" data-footer-nav="1" data-vertical-keep class="hover:underline">${esc(l.label)}</a>`).join("\n")}\n      ${close}`,
   );
 }
 
@@ -106,10 +109,10 @@ function esc(v: string): string {
 function desktopLink(link: NavLink, currentFile: string): string {
   const target = link.url.split(/[?#]/)[0].split("/").pop()?.toLowerCase();
   const active = !!target && target === currentFile.toLowerCase();
-  return `<a${active ? ' aria-current="page"' : ""} href="${esc(link.url)}" data-nav="${esc(link.label)}" data-primary-nav="1" class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block${active ? " border-b-4 border-brand font-medium" : ""}">${esc(link.label)}</a>`;
+  return `<a${active ? ' aria-current="page"' : ""} href="${esc(link.url)}" data-nav="${esc(link.label)}" data-primary-nav="1" data-vertical-keep class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block${active ? " border-b-4 border-brand font-medium" : ""}">${esc(link.label)}</a>`;
 }
 function mobileLink(link: NavLink): string {
-  return `<a href="${esc(link.url)}" data-primary-nav="1" class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">${esc(link.label)}</a>`;
+  return `<a href="${esc(link.url)}" data-primary-nav="1" data-vertical-keep class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">${esc(link.label)}</a>`;
 }
 
 /**

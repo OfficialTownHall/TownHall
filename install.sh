@@ -9,21 +9,30 @@
 #
 # What it does (idempotent — safe to re-run):
 #   1. Lists server requirements and checks Node.js >= 18.18 and npm.
-#   2. Asks for domain, app port, your MySQL 8 database details,
-#      header/footer layout, whether to install demo data, and the
-#      seeded admin/member passwords — or takes them
-#      from flags/environment variables for unattended installs.
-#   3. Generates secrets (database passwords, Zoom encryption key),
-#      writes .env with mode 600 (an existing .env is kept unless
-#      --force-env is given).
-#   4. Connects to your MySQL server (no Docker install option).
-#   5. npm ci (or npm install), prisma migrate deploy, seed (first run
-#      only, unless --seed), production build.
-#   6. Writes deploy/ snippets: systemd unit, nginx and Caddy reverse
+#   2. Asks for domain, app port, your MySQL 8 / MariaDB 10.4+
+#      database details, header/footer layout, whether to install
+#      demo data, and the admin/demo passwords — or takes them from
+#      flags/environment variables for unattended installs.
+#   3. Generates secrets (independent Zoom + TOTP encryption keys),
+#      writes .env with mode 600. An existing .env is kept (only
+#      missing/blank keys are backfilled; existing secrets are never
+#      rotated) unless --force-env is given.
+#   4. Connects to your MySQL/MariaDB server (no Docker install option).
+#   5. npm ci --include=dev (or npm install), prisma migrate deploy,
+#      seed (first run only, unless --seed), then
+#      scripts/apply-install-settings.mjs creates the admin account +
+#      default settings (also on a no-seed first install; on an
+#      upgrade re-run it never resets the admin password and only
+#      applies layout when explicitly requested), production build.
+#   6. Scrubs seed passwords from .env and writes BOTH install
+#      markers (install.lock + .townhall-installed), the same markers
+#      the graphical installer uses — either marker means "already
+#      installed", so a CLI re-run never wipes a graphical install.
+#   7. Writes deploy/ snippets: systemd unit, nginx and Caddy reverse
 #      proxy examples. Optionally installs the systemd unit (--systemd)
 #      and/or starts the app and health-checks it (--start).
 #
-# There are no default passwords anywhere: seed passwords are prompted
+# There are no default passwords anywhere: passwords are prompted
 # for, taken from the environment, or generated and shown once.
 set -euo pipefail
 
@@ -31,22 +40,42 @@ APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$APP_DIR"
 
 # ---------------------------------------------------------------- options
-DOMAIN="${TOWNHALL_DOMAIN:-}"
-BASE_PATH="${TOWNHALL_BASE_PATH:-}"
-PORT="${PORT:-3000}"
-HEADER_LAYOUT="${TOWNHALL_HEADER_LAYOUT:-}"
-FOOTER_LAYOUT="${TOWNHALL_FOOTER_LAYOUT:-}"
+DOMAIN="${TOWNHALL_DOMAIN:-}";            DOMAIN_EXPLICIT=0;  [ -n "$DOMAIN" ] && DOMAIN_EXPLICIT=1
+BASE_PATH="${TOWNHALL_BASE_PATH:-}";      BASE_PATH_EXPLICIT=0; [ -n "$BASE_PATH" ] && BASE_PATH_EXPLICIT=1
+PORT_EXPLICIT=0; [ -n "${PORT:-}" ] && PORT_EXPLICIT=1; PORT="${PORT:-3000}"
+APP_URL="${APP_URL:-${SITE_URL:-}}";      APP_URL_EXPLICIT=0; [ -n "$APP_URL" ] && APP_URL_EXPLICIT=1
+HEADER_LAYOUT="${TOWNHALL_HEADER_LAYOUT:-${INSTALL_HEADER_LAYOUT:-}}"
+HEADER_LAYOUT_EXPLICIT=0; [ -n "$HEADER_LAYOUT" ] && HEADER_LAYOUT_EXPLICIT=1
+FOOTER_LAYOUT="${TOWNHALL_FOOTER_LAYOUT:-${INSTALL_FOOTER_LAYOUT:-}}"
+FOOTER_LAYOUT_EXPLICIT=0; [ -n "$FOOTER_LAYOUT" ] && FOOTER_LAYOUT_EXPLICIT=1
 DEMO_DATA="${TOWNHALL_DEMO_DATA:-}"   # yes | no
-DB_HOST="${TOWNHALL_DB_HOST:-127.0.0.1}"
-DB_PORT="${TOWNHALL_DB_PORT:-3306}"
-DB_NAME="${TOWNHALL_DB_NAME:-townhall}"
-DB_USER="${TOWNHALL_DB_USER:-townhall}"
+DB_HOST="${TOWNHALL_DB_HOST:-127.0.0.1}"; DB_HOST_EXPLICIT=0; [ -n "${TOWNHALL_DB_HOST:-}" ] && DB_HOST_EXPLICIT=1
+DB_PORT="${TOWNHALL_DB_PORT:-3306}";      DB_PORT_EXPLICIT=0; [ -n "${TOWNHALL_DB_PORT:-}" ] && DB_PORT_EXPLICIT=1
+DB_NAME="${TOWNHALL_DB_NAME:-townhall}";  DB_NAME_EXPLICIT=0; [ -n "${TOWNHALL_DB_NAME:-}" ] && DB_NAME_EXPLICIT=1
+DB_USER="${TOWNHALL_DB_USER:-townhall}";  DB_USER_EXPLICIT=0; [ -n "${TOWNHALL_DB_USER:-}" ] && DB_USER_EXPLICIT=1
 DB_PASSWORD="${TOWNHALL_DB_PASSWORD:-}"
-ADMIN_EMAIL="${SEED_ADMIN_EMAIL:-admin@townhall.local}"
-ADMIN_PASSWORD="${SEED_ADMIN_PASSWORD:-}"
+DB_SSL=0; [ "${TOWNHALL_DB_SSL:-}" = 1 ] && DB_SSL=1
+SMTP_HOST="${SMTP_HOST:-}";               SMTP_HOST_EXPLICIT=0; [ -n "$SMTP_HOST" ] && SMTP_HOST_EXPLICIT=1
+SMTP_PORT_EXPLICIT=0; [ -n "${SMTP_PORT:-}" ] && SMTP_PORT_EXPLICIT=1; SMTP_PORT="${SMTP_PORT:-587}"
+SMTP_USER="${SMTP_USER:-}";               SMTP_USER_EXPLICIT=0; [ -n "$SMTP_USER" ] && SMTP_USER_EXPLICIT=1
+SMTP_PASS="${SMTP_PASS:-}"                # env/prompt only — never a flag
+SMTP_SECURE="${SMTP_SECURE:-}";           SMTP_SECURE_EXPLICIT=0; [ -n "$SMTP_SECURE" ] && SMTP_SECURE_EXPLICIT=1
+MAIL_FROM="${MAIL_FROM:-${INSTALL_NOTIFICATION_FROM_EMAIL:-}}"
+MAIL_FROM_EXPLICIT=0; [ -n "$MAIL_FROM" ] && MAIL_FROM_EXPLICIT=1
+MAIL_FROM_NAME="${MAIL_FROM_NAME:-${INSTALL_NOTIFICATION_FROM_NAME:-TownHall}}"
+MAIL_FROM_NAME_EXPLICIT=0; { [ -n "${MAIL_FROM_NAME:-}" ] && [ "$MAIL_FROM_NAME" != TownHall ]; } && MAIL_FROM_NAME_EXPLICIT=1
+ADMIN_NAME="${INSTALL_ADMIN_NAME:-}";     ADMIN_NAME_EXPLICIT=0; [ -n "$ADMIN_NAME" ] && ADMIN_NAME_EXPLICIT=1
+SITE_NAME="${INSTALL_SITE_NAME:-}"
+COMPANY_NAME="${INSTALL_COMPANY_NAME:-}"
+LOGO_URL="${INSTALL_LOGO_URL:-}"
+FOOTER_LOGO_URL="${INSTALL_FOOTER_LOGO_URL:-}"
+ADMIN_EMAIL="${SEED_ADMIN_EMAIL:-${INSTALL_ADMIN_EMAIL:-admin@townhall.local}}"
+ADMIN_EMAIL_EXPLICIT=0; { [ -n "${SEED_ADMIN_EMAIL:-}" ] || [ -n "${INSTALL_ADMIN_EMAIL:-}" ]; } && ADMIN_EMAIL_EXPLICIT=1
+ADMIN_PASSWORD="${SEED_ADMIN_PASSWORD:-${INSTALL_ADMIN_PASSWORD:-}}"
 MEMBER_PASSWORD="${SEED_MEMBER_PASSWORD:-}"
 DRY_RUN=0; ASSUME_YES=0; START=0; SYSTEMD=0; FORCE_ENV=0
 SKIP_SEED=0; FORCE_SEED=0; SKIP_BUILD=0; GENERATED_PASSWORDS=()
+BACKFILL_KEYS=""
 
 usage() {
   cat <<'EOF'
@@ -56,31 +85,55 @@ Usage: ./install.sh [options]
 
   --domain <name>        Public domain (e.g. yourdomain.com)
   --base-path <path>     Subpath install, e.g. /townhall/demo (blank = domain root)
+  --app-url <url>        Public app URL (default https://<domain><base-path>)
   --port <n>             App port (default 3000)
-  --db-host <host>       MySQL host (default 127.0.0.1)
-  --db-port <n>          MySQL port (default 3306)
-  --header-layout <id>   logo-left|centered-logo|stacked|logo-right
-  --footer-layout <id>   standard|columns|centered|minimal
-  --demo-data yes|no     Install demo data?
+  --db-host <host>       MySQL 8 / MariaDB 10.4+ host (default 127.0.0.1)
+  --db-port <n>          Database port (default 3306)
   --db-name <name>       Database name (default townhall)
   --db-user <user>       Database user (default townhall)
   --db-password <pw>     Database password (prefer the env var below)
-  --admin-email <email>  Seeded ADMIN email (default admin@townhall.local)
+  --db-ssl               Require TLS to the database (?sslaccept=strict)
+  --header-layout <id>   logo-left|centered-logo|stacked|logo-right
+  --footer-layout <id>   standard|columns|centered|minimal
+  --demo-data yes|no     Install demo data?
+  --admin-email <email>  ADMIN email (default admin@townhall.local)
+  --admin-name <name>    ADMIN display name (default Administrator; prompted on first install)
+  --site-name <name>     Site name (first install; explicit on upgrade)
+  --company-name <name>  Company/organization name
+  --logo-url <url>       Header logo URL/path
+  --footer-logo-url <url> Footer logo URL/path
+  --smtp-host <host>     SMTP host for outgoing mail (blank = sendmail/localhost)
+  --smtp-port <n>        SMTP port (default 587; 465 = implicit TLS)
+  --smtp-user <user>     SMTP username (password: SMTP_PASS env or prompt only)
+  --smtp-secure          Force implicit TLS for SMTP (SMTP_SECURE=1)
+  --mail-from <email>    Notification From address (default notifications@<domain>)
+  --mail-from-name <n>   Notification From name (default TownHall)
   --start                Start the app after installing + health-check
   --systemd              Install + enable the systemd unit (needs root/sudo)
   --seed                 (Re-)run the seed — DESTRUCTIVE: wipes app tables
-  --skip-seed            Do not seed (fresh empty database)
+  --skip-seed            Do not seed demo data (admin + defaults still created)
   --skip-build           Skip the production build
   --force-env            Rewrite .env even if one already exists
+                         (existing Zoom/TOTP keys are still preserved)
   --yes                  Non-interactive: never prompt (env/flags/defaults)
   --dry-run              Print what would happen; change nothing
   -h, --help             This help
 
+Re-running on an installed site (install.lock or .townhall-installed
+present) is an upgrade: no seed/wipe, the admin password is never
+reset, and the header/footer layout is only changed when
+--header-layout/--footer-layout (or their env vars) are given.
+
 Environment variables (preferred over flags for secrets):
-  TOWNHALL_DOMAIN, TOWNHALL_BASE_PATH, PORT, TOWNHALL_DB_HOST, TOWNHALL_DB_PORT,
-  TOWNHALL_DB_NAME, TOWNHALL_DB_USER, TOWNHALL_DB_PASSWORD,
+  TOWNHALL_DOMAIN, TOWNHALL_BASE_PATH, APP_URL (or SITE_URL), PORT,
+  TOWNHALL_DB_HOST, TOWNHALL_DB_PORT, TOWNHALL_DB_NAME, TOWNHALL_DB_USER,
+  TOWNHALL_DB_PASSWORD, TOWNHALL_DB_SSL=1,
   TOWNHALL_HEADER_LAYOUT, TOWNHALL_FOOTER_LAYOUT, TOWNHALL_DEMO_DATA,
-  SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD, SEED_MEMBER_PASSWORD
+  SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD, SEED_MEMBER_PASSWORD,
+  SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_SECURE,
+  MAIL_FROM, MAIL_FROM_NAME,
+  INSTALL_ADMIN_NAME, INSTALL_SITE_NAME, INSTALL_COMPANY_NAME,
+  INSTALL_LOGO_URL, INSTALL_FOOTER_LOGO_URL
 
 Examples:
   ./install.sh
@@ -93,19 +146,41 @@ EOF
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --domain) DOMAIN="$2"; shift 2;;
-    --base-path) BASE_PATH="$2"; shift 2;;
-    --port) PORT="$2"; shift 2;;
-    --db) [ "$2" = external ] || { echo "ERROR: the Docker install option has been removed — provide your own MySQL 8 server." >&2; exit 2; }; shift 2;;
-    --header-layout) HEADER_LAYOUT="$2"; shift 2;;
-    --footer-layout) FOOTER_LAYOUT="$2"; shift 2;;
+    --domain|--base-path|--app-url|--port|--db|--header-layout|--footer-layout|\
+    --demo-data|--db-host|--db-port|--db-name|--db-user|--db-password|\
+    --admin-email|--admin-name|--site-name|--company-name|--logo-url|\
+    --footer-logo-url|--smtp-host|--smtp-port|--smtp-user|--mail-from|--mail-from-name)
+      [ $# -ge 2 ] || { echo "ERROR: $1 needs a value (see --help)" >&2; exit 2; };;
+  esac
+  case "$1" in
+    --domain) DOMAIN="$2"; DOMAIN_EXPLICIT=1; shift 2;;
+    --base-path) BASE_PATH="$2"; BASE_PATH_EXPLICIT=1; shift 2;;
+    --app-url) APP_URL="$2"; APP_URL_EXPLICIT=1; shift 2;;
+    --port) PORT="$2"; PORT_EXPLICIT=1; shift 2;;
+    --db) [ "$2" = external ] || { echo "ERROR: the Docker install option has been removed — provide your own MySQL 8 or MariaDB 10.4+ server." >&2; exit 2; }; shift 2;;
+    --header-layout) HEADER_LAYOUT="$2"; HEADER_LAYOUT_EXPLICIT=1; shift 2;;
+    --footer-layout) FOOTER_LAYOUT="$2"; FOOTER_LAYOUT_EXPLICIT=1; shift 2;;
     --demo-data) DEMO_DATA="$2"; shift 2;;
-    --db-host) DB_HOST="$2"; shift 2;;
-    --db-port) DB_PORT="$2"; shift 2;;
-    --db-name) DB_NAME="$2"; shift 2;;
-    --db-user) DB_USER="$2"; shift 2;;
+    --db-host) DB_HOST="$2"; DB_HOST_EXPLICIT=1; shift 2;;
+    --db-port) DB_PORT="$2"; DB_PORT_EXPLICIT=1; shift 2;;
+    --db-name) DB_NAME="$2"; DB_NAME_EXPLICIT=1; shift 2;;
+    --db-user) DB_USER="$2"; DB_USER_EXPLICIT=1; shift 2;;
     --db-password) DB_PASSWORD="$2"; shift 2;;
-    --admin-email) ADMIN_EMAIL="$2"; shift 2;;
+    --db-ssl) DB_SSL=1; shift;;
+    --admin-email) ADMIN_EMAIL="$2"; ADMIN_EMAIL_EXPLICIT=1; shift 2;;
+    --admin-name) ADMIN_NAME="$2"; ADMIN_NAME_EXPLICIT=1; shift 2;;
+    --site-name) SITE_NAME="$2"; shift 2;;
+    --company-name) COMPANY_NAME="$2"; shift 2;;
+    --logo-url) LOGO_URL="$2"; shift 2;;
+    --footer-logo-url) FOOTER_LOGO_URL="$2"; shift 2;;
+    --smtp-host) SMTP_HOST="$2"; SMTP_HOST_EXPLICIT=1; shift 2;;
+    --smtp-port) SMTP_PORT="$2"; SMTP_PORT_EXPLICIT=1; shift 2;;
+    --smtp-user) SMTP_USER="$2"; SMTP_USER_EXPLICIT=1; shift 2;;
+    --smtp-secure) SMTP_SECURE=1; SMTP_SECURE_EXPLICIT=1; shift;;
+    --smtp-pass|--admin-password|--member-password)
+      echo "ERROR: $1 is not accepted — pass secrets via environment variables (SMTP_PASS / SEED_ADMIN_PASSWORD / SEED_MEMBER_PASSWORD) or the prompt, never as flags." >&2; exit 2;;
+    --mail-from) MAIL_FROM="$2"; MAIL_FROM_EXPLICIT=1; shift 2;;
+    --mail-from-name) MAIL_FROM_NAME="$2"; MAIL_FROM_NAME_EXPLICIT=1; shift 2;;
     --start) START=1; shift;;
     --systemd) SYSTEMD=1; shift;;
     --seed) FORCE_SEED=1; shift;;
@@ -132,18 +207,139 @@ prompt() { # prompt VAR "Question" "default"
   fi
   printf -v "$var" '%s' "${ans:-$def}"
 }
-prompt_secret() { # prompt_secret VAR "Question"  (empty = generate)
-  local var="$1" q="$2" ans=""
-  if interactive; then read -r -s -p "$q (leave empty to generate): " ans || true; echo; fi
+prompt_secret() { # prompt_secret VAR "Question" ["(suffix)"]
+  local var="$1" q="$2" suffix="${3:-(leave empty to generate)}" ans=""
+  if interactive; then read -r -s -p "$q $suffix: " ans || true; echo; fi
   printf -v "$var" '%s' "$ans"
 }
 gen_secret() { # 32 url-safe chars
   if command -v openssl >/dev/null 2>&1; then openssl rand -base64 24 | tr -d '\n' | tr '+/' '-_';
   else head -c 24 /dev/urandom | base64 | tr -d '\n' | tr '+/' '-_'; fi
 }
-urlencode() { TOWNHALL_ENCODE_VALUE="$1" node -e 'process.stdout.write(encodeURIComponent(process.env.TOWNHALL_ENCODE_VALUE || ""))'; }
-env_quote() { TOWNHALL_ENV_VALUE="$1" node -e 'process.stdout.write(JSON.stringify(process.env.TOWNHALL_ENV_VALUE || ""))'; }
+urlencode() { TH_ENCODE_VALUE="$1" node -e 'process.stdout.write(encodeURIComponent(process.env.TH_ENCODE_VALUE || ""))'; }
+# dotenv-safe double quoting (escapes $, `, ", \, newlines) — same as the
+# graphical installer, so secrets containing $ are not expanded by dotenv.
+env_quote() { TH_ENV_VALUE="$1" node -e 'const v = process.env.TH_ENV_VALUE || ""; process.stdout.write("\"" + v.replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/\$/g, "\\$").replace(/`/g, "\\`").replace(/\r/g, "\\r").replace(/\n/g, "\\n") + "\"")'; }
+json_quote() { TH_ENV_VALUE="$1" node -e 'process.stdout.write(JSON.stringify(process.env.TH_ENV_VALUE || ""))'; }
 valid_domain() { case "$1" in ''|*[!A-Za-z0-9.-]*|-*|*..*|.*|*-|*.) return 1;; *.*) return 0;; *) return 1;; esac; }
+valid_email() {
+  case "$1" in ''|*[!A-Za-z0-9@._%+-]*|*@*@*|@*|*@|*..*|.*|*.|*@.*|*@*.) return 1;; *@*.*) return 0;; *) return 1;; esac
+}
+valid_app_url() {
+  TH_URL="$1" node -e 'try { const u = new URL(process.env.TH_URL); process.exit((u.protocol === "http:" || u.protocol === "https:") && u.host && !u.username && !u.password ? 0 : 1); } catch { process.exit(1); }'
+}
+byte_len() { printf '%s' "$1" | wc -c | tr -d ' '; }
+validate_password() { # validate_password "Label" "$value" — bcrypt 8-72 BYTES
+  local n; n="$(byte_len "$2")"
+  [ "$n" -ge 8 ] && [ "$n" -le 72 ] \
+    || die "$1 must be 8-72 bytes long (got $n bytes; bcrypt ignores anything past 72 bytes, and multi-byte characters count as more than one)."
+}
+# Seeded demo accounts (prisma/seed.ts): the ADMIN email must not collide
+# with one of them, or the seed/apply step would fight over the account.
+DEMO_EMAILS="sarah.lindqvist@example.com marcus.webb@example.com priya.nair@example.com diego.alvarez@example.com emily@townhall.local tom.becker@example.com aisha.rahman@example.com nora.fitzgerald@example.com ken.watanabe@example.com"
+validate_admin_email() {
+  local lower; lower="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+  valid_email "$lower" || die "Enter a valid ADMIN email address (got '$1')."
+  case " $DEMO_EMAILS " in
+    *" $lower "*) die "ADMIN email '$lower' is one of the seeded demo accounts — choose a different admin email.";;
+  esac
+}
+# Read one key from .env (parsed, not sourced, so passwords with shell
+# metacharacters are safe; last occurrence wins, like dotenv).
+env_get() {
+  [ -f .env ] || return 0
+  TH_ENV_KEY="$1" node -e '
+const fs = require("fs"); const key = process.env.TH_ENV_KEY; let out = "";
+for (const line of fs.readFileSync(".env", "utf8").split(/\r?\n/)) {
+  const m = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/);
+  if (!m || m[1] !== key) continue;
+  let v = m[2].trim();
+  if (v.length >= 2 && v.startsWith("\"") && v.endsWith("\"")) {
+    v = v.slice(1, -1).replace(/\\(.)/g, (s, c) => c === "n" ? "\n" : c === "r" ? "\r" : c);
+  } else if (v.length >= 2 && v.startsWith("\x27") && v.endsWith("\x27")) {
+    v = v.slice(1, -1);
+  }
+  out = v;
+}
+process.stdout.write(out);'
+}
+db_url_part() { # db_url_part host|port|name|user — from existing DATABASE_URL
+  TH_DB_URL="$(env_get DATABASE_URL)" TH_PART="$1" node -e '
+try { const u = new URL(process.env.TH_DB_URL); const p = process.env.TH_PART;
+  process.stdout.write(p === "host" ? u.hostname : p === "port" ? (u.port || "3306")
+    : p === "name" ? decodeURIComponent(u.pathname.replace(/^\//, ""))
+    : decodeURIComponent(u.username));
+} catch { /* unparseable DATABASE_URL: print nothing */ }'
+}
+warn_conflict() { # warn_conflict "--flag" explicit kept ENV_KEY
+  if [ -n "$2" ] && [ -n "$3" ] && [ "$2" != "$3" ]; then
+    warn "$1 '$2' ignored — keeping $4='$3' from the existing .env (use --force-env to rewrite .env)."
+  fi
+}
+queue_backfill() { # queue_backfill KEY value — fill only missing/blank .env keys
+  BACKFILL_KEYS="${BACKFILL_KEYS:+$BACKFILL_KEYS }$1"
+  export "TH_BF_$1=$2"
+}
+apply_backfill() {
+  [ -n "$BACKFILL_KEYS" ] || return 0
+  if [ "$DRY_RUN" = 1 ]; then
+    echo "[dry-run] would backfill missing/blank .env keys (values not shown): $BACKFILL_KEYS"
+    return 0
+  fi
+  echo "Backfilling missing/blank .env keys: $BACKFILL_KEYS"
+  TH_BF_KEYS="$BACKFILL_KEYS" node -e '
+const fs = require("fs");
+const quote = (v) => "\"" + String(v).replace(/\\/g, "\\\\").replace(/"/g, "\\\"")
+  .replace(/\$/g, "\\$").replace(/`/g, "\\`").replace(/\r/g, "\\r").replace(/\n/g, "\\n") + "\"";
+const lines = fs.readFileSync(".env", "utf8").split(/\r?\n/);
+for (const k of process.env.TH_BF_KEYS.split(" ").filter(Boolean)) {
+  const line = k + "=" + quote(process.env["TH_BF_" + k] || "");
+  const i = lines.findIndex((l) => new RegExp("^\\s*" + k + "\\s*=").test(l));
+  if (i >= 0) lines[i] = line; else lines.push(line);
+}
+while (lines.length && lines[lines.length - 1] === "") lines.pop();
+fs.writeFileSync(".env", lines.join("\n") + "\n", { mode: 0o600 });'
+  chmod 600 .env
+}
+scrub_seed_passwords() {
+  # After a successful install (seeded or not) the seed passwords must
+  # not sit in .env. Preserves the file mode (600).
+  [ -f .env ] || return 0
+  if [ "$DRY_RUN" = 1 ]; then
+    echo "[dry-run] would remove SEED_ADMIN_PASSWORD/SEED_MEMBER_PASSWORD lines from .env"
+    return 0
+  fi
+  local tmp; tmp="$(mktemp .env.tmp.XXXXXX)"
+  grep -v -E '^SEED_(ADMIN|MEMBER)_PASSWORD=' .env > "$tmp" || true
+  chmod 600 "$tmp"
+  mv "$tmp" .env
+  chmod 600 .env
+}
+write_markers() {
+  # BOTH markers, same JSON shape as the graphical installer, so either
+  # installer recognises the other's install as already-installed.
+  if [ "$DRY_RUN" = 1 ]; then
+    echo "[dry-run] would write install.lock (installedAt/domain/basePath/port) and .townhall-installed"
+    return 0
+  fi
+  printf '{\n  "installedAt": %s,\n  "domain": %s,\n  "basePath": %s,\n  "port": %s\n}\n' \
+    "$(json_quote "$(date -u +%Y-%m-%dT%H:%M:%SZ)")" \
+    "$(json_quote "$DOMAIN")" "$(json_quote "$BASE_PATH")" "$PORT" > install.lock
+  touch .townhall-installed
+}
+# Generate a password if none was supplied (shown once at the end).
+ensure_password() { # ensure_password VAR "LABEL for generated list"
+  local var="$1" label="$2" current="${!1}"
+  if [ -z "$current" ]; then
+    if [ "$DRY_RUN" = 1 ]; then
+      printf -v "$var" '%s' 'dry-run-placeholder'
+    else
+      current="$(gen_secret)"
+      printf -v "$var" '%s' "$current"
+      GENERATED_PASSWORDS+=("$label  $current")
+    fi
+  fi
+}
 
 # ------------------------------------------------------------ sanity checks
 [ -f package.json ] && [ -f prisma/schema.prisma ] \
@@ -152,7 +348,8 @@ valid_domain() { case "$1" in ''|*[!A-Za-z0-9.-]*|-*|*..*|.*|*-|*.) return 1;; *
 say "Server requirements"
 cat <<'REQ'
   * Node.js 18.18+ (20 LTS recommended) with npm
-  * MySQL 8 database server + database/user that can create/alter tables
+  * MySQL 8 or MariaDB 10.4+ database server + database/user that can
+    create/alter tables
   * Writable app folder, 2 GB+ free disk recommended
   * Outbound internet for npm package downloads
   * Free TCP port for the app; domain + HTTPS reverse proxy for public use
@@ -164,150 +361,410 @@ NODE_VER="$(node -p 'process.versions.node')"
 node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>18||(a===18&&b>=18)?0:1)' \
   || die "Node.js $NODE_VER is too old — TownHall (Next.js 15) needs 18.18+ (20 LTS recommended)."
 echo "Node.js $NODE_VER, npm $(npm --version)"
+echo "Database: your own MySQL 8 or MariaDB 10.4+ server"
 
-echo "Database: your own MySQL 8 server"
-if [ -z "$HEADER_LAYOUT" ]; then
-  HEADER_LAYOUT=logo-left
-  if interactive; then
-    echo "Header layout: 1) Logo Left + Nav Right (default)  2) Centered Logo  3) Stacked  4) Logo Right + Nav Left"
-    prompt _hl "Choose header layout (1-4)" "1"
-    case "$_hl" in 1) HEADER_LAYOUT=logo-left;; 2) HEADER_LAYOUT=centered-logo;; 3) HEADER_LAYOUT=stacked;; 4) HEADER_LAYOUT=logo-right;; *) die "Choose 1, 2, 3 or 4.";; esac
-  fi
+# Either marker = already installed (graphical installer writes
+# install.lock; older CLI installs wrote .townhall-installed).
+ALREADY_INSTALLED=0; MARKERS_FOUND=""
+[ -f install.lock ] && { ALREADY_INSTALLED=1; MARKERS_FOUND="$MARKERS_FOUND install.lock"; }
+[ -f .townhall-installed ] && { ALREADY_INSTALLED=1; MARKERS_FOUND="$MARKERS_FOUND .townhall-installed"; }
+if [ "$ALREADY_INSTALLED" = 1 ]; then
+  echo "Existing TownHall install detected ($MARKERS_FOUND) — running as an upgrade:"
+  echo "  no seed/wipe, admin password unchanged, layout kept unless explicitly given."
 fi
-case "$HEADER_LAYOUT" in logo-left|centered-logo|stacked|logo-right) ;; *) die "--header-layout must be logo-left, centered-logo, stacked or logo-right.";; esac
-if [ -z "$FOOTER_LAYOUT" ]; then
-  FOOTER_LAYOUT=standard
-  if interactive; then
-    echo "Footer layout: 1) Standard (default)  2) Columns  3) Centered  4) Minimal"
-    prompt _fl "Choose footer layout (1-4)" "1"
-    case "$_fl" in 1) FOOTER_LAYOUT=standard;; 2) FOOTER_LAYOUT=columns;; 3) FOOTER_LAYOUT=centered;; 4) FOOTER_LAYOUT=minimal;; *) die "Choose 1, 2, 3 or 4.";; esac
-  fi
-fi
-case "$FOOTER_LAYOUT" in standard|columns|centered|minimal) ;; *) die "--footer-layout must be standard, columns, centered or minimal.";; esac
-echo "Header layout: $HEADER_LAYOUT; footer layout: $FOOTER_LAYOUT"
-if [ -z "$DEMO_DATA" ] && [ "$SKIP_SEED" = 0 ] && [ "$FORCE_SEED" = 0 ] && interactive; then
+
+# ------------------------------------------------------------- seed decision
+case "$DEMO_DATA" in ''|yes|no) ;; *) die "--demo-data must be yes or no.";; esac
+[ "$DEMO_DATA" = no ] && SKIP_SEED=1
+[ "$DEMO_DATA" = yes ] && FORCE_SEED=1
+if [ -z "$DEMO_DATA" ] && [ "$SKIP_SEED" = 0 ] && [ "$FORCE_SEED" = 0 ] \
+   && [ "$ALREADY_INSTALLED" = 0 ] && interactive; then
   while :; do
     prompt DEMO_DATA "Install demo data? (yes/no)" ""
     case "$DEMO_DATA" in yes|no) break;; *) echo "Please answer yes or no.";; esac
   done
+  [ "$DEMO_DATA" = no ] && SKIP_SEED=1
+  [ "$DEMO_DATA" = yes ] && FORCE_SEED=1
 fi
-case "$DEMO_DATA" in ''|yes|no) ;; *) die "--demo-data must be yes or no.";; esac
-[ "$DEMO_DATA" = no ] && SKIP_SEED=1
-[ "$DEMO_DATA" = yes ] && FORCE_SEED=1
+DO_SEED=0
+if [ "$SKIP_SEED" = 1 ]; then DO_SEED=0
+elif [ "$FORCE_SEED" = 1 ]; then DO_SEED=1
+elif [ "$ALREADY_INSTALLED" = 0 ]; then DO_SEED=1; fi
+if [ "$DO_SEED" = 1 ] && [ "$ALREADY_INSTALLED" = 1 ]; then
+  if [ "$DRY_RUN" = 1 ]; then
+    echo "[dry-run] re-seeding an installed site would require typing 'seed' (interactive) or TOWNHALL_FORCE_SEED=1 (non-interactive)."
+  elif interactive; then
+    prompt CONFIRM "Seeding WIPES all TownHall tables and recreates sample data. Type 'seed' to continue" ""
+    [ "$CONFIRM" = seed ] || { echo "Seed skipped — continuing as an upgrade."; DO_SEED=0; }
+  elif [ "${TOWNHALL_FORCE_SEED:-}" != 1 ]; then
+    die "Refusing to re-seed (destructive) an already-installed site non-interactively. Set TOWNHALL_FORCE_SEED=1 only if you intend to wipe TownHall tables."
+  fi
+fi
+# first = create admin + defaults (incl. after a destructive re-seed);
+# upgrade = never reset the admin password, layout only if explicit.
+if [ "$DO_SEED" = 1 ] || [ "$ALREADY_INSTALLED" = 0 ]; then INSTALL_MODE=first; else INSTALL_MODE=upgrade; fi
+NEED_ADMIN_CREDS=0; [ "$INSTALL_MODE" = first ] && NEED_ADMIN_CREDS=1
+
+# ------------------------------------------------------------------- layout
+if [ "$INSTALL_MODE" = first ]; then
+  if [ -z "$HEADER_LAYOUT" ]; then
+    HEADER_LAYOUT=logo-left
+    if interactive; then
+      echo "Header layout: 1) Logo Left + Nav Right (default)  2) Centered Logo  3) Stacked  4) Logo Right + Nav Left"
+      prompt _hl "Choose header layout (1-4)" "1"
+      case "$_hl" in 1) HEADER_LAYOUT=logo-left;; 2) HEADER_LAYOUT=centered-logo;; 3) HEADER_LAYOUT=stacked;; 4) HEADER_LAYOUT=logo-right;; *) die "Choose 1, 2, 3 or 4.";; esac
+    fi
+  fi
+  if [ -z "$FOOTER_LAYOUT" ]; then
+    FOOTER_LAYOUT=standard
+    if interactive; then
+      echo "Footer layout: 1) Standard (default)  2) Columns  3) Centered  4) Minimal"
+      prompt _fl "Choose footer layout (1-4)" "1"
+      case "$_fl" in 1) FOOTER_LAYOUT=standard;; 2) FOOTER_LAYOUT=columns;; 3) FOOTER_LAYOUT=centered;; 4) FOOTER_LAYOUT=minimal;; *) die "Choose 1, 2, 3 or 4.";; esac
+    fi
+  fi
+  echo "Header layout: $HEADER_LAYOUT; footer layout: $FOOTER_LAYOUT"
+else
+  if [ "$HEADER_LAYOUT_EXPLICIT" = 1 ] || [ "$FOOTER_LAYOUT_EXPLICIT" = 1 ]; then
+    echo "Upgrade: applying explicitly requested layout (header: ${HEADER_LAYOUT:-unchanged}, footer: ${FOOTER_LAYOUT:-unchanged})."
+  else
+    echo "Upgrade: keeping the existing header/footer layout (pass --header-layout/--footer-layout to change it)."
+  fi
+fi
+[ -z "$HEADER_LAYOUT" ] || case "$HEADER_LAYOUT" in logo-left|centered-logo|stacked|logo-right) ;; *) die "--header-layout must be logo-left, centered-logo, stacked or logo-right.";; esac
+[ -z "$FOOTER_LAYOUT" ] || case "$FOOTER_LAYOUT" in standard|columns|centered|minimal) ;; *) die "--footer-layout must be standard, columns, centered or minimal.";; esac
+
+# ------------------------------------------------- existing .env (if any)
+ENV_EXISTS=0; [ -f .env ] && ENV_EXISTS=1
+OLD_DOMAIN=""; OLD_BASE_PATH=""; OLD_PORT=""; OLD_APP_URL=""
+OLD_SMTP_HOST=""; OLD_SMTP_PORT=""; OLD_SMTP_USER=""; OLD_SMTP_PASS=""; OLD_SMTP_SECURE=""
+OLD_MAIL_FROM=""; OLD_MAIL_FROM_NAME=""; OLD_ADMIN_EMAIL=""
+OLD_ADMIN_PASSWORD=""; OLD_MEMBER_PASSWORD=""; OLD_ZOOM_KEY=""; OLD_TOTP_KEY=""
+OLD_NODE_ENV=""
+if [ "$ENV_EXISTS" = 1 ]; then
+  OLD_DOMAIN="$(env_get TOWNHALL_DOMAIN)"
+  OLD_BASE_PATH="$(env_get TOWNHALL_BASE_PATH)"
+  OLD_PORT="$(env_get PORT)"
+  OLD_APP_URL="$(env_get APP_URL)"; [ -n "$OLD_APP_URL" ] || OLD_APP_URL="$(env_get SITE_URL)"
+  OLD_SMTP_HOST="$(env_get SMTP_HOST)"; OLD_SMTP_PORT="$(env_get SMTP_PORT)"
+  OLD_SMTP_USER="$(env_get SMTP_USER)"; OLD_SMTP_PASS="$(env_get SMTP_PASS)"
+  OLD_SMTP_SECURE="$(env_get SMTP_SECURE)"
+  OLD_MAIL_FROM="$(env_get MAIL_FROM)"; OLD_MAIL_FROM_NAME="$(env_get MAIL_FROM_NAME)"
+  OLD_ADMIN_EMAIL="$(env_get SEED_ADMIN_EMAIL)"
+  OLD_ADMIN_PASSWORD="$(env_get SEED_ADMIN_PASSWORD)"
+  OLD_MEMBER_PASSWORD="$(env_get SEED_MEMBER_PASSWORD)"
+  OLD_ZOOM_KEY="$(env_get ZOOM_CONFIG_ENCRYPTION_KEY)"
+  OLD_TOTP_KEY="$(env_get TOTP_ENCRYPTION_KEY)"
+  OLD_NODE_ENV="$(env_get NODE_ENV)"
+fi
+KEEP_ENV=0; [ "$ENV_EXISTS" = 1 ] && [ "$FORCE_ENV" = 0 ] && KEEP_ENV=1
+
+# Resolve a setting: kept .env wins (with a conflict warning); otherwise
+# explicit flag/env, then the old .env value as default, then fallback.
+# Echoes the resolved value; warnings go to stderr.
+resolve_kept() { # resolve_kept "--flag" explicit_flag explicit_value old_value ENV_KEY fallback
+  if [ "$KEEP_ENV" = 1 ] && [ -n "$4" ]; then
+    [ "$2" = 1 ] && warn_conflict "$1" "$3" "$4" "$5"
+    printf '%s' "$4"
+  elif [ "$2" = 1 ]; then printf '%s' "$3"
+  elif [ -n "$4" ]; then printf '%s' "$4"
+  else printf '%s' "$6"; fi
+}
+
+DOMAIN="$(resolve_kept --domain "$DOMAIN_EXPLICIT" "$DOMAIN" "$OLD_DOMAIN" TOWNHALL_DOMAIN "")"
+BASE_PATH="$(resolve_kept --base-path "$BASE_PATH_EXPLICIT" "$BASE_PATH" "$OLD_BASE_PATH" TOWNHALL_BASE_PATH "")"
+PORT="$(resolve_kept --port "$PORT_EXPLICIT" "$PORT" "$OLD_PORT" PORT 3000)"
+SMTP_HOST="$(resolve_kept --smtp-host "$SMTP_HOST_EXPLICIT" "$SMTP_HOST" "$OLD_SMTP_HOST" SMTP_HOST "")"
+SMTP_PORT="$(resolve_kept --smtp-port "$SMTP_PORT_EXPLICIT" "$SMTP_PORT" "$OLD_SMTP_PORT" SMTP_PORT 587)"
+SMTP_USER="$(resolve_kept --smtp-user "$SMTP_USER_EXPLICIT" "$SMTP_USER" "$OLD_SMTP_USER" SMTP_USER "")"
+SMTP_SECURE="$(resolve_kept --smtp-secure "$SMTP_SECURE_EXPLICIT" "$SMTP_SECURE" "$OLD_SMTP_SECURE" SMTP_SECURE "")"
+MAIL_FROM="$(resolve_kept --mail-from "$MAIL_FROM_EXPLICIT" "$MAIL_FROM" "$OLD_MAIL_FROM" MAIL_FROM "")"
+MAIL_FROM_NAME="$(resolve_kept --mail-from-name "$MAIL_FROM_NAME_EXPLICIT" "$MAIL_FROM_NAME" "$OLD_MAIL_FROM_NAME" MAIL_FROM_NAME TownHall)"
+# SMTP password: kept .env wins; env SMTP_PASS fills a blank; never a flag.
+if [ "$KEEP_ENV" = 1 ] && [ -n "$OLD_SMTP_PASS" ]; then
+  [ -n "$SMTP_PASS" ] && [ "$SMTP_PASS" != "$OLD_SMTP_PASS" ] \
+    && warn "SMTP_PASS from the environment ignored — keeping the SMTP_PASS already in .env (use --force-env to rewrite .env)."
+  SMTP_PASS="$OLD_SMTP_PASS"
+elif [ -z "$SMTP_PASS" ]; then
+  SMTP_PASS="$OLD_SMTP_PASS"
+fi
+# APP_URL: kept wins; explicit next; default https://<domain><base-path>.
+if [ "$KEEP_ENV" = 1 ] && [ -n "$OLD_APP_URL" ]; then
+  [ "$APP_URL_EXPLICIT" = 1 ] && warn_conflict --app-url "$APP_URL" "$OLD_APP_URL" APP_URL
+  APP_URL="$OLD_APP_URL"
+elif [ "$APP_URL_EXPLICIT" = 0 ] && [ -n "$OLD_APP_URL" ] && [ "$FORCE_ENV" = 1 ]; then
+  APP_URL="$OLD_APP_URL"
+fi
+# Admin email: explicit wins on first install; kept .env is the default.
+if [ "$ADMIN_EMAIL_EXPLICIT" = 0 ] && [ -n "$OLD_ADMIN_EMAIL" ]; then ADMIN_EMAIL="$OLD_ADMIN_EMAIL"; fi
+if [ "$KEEP_ENV" = 1 ] && [ "$ADMIN_EMAIL_EXPLICIT" = 1 ] && [ -n "$OLD_ADMIN_EMAIL" ] \
+   && [ "$ADMIN_EMAIL" != "$OLD_ADMIN_EMAIL" ] && [ "$INSTALL_MODE" = upgrade ]; then
+  warn "--admin-email '$ADMIN_EMAIL' noted, but an upgrade never changes the existing admin account (sign in with the current admin; use Admin > Users to change it)."
+fi
+# Seed/admin passwords already in .env are reused when needed (they are
+# scrubbed after a successful install, so usually absent on a re-run).
+[ -n "$ADMIN_PASSWORD" ] || ADMIN_PASSWORD="$OLD_ADMIN_PASSWORD"
+[ -n "$MEMBER_PASSWORD" ] || MEMBER_PASSWORD="$OLD_MEMBER_PASSWORD"
 
 # ------------------------------------------------------------------- inputs
-[ -n "$DOMAIN" ] || prompt DOMAIN "Public domain (blank if none yet)" ""
+if [ "$KEEP_ENV" = 0 ]; then
+  [ -n "$DOMAIN" ] || prompt DOMAIN "Public domain (blank if none yet)" ""
+  prompt PORT "App port" "$PORT"
+elif [ -z "$DOMAIN" ] && interactive; then
+  prompt DOMAIN "Public domain (blank if none yet)" ""
+fi
 [ -z "$DOMAIN" ] || valid_domain "$DOMAIN" || die "Enter a valid domain name, or leave it blank."
-prompt PORT "App port" "$PORT"
 case "$PORT" in ''|*[!0-9]*) die "Port must be a number.";; esac
+case "$BASE_PATH" in ''|/*) ;; *) die "Base path must start with / (e.g. /townhall/demo), or be blank.";; esac
+case "$BASE_PATH" in *[!A-Za-z0-9._~/-]*|*..*|*//*) die "Base path may contain only letters, numbers, dots, hyphens, underscores and slashes.";; esac
+BASE_PATH="${BASE_PATH%/}"
 
-ENV_EXISTS=0; [ -f .env ] && ENV_EXISTS=1
-if [ "$ENV_EXISTS" = 1 ] && [ "$FORCE_ENV" = 0 ]; then
+# APP_URL default + validation (before anything is written/migrated).
+if [ -z "$APP_URL" ] && [ -n "$DOMAIN" ]; then APP_URL="https://$DOMAIN$BASE_PATH"; fi
+if [ "$KEEP_ENV" = 0 ] && [ "$APP_URL_EXPLICIT" = 0 ] && interactive; then
+  prompt APP_URL "Public app URL (blank if none yet)" "$APP_URL"
+fi
+if [ -n "$APP_URL" ]; then
+  valid_app_url "$APP_URL" || die "--app-url must be an absolute http(s) URL without credentials (got '$APP_URL')."
+  APP_URL="$(printf '%s' "$APP_URL" | sed 's:/*$::')"
+fi
+# Mail defaults.
+if [ -z "$MAIL_FROM" ] && [ -n "$DOMAIN" ]; then MAIL_FROM="notifications@$DOMAIN"; fi
+if [ "$KEEP_ENV" = 0 ] && interactive; then
+  prompt SMTP_HOST "SMTP host (blank = sendmail/localhost fallback)" "$SMTP_HOST"
+  if [ -n "$SMTP_HOST" ]; then
+    prompt SMTP_PORT "SMTP port" "$SMTP_PORT"
+    prompt SMTP_USER "SMTP username (blank = no SMTP auth)" "$SMTP_USER"
+    if [ -z "$SMTP_PASS" ] && [ -n "$SMTP_USER" ]; then
+      prompt_secret SMTP_PASS "SMTP password" "(leave empty for none)"
+    fi
+  fi
+  prompt MAIL_FROM "Notification From email (blank if none yet)" "$MAIL_FROM"
+  prompt MAIL_FROM_NAME "Notification From name" "$MAIL_FROM_NAME"
+elif [ "$SMTP_HOST_EXPLICIT" = 1 ] && [ -n "$SMTP_USER" ] && [ -z "$SMTP_PASS" ] && interactive; then
+  prompt_secret SMTP_PASS "SMTP password" "(leave empty for none)"
+fi
+case "$SMTP_PORT" in ''|*[!0-9]*) die "SMTP port must be a number.";; esac
+case "$SMTP_HOST" in *[!A-Za-z0-9._-]*|-*) die "SMTP host may contain only letters, numbers, dots, hyphens and underscores.";; esac
+if [ -n "$SMTP_HOST" ] && [ "$SMTP_PORT" = 465 ] && [ -z "$SMTP_SECURE" ]; then SMTP_SECURE=1; fi
+if [ -n "$MAIL_FROM" ]; then
+  valid_email "$MAIL_FROM" || die "Notification From must be a valid email address (got '$MAIL_FROM')."
+fi
+if [ -n "$SMTP_HOST" ] && [ -n "$SMTP_USER" ] && [ -z "$SMTP_PASS" ]; then
+  warn "SMTP user '$SMTP_USER' set but no SMTP password (SMTP_PASS) — mail sending may fail unless your relay allows unauthenticated sending from this server."
+fi
+
+# Admin/demo credentials — collected whenever they will be used: a
+# first install (seeded or not, the shared script creates the admin)
+# or a destructive re-seed. An upgrade never asks for / resets them.
+if [ "$NEED_ADMIN_CREDS" = 1 ]; then
+  # The shared script requires a name whenever an admin email is given.
+  [ -n "$ADMIN_NAME" ] || ADMIN_NAME="Administrator"
+  if interactive; then
+    prompt ADMIN_NAME "ADMIN name" "$ADMIN_NAME"
+    prompt ADMIN_EMAIL "ADMIN email" "$ADMIN_EMAIL"
+  fi
+  [ -n "$ADMIN_NAME" ] && [ "${#ADMIN_NAME}" -le 120 ] \
+    || die "ADMIN name must be 1-120 characters." 
+  ADMIN_EMAIL="$(printf '%s' "$ADMIN_EMAIL" | tr '[:upper:]' '[:lower:]')"
+  validate_admin_email "$ADMIN_EMAIL"
+  [ -n "$ADMIN_PASSWORD" ] || prompt_secret ADMIN_PASSWORD "ADMIN password (8-72 bytes)"
+  ensure_password ADMIN_PASSWORD "ADMIN  $ADMIN_EMAIL"
+  validate_password "ADMIN password" "$ADMIN_PASSWORD"
+fi
+if [ "$DO_SEED" = 1 ]; then
+  [ -n "$MEMBER_PASSWORD" ] || prompt_secret MEMBER_PASSWORD \
+    "Demo member password — shared by ALL seeded demo accounts, incl. Board/Moderator (8-72 bytes)"
+  ensure_password MEMBER_PASSWORD \
+    "DEMO MEMBER (shared by ALL seeded demo accounts, incl. Board/Moderator — change/delete demo accounts before real use)  emily@townhall.local"
+  validate_password "Demo member password" "$MEMBER_PASSWORD"
+fi
+
+[ "${#SITE_NAME}" -le 200 ] || die "--site-name must be 200 characters or fewer."
+if [ "${#COMPANY_NAME}" -gt 80 ]; then die "--company-name must be 80 characters or fewer."; fi
+case "$COMPANY_NAME" in *'<'*|*'>'*) die "--company-name must not contain < or >.";; esac
+if [ "${#MAIL_FROM_NAME}" -gt 80 ]; then die "--mail-from-name must be 80 characters or fewer."; fi
+case "$MAIL_FROM_NAME" in *'<'*|*'>'*|*'"'*) die "--mail-from-name must not contain <, > or quotes.";; esac
+
+# The shared settings script must exist before we write/migrate anything.
+APPLY_SCRIPT="scripts/apply-install-settings.mjs"
+if [ ! -f "$APPLY_SCRIPT" ]; then
+  if [ "$DRY_RUN" = 1 ]; then
+    warn "$APPLY_SCRIPT not found — a real install would stop here (it creates the admin account + default settings)."
+  else
+    die "$APPLY_SCRIPT not found. It is part of the TownHall package and creates the admin account + default settings; re-upload the complete project and re-run."
+  fi
+fi
+
+# ------------------------------------------------------------ .env handling
+if [ "$KEEP_ENV" = 1 ]; then
   say "Existing .env found — keeping it (use --force-env to rewrite)"
-  # Reuse stored values for the steps below (seed passwords, port...).
-  # Parsed, not sourced, so passwords with shell metacharacters are safe.
-  env_get() { sed -n "s/^$1=//p" .env | tail -1 | sed 's/^"//; s/"$//'; }
-  v="$(env_get PORT)";                [ -n "$v" ] && PORT="$v"
-  v="$(env_get SEED_ADMIN_EMAIL)";    [ -n "$v" ] && ADMIN_EMAIL="$v"
-  v="$(env_get SEED_ADMIN_PASSWORD)"; [ -n "$v" ] && ADMIN_PASSWORD="$v"
-  v="$(env_get SEED_MEMBER_PASSWORD)";[ -n "$v" ] && MEMBER_PASSWORD="$v"
-  v="$(env_get TOWNHALL_DOMAIN)";     [ -n "$v" ] && DOMAIN="$v"
+  [ -n "$OLD_NODE_ENV" ] && [ "$OLD_NODE_ENV" != production ] \
+    && warn "NODE_ENV in .env is '$OLD_NODE_ENV', not 'production' — leaving it as-is."
+  # Database flags cannot change a kept DATABASE_URL; say so plainly.
+  if [ "$DB_HOST_EXPLICIT" = 1 ]; then warn_conflict --db-host "$DB_HOST" "$(db_url_part host)" DATABASE_URL; fi
+  if [ "$DB_PORT_EXPLICIT" = 1 ]; then warn_conflict --db-port "$DB_PORT" "$(db_url_part port)" DATABASE_URL; fi
+  if [ "$DB_NAME_EXPLICIT" = 1 ]; then warn_conflict --db-name "$DB_NAME" "$(db_url_part name)" DATABASE_URL; fi
+  if [ "$DB_USER_EXPLICIT" = 1 ]; then warn_conflict --db-user "$DB_USER" "$(db_url_part user)" DATABASE_URL; fi
+  if [ "$DB_SSL" = 1 ]; then
+    case "$(env_get DATABASE_URL)" in
+      *sslaccept=*) ;;
+      *) warn "--db-ssl ignored — the DATABASE_URL in the existing .env has no sslaccept parameter (use --force-env to rewrite .env).";;
+    esac
+  fi
+  # Backfill only missing/blank keys. Existing secrets are never rotated;
+  # Zoom and TOTP keys are independent values on a fresh install.
+  [ -n "$OLD_ZOOM_KEY" ] || queue_backfill ZOOM_CONFIG_ENCRYPTION_KEY "$(gen_secret)$(gen_secret)"
+  [ -n "$OLD_TOTP_KEY" ] || queue_backfill TOTP_ENCRYPTION_KEY "$(gen_secret)$(gen_secret)"
+  [ -n "$OLD_NODE_ENV" ] || queue_backfill NODE_ENV production
+  if [ -z "$OLD_DOMAIN" ] && [ -n "$DOMAIN" ]; then queue_backfill TOWNHALL_DOMAIN "$DOMAIN"; fi
+  if [ -z "$OLD_BASE_PATH" ] && [ -n "$BASE_PATH" ]; then queue_backfill TOWNHALL_BASE_PATH "$BASE_PATH"; fi
+  if [ -z "$OLD_PORT" ]; then queue_backfill PORT "$PORT"; fi
+  if [ -z "$OLD_APP_URL" ] && [ -n "$APP_URL" ]; then queue_backfill APP_URL "$APP_URL"; fi
+  if [ -z "$OLD_SMTP_HOST" ] && [ -n "$SMTP_HOST" ]; then queue_backfill SMTP_HOST "$SMTP_HOST"; fi
+  if [ -z "$OLD_SMTP_PORT" ] && [ -n "$SMTP_HOST" ]; then queue_backfill SMTP_PORT "$SMTP_PORT"; fi
+  if [ -z "$OLD_SMTP_USER" ] && [ -n "$SMTP_USER" ]; then queue_backfill SMTP_USER "$SMTP_USER"; fi
+  if [ -z "$OLD_SMTP_PASS" ] && [ -n "$SMTP_PASS" ]; then queue_backfill SMTP_PASS "$SMTP_PASS"; fi
+  if [ -z "$OLD_SMTP_SECURE" ] && [ -n "$SMTP_SECURE" ]; then queue_backfill SMTP_SECURE "$SMTP_SECURE"; fi
+  if [ -z "$OLD_MAIL_FROM" ] && [ -n "$MAIL_FROM" ]; then queue_backfill MAIL_FROM "$MAIL_FROM"; fi
+  if [ -z "$OLD_MAIL_FROM_NAME" ] && [ -n "$MAIL_FROM" ]; then queue_backfill MAIL_FROM_NAME "$MAIL_FROM_NAME"; fi
+  if [ "$NEED_ADMIN_CREDS" = 1 ] && [ -z "$OLD_ADMIN_EMAIL" ]; then
+    queue_backfill SEED_ADMIN_EMAIL "$ADMIN_EMAIL"
+  fi
+  apply_backfill
 else
-  prompt DB_HOST "MySQL host" "$DB_HOST"
-  prompt DB_PORT "MySQL port" "$DB_PORT"
+  # Fresh .env (or --force-env). Old Zoom/TOTP keys are preserved even
+  # here: rotating them would orphan the encrypted Zoom secret / TOTP
+  # secrets. Missing ones are generated independently.
+  prompt DB_HOST "MySQL/MariaDB host" "$DB_HOST"
+  prompt DB_PORT "MySQL/MariaDB port" "$DB_PORT"
   prompt DB_NAME "Database name" "$DB_NAME"
   prompt DB_USER "Database user" "$DB_USER"
-  [ -n "$DB_PASSWORD" ] || prompt_secret DB_PASSWORD "Database password"
+  [ -n "$DB_PASSWORD" ] || prompt_secret DB_PASSWORD "Database password" "(required)"
   [ -n "$DB_PASSWORD" ] || die "External database needs a password (TOWNHALL_DB_PASSWORD or prompt). Create the database/user first — see INSTALL.md."
   case "$DB_HOST" in ''|*[!A-Za-z0-9._-]*|-*) die "Database host may contain only letters, numbers, dots, hyphens and underscores.";; esac
   case "$DB_NAME" in ''|*[!A-Za-z0-9_]*) die "Database name may contain only letters, numbers and underscores.";; esac
   case "$DB_USER" in ''|*[!A-Za-z0-9._-]*|-*) die "Database user may contain only letters, numbers, dots, hyphens and underscores.";; esac
-  case "$BASE_PATH" in ''|/*) ;; *) die "Base path must start with / (e.g. /townhall/demo), or be blank.";; esac
-  case "$BASE_PATH" in *[!A-Za-z0-9._~/-]*|*..*|*//*) die "Base path may contain only letters, numbers, dots, hyphens, underscores and slashes.";; esac
-  BASE_PATH="${BASE_PATH%/}"
   case "$DB_PORT" in ''|*[!0-9]*) die "Database port must be a number.";; esac
-  prompt ADMIN_EMAIL "Seeded ADMIN email" "$ADMIN_EMAIL"
-  [ -n "$ADMIN_PASSWORD" ]  || prompt_secret ADMIN_PASSWORD  "Seeded ADMIN password (min 8 chars)"
-  [ -n "$MEMBER_PASSWORD" ] || prompt_secret MEMBER_PASSWORD "Seeded member password (min 8 chars)"
-  if [ -z "$ADMIN_PASSWORD" ];  then ADMIN_PASSWORD="$(gen_secret)";  GENERATED_PASSWORDS+=("ADMIN  $ADMIN_EMAIL  $ADMIN_PASSWORD"); fi
-  if [ -z "$MEMBER_PASSWORD" ]; then MEMBER_PASSWORD="$(gen_secret)"; GENERATED_PASSWORDS+=("MEMBER emily@townhall.local  $MEMBER_PASSWORD"); fi
-  [ "${#ADMIN_PASSWORD}" -ge 8 ]  || die "ADMIN seed password must be at least 8 characters."
-  [ "${#MEMBER_PASSWORD}" -ge 8 ] || die "Member seed password must be at least 8 characters."
-
-  ZOOM_KEY="$(gen_secret)$(gen_secret)"
+  ZOOM_KEY="$OLD_ZOOM_KEY"; [ -n "$ZOOM_KEY" ] || ZOOM_KEY="$(gen_secret)$(gen_secret)"
+  TOTP_KEY="$OLD_TOTP_KEY"; [ -n "$TOTP_KEY" ] || TOTP_KEY="$(gen_secret)$(gen_secret)"
   DATABASE_URL_VALUE="mysql://$(urlencode "$DB_USER"):$(urlencode "$DB_PASSWORD")@$DB_HOST:$DB_PORT/$DB_NAME"
+  [ "$DB_SSL" = 1 ] && DATABASE_URL_VALUE="$DATABASE_URL_VALUE?sslaccept=strict"
 
   say "Writing .env (mode 600)"
   if [ "$DRY_RUN" = 1 ]; then
-    echo "[dry-run] would write .env with DATABASE_URL=mysql://$DB_USER:****@$DB_HOST:$DB_PORT/$DB_NAME, generated secrets, PORT=$PORT"
+    echo "[dry-run] would write .env with DATABASE_URL=mysql://$DB_USER:****@$DB_HOST:$DB_PORT/$DB_NAME, PORT=$PORT, APP_URL=${APP_URL:-<blank>}, SMTP_HOST=${SMTP_HOST:-<blank>}, MAIL_FROM=${MAIL_FROM:-<blank>}, generated/preserved Zoom+TOTP keys"
   else
     umask 077
-    cat > .env <<EOF
-# Written by install.sh on $(date -u +%Y-%m-%dT%H:%M:%SZ). Never commit this file.
-DATABASE_URL=$(env_quote "$DATABASE_URL_VALUE")
-PORT=$PORT
-TOWNHALL_DOMAIN=$(env_quote "$DOMAIN")
-TOWNHALL_BASE_PATH=$(env_quote "$BASE_PATH")
-SEED_ADMIN_EMAIL=$(env_quote "$ADMIN_EMAIL")
-SEED_ADMIN_PASSWORD=$(env_quote "$ADMIN_PASSWORD")
-SEED_MEMBER_PASSWORD=$(env_quote "$MEMBER_PASSWORD")
-ZOOM_CONFIG_ENCRYPTION_KEY=$(env_quote "$ZOOM_KEY")
-TOTP_ENCRYPTION_KEY=$(env_quote "$ZOOM_KEY")
-NODE_ENV=production
-EOF
+    {
+      echo "# Written by install.sh on $(date -u +%Y-%m-%dT%H:%M:%SZ). Never commit this file."
+      echo "DATABASE_URL=$(env_quote "$DATABASE_URL_VALUE")"
+      echo "PORT=$PORT"
+      echo "# HOSTNAME=0.0.0.0  # optional listen address (default: all interfaces via server.js)"
+      echo "TOWNHALL_DOMAIN=$(env_quote "$DOMAIN")"
+      echo "TOWNHALL_BASE_PATH=$(env_quote "$BASE_PATH")"
+      echo "APP_URL=$(env_quote "$APP_URL")"
+      echo "# SITE_URL=  # optional alias for APP_URL (APP_URL wins when both are set)"
+      echo "SEED_ADMIN_EMAIL=$(env_quote "$ADMIN_EMAIL")"
+      # Seed passwords are written only when seeding (the seed reads them
+      # from the environment either way) and scrubbed after success.
+      if [ "$DO_SEED" = 1 ]; then
+        echo "SEED_ADMIN_PASSWORD=$(env_quote "$ADMIN_PASSWORD")"
+        echo "SEED_MEMBER_PASSWORD=$(env_quote "$MEMBER_PASSWORD")"
+      fi
+      echo "SMTP_HOST=$(env_quote "$SMTP_HOST")"
+      echo "SMTP_PORT=$SMTP_PORT"
+      echo "SMTP_USER=$(env_quote "$SMTP_USER")"
+      echo "SMTP_PASS=$(env_quote "$SMTP_PASS")"
+      echo "SMTP_SECURE=$(env_quote "$SMTP_SECURE")"
+      echo "MAIL_FROM=$(env_quote "$MAIL_FROM")"
+      echo "MAIL_FROM_NAME=$(env_quote "$MAIL_FROM_NAME")"
+      echo "# TOWNHALL_SENDMAIL_PATH=/usr/lib/sendmail  # optional sendmail override when SMTP_HOST is blank"
+      echo "ZOOM_CONFIG_ENCRYPTION_KEY=$(env_quote "$ZOOM_KEY")"
+      echo "TOTP_ENCRYPTION_KEY=$(env_quote "$TOTP_KEY")"
+      echo "NODE_ENV=production"
+    } > .env
     chmod 600 .env
   fi
 fi
 
 # ------------------------------------------------------- install + migrate
 say "Installing dependencies"
-if [ -f package-lock.json ]; then run npm ci; else run npm install; fi
+if [ -f package-lock.json ]; then run npm ci --include=dev; else run npm install --include=dev; fi
 
 say "Applying database migrations (prisma migrate deploy)"
+# Existing databases recorded migrations 0-9 under unpadded names;
+# rename those records first (no-op on a fresh database).
+run node scripts/rename-legacy-migrations.mjs
 run npx prisma migrate deploy
 
-MARKER=.townhall-installed
-DO_SEED=0
-if [ "$SKIP_SEED" = 1 ]; then DO_SEED=0
-elif [ "$FORCE_SEED" = 1 ]; then DO_SEED=1
-elif [ ! -f "$MARKER" ]; then DO_SEED=1; fi
 if [ "$DO_SEED" = 1 ]; then
-  if [ -f "$MARKER" ]; then
-    if interactive; then
-      prompt CONFIRM "Seeding WIPES all TownHall tables and recreates sample data. Type 'seed' to continue" ""
-      [ "$CONFIRM" = seed ] || { echo "Seed skipped."; DO_SEED=0; }
-    elif [ "${TOWNHALL_FORCE_SEED:-}" != 1 ]; then
-      die "Refusing to re-seed (destructive) non-interactively. Set TOWNHALL_FORCE_SEED=1 only if you intend to wipe TownHall tables."
-    fi
-  fi
-  if [ "$DO_SEED" = 1 ]; then
-    say "Seeding sample data (admin: $ADMIN_EMAIL)"
-    if [ "$DRY_RUN" = 1 ]; then echo "[dry-run] SEED_ADMIN_PASSWORD=**** SEED_MEMBER_PASSWORD=**** npm run db:seed"
-    else SEED_ADMIN_EMAIL="$ADMIN_EMAIL" SEED_ADMIN_PASSWORD="$ADMIN_PASSWORD" \
-           SEED_MEMBER_PASSWORD="$MEMBER_PASSWORD" npm run db:seed; fi
-  fi
+  say "Seeding demo data (admin: $ADMIN_EMAIL)"
+  echo "Note: the demo member password is shared by ALL seeded demo accounts,"
+  echo "including Board and Moderator — change/delete demo accounts before real use."
+  if [ "$DRY_RUN" = 1 ]; then echo "[dry-run] SEED_ADMIN_PASSWORD=**** SEED_MEMBER_PASSWORD=**** npm run db:seed"
+  else SEED_ADMIN_EMAIL="$ADMIN_EMAIL" SEED_ADMIN_PASSWORD="$ADMIN_PASSWORD" \
+         SEED_MEMBER_PASSWORD="$MEMBER_PASSWORD" npm run db:seed; fi
+elif [ "$INSTALL_MODE" = upgrade ]; then
+  echo "Seed skipped (already installed; use --seed to re-seed destructively)."
 else
-  echo "Seed skipped (already installed; use --seed to re-seed destructively, --skip-seed to skip on first install)."
+  echo "Demo data skipped — creating the admin account + default settings only."
 fi
 
-say "Applying header/footer layout ($HEADER_LAYOUT / $FOOTER_LAYOUT)"
-if [ "$DRY_RUN" = 1 ]; then echo "[dry-run] save header_footer_layout header=$HEADER_LAYOUT footer=$FOOTER_LAYOUT"
-else HEADER_LAYOUT="$HEADER_LAYOUT" FOOTER_LAYOUT="$FOOTER_LAYOUT" node -e '
-const { PrismaClient } = require("@prisma/client");
-(async () => { const prisma = new PrismaClient();
-  const row = await prisma.siteSetting.findUnique({ where: { key: "header_footer_layout" } }).catch(() => null);
-  let hf = {}; try { hf = JSON.parse(row?.value || "{}"); } catch {}
-  const value = JSON.stringify({ navigation: "horizontal", ...hf, header: process.env.HEADER_LAYOUT, footer: process.env.FOOTER_LAYOUT, companyName: hf.companyName || "WebHosting.coop" });
-  await prisma.siteSetting.upsert({ where: { key: "header_footer_layout" }, create: { key: "header_footer_layout", value }, update: { value } });
-  await prisma.$disconnect(); console.log("Layout saved.");
-})().catch((e) => { console.error(e.message); process.exit(1); });'
+# Shared settings step (same contract as the graphical installer):
+# creates the admin + default settings on first install (seeded or
+# not); on upgrade it never resets the admin password and layout is
+# passed only when explicitly requested. Every contract variable is
+# set or unset explicitly so a stale environment cannot leak in.
+say "Applying install settings (mode: $INSTALL_MODE)"
+if [ "$DRY_RUN" = 1 ]; then
+  echo "[dry-run] INSTALL_MODE=$INSTALL_MODE node $APPLY_SCRIPT"
+  echo "[dry-run]   admin: $([ "$NEED_ADMIN_CREDS" = 1 ] && echo "$ADMIN_EMAIL (password ****)" || echo 'unchanged (upgrade)')"
+  echo "[dry-run]   layout: header=${HEADER_LAYOUT:-<unchanged>} footer=${FOOTER_LAYOUT:-<unchanged>}"
+  echo "[dry-run]   notification From: ${MAIL_FROM:-<unset>} (${MAIL_FROM_NAME})"
+else
+  (
+    export INSTALL_MODE
+    if [ "$NEED_ADMIN_CREDS" = 1 ]; then
+      export INSTALL_ADMIN_EMAIL="$ADMIN_EMAIL"
+      export INSTALL_ADMIN_PASSWORD="$ADMIN_PASSWORD"
+    else
+      # Upgrade: pass no admin vars at all — the existing admin (and
+      # password) is left untouched, and a settings-only run cannot
+      # fail for want of an admin password.
+      unset INSTALL_ADMIN_EMAIL INSTALL_ADMIN_PASSWORD INSTALL_ADMIN_NAME
+    fi
+    if [ "$NEED_ADMIN_CREDS" = 1 ]; then export INSTALL_ADMIN_NAME="$ADMIN_NAME"; fi
+    unset INSTALL_ZOOM_ACCOUNT_ID INSTALL_ZOOM_CLIENT_ID INSTALL_ZOOM_CLIENT_SECRET
+    if [ -n "$SITE_NAME" ]; then export INSTALL_SITE_NAME="$SITE_NAME"; else unset INSTALL_SITE_NAME; fi
+    if [ -n "$COMPANY_NAME" ]; then export INSTALL_COMPANY_NAME="$COMPANY_NAME"; else unset INSTALL_COMPANY_NAME; fi
+    if [ -n "$LOGO_URL" ]; then export INSTALL_LOGO_URL="$LOGO_URL"; else unset INSTALL_LOGO_URL; fi
+    if [ -n "$FOOTER_LOGO_URL" ]; then export INSTALL_FOOTER_LOGO_URL="$FOOTER_LOGO_URL"; else unset INSTALL_FOOTER_LOGO_URL; fi
+    if [ "$INSTALL_MODE" = first ] || [ "$HEADER_LAYOUT_EXPLICIT" = 1 ]; then
+      export INSTALL_HEADER_LAYOUT="$HEADER_LAYOUT"
+    else unset INSTALL_HEADER_LAYOUT; fi
+    if [ "$INSTALL_MODE" = first ] || [ "$FOOTER_LAYOUT_EXPLICIT" = 1 ]; then
+      export INSTALL_FOOTER_LAYOUT="$FOOTER_LAYOUT"
+    else unset INSTALL_FOOTER_LAYOUT; fi
+    if [ -n "$MAIL_FROM" ]; then
+      export INSTALL_NOTIFICATION_FROM_EMAIL="$MAIL_FROM"
+      export INSTALL_NOTIFICATION_FROM_NAME="$MAIL_FROM_NAME"
+    else
+      unset INSTALL_NOTIFICATION_FROM_EMAIL INSTALL_NOTIFICATION_FROM_NAME
+    fi
+    exec node "$APPLY_SCRIPT"
+  )
 fi
 
 if [ "$SKIP_BUILD" = 0 ]; then
   say "Building for production (npm run build)"
   run npm run build
 fi
-[ "$DRY_RUN" = 0 ] && touch "$MARKER"
+
+# Success: scrub seed passwords from .env (seeded or not), then write
+# both install markers.
+scrub_seed_passwords
+write_markers
 
 # ------------------------------------------------- deploy snippets + start
 say "Writing deploy/ snippets (systemd, nginx, Caddy)"
@@ -341,7 +798,7 @@ ReadWritePaths=$APP_DIR
 WantedBy=multi-user.target
 EOF
   cat > deploy/nginx-townhall.conf <<EOF
-# nginx reverse proxy for TownHall (your domain, incl. /install; no port in the URL). Put HTTPS in front (certbot etc.),
+# nginx reverse proxy for TownHall (your domain$BASE_PATH, incl. $BASE_PATH/install; no port in the URL). Put HTTPS in front (certbot etc.),
 # then: sudo cp deploy/nginx-townhall.conf /etc/nginx/sites-available/townhall
 #       sudo ln -s /etc/nginx/sites-available/townhall /etc/nginx/sites-enabled/
 #       sudo nginx -t && sudo systemctl reload nginx
@@ -386,9 +843,19 @@ fi
 
 health_check() {
   command -v curl >/dev/null 2>&1 || { warn "curl not found; skipping health check."; return 0; }
-  printf 'Health check http://127.0.0.1:%s/ ' "$PORT"
+  local url="http://127.0.0.1:$PORT$BASE_PATH/" code="" redirect="" result=""
+  printf 'Health check %s ' "$url"
   for _ in $(seq 1 30); do
-    code="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/" || echo 000)"
+    result="$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$url" || echo '000 ')"
+    code="${result%% *}"; redirect="${result#* }"
+    # Compare the redirect PATH only, so /login?next=/install is not a hit.
+    redirect_path="$(printf '%s' "$redirect" | sed 's|^https\{0,1\}://[^/]*||')"
+    case "$redirect_path" in
+      /install|/install/*|/install\?*|"$BASE_PATH/install"|"$BASE_PATH/install/"*|"$BASE_PATH/install\?"*)
+        echo
+        die "Health check FAILED: $url redirects to $redirect — the app still thinks TownHall is not installed (install.lock not seen by the running server, or the wrong app folder/port). Check that install.lock exists in $APP_DIR and restart the app."
+        ;;
+    esac
     case "$code" in 200|301|302|307|308) echo "-> HTTP $code OK"; return 0;; esac
     printf '.'; sleep 2
   done; echo
@@ -409,32 +876,51 @@ elif [ "$SYSTEMD" = 1 ] && [ "$DRY_RUN" = 0 ]; then
 fi
 
 # ------------------------------------------------------------------ finish
+PUBLIC_BASE="${APP_URL:-https://${DOMAIN:-yourdomain.com}$BASE_PATH}"
 say "TownHall install complete"
 cat <<EOF
   App folder : $APP_DIR
-  Your domain: https://${DOMAIN:-yourdomain.com}/
-  Sign in    : https://${DOMAIN:-yourdomain.com}/login.html
+  Your site  : $PUBLIC_BASE/
+  Sign in    : $PUBLIC_BASE/login.html
+  Admin panel: $PUBLIC_BASE/admin
 EOF
-[ -n "$DOMAIN" ] && echo "  Domain     : https://$DOMAIN/  (after reverse proxy + HTTPS, see deploy/)"
+if [ "$INSTALL_MODE" = upgrade ]; then
+  echo "  Admin login: unchanged (upgrade — sign in with your existing admin account${OLD_ADMIN_EMAIL:+; .env records $OLD_ADMIN_EMAIL})"
+else
+  echo "  Admin login: $ADMIN_EMAIL  (password: the one you entered/generated)"
+fi
+if [ "$DO_SEED" = 1 ]; then
+  cat <<'EOF'
+  Demo data  : installed. The demo member password is shared by ALL seeded
+               demo accounts, including Board and Moderator — change their
+               passwords or delete the demo accounts before real use.
+EOF
+fi
 cat <<EOF
-  Admin login: $ADMIN_EMAIL  (password: the one you entered/generated)
-  Admin panel: /admin
 
 Start it (if not already running):
-  PORT=$PORT npm start   # serves your domain and /install (no port in the URL)
+  PORT=$PORT npm start   # serves $PUBLIC_BASE/ (no port in the public URL)
   # or as a service:  sudo cp deploy/townhall.service /etc/systemd/system/
   #                   sudo systemctl daemon-reload && sudo systemctl enable --now townhall
 
+Email / notifications:
+  Notification From: ${MAIL_FROM:-<not set>} (${MAIL_FROM_NAME})
+  Set and test the From address in Admin > Notifications after signing in.
+  The From address should be on the same domain as your site
+  (e.g. notifications@${DOMAIN:-yourdomain.com}) with SPF/DKIM/DMARC set up
+  for that domain, or receiving servers may reject or spam-folder the mail.
+  With no SMTP host configured, TownHall falls back to sendmail/localhost.
+
 Before going live:
   * Put HTTPS in front (deploy/nginx-townhall.conf or deploy/Caddyfile.example).
-  * Keep MySQL off the public internet; allow only this server to connect.
+  * Keep MySQL/MariaDB off the public internet; allow only this server to connect.
   * Back up the database AND public/uploads/ together.
   * .env holds secrets (mode 600) — never commit or share it.
-    Seed password lines are removed from .env automatically after seeding.
+    Seed password lines have been removed from .env automatically.
 EOF
 if [ "${#GENERATED_PASSWORDS[@]}" -gt 0 ]; then
   echo
-  echo "Generated seed passwords — save these now, they are shown only once"
-  echo "(they are removed from .env after seeding):"
+  echo "Generated passwords — save these now, they are shown only once"
+  echo "(they are not kept in .env):"
   printf '  %s\n' "${GENERATED_PASSWORDS[@]}"
 fi

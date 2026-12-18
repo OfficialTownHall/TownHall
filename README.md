@@ -1,8 +1,10 @@
 # TownHall (Next.js + MySQL)
 
-TownHall for WebHosting.coop: member petitions and voting, blog, board
-meetings, projects / inverted PMS, roadmap, notifications, and a 17-page
-admin dashboard (including Admin → Forums and Admin → Documentation)
+TownHall: member petitions and voting, blog, board meetings, forums,
+projects / inverted PMS, roadmap, notifications, and a 24-page admin
+dashboard (42 public/member templates; including Admin → Forums,
+Admin → Content → About Us, Template → Logo/Theme, and Admin →
+Documentation with 16 narrated, captioned tutorials)
 — backed by MySQL via Prisma. The public footer **Support** page is
 the novice feature guide, with a narrated, captioned video tutorial (MP4 + WebVTT + transcript in `public/videos/`) at the top of every section, including installation.
 
@@ -28,9 +30,11 @@ upload/unzip on your domain, start the Node.js app (`server.js`,
 Node 20 LTS) in your hosting panel — domain root or a subpath such
 as `/townhall/demo` with `TOWNHALL_BASE_PATH` set to match — then
 open the private `…/install?token=…` link from the app log and follow
-the wizard (requirements check, MySQL 8, site/administrator, logo,
-layouts, demo-data yes/no, review, automatic install). CLI
-alternative:
+the wizard (requirements check, your own MySQL 8 / MariaDB 10.4+,
+site/administrator, logo, layouts, demo-data yes/no, review,
+automatic install; the production build is mandatory in the wizard).
+The administrator account is always created, even with no demo data.
+CLI alternative (advanced/developer):
 
 ```bash
 chmod +x install.sh
@@ -40,17 +44,39 @@ chmod +x install.sh
 
 On Windows: `.\install.ps1` (`-BasePath /townhall/demo` for a
 subpath; `install.sh --base-path` likewise). The installers check
-Node/npm, generate secrets (Zoom/TOTP encryption key), write `.env`
-(mode 600), connect to your own MySQL 8 (no Docker option), run
-`npm ci`, `prisma migrate deploy` (through `16_security_hardening`),
-the optional seed and the production build, scrub seed passwords
-from `.env`, and write subpath-aware systemd + nginx/Caddy snippets.
+Node/npm, generate separate Zoom and TOTP encryption keys, write
+`.env` (mode 600) including `APP_URL` from your domain and the
+notification From default `notifications@<your domain>` (optional
+in the wizard/CLI; blank From in Admin → Notifications = no email
+sent), connect to your own MySQL 8 / MariaDB 10.4+ (no Docker
+option), run the migration rename shim
+(`scripts/rename-legacy-migrations.mjs`, for legacy unpadded
+migration records), `npm ci`, `prisma migrate deploy` (20
+migrations, `00_init` through `19_company_name_townhall`; newest
+`17_employment_history`, `18_promo_logo_default`,
+`19_company_name_townhall`), the optional seed and the production
+build, scrub seed passwords from `.env`, write both `install.lock`
+and `.townhall-installed` (either one locks the installer), and
+write subpath-aware deploy snippets — graphical:
+`deploy/nginx.conf` + `deploy/Caddyfile`; CLI:
+`deploy/townhall.service`, `deploy/nginx-townhall.conf`,
+`deploy/Caddyfile.example`. Email is wired (SMTP env → sendmail →
+localhost; HTML logo emails for notifications, broadcasts and
+password reset; same-domain From + Send test in Admin →
+Notifications). Relevant env vars: `APP_URL`/`SITE_URL`,
+`SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`, `MAIL_FROM`/
+`MAIL_FROM_NAME`, `TOWNHALL_SENDMAIL_PATH`, `NODE_ENV`. Updating:
+keep `.env`, `public/uploads/`, `install.lock` and
+`.townhall-installed` — losing the markers lets the installer run
+again and re-seeding wipes data. See INSTALL.md for the full
+after-installing checklist.
 
-Manual setup:
+Manual setup (developer only — Docker here is a dev database, not
+an install option for a live site):
 
 ```bash
 cp .env.example .env    # fill in DATABASE_URL, MYSQL_* and SEED_* first
-docker compose up -d    # MySQL 8 on 127.0.0.1:3306
+docker compose up -d    # dev-only MySQL 8 on 127.0.0.1:3306
 npm install
 npx prisma migrate deploy
 npm run db:seed         # needs SEED_ADMIN_PASSWORD / SEED_MEMBER_PASSWORD
@@ -58,22 +84,34 @@ npm start               # then open https://yourdomain.com
 ```
 
 Seed logins: there are **no default passwords**. The ADMIN account is
-`SEED_ADMIN_EMAIL` (default `admin@townhall.local`) with
-`SEED_ADMIN_PASSWORD`; seeded members (e.g. `emily@townhall.local`, one
-account — Tom Becker — suspended) use `SEED_MEMBER_PASSWORD`. The
-installer prompts for both (or generates them and shows them once). Sign-in accepts the email **or the username**
-(case-insensitive): Brian is `DavinciEffect`, Emily is `emily.chen`,
-the other seeded members are `first.last` (e.g. `sarah.lindqvist`).
-New registrations get a starting username from their email prefix. The seed wipes and recreates the sample dataset matching the
-demo counts where feasible: 10 users with filled profiles, 8 voting
-categories, 15 petitions, 23 blog posts with featured images,
-meetings, 16 projects, 13 sprints, backlog, releases, roadmap,
-6 forum categories with 48 threads, comments, notification
-templates, policy pages, role permissions and site settings.
-Statistics are computed from live records. Admin → Settings →
-Danger Zone → **Delete All Demo Data** (ADMIN only, type DELETE)
-removes demo content/accounts, keeping the administrator, settings,
-policies and categories.
+`SEED_ADMIN_EMAIL` (default `admin@townhall.local` for a manual seed;
+the installers use the administrator email you enter) with the
+administrator password you choose — created even on an empty
+(no-demo-data) install, where its starting username is the email
+prefix. Seeded members (e.g. `emily@townhall.local`, one account —
+Tom Becker — suspended) use `SEED_MEMBER_PASSWORD`. In both
+installers the member password is optional: blank = generated, **not
+shown, scrubbed from `.env` after install and not recoverable** —
+enter one to sign in as `emily.chen`, otherwise reset her password
+in Admin → Members → Change Password. Sign-in accepts the email
+**or the username** (case-insensitive): with demo data the
+administrator is `DavinciEffect`, Emily is `emily.chen`, the other
+seeded members are `first.last` (e.g. `sarah.lindqvist`). New
+registrations get a starting username from their email prefix.
+Subpath installs prefix the sign-in URLs (`/<subpath>/admin`,
+`/<subpath>/login.html`). The seed wipes and recreates the sample
+dataset matching the demo counts: 10 users with filled profiles,
+8 voting categories, 15 petitions (0 votes), 23 blog posts with
+featured images, 6 meetings, 16 projects, 13 sprints, backlog,
+releases, roadmap, 6 forum categories with 48 threads, comments,
+notification templates, policy pages, role permissions and site
+settings. Statistics are computed from live records. Admin →
+Settings → Danger Zone → **Delete All Demo Data** (ADMIN only, type
+DELETE) deletes all content and all users except the signed-in
+administrator, keeping settings, policies, categories, roles and
+the audit log; uploaded files (`public/uploads/` — `about/`,
+`avatar/`, `blog/`, `login/`, `logo/`, `profile/`, `theme/`) are
+not deleted.
 
 ## URL map (original filenames)
 
@@ -81,13 +119,13 @@ policies and categories.
   `/townhall.html`, `/blog.html`, `/board-meetings.html`,
   `/roadmap-and-priorities.html`, `/login.html`, `/register.html`,
   `/forgot-password.html`, `/reset-password.html`, `/admin-login.html`, …
-  (35 public templates)
+  (42 public/member templates)
 - Detail pages take query params: `individual-petition-page.html?id=<id>`,
   `blog-post.html?slug=<slug>`,
   `project-management-individual-page.html?id=<id>`,
   `member-profile.html?id=<id>` (defaults to the signed-in member)
 - Admin: `/admin` is the entry point — signed-in admins land on the
-  dashboard (`/admin/index.html`, `/admin/petitions.html`, … 17 templates);
+  dashboard (`/admin/index.html`, `/admin/petitions.html`, … 24 templates);
   everyone else gets the dedicated admin sign-in served at `/admin`
   (the member login page does not link to it; `/admin-login.html` still
   works as an alias). Requires an ADMIN, BOARD, or MODERATOR session;
@@ -107,18 +145,21 @@ policies and categories.
   `POST /api/auth/forgot-password` always returns the same generic
   message (no account enumeration) and, for an active account, stores
   a hashed (`sha256`), single-use reset token that expires after
-  1 hour (`PasswordResetToken`, migration `8_password_reset_tokens` —
+  1 hour (`PasswordResetToken`, migration `08_password_reset_tokens` —
   run `npx prisma migrate deploy` on existing databases).
   `/reset-password.html?token=…` + `POST /api/auth/reset-password`
   set the new password, revoke every existing session, and return to
-  the login page. **Email delivery is not wired yet**: no mail
-  transport is configured, so the reset link is not actually sent —
-  `deliverPasswordResetEmail()` in `lib/password-reset.ts` is the
-  single place to plug in SMTP/a provider, and the token is never in
-  the API response. For local testing only, starting the app outside
-  production with `PASSWORD_RESET_DEV_TOKEN=1` makes the
-  forgot-password response/page show a clearly labelled dev reset URL;
-  never enable that flag on a deployed site.
+  the login page. **Email is wired**: the reset link is emailed as
+  HTML (Template → Logo logo at the top) from the From address in
+  Admin → Notifications (installer default
+  `notifications@<your domain>`; same-domain address + Send test
+  there — a blank From means nothing is sent), via `SMTP_*` env
+  settings when set, else the host's sendmail
+  (`TOWNHALL_SENDMAIL_PATH`), else a local mail server; the token is
+  never in the API response. For local testing only, starting the
+  app outside production with `PASSWORD_RESET_DEV_TOKEN` set makes the
+  forgot-password response/page show a clearly labelled dev reset
+  URL; never enable that flag on a deployed site.
 
 ## Auth
 
@@ -236,7 +277,7 @@ category in the announcements section unless `section` says otherwise
 the category with updated counts. The seed upserts the six mockup
 categories by slug and recreates the seeded threads/comments, so
 re-seeding never duplicates them and keeps member-created categories.
-Migrations: `prisma/migrations/3_forum/`, `prisma/migrations/4_forum_thread/`.
+Migrations: `prisma/migrations/03_forum/`, `prisma/migrations/04_forum_thread/`.
 
 ## Voting: 0 votes, per-member countdown, pagination
 
@@ -336,23 +377,22 @@ ZOOM_API_BASE_URL=http://127.0.0.1:8799/v2 npm run dev
 
 `ZOOM_OAUTH_BASE_URL` / `ZOOM_API_BASE_URL` exist only for that mock —
 leave them unset in production so TownHall talks to `zoom.us` /
-`api.zoom.us`. Schema: `prisma/migrations/5_zoom/` (`ZoomConfig` table +
+`api.zoom.us`. Schema: `prisma/migrations/05_zoom/` (`ZoomConfig` table +
 `Meeting.zoomMeetingId/zoomJoinUrl/zoomStartUrl/manualZoomJoinUrl`);
 existing databases need `npx prisma migrate deploy` (or `db:push`).
 
 
 ## Caveats
 
-- **Email is not wired.** Notifications are in-app only; no mail is sent for
-  registration, broadcasts, or alerts. Wire an SMTP/provider sender before
-  relying on email delivery.
-- **2FA is a flag only.** `twoFactorEnabled` is stored and shown, but no
-  TOTP enrollment/verification is implemented yet; the Security page
-  says so and never claims an entered code was verified. Likewise
-  account-recovery email/SMS delivery is not wired (no mail/messaging
-  transport): recovery contacts and backup-code hashes are stored
-  ready for it, but no recovery message is sent and no code is
-  consumed by a recovery flow yet.
+- **Email is wired** for notifications, broadcasts and password
+  reset (HTML, logo header; SMTP env → sendmail → localhost;
+  same-domain From + Send test in Admin → Notifications; blank From
+  = nothing sent). There is still no email verification on
+  registration and no SMS delivery.
+- **2FA is real TOTP** (enrollment, sign-in challenge, single-use
+  backup codes; see Security hardening below). Account-recovery
+  email/SMS messages are not sent — backup codes are the recovery
+  path, so keep them safe.
 - **Roberts Rules assistant** (`board-meetings-roberts-rules-ai-assistant.html`)
   is the original template's static guide/wizard — it is not connected to an
   AI model.
@@ -389,7 +429,7 @@ controls behaviour:
   and block petition creation/voting in them.
 - **Admin notification templates** (10, incl. new roadmap/project/mention):
   disabled templates block delivery. Broadcast Email/In-app channel
-  checkboxes are honoured (in-app only; email has no sender yet).
+  checkboxes are honoured (Email channel sends HTML logo email from the Admin → Notifications From address; blank From = nothing sent).
 - **Admin policies** (4): unpublished policies 404 publicly.
 - **Admin roles** (36): the permission matrix gates every admin API
   (ADMIN always passes; BOARD/MODERATOR/MEMBER need the allowed row).
@@ -435,7 +475,7 @@ controls behaviour:
   selection/status UI in the original templates; they flip natively and are
   not persisted.
 
-Schema additions are in `prisma/migrations/1_toggles/migration.sql`
+Schema additions are in `prisma/migrations/01_toggles/migration.sql`
 (`prisma db push` / `migrate deploy` applies them; re-seed adds the three
 missing notification templates and security site settings).
 
@@ -675,12 +715,16 @@ Validated/audited via `GET|PATCH|DELETE /api/admin/header-footer`
 `header_footer*` keys. Layouts are injected server-side
 (`lib/header-footer.ts`) on public pages only, compose with Styles
 logo/colours and Navigation links, and inject nothing at the defaults
-(authored pages unchanged). The same page has a Company Name input
-(default `WebHosting.coop`, stored in the same JSON, validated
-1–80 chars/no markup): saving it replaces only the name in the footer
-copyright line (`Copyright © 2026 <name>`) server-side on every public
-page, including standalone login/legal footers. Reset to Default
-clears the row (layouts and company name). The standalone login page
+(authored pages unchanged). The same page has a Copyright Name input
+(default `TownHall`, stored in the same JSON as `companyName` for
+back-compat, validated 1–80 chars/no markup): saving it marks it
+explicit (`companyNameExplicit`, like `coloursExplicit`) and replaces
+only the name in the footer copyright line (`Copyright © 2026 <name>`)
+server-side on every public page, including standalone login/legal
+footers, in BOTH vertical themes. Untouched, the footer shows
+TownHall (Default) / City of Riverton (Civil); legacy stored
+non-default names count as explicit. Reset to Default clears the row
+(layouts and copyright name). The standalone login page
 keeps its own header/footer layout.
 
 - **What is TownHall? (2026-12-13):** the "What is TownHall?" link was removed from the `/login.html` header (desktop + mobile menu; "How TownHall Works" and "Join Now" remain). New public `/what-is-townhall.html` (alias `/what-is-townhall`) carries the full logged-in content (voting petitions hydrated from the database, Monthly Board Meetings, Flexible Roadmap, The New WebHosting.coop) with no session required — it is not in the member-only set, so non-sessioned visitors and logged-in members see the same content.
@@ -689,7 +733,7 @@ keeps its own header/footer layout.
 - **Social sign-in buttons removed (2026-12-13):** "Login with Google" / "Login with Apple" buttons and the "or" divider removed from `/login.html` entirely; email/password + Join Now remain. No OAuth routes/credentials.
 - **login/register image centering (2026-12-13):** right-hand illustration vertically centered against the left column on `login.html` and `register.html` (`md:items-center`); register page left side compacted to match login (smaller header/title, tighter spacing, smaller inputs/button).
 
-- 2026-12-13: Account Settings social URLs (Facebook, X, LinkedIn, Reddit) stored on the user record (migration `9_user_social_urls`; existing DBs need `npx prisma migrate deploy`) and shown as icons on the member profile. No Myspace share button exists in this build.
+- 2026-12-13: Account Settings social URLs (Facebook, X, LinkedIn, Reddit) stored on the user record (migration `09_user_social_urls`; existing DBs need `npx prisma migrate deploy`) and shown as icons on the member profile. No Myspace share button exists in this build.
 - 2026-12-13: Sessioned voting — petition votes (API, 401 unauthenticated), comment votes and forum star/Helpful votes require a signed-in session; non-sessioned visitors get a "Please log in to vote" prompt (Log In returns via /login.html?reason=vote&next=…) and counts/status do not move. Vote clicks are intercepted in capture phase so template handlers cannot paint local-only votes on authored rows.
 - 2026-12-13: Forums Add a New Category is visible only to users with the moderate permission (`moderate_comments` in the role matrix — seeded BOARD/MODERATOR) and admins (ADMIN always passes). Server injects `user.canAddForumCategory` on forum.html, the link is hidden in the template until wiring unhides it, and `POST /api/forum/categories` returns 403 without the permission.
 
@@ -715,6 +759,11 @@ Styles/Navigation/Header & Footer, and inject nothing at the
 defaults.
 
 ## Admin Settings > Styles — primary + footer logos — 2026-12-13
+
+> Superseded: logos now live on their own Admin → Template → **Logo**
+> page (primary + footer); Template → **Styles** holds only Colour
+> Scheme and Site Font, and the admin panel logo is permanent. The
+> upload/storage details below still apply.
 
 Admin > Settings > **Styles** has two independent logo uploads, each with
 its own preview (the footer preview sits on a dark tile like the real
@@ -833,6 +882,21 @@ Experience section skill list) — and it is repainted from the
 saved database fields on reload. No About text is shown under the username/name;
 the About description only appears in the main About section.
 
+Add Skill replaces Subject Matter Expert Tags (2026-12-18): Complete
+Profile step 8 is now **Add Skill** (skill, level, optional years,
+optional more skills; current skills removable in the same modal),
+the same form as **+ Add Skill** in the Experience section — both
+save to the existing `expertTags` column (no migration; `PATCH
+/api/me/profile` accepts `skills` or the legacy `expertTags` key)
+and fill the Experience skill list. Account Settings **Skills**
+edits the same list (it no longer writes the separate `experience`
+comma list; a legacy comma list there is read as skills until the
+next save). Find an Expert search and the Subject Expert
+shield/link match against skill names (level/years suffixes are
+not matched). The profile templates also load
+`js/member-profile.js` again (ring/percentage, member-link modal),
+which the Next.js templates had omitted.
+
 ## Blog comments, gallery lightbox, About video + portfolio (2026-12-13)
 Posting a blog comment shows it below the composer immediately with
 its content, author, vote count, INCOMPLETE/COMPLETE strip and thumbs
@@ -906,6 +970,70 @@ back to bio/seeded experience when a paragraph is saved. No migration.
   seed passwords are removed from `.env` after seeding.
 - The static site is a browser-local demo only — its sign-in is not
   real authentication. Deploy the Next.js app for real accounts.
-- Registration is still instant (no email verification yet, mail is
-  not wired), so voting integrity relies on rate limits and admin
-  moderation until email verification is connected.
+- Registration is still instant (no email verification yet, though
+  notification/password-reset email is wired), so voting integrity
+  relies on rate limits and admin moderation until email
+  verification is added.
+
+## Admin CONTENT > About Us + per-page faded backgrounds (2026-12-18)
+
+- Admin sidebar **CONTENT** gains **About Us** (info icon, after Blog
+  Posts, on every admin page): `templates/admin/about-us.html`
+  customizes the whole public About page — title/meta/share image,
+  hero, breadcrumb, intro + video (YouTube URL or uploaded
+  MP4/WebM/MOV ≤50 MB, or none), press logo marquee (5 replaceable
+  logos, uniform size box, seamless CSS scroll like the promo index,
+  pauses on hover, stops for reduced motion), every content
+  section (heading/body/bullets-or-features/image+alt), closing
+  panel + CTA — each section with a show/hide toggle, per-image/logo
+  upload + reset, per-section reset, and whole-page reset.
+  Persisted server-side as SiteSetting `about_page` via the validated
+  `GET/PATCH/DELETE /api/admin/about-page` + `POST
+  /api/admin/about-page/upload` (manage_settings; generic settings
+  endpoint refuses the key; uploads in `public/uploads/about/`,
+  served Range-capable by `app/uploads/about/[file]`). Applied
+  server-side after the civil pass: changed fields win in both
+  themes (marked `data-vertical-keep`), defaults keep each theme's
+  wording/imagery. No migration.
+- Admin **Template > Theme** gains **Per-Page Faded Backgrounds**:
+  every public page (41) has an upload + toggle + reset row; the
+  image is auto-faded behind that page's hero/header band (top bar /
+  light page background on band-less pages), same treatment on all
+  pages, both themes, winning over the site-wide hero/sub-page
+  backgrounds for that page. Persisted as SiteSetting
+  `page_backgrounds` via validated `/api/admin/page-backgrounds`
+  (+ `/upload`; files in `public/uploads/theme/page-bg-…`). Toggle
+  off keeps the upload stored; reset removes it. No migration.
+- Tests: `npm run test:about-page`, `npm run test:page-backgrounds`.
+
+## Installer, theme and admin updates (2026-12-18)
+
+- **Civil & Local Government theme** (City of Riverton) alongside
+  Current / Default in Template → Theme, each with a default colour
+  scheme applied on switch: Default TownHall Blue `#2e7cc0` /
+  `#f59e0b`, Civil `#1b5e43` / `#b9975b`.
+- **Template → Logo** is its own page (primary + footer uploads);
+  Template → Styles is Colour Scheme + Site Font only; the admin
+  logo is permanent.
+- **Content → About Us** admin page edits the whole public About
+  page (see the dated section above).
+- **Notification email**: HTML logo emails for notifications,
+  broadcasts and password reset (SMTP env → sendmail → localhost;
+  installer From default `notifications@<domain>`; same-domain
+  From + Send test in Admin → Notifications; blank From = nothing
+  sent).
+- **Overview**: Statistic + Timeframe dropdowns (per-period counts),
+  Download XLS and Print.
+- **TinyMCE thread editor**: forum Write a New Thread uses the same
+  self-hosted TinyMCE editor as the blog editor.
+- **Hamburger rail**: desktop hamburger collapses the admin sidebar
+  to an icon rail; phones get a slide-in sidebar.
+- **16 tutorials**: Support and Admin → Documentation carry 16
+  narrated, captioned video tutorials (one per guide section).
+- **Installer**: graphical + CLI both create the administrator even
+  with no demo data; blank member password = generated, not shown,
+  scrubbed, not recoverable (reset `emily.chen` in Admin → Members);
+  `install.lock` + `.townhall-installed` both written/guarded;
+  `APP_URL` written from the domain; graphical build mandatory;
+  MySQL 8 / MariaDB 10.4+; separate Zoom/TOTP keys; seed passwords
+  scrubbed from `.env` after install.

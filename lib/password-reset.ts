@@ -1,6 +1,8 @@
 import { randomBytes } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { hashToken } from "@/lib/auth";
+import { sendMail } from "@/lib/mail";
+import { siteUrl } from "@/lib/site-origin";
 
 /**
  * Password reset tokens (forgot-password.html -> reset-password.html).
@@ -12,10 +14,8 @@ import { hashToken } from "@/lib/auth";
  *   invalidates every earlier unused token for that account, and repeat
  *   requests inside a minute do not mint another token.
  *
- * EMAIL DELIVERY IS NOT WIRED YET. deliverPasswordResetEmail() below is
- * the single place a mailer (SMTP / transactional provider) plugs in;
- * until then it only logs that a reset was requested — never the token
- * or the reset URL. The forgot-password API therefore never returns the
+ * Email is sent by lib/mail.ts from the From address configured in
+ * Admin > Notifications. The forgot-password API never returns the
  * token in its response, in any environment, by default.
  *
  * Dev/demo escape hatch (explicitly gated, off by default): when
@@ -69,24 +69,40 @@ export async function issuePasswordResetToken(
   return token;
 }
 
-/**
- * TODO(mail): send the reset link. No mail transport is configured in
- * this app yet, so this intentionally does nothing but log the request
- * (without the token). Wire SMTP/provider env vars here when available;
- * callers and the token lifecycle above do not change.
- */
+/** Send the reset link by email (lib/mail.ts). */
 export async function deliverPasswordResetEmail(
   email: string,
   resetUrl: string,
 ): Promise<void> {
-  void resetUrl; // never logged — it carries the raw token
-  console.info(
-    `[password-reset] reset requested for ${email}; ` +
-      "email delivery is not wired yet, no message sent.",
-  );
+  // Sent from the From address configured in Admin > Notifications
+  // (HTML email, settings logo top-centred). The reset URL carries
+  // the raw token and is never logged.
+  let origin: string | null = null;
+  try { origin = new URL(resetUrl).origin; } catch { /* keep null */ }
+  const result = await sendMail({
+    to: [email],
+    subject: "Reset your TownHall password",
+    text:
+      "We received a request to reset your TownHall password.\n\n" +
+      `Reset it here (link expires in 1 hour): ${resetUrl}\n\n` +
+      "If you did not request this, you can ignore this email.",
+    origin,
+    linkUrl: resetUrl,
+    linkLabel: "Reset password",
+  }).catch(() => null);
+  if (!result || !result.sent) {
+    // No email address (or token) in logs.
+    console.info(
+      "[password-reset] reset requested; " +
+        (result?.skipped || "email could not be sent."),
+    );
+  }
 }
 
 export function passwordResetUrl(req: Request, token: string): string {
-  const origin = new URL(req.url).origin;
-  return `${origin}/reset-password.html?token=${encodeURIComponent(token)}`;
+  // Trusted origin (APP_URL/SITE_URL/TOWNHALL_DOMAIN) wins over the
+  // request Host, so a forged-Host forgot-password request cannot
+  // email a reset link on an attacker's domain. Base-path aware.
+  return siteUrl(req, `/reset-password.html?token=${encodeURIComponent(token)}`) ??
+    `/reset-password.html?token=${encodeURIComponent(token)}`;
 }

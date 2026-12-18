@@ -33,10 +33,20 @@ export type HeaderFooterLayout = {
   header: HeaderLayout;
   navigation: NavLayout;
   footer: FooterLayout;
+  // Storage/API field name kept for back-compat; the admin control is
+  // labelled "Copyright Name" — this is only the footer copyright
+  // holder, not a general company/site name.
   companyName: string;
+  // True once an admin explicitly saves a copyright name (even
+  // "TownHall" itself). Distinguishes "chosen on purpose" from
+  // "never touched": an explicit name wins in BOTH vertical themes,
+  // while untouched defaults show TownHall (Default theme) /
+  // City of Riverton (Civil theme). Reset clears it. Mirrors
+  // coloursExplicit in lib/styles.ts.
+  companyNameExplicit: boolean;
 };
 
-export const DEFAULT_COMPANY_NAME = "WebHosting.coop";
+export const DEFAULT_COMPANY_NAME = "TownHall";
 export const MAX_COMPANY_NAME_LENGTH = 80;
 
 /** Trim/collapse whitespace; "" when invalid (empty, too long, markup). */
@@ -51,6 +61,7 @@ export const DEFAULT_HEADER_FOOTER: HeaderFooterLayout = {
   navigation: "horizontal",
   footer: "standard",
   companyName: DEFAULT_COMPANY_NAME,
+  companyNameExplicit: false,
 };
 
 export type LayoutOption<T extends string = string> = {
@@ -85,7 +96,8 @@ export function isDefaultHeaderFooter(s: HeaderFooterLayout): boolean {
     s.header === DEFAULT_HEADER_FOOTER.header &&
     s.navigation === DEFAULT_HEADER_FOOTER.navigation &&
     s.footer === DEFAULT_HEADER_FOOTER.footer &&
-    s.companyName === DEFAULT_HEADER_FOOTER.companyName
+    s.companyName === DEFAULT_HEADER_FOOTER.companyName &&
+    !s.companyNameExplicit
   );
 }
 
@@ -97,11 +109,21 @@ function pick<T extends string>(options: LayoutOption<T>[], raw: unknown, fallba
 /** Parse/validate an untrusted stored value; falls back to defaults. */
 export function sanitizeHeaderFooter(raw: unknown): HeaderFooterLayout {
   const r = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const companyName = cleanCompanyName(r.companyName);
   return {
     header: pick(HEADER_OPTIONS, r.header, DEFAULT_HEADER_FOOTER.header),
     navigation: pick(NAV_OPTIONS, r.navigation, DEFAULT_HEADER_FOOTER.navigation),
     footer: pick(FOOTER_OPTIONS, r.footer, DEFAULT_HEADER_FOOTER.footer),
-    companyName: cleanCompanyName(r.companyName) || DEFAULT_COMPANY_NAME,
+    companyName: companyName || DEFAULT_COMPANY_NAME,
+    // Legacy rows saved before the explicit flag existed: a stored
+    // non-default name could only have got there by being saved
+    // (admin control or installer), so it counts as explicit and
+    // now wins in both themes. A stored default with no flag is
+    // untouched. An invalid/empty name falls back to the untouched
+    // default, flag included.
+    companyNameExplicit:
+      !!companyName &&
+      (r.companyNameExplicit === true || companyName !== DEFAULT_COMPANY_NAME),
   };
 }
 
@@ -269,20 +291,31 @@ function escapeHtml(text: string): string {
 
 /**
  * Replace only the copyright holder name in footer copyright lines
- * (authored "Copyright © 2026 WebHosting.coop"). No-op at the default.
+ * (authored "Copyright © 2026 TownHall"). No-op for the untouched
+ * default. An explicitly saved name — including "TownHall" itself —
+ * is wrapped in data-vertical-keep so the Civil theme's client
+ * overlay (public/js/vertical-theme.js) cannot rewrite it, exactly
+ * as the server-side civil pass leaves it alone.
  */
-export function applyCompanyNameToHtml(html: string, companyName: string): string {
+export function applyCompanyNameToHtml(
+  html: string,
+  companyName: string,
+  explicit = false,
+): string {
   const name = cleanCompanyName(companyName);
-  if (!name || name === DEFAULT_COMPANY_NAME) return html;
+  if (!name || (name === DEFAULT_COMPANY_NAME && !explicit)) return html;
+  const holder = explicit
+    ? `<span data-vertical-keep>${escapeHtml(name)}</span>`
+    : escapeHtml(name);
   return html.replace(
-    /(Copyright\s+(?:©|&copy;)\s+\d{4}\s+)WebHosting\.coop/g,
-    `$1${escapeHtml(name)}`,
+    /(Copyright\s+(?:©|&copy;)\s+\d{4}\s+)TownHall/g,
+    (_m, prefix: string) => `${prefix}${holder}`,
   );
 }
 
 /** Apply the layout to a public page's HTML (no-op for defaults). */
 export function applyHeaderFooterToHtml(html: string, s: HeaderFooterLayout): string {
-  html = applyCompanyNameToHtml(html, s.companyName);
+  html = applyCompanyNameToHtml(html, s.companyName, s.companyNameExplicit);
   if (
     s.header === DEFAULT_HEADER_FOOTER.header &&
     s.navigation === DEFAULT_HEADER_FOOTER.navigation &&

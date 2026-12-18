@@ -1,14 +1,28 @@
+# MANUAL / DEVELOPMENT ONLY — this file is NOT part of the TownHall
+# installer. install.sh / install.ps1 and the graphical installer do
+# NOT use Docker and do NOT generate the MYSQL_* values below: they
+# connect to your own MySQL 8 or MariaDB 10.4+ server.
+#
+# This compose file exists only if you deliberately want to run the
+# database yourself in Docker (e.g. local development). To use it:
+#   1. Set MYSQL_ROOT_PASSWORD and MYSQL_PASSWORD manually in .env
+#      (strong random values; there are no defaults).
+#   2. Keep MYSQL_PASSWORD in sync with the password inside
+#      DATABASE_URL in .env, e.g.
+#      DATABASE_URL="mysql://townhall:<MYSQL_PASSWORD>@127.0.0.1:3306/townhall"
+#   3. docker compose up -d, then run ./install.sh (it will connect
+#      to this database like any other MySQL server).
 services:
   db:
-    image: mysql:8
+    image: mysql:8.4
     container_name: townhall-mysql
     restart: unless-stopped
     environment:
-      # Set in .env (install.sh generates them). No default passwords.
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env (run ./install.sh)}
+      # Set manually in .env — the installer does not generate these.
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD manually in .env (docker-compose only; the TownHall installer does not generate it)}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-townhall}
       MYSQL_USER: ${MYSQL_USER:-townhall}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env (run ./install.sh)}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD manually in .env (docker-compose only; must match the password inside DATABASE_URL)}
     ports:
       # Localhost only: the app is the only client. Never expose MySQL.
       - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
