@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { rateLimitIp } from "@/lib/rate-limit";
 import { handle, json, readBody, str, num, idParam, ApiError } from "@/lib/api";
 import { requireActiveUser, assertNotMaintenance } from "@/lib/auth";
 
@@ -7,6 +8,7 @@ import { requireActiveUser, assertNotMaintenance } from "@/lib/auth";
  * is sent. Saved as an OPEN ForumReport for the admin moderation queue. */
 export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const me = await requireActiveUser(req);
+  rateLimitIp(req, "forum-report", 30, 60 * 60_000, String(me.id));
   await assertNotMaintenance(me);
   const { id } = await ctx.params;
   const threadId = idParam(id);

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { handle, json } from "@/lib/api";
+import { handle, json, searchTerm } from "@/lib/api";
 import { getSessionUser } from "@/lib/auth";
 import { meetingOut } from "@/lib/serialize";
 
@@ -17,9 +17,9 @@ export const GET = handle(async (req: Request) => {
   const where: Record<string, unknown> = {};
   if (q) {
     where.OR = [
-      { title: { contains: q } },
-      { agenda: { contains: q } },
-      { location: { contains: q } },
+      { title: { contains: searchTerm(q) } },
+      { agenda: { contains: searchTerm(q) } },
+      { location: { contains: searchTerm(q) } },
     ];
   }
   const rawLimit = url.searchParams.get("limit") ?? url.searchParams.get("pageSize");

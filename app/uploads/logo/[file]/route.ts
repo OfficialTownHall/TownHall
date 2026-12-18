@@ -36,9 +36,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ file: string }
       "Cache-Control": "public, max-age=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
     };
-    if (ext === "svg") {
-      headers["Content-Security-Policy"] = "default-src 'none'; sandbox";
-    }
+    headers["Content-Security-Policy"] = "default-src 'none'; sandbox";
     return new Response(new Uint8Array(data), { headers });
   } catch {
     return new Response("Not found", { status: 404 });

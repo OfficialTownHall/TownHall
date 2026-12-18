@@ -35,8 +35,10 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
     update: { choice },
     select: { createdAt: true },
   });
-  const votes = await prisma.vote.findMany({ where: { petitionId: id }, select: { choice: true } });
-  const yes = votes.filter((v) => v.choice === "YES").length;
-  const no = votes.filter((v) => v.choice === "NO").length;
+  const groups = await prisma.vote.groupBy({
+    by: ["choice"], where: { petitionId: id }, _count: { _all: true },
+  });
+  const yes = groups.find((g) => g.choice === "YES")?._count._all ?? 0;
+  const no = groups.find((g) => g.choice === "NO")?._count._all ?? 0;
   return json({ yes, no, total: yes + no, myVote: choice, myVoteAt: vote.createdAt, voteStatus: "COMPLETE", votingOpen: true, votingClosesAt: votingClosesAt(petition, vote.createdAt)?.toISOString() ?? null });
 });

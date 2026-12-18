@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { handle, json } from "@/lib/api";
+import { handle, json, searchTerm } from "@/lib/api";
 import { requireAdmin } from "@/lib/auth";
 
 /** ?limit=&offset= (aliases perPage/pageSize, or ?page= with limit). No limit = all rows. */
@@ -54,8 +54,8 @@ export const GET = handle(async (req: Request) => {
   const q = url.searchParams.get("q")?.trim();
   const action = url.searchParams.get("action")?.trim();
   const where: Record<string, unknown> = {};
-  if (action) where.action = { contains: action };
-  if (q) where.OR = [{ action: { contains: q } }, { target: { contains: q } }, { details: { contains: q } }];
+  if (action) where.action = { contains: searchTerm(action) };
+  if (q) where.OR = [{ action: { contains: searchTerm(q) } }, { target: { contains: searchTerm(q) } }, { details: { contains: searchTerm(q) } }];
   const { limit, offset } = pageParams(req);
   const [audit, total] = await Promise.all([
     prisma.auditLog.findMany({

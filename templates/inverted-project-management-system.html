@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Projects Dashboard — WebHosting.coop TownHall</title>
+  <title>Projects Dashboard — TownHall</title>
   <meta name="description" content="Follow board-approved projects, sprints, and progress on the TownHall project dashboard." />
-  <meta property="og:title" content="Projects Dashboard — WebHosting.coop TownHall" />
+  <meta property="og:title" content="Projects Dashboard — TownHall" />
   <meta property="og:description" content="Follow board-approved projects, sprints, and progress on the TownHall project dashboard." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="images/hero-nextjs.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Projects Dashboard — WebHosting.coop TownHall" />
+  <meta name="twitter:title" content="Projects Dashboard — TownHall" />
   <meta name="twitter:description" content="Follow board-approved projects, sprints, and progress on the TownHall project dashboard." />
   <meta name="twitter:image" content="images/hero-nextjs.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -59,8 +59,8 @@
 <!-- ============ Main nav ============ -->
 <div class="border-t-4 border-b-4 border-[#80b0dc] bg-white">
   <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-    <a href="index.html" aria-label="WebHosting.coop home">
-      <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-16 w-auto" />
+    <a href="index.html" aria-label="TownHall home">
+      <img src="images/app-logo.svg" alt="TownHall" class="h-16 w-auto" />
     </a>
     <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -154,6 +154,7 @@
     <!-- ============ Board ============ -->
     <section class="min-w-0 flex-1">
       <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
         <h2 class="flex flex-wrap items-center gap-4 text-3xl font-bold">
           All Sprints
           <!-- Switch Sprint dropdown (site.js generic dropdown; options are placeholders for now) -->
@@ -173,10 +174,11 @@
                from the Switch Sprint options and the Releases page
                (Release 1.2, dated 12/01/2026). Replace with live sprint data
                when the board is wired to a backend. -->
-          <span class="text-xl font-semibold text-gray-600">Active Sprint: Release 1.6 &middot; 12/13/2026</span>
         </h2>
-        <!-- Eye dropdown: view level (placeholder — no view switching wired yet) -->
-        <div class="relative">
+          <p class="mt-1 text-xl font-semibold text-gray-600">Active Sprint: Release 1.6 &middot; 12/13/2026</p>
+        </div>
+        <!-- Eye dropdown: view level, far right -->
+        <div class="relative ml-auto shrink-0">
           <button type="button" data-dropdown-btn class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-400 bg-white px-4 py-2" aria-haspopup="true" aria-label="Change view level">
             <img src="images/uploaded/Project%20Managment/view-dropdown.svg" alt="" class="h-8 w-auto" />
             <span aria-hidden="true" class="text-sm text-[#155282]">&#9660;</span>
@@ -324,7 +326,7 @@
 <footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
   <div class="mx-auto max-w-7xl px-4 py-12">
     <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
-      <img src="images/uploaded/Header-Footer/logo-footer.svg" alt="WebHosting.coop — Internet Cooperative Association" class="mx-auto h-16 w-auto md:mx-0" />
+      <img src="images/app-logo-footer.svg" alt="TownHall" class="mx-auto h-16 w-auto md:mx-0" />
       <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
         <a href="townhall.html" class="hover:underline">TownHall</a>
         <a href="blog.html" class="hover:underline">Blog</a>
@@ -337,7 +339,7 @@
     </div>
     <hr class="mt-10 border-white/40" />
     <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
-      <p class="text-center md:text-left">Copyright © 2026 WebHosting.coop</p>
+      <p class="text-center md:text-left">Copyright © 2026 TownHall</p>
       <nav class="flex justify-center gap-8 md:justify-start" aria-label="Legal">
         <a href="privacy.html" class="hover:underline">Privacy Policy</a>
         <a href="terms-of-service.html" class="hover:underline">Terms of Service</a>

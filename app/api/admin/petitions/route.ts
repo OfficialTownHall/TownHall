@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { handle, json, readBody, str, num, date, ApiError, enumVal } from "@/lib/api";
+import { handle, json, readBody, str, num, date, ApiError, enumVal, searchTerm } from "@/lib/api";
 import { requireAdmin, audit, siteSetting } from "@/lib/auth";
 import { cleanWindowMinutes, DEFAULT_VOTING_WINDOW_MINUTES, VOTING_WINDOW_SETTING } from "@/lib/voting";
 import { petitionOut, petitionInclude } from "@/lib/serialize";
@@ -37,7 +37,7 @@ export const GET = handle(async (req: Request) => {
   const q = url.searchParams.get("q")?.trim();
   const where: Record<string, unknown> = {};
   if (status && status !== "all") where.status = status;
-  if (q) where.OR = [{ title: { contains: q } }, { description: { contains: q } }];
+  if (q) where.OR = [{ title: { contains: searchTerm(q) } }, { description: { contains: searchTerm(q) } }];
   const { limit, offset } = pageParams(req);
   const [rows, total] = await Promise.all([
     prisma.petition.findMany({ where, include: petitionInclude, orderBy: [{ createdAt: "desc" }, { id: "desc" }], ...pageArgs(limit, offset) }),

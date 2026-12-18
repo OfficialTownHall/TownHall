@@ -2,7 +2,7 @@ import { rateLimitIp } from "@/lib/rate-limit";
 import { randomUUID } from "crypto";
 import { mkdir, unlink, writeFile } from "fs/promises";
 import path from "path";
-import { handle, json, ApiError, assertUploadSize } from "@/lib/api";
+import { handle, json, ApiError, assertUploadSize, readFormDataCapped } from "@/lib/api";
 import { requireAdmin, audit } from "@/lib/auth";
 import {
   BACKGROUND_AREAS,
@@ -45,7 +45,7 @@ export const POST = handle(async (req: Request) => {
   const me = await requireAdmin(req, "manage_settings");
   assertUploadSize(req, 5*1024*1024);
   rateLimitIp(req, "theme-upload", 60, 60*60_000, String(me.id));
-  const form = await req.formData().catch(() => null);
+  const form = await readFormDataCapped(req, 5*1024*1024);
   const area = form?.get("area");
   if (typeof area !== "string" || !BACKGROUND_AREAS.includes(area as BackgroundArea)) {
     throw new ApiError(400, "Choose which background to upload: topbar, hero or footer");

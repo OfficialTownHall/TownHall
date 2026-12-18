@@ -3,8 +3,12 @@ import { rateLimitIp } from "@/lib/rate-limit";
 import { handle, json, readBody, str, ApiError } from "@/lib/api";
 import { requireActiveUser, assertNotMaintenance } from "@/lib/auth";
 import { forumCategoryById } from "@/lib/forum";
+import { sanitizeBlogHtml, blogHtmlToText } from "@/lib/sanitize-html";
 
 /** POST /api/forum/threads {title, body, categorySlug|category} (auth).
+ * Body is rich text from the TinyMCE Add Thread editor: allowlist-
+ * sanitized server-side (plain text becomes paragraph HTML), and a
+ * body with no visible text is rejected.
  * Creates the thread and moves the category's last-post info to the
  * author / now. Returns the thread plus the category with updated
  * thread/post counts. */
@@ -14,10 +18,10 @@ export const POST = handle(async (req: Request) => {
   await assertNotMaintenance(me);
   const body = await readBody(req);
   const title = str(body.title);
-  const text = str(body.body);
+  const text = sanitizeBlogHtml(str(body.body));
   const categorySlug = str(body.categorySlug || body.category);
   if (title.length > 300 || text.length > 20000) throw new ApiError(400, "Thread title must be 300 characters or fewer and body 20,000 or fewer");
-  if (!title || !text) throw new ApiError(400, "Thread title and body are required");
+  if (!title || !blogHtmlToText(text)) throw new ApiError(400, "Thread title and body are required");
   if (!categorySlug) throw new ApiError(400, "Category is required");
   const category = await prisma.forumCategory.findUnique({ where: { slug: categorySlug } });
   if (!category) throw new ApiError(400, "Unknown category");

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { handle, json, readBody, str, num, ApiError, enumVal } from "@/lib/api";
+import { handle, json, readBody, str, num, ApiError, enumVal, searchTerm } from "@/lib/api";
 import { requireAdmin, audit } from "@/lib/auth";
 
 /** ?limit=&offset= (aliases perPage/pageSize, or ?page= with limit). No limit = all rows. */
@@ -34,7 +34,7 @@ export const GET = handle(async (req: Request) => {
   const q = url.searchParams.get("q")?.trim();
   const status = url.searchParams.get("status")?.trim().toUpperCase();
   const where: Record<string, unknown> = {};
-  if (q) where.OR = [{ title: { contains: q } }, { description: { contains: q } }];
+  if (q) where.OR = [{ title: { contains: searchTerm(q) } }, { description: { contains: searchTerm(q) } }];
   if (status && status !== "ALL") where.status = status;
   const [items, total] = await Promise.all([
     prisma.roadmapItem.findMany({ where, orderBy: { rank: "asc" }, ...pageArgs(limit, offset) }),

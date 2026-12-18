@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { rateLimitIp } from "@/lib/rate-limit";
 import { handle, json, readBody, str, ApiError } from "@/lib/api";
 import { requireAdmin, audit } from "@/lib/auth";
 
@@ -25,6 +26,7 @@ export const GET = handle(async (req: Request) => {
 
 export const PATCH = handle(async (req: Request) => {
   const me = await requireAdmin(req, "manage_roles");
+  rateLimitIp(req, "admin-roles", 120, 60 * 60_000, String(me.id));
   if (me.role !== "ADMIN") throw new ApiError(403, "Only an admin can change role permissions");
   const body = await readBody(req);
   const role = str(body.role).toUpperCase();

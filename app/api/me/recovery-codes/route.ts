@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { handle, json, readBody, ApiError } from "@/lib/api";
 import { requireUser, audit, verifyPassword } from "@/lib/auth";
+import { rateLimitIp } from "@/lib/rate-limit";
 import { generateRecoveryCodes, hashRecoveryCode } from "@/lib/account-settings";
 
 /**
@@ -35,6 +36,7 @@ export const GET = handle(async (req: Request) => {
 
 export const POST = handle(async (req: Request) => {
   const me = await requireUser(req);
+  rateLimitIp(req, "recovery-codes", 10, 60 * 60_000, String(me.id));
   const body = await readBody(req);
   const currentPassword = typeof body.currentPassword === "string" ? body.currentPassword : "";
   const row = await prisma.user.findUnique({ where: { id: me.id }, select: { passwordHash: true } });

@@ -3,7 +3,7 @@ import { mkdir, unlink, writeFile } from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/prisma";
 import { rateLimitIp } from "@/lib/rate-limit";
-import { handle, json, ApiError, assertUploadSize } from "@/lib/api";
+import { handle, json, ApiError, assertUploadSize, readFormDataCapped } from "@/lib/api";
 import { requireUser, publicUser, audit } from "@/lib/auth";
 
 /**
@@ -38,7 +38,7 @@ export const POST = handle(async (req: Request) => {
   const me = await requireUser(req);
   assertUploadSize(req, 50*1024*1024);
   rateLimitIp(req, "profile-media", 60, 60*60_000, String(me.id));
-  const form = await req.formData().catch(() => null);
+  const form = await readFormDataCapped(req, 50*1024*1024);
   const kind = String(form?.get("kind") ?? "");
   if (!["cover", "gallery", "video", "companyLogo"].includes(kind))
     throw new ApiError(400, "Choose a cover photo, gallery photo, about video or company logo to upload");

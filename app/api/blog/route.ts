@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { handle, json } from "@/lib/api";
+import { handle, json, searchTerm } from "@/lib/api";
 import { blogOut } from "@/lib/serialize";
 import { siteSetting } from "@/lib/auth";
 
@@ -40,9 +40,9 @@ export const GET = handle(async (req: Request) => {
   if (featured) where.featured = true;
   if (q) {
     where.OR = [
-      { title: { contains: q } },
-      { excerpt: { contains: q } },
-      { category: { contains: q } },
+      { title: { contains: searchTerm(q) } },
+      { excerpt: { contains: searchTerm(q) } },
+      { category: { contains: searchTerm(q) } },
     ];
   }
   // Descending order everywhere (newest first): listings, sidebars,
@@ -52,7 +52,7 @@ export const GET = handle(async (req: Request) => {
     { createdAt: "desc" as const },
     { id: "desc" as const },
   ];
-  const include = { author: { select: { id: true, name: true, avatar: true } }, _count: { select: { comments: true } } };
+  const include = { author: { select: { id: true, name: true, avatar: true, username: true, profileUrl: true } }, _count: { select: { comments: true } } };
   const perPage = await blogPerPage();
   // limit=setting: the blog listing asks the server for the admin-set
   // page size so the first paint already uses it.

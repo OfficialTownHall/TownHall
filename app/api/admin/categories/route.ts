@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { handle, json, readBody, str, slugify, ApiError } from "@/lib/api";
+import { handle, json, readBody, str, slugify, ApiError, searchTerm } from "@/lib/api";
 import { requireAdmin, audit } from "@/lib/auth";
 
 /** ?limit=&offset= (aliases perPage/pageSize, or ?page= with limit). No limit = all rows. */
@@ -30,7 +30,7 @@ function pageMeta(total: number, limit: number | null, offset: number) {
 
 async function list(limit: number | null = null, offset = 0, q?: string) {
   const rows = await prisma.category.findMany({
-    where: q ? { OR: [{ name: { contains: q } }, { description: { contains: q } }] } : undefined,
+    where: q ? { OR: [{ name: { contains: searchTerm(q) } }, { description: { contains: searchTerm(q) } }] } : undefined,
     orderBy: { sortOrder: "asc" }, include: { _count: { select: { petitions: true } } },
     ...pageArgs(limit, offset),
   });
@@ -44,7 +44,7 @@ export const GET = handle(async (req: Request) => {
   await requireAdmin(req, "manage_settings");
   const { url, limit, offset } = pageParams(req);
   const q = url.searchParams.get("q")?.trim() || undefined;
-  const where = q ? { OR: [{ name: { contains: q } }, { description: { contains: q } }] } : undefined;
+  const where = q ? { OR: [{ name: { contains: searchTerm(q) } }, { description: { contains: searchTerm(q) } }] } : undefined;
   const [categories, total] = await Promise.all([
     list(limit, offset, q), prisma.category.count({ where }),
   ]);

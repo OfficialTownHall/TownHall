@@ -1,0 +1,413 @@
+/** Graphical installer + shared install-settings tests.
+ *  Run: npx tsx --test tests/installer.test.ts
+ *  Covers validation, .env building, default SiteSettings on a
+ *  no-demo-data install, upgrade mode never resetting the admin
+ *  password, seeded demo-profile clearing, and Zoom storage. The
+ *  Prisma client is faked in memory; no database is touched. */
+import { test, before } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let server: any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let apply: any;
+
+before(async () => {
+  server = await import("../installer/server.mjs");
+  apply = await import("../scripts/apply-install-settings.mjs");
+});
+
+const read = (f: string) => readFileSync(path.join(process.cwd(), f), "utf8");
+
+function validPayload() {
+  return {
+    database: { host: "127.0.0.1", port: 3306, name: "townhall", user: "townhall", password: "db-pass" },
+    site: {
+      siteName: "TownHall", companyName: "Example Cooperative",
+      domain: "example.org", basePath: "", port: 3000,
+      adminName: "Jane Admin", adminEmail: "jane@example.org",
+      adminPassword: "admin-password", memberPassword: "",
+      notificationFromEmail: "notifications@example.org",
+      notificationFromName: "Example TownHall",
+    },
+    logo: { mode: "townhall", dataUrl: "" },
+    layout: { header: "logo-left", footer: "standard" },
+    options: {
+      seed: false, demoDataAnswered: true, build: true,
+      zoomAccountId: "", zoomClientId: "", zoomClientSecret: "",
+    },
+  };
+}
+
+test("nodeVersionOk: >=18.18 excluding 19.0-19.7", () => {
+  for (const v of ["18.18.0", "18.20.1", "19.8.0", "20.11.0", "22.0.0", "v20.0.0"])
+    assert.equal(server.nodeVersionOk(v), true, v);
+  for (const v of ["16.20.0", "18.17.1", "19.0.0", "19.7.0", "", "banana"])
+    assert.equal(server.nodeVersionOk(v), false, v);
+});
+
+test("domainOk: blank allowed, hyphen/dot label rules enforced", () => {
+  for (const d of ["", "example.org", "townhall.example.co.uk", "a-b.example.org"])
+    assert.equal(server.domainOk(d), true, d);
+  for (const d of ["-example.org", "example-.org", ".example.org", "example.org.",
+    "example..org", "example", "example.123", "exa mple.org", "example_org.com"])
+    assert.equal(server.domainOk(d), false, d);
+});
+
+test("validate: company name, notification From, Zoom all-or-none + caps", () => {
+  assert.equal(server.validate(validPayload()), "");
+
+  const longCompany = validPayload();
+  longCompany.site.companyName = "x".repeat(81);
+  assert.match(server.validate(longCompany), /80 characters/);
+
+  const markupCompany = validPayload();
+  markupCompany.site.companyName = "Evil <Co>";
+  assert.match(server.validate(markupCompany), /no < or >/);
+
+  const badDomain = validPayload();
+  badDomain.site.domain = "-bad-.example.org";
+  assert.match(server.validate(badDomain), /valid domain/);
+
+  const badFrom = validPayload();
+  badFrom.site.notificationFromEmail = "not-an-email";
+  assert.match(server.validate(badFrom), /notification From email/i);
+
+  const badFromName = validPayload();
+  badFromName.site.notificationFromName = 'Bad "Name"';
+  assert.match(server.validate(badFromName), /notification From name/i);
+
+  const partialZoom = validPayload();
+  partialZoom.options.zoomAccountId = "acct";
+  assert.match(server.validate(partialZoom), /all three/);
+
+  const longZoom = validPayload();
+  longZoom.options.zoomAccountId = "a".repeat(129);
+  longZoom.options.zoomClientId = "client";
+  longZoom.options.zoomClientSecret = "secret";
+  assert.match(server.validate(longZoom), /128 characters/);
+
+  const longSecret = validPayload();
+  longSecret.options.zoomAccountId = "acct";
+  longSecret.options.zoomClientId = "client";
+  longSecret.options.zoomClientSecret = "s".repeat(513);
+  assert.match(server.validate(longSecret), /512 characters/);
+
+  // Build opt-out is accepted from old clients but ignored: the
+  // server always builds (asserted in the source checks below).
+  const noBuild = validPayload();
+  noBuild.options.build = false;
+  assert.equal(server.validate(noBuild), "");
+});
+
+test("buildEnvLines: NODE_ENV, APP_URL with domain+basePath, separate keys", () => {
+  const site = { ...validPayload().site, domain: "example.org", basePath: "/townhall/demo" };
+  const lines = server.buildEnvLines({
+    dbUrl: "mysql://u:p@127.0.0.1:3306/townhall", site,
+    memberPassword: "member-password", zoomKey: "zoom-key-value", totpKey: "totp-key-value",
+  });
+  assert.ok(lines.includes("NODE_ENV=production"));
+  assert.ok(lines.includes('APP_URL="https://example.org/townhall/demo"'));
+  assert.ok(lines.some((l: string) => l.startsWith('ZOOM_CONFIG_ENCRYPTION_KEY="zoom-key-value"')));
+  assert.ok(lines.some((l: string) => l.startsWith('TOTP_ENCRYPTION_KEY="totp-key-value"')));
+
+  const noDomain = server.buildEnvLines({
+    dbUrl: "mysql://u:p@127.0.0.1:3306/townhall",
+    site: { ...site, domain: "", basePath: "" },
+    memberPassword: "member-password", zoomKey: "z", totpKey: "t",
+  });
+  assert.ok(!noDomain.some((l: string) => l.startsWith("APP_URL=")),
+    "no APP_URL without a domain (finish screen warns instead)");
+  assert.ok(noDomain.includes("NODE_ENV=production"));
+});
+
+test("parseInstallEnv: mode, admin, company, Zoom contract", () => {
+  const first = apply.parseInstallEnv({
+    INSTALL_ADMIN_NAME: "Jane", INSTALL_ADMIN_EMAIL: "Jane@Example.org",
+    INSTALL_ADMIN_PASSWORD: "admin-password",
+    INSTALL_NOTIFICATION_FROM_EMAIL: "notifications@example.org",
+  });
+  assert.equal(first.mode, "first");
+  assert.equal(first.adminEmail, "jane@example.org");
+
+  // Upgrade may omit the password (existing admin is never reset).
+  const upgrade = apply.parseInstallEnv({
+    INSTALL_MODE: "upgrade",
+    INSTALL_ADMIN_NAME: "Jane", INSTALL_ADMIN_EMAIL: "jane@example.org",
+  });
+  assert.equal(upgrade.mode, "upgrade");
+
+  assert.throws(() => apply.parseInstallEnv({ INSTALL_MODE: "sideways" }), /INSTALL_MODE/);
+  assert.throws(() => apply.parseInstallEnv({
+    INSTALL_ADMIN_NAME: "Jane", INSTALL_ADMIN_EMAIL: "jane@example.org",
+  }), /INSTALL_ADMIN_PASSWORD is required/);
+  assert.throws(() => apply.parseInstallEnv({
+    INSTALL_COMPANY_NAME: "x".repeat(81),
+  }), /80 characters/);
+  assert.throws(() => apply.parseInstallEnv({
+    INSTALL_ZOOM_ACCOUNT_ID: "acct",
+  }), /all three/);
+  assert.throws(() => apply.parseInstallEnv({
+    INSTALL_ZOOM_ACCOUNT_ID: "a", INSTALL_ZOOM_CLIENT_ID: "c",
+    INSTALL_ZOOM_CLIENT_SECRET: "s",
+  }), /ZOOM_CONFIG_ENCRYPTION_KEY/);
+  assert.throws(() => apply.parseInstallEnv({
+    INSTALL_HEADER_LAYOUT: "diagonal",
+  }), /INSTALL_HEADER_LAYOUT/);
+});
+
+test("DEFAULT_SETTINGS matches the prisma/seed.ts settings block", () => {
+  const seed = read("prisma/seed.ts");
+  const block = seed.slice(seed.indexOf("const settings"), seed.indexOf("for (const [key, value] of Object.entries(settings))"));
+  // Keys before style_settings (several share a line in seed.ts),
+  // plus style_settings itself; its nested JSON keys are not settings.
+  const seedKeys = [
+    ...[...block.slice(0, block.indexOf("style_settings:"))
+      .split("\n").slice(1) // drop the `const settings ... = {` line
+      .filter((l) => !l.trim().startsWith("//"))
+      .join("\n").matchAll(/([a-z_]+):/g)].map((m) => m[1]),
+    "style_settings",
+  ];
+  assert.deepEqual(Object.keys(apply.DEFAULT_SETTINGS).sort(), [...new Set(seedKeys)].sort());
+  assert.equal(apply.DEFAULT_SETTINGS.site_name, "TownHall");
+  assert.equal(apply.DEFAULT_SETTINGS.blog_posts_per_page, "5");
+  const styles = JSON.parse(apply.DEFAULT_SETTINGS.style_settings);
+  assert.equal(styles.logoUrl, "/images/app-logo.svg");
+  assert.equal(styles.footerLogoUrl, "/images/app-logo-footer.svg");
+});
+
+/* In-memory Prisma fake: just the surface applyInstallSettings uses. */
+function fakePrisma() {
+  const settings = new Map<string, string>();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const users: any[] = [];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const zoom: { row: any } = { row: null };
+  let nextId = 1;
+  const prisma = {
+    siteSetting: {
+      findUnique: async ({ where }: never) => {
+        const { key } = where as { key: string };
+        return settings.has(key) ? { key, value: settings.get(key) } : null;
+      },
+      create: async ({ data }: never) => {
+        const d = data as { key: string; value: string };
+        settings.set(d.key, d.value);
+        return d;
+      },
+      upsert: async ({ where, create, update }: never) => {
+        const { key } = where as { key: string };
+        const value = settings.has(key)
+          ? (update as { value: string }).value
+          : (create as { value: string }).value;
+        settings.set(key, value);
+        return { key, value };
+      },
+    },
+    user: {
+      findUnique: async ({ where }: never) => {
+        const w = where as Record<string, unknown>;
+        return users.find((u) =>
+          (w.email !== undefined && u.email === w.email) ||
+          (w.username !== undefined && u.username === w.username) ||
+          (w.profileUrl !== undefined && u.profileUrl === w.profileUrl)) || null;
+      },
+      create: async ({ data }: never) => {
+        const user = { id: nextId++, ...(data as object) };
+        users.push(user);
+        return user;
+      },
+      update: async ({ where, data }: never) => {
+        const user = users.find((u) => u.id === (where as { id: number }).id);
+        Object.assign(user, data);
+        return user;
+      },
+    },
+    zoomConfig: {
+      upsert: async ({ create, update }: never) => {
+        zoom.row = zoom.row ? { ...zoom.row, ...(update as object) } : { ...(create as object) };
+        return zoom.row;
+      },
+    },
+  };
+  return { prisma, settings, users, zoom };
+}
+
+const fakeBcrypt = { hash: async (pw: string) => `hash:${pw}` };
+const quiet = () => {};
+
+test("apply: no-seed install gets full defaults + explicit choices + admin", async () => {
+  const { prisma, settings, users, zoom } = fakePrisma();
+  const cfg = apply.parseInstallEnv({
+    INSTALL_ADMIN_NAME: "Jane Admin", INSTALL_ADMIN_EMAIL: "jane@example.org",
+    INSTALL_ADMIN_PASSWORD: "admin-password",
+    INSTALL_SITE_NAME: "Example TownHall",
+    INSTALL_COMPANY_NAME: "Example Cooperative",
+    INSTALL_LOGO_URL: "/uploads/logo/installer-logo.png",
+    INSTALL_HEADER_LAYOUT: "centered-logo", INSTALL_FOOTER_LAYOUT: "columns",
+    INSTALL_NOTIFICATION_FROM_EMAIL: "notifications@example.org",
+    INSTALL_NOTIFICATION_FROM_NAME: "Example TownHall",
+    INSTALL_ZOOM_ACCOUNT_ID: "acct", INSTALL_ZOOM_CLIENT_ID: "client",
+    INSTALL_ZOOM_CLIENT_SECRET: "zoom-secret-value",
+    ZOOM_CONFIG_ENCRYPTION_KEY: "test-zoom-key",
+  });
+  await apply.applyInstallSettings(cfg, prisma, fakeBcrypt, quiet);
+
+  for (const key of Object.keys(apply.DEFAULT_SETTINGS))
+    assert.ok(settings.has(key), `default setting ${key} created`);
+  assert.equal(settings.get("site_name"), "Example TownHall");
+  assert.equal(settings.get("notification_from_email"), "notifications@example.org");
+  assert.equal(settings.get("notification_from_name"), "Example TownHall");
+
+  const styles = JSON.parse(settings.get("style_settings")!);
+  assert.equal(styles.logoUrl, "/uploads/logo/installer-logo.png");
+  assert.equal(styles.footerLogoUrl, "/uploads/logo/installer-logo.png",
+    "uploaded logo is also the footer logo");
+
+  const hf = JSON.parse(settings.get("header_footer_layout")!);
+  assert.equal(hf.companyName, "Example Cooperative");
+  assert.equal(hf.companyNameExplicit, true);
+  assert.equal(hf.header, "centered-logo");
+  assert.equal(hf.footer, "columns");
+
+  assert.equal(users.length, 1);
+  assert.equal(users[0].role, "ADMIN");
+  assert.equal(users[0].username, "jane");
+  assert.equal(users[0].passwordHash, "hash:admin-password");
+
+  assert.equal(zoom.row.accountId, "acct");
+  assert.match(zoom.row.clientSecretEncrypted, /^v1:/);
+  assert.ok(!zoom.row.clientSecretEncrypted.includes("zoom-secret-value"));
+});
+
+test("apply: defaults are create-only; existing settings win", async () => {
+  const { prisma, settings } = fakePrisma();
+  settings.set("site_name", "Admin Chose This");
+  settings.set("maintenance_mode", "true");
+  const cfg = apply.parseInstallEnv({});
+  await apply.applyInstallSettings(cfg, prisma, fakeBcrypt, quiet);
+  assert.equal(settings.get("site_name"), "Admin Chose This");
+  assert.equal(settings.get("maintenance_mode"), "true");
+  assert.equal(settings.get("blog_posts_per_page"), "5", "missing defaults still created");
+});
+
+test("apply: upgrade never resets an existing admin; creates a missing one", async () => {
+  const { prisma, users } = fakePrisma();
+  users.push({
+    id: 7, name: "Existing Admin", email: "jane@example.org",
+    username: "jane", passwordHash: "hash:original", role: "ADMIN",
+  });
+  const cfg = apply.parseInstallEnv({
+    INSTALL_MODE: "upgrade",
+    INSTALL_ADMIN_NAME: "Changed Name", INSTALL_ADMIN_EMAIL: "jane@example.org",
+    INSTALL_ADMIN_PASSWORD: "brand-new-password",
+  });
+  await apply.applyInstallSettings(cfg, prisma, fakeBcrypt, quiet);
+  assert.equal(users[0].passwordHash, "hash:original", "password not reset");
+  assert.equal(users[0].name, "Existing Admin", "profile untouched");
+
+  const missing = apply.parseInstallEnv({
+    INSTALL_MODE: "upgrade",
+    INSTALL_ADMIN_NAME: "New Admin", INSTALL_ADMIN_EMAIL: "new@example.org",
+    INSTALL_ADMIN_PASSWORD: "new-admin-password",
+  });
+  await apply.applyInstallSettings(missing, prisma, fakeBcrypt, quiet);
+  assert.equal(users.length, 2);
+  assert.equal(users[1].role, "ADMIN");
+
+  const noPassword = apply.parseInstallEnv({
+    INSTALL_MODE: "upgrade",
+    INSTALL_ADMIN_NAME: "Ghost", INSTALL_ADMIN_EMAIL: "ghost@example.org",
+  });
+  await assert.rejects(
+    apply.applyInstallSettings(noPassword, prisma, fakeBcrypt, quiet),
+    /does not exist yet/);
+});
+
+test("apply: seeded demo profile cleared for a different administrator", async () => {
+  const { prisma, users } = fakePrisma();
+  users.push({
+    id: 1, name: "Brian Modansky", email: "jane@example.org",
+    passwordHash: "hash:seed", role: "ADMIN", status: "ACTIVE",
+    ...apply.SEEDED_ADMIN_PROFILE,
+  });
+  // Username/profileUrl collisions for the derived handle "jane".
+  users.push({ id: 2, name: "Other", email: "o@example.org", username: "jane", profileUrl: null });
+  users.push({ id: 3, name: "Other2", email: "o2@example.org", username: "someone", profileUrl: "jane2" });
+
+  const cfg = apply.parseInstallEnv({
+    INSTALL_ADMIN_NAME: "Jane Admin", INSTALL_ADMIN_EMAIL: "jane@example.org",
+    INSTALL_ADMIN_PASSWORD: "admin-password",
+  });
+  await apply.applyInstallSettings(cfg, prisma, fakeBcrypt, quiet);
+
+  const admin = users[0];
+  assert.equal(admin.name, "Jane Admin");
+  assert.equal(admin.username, "jane3", "derived from email prefix, uniquified");
+  assert.equal(admin.avatar, "/images/avatar-default.svg");
+  for (const field of ["title", "location", "bio", "experience", "phone",
+    "website", "githubUrl", "facebookUrl", "xUrl", "linkedinUrl",
+    "redditUrl", "profileUrl", "coverPhoto", "experienceParagraph",
+    "expertTags", "galleryPhotos", "portfolioUrl"])
+    assert.equal(admin[field], null, `${field} cleared`);
+});
+
+test("apply: seeded profile kept when the administrator is Brian Modansky", async () => {
+  const { prisma, users } = fakePrisma();
+  users.push({
+    id: 1, name: "Brian Modansky", email: "brian@example.org",
+    passwordHash: "hash:seed", role: "ADMIN", status: "ACTIVE",
+    ...apply.SEEDED_ADMIN_PROFILE,
+  });
+  const cfg = apply.parseInstallEnv({
+    INSTALL_ADMIN_NAME: "Brian Modansky", INSTALL_ADMIN_EMAIL: "brian@example.org",
+    INSTALL_ADMIN_PASSWORD: "admin-password",
+  });
+  await apply.applyInstallSettings(cfg, prisma, fakeBcrypt, quiet);
+  assert.equal(users[0].username, "DavinciEffect");
+  assert.equal(users[0].avatar, "/images/avatar-brian.jpg");
+});
+
+test("apply: Zoom upsert failure propagates (never swallowed)", async () => {
+  const { prisma } = fakePrisma();
+  prisma.zoomConfig.upsert = async () => { throw new Error("zoom table missing"); };
+  const cfg = apply.parseInstallEnv({
+    INSTALL_ZOOM_ACCOUNT_ID: "a", INSTALL_ZOOM_CLIENT_ID: "c",
+    INSTALL_ZOOM_CLIENT_SECRET: "s", ZOOM_CONFIG_ENCRYPTION_KEY: "k",
+  });
+  await assert.rejects(
+    apply.applyInstallSettings(cfg, prisma, fakeBcrypt, quiet),
+    /zoom table missing/);
+});
+
+test("installer sources: mandatory build, dev deps, shim env, scrub, panel", () => {
+  const srv = read("installer/server.mjs");
+  assert.match(srv, /\["ci", "--include=dev"\]/);
+  assert.match(srv, /\["install", "--include=dev"\]/);
+  assert.match(srv, /rename-legacy-migrations\.mjs"\], \{ env: \{ DATABASE_URL: dbUrl \} \}/);
+  assert.match(srv, /finally \{\s*scrubSeedPasswords\(\);/);
+  assert.ok(!/if \(options\.build\)/.test(srv), "no build opt-out path");
+  assert.match(srv, /const zoomKey = rand\(32\);\s*\n\s*const totpKey = rand\(32\);/,
+    "independent Zoom/TOTP keys");
+  assert.match(srv, /panelPort:/);
+  assert.match(srv, /panelBasePath:/);
+  assert.match(srv, /MySQL 8 or MariaDB 10\.4\+/);
+  assert.match(srv, /scripts\/apply-install-settings\.mjs/);
+  assert.ok(!/temporary logo/i.test(srv));
+
+  const html = read("installer/index.html");
+  assert.match(html, /id="notificationFromEmail"/);
+  assert.match(html, /notifications@'\+d/, "From email prefilled from domain");
+  assert.match(html, /Admin → Notifications/);
+  assert.match(html, /Admin → Template → Logo/);
+  assert.match(html, /panelWarnings/);
+  assert.ok(!/id="build"/.test(html), "no build checkbox to uncheck");
+  assert.ok(!/temporary/i.test(html), "no temporary-logo wording");
+  assert.match(html, /MySQL 8 or MariaDB 10\.4\+/);
+
+  const sh = read("install-web.sh");
+  assert.match(sh, /19\.0-19\.7/);
+  assert.match(sh, /minor >= 18/);
+});

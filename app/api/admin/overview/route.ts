@@ -2,20 +2,38 @@ import { prisma } from "@/lib/prisma";
 import { handle, json } from "@/lib/api";
 import { requireAdmin } from "@/lib/auth";
 import { petitionOut, petitionInclude, meetingOut } from "@/lib/serialize";
+import { adminChartData, overviewTimeframeChartData, parseOverviewStatistic, parseOverviewTimeframe } from "@/lib/chart-data";
 
 export const GET = handle(async (req: Request) => {
   const me = await requireAdmin(req, "view_reports");
-  const [members, petitions, votes, posts, meetings, projects, pending, flaggedComments,
-    categories, recentAudit, upcoming] = await Promise.all([
+  const params = new URL(req.url).searchParams;
+  const timeframe = parseOverviewTimeframe(params.get("timeframe"));
+  const statistic = parseOverviewStatistic(params.get("statistic"));
+  const [members, petitions, activePetitions, votes, posts, draftPosts, meetings,
+    projects, pending, flaggedComments, notificationsSent, deactivationRequests,
+    forumThreads, categories, recentAudit, upcoming, upcomingMeetingsCount, charts] = await Promise.all([
     prisma.user.count({ where: { status: { not: "DEACTIVATED" } } }),
-    prisma.petition.count(), prisma.vote.count(),
-    prisma.blogPost.count(), prisma.meeting.count(), prisma.project.count(),
+    prisma.petition.count(),
+    prisma.petition.count({ where: { status: "ACTIVE" } }),
+    prisma.vote.count(),
+    prisma.blogPost.count({ where: { status: "PUBLISHED" } }),
+    prisma.blogPost.count({ where: { status: "DRAFT" } }),
+    prisma.meeting.count(),
+    /* "Open Projects" excludes completed/archived work. */
+    prisma.project.count({ where: { status: { notIn: ["COMPLETED", "ARCHIVED"] } } }),
     prisma.petition.findMany({ where: { status: "PENDING" }, include: petitionInclude, orderBy: [{ createdAt: "desc" }, { id: "desc" }] }),
     prisma.comment.count({ where: { status: { in: ["FLAGGED", "PENDING"] } } }),
+    prisma.notification.count(),
+    prisma.deactivationRequest.count({ where: { status: "PENDING" } }),
+    prisma.forumThread.count(),
     prisma.category.findMany({ orderBy: { sortOrder: "asc" }, include: { petitions: { include: { votes: { select: { choice: true } } } } } }),
     prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 20, include: { user: { select: { id: true, name: true } } } }),
     prisma.meeting.findMany({ where: { startsAt: { gte: new Date() }, status: "SCHEDULED" }, include: { rsvps: true }, orderBy: { startsAt: "asc" }, take: 5 }),
+    /* Card total is every scheduled future meeting, not the 5 listed. */
+    prisma.meeting.count({ where: { startsAt: { gte: new Date() }, status: "SCHEDULED" } }),
+    adminChartData(),
   ]);
+  const timeframeCharts = await overviewTimeframeChartData(timeframe, statistic);
   const votesByCategory = categories.map((c) => {
     const all = c.petitions.flatMap((p) => p.votes);
     return {
@@ -25,8 +43,15 @@ export const GET = handle(async (req: Request) => {
     };
   });
   return json({
-    stats: { members, petitions, votes, posts, meetings, projects, pendingPetitions: pending.length, flaggedComments },
+    stats: {
+      members, petitions, activePetitions, votes, posts, draftPosts, meetings,
+      projects, openProjects: projects, pendingPetitions: pending.length,
+      flaggedComments, commentsInReview: flaggedComments,
+      notificationsSent, deactivationRequests, forumThreads,
+      upcomingMeetings: upcomingMeetingsCount,
+    },
     votesByCategory,
+    charts: { ...charts, timeframe: timeframeCharts },
     pendingPetitions: pending.map((p) => petitionOut(p, me.id)),
     recentAudit, upcomingMeetings: upcoming.map((m) => meetingOut(m, me.id, { admin: true })),
   });

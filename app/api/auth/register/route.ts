@@ -1,8 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { handle, json, readBody, str, rawStr, ApiError } from "@/lib/api";
 import { rateLimitIp } from "@/lib/rate-limit";
-import { hashPassword, assertPasswordPolicy, createSession, sessionCookieHeader, publicUser, audit } from "@/lib/auth";
+import { hashPassword, assertPasswordPolicy, createSession, sessionCookieHeader, publicUser, audit, destroySession } from "@/lib/auth";
 import { usernameBaseFromEmail } from "@/lib/account-settings";
+import { isReservedProfileSlug } from "@/lib/profile-url";
 
 /**
  * POST /api/auth/register { name, email, password, confirmPassword? }
@@ -21,6 +22,8 @@ export const POST = handle(async (req: Request) => {
   const confirm = rawStr(body.confirmPassword);
   rateLimitIp(req, "register", 10, 60 * 60_000, email);
   if (!name || !email || !password) throw new ApiError(400, "Name, email and password are required");
+  if (name.length > 120) throw new ApiError(400, "Name must be 120 characters or fewer");
+  if (email.length > 254) throw new ApiError(400, "Enter a valid email address");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new ApiError(400, "Enter a valid email address");
   assertPasswordPolicy(password);
   if (confirm && confirm !== password) throw new ApiError(400, "Passwords do not match");
@@ -37,9 +40,16 @@ export const POST = handle(async (req: Request) => {
   const base = usernameBaseFromEmail(email);
   let username = base;
   for (let n = 2; n < 100; n++) {
-    const taken = await prisma.user.findUnique({
-      where: { username } as never, select: { id: true },
-    }).catch(() => null);
+    // The username is the member's profile address (/<username>):
+    // skip reserved site words and other members' profile URLs,
+    // not just taken usernames.
+    const taken = isReservedProfileSlug(username) ||
+      await prisma.user.findUnique({
+        where: { username } as never, select: { id: true },
+      }).catch(() => null) ||
+      await prisma.user.findUnique({
+        where: { profileUrl: username } as never, select: { id: true },
+      }).catch(() => null);
     if (!taken) break;
     username = `${base}${n}`.slice(0, 30);
   }
@@ -62,6 +72,7 @@ export const POST = handle(async (req: Request) => {
     }
     throw e;
   }
+  await destroySession(req).catch(() => undefined);
   const token = await createSession(user.id, req);
   await audit(user.id, "auth.register", `user:${user.id}`, undefined, req);
   return json({ user: publicUser(user) }, 201, { "Set-Cookie": sessionCookieHeader(token, req) });

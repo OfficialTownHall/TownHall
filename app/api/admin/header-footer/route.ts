@@ -20,8 +20,11 @@ import {
  * GET    current layout + defaults + selectable options.
  * PATCH  { header?, navigation?, footer?, companyName? } — layout
  *        values validated against the allowed option ids, companyName
- *        trimmed/non-empty/<=80 chars; partial updates merge.
- * DELETE reset all choices (incl. company name) to the defaults.
+ *        (the admin "Copyright Name" control; copyrightName accepted
+ *        as an alias) trimmed/non-empty/<=80 chars; partial updates
+ *        merge. Saving a copyright name marks it explicit
+ *        (companyNameExplicit), so it wins in both vertical themes.
+ * DELETE reset all choices (incl. copyright name) to the defaults.
  * Role-gated with manage_settings, like Styles and Navigation.
  */
 
@@ -56,12 +59,14 @@ export const PATCH = handle(async (req: Request) => {
     next[field] = body[field] as never;
     changed = true;
   }
-  if (body.companyName !== undefined) {
-    const companyName = cleanCompanyName(body.companyName);
+  const copyrightRaw = body.companyName !== undefined ? body.companyName : body.copyrightName;
+  if (copyrightRaw !== undefined) {
+    const companyName = cleanCompanyName(copyrightRaw);
     if (!companyName) {
-      throw new ApiError(400, "Company name must be 1-80 characters without markup");
+      throw new ApiError(400, "Copyright name must be 1-80 characters without markup");
     }
     next.companyName = companyName;
+    next.companyNameExplicit = true;
     changed = true;
   }
   if (!changed) {

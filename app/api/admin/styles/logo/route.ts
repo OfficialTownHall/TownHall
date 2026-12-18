@@ -2,17 +2,20 @@ import { rateLimitIp } from "@/lib/rate-limit";
 import { randomUUID } from "crypto";
 import { mkdir, unlink, writeFile } from "fs/promises";
 import path from "path";
-import { handle, json, ApiError, assertUploadSize } from "@/lib/api";
+import { handle, json, ApiError, assertUploadSize, readFormDataCapped } from "@/lib/api";
+import { checkSvg } from "@/lib/svg-check";
 import { requireAdmin, audit } from "@/lib/auth";
-import { DEFAULT_STYLES, getStyleSettings, saveStyleSettings, styleCss, stylePalette, STYLE_PRESETS } from "@/lib/styles";
+import { DEFAULT_STYLES, effectiveColours, getStyleSettings, saveStyleSettings, styleCss, stylePalette, STYLE_PRESETS } from "@/lib/styles";
+import { getVerticalTheme } from "@/lib/vertical-theme";
 
 /**
- * Site logo uploads (Admin > Settings > Styles), stored like blog featured
+ * Site logo uploads (Admin > Template > Logo), stored like blog featured
  * images: public/uploads/logo/ with a unique generated filename, served by
  * app/uploads/logo/[file]/route.ts. The URLs are persisted in the style
- * settings: the primary logo applies to the header/admin logos (and the
- * footer when no footer logo is set); the footer logo applies to the
- * footer logo only.
+ * settings: the primary logo applies to the public header logo (and
+ * the footer when no footer logo is set); the footer logo applies to
+ * the footer logo only. The admin panel logo is permanently the
+ * promotional townhall.software logo and is never changed here.
  * POST multipart `file` + `target` ("primary" default, or "footer";
  * `?target=` also accepted) — JPG/PNG/GIF/WebP/AVIF/SVG, 5 MB max,
  * validated by content signature (SVGs additionally screened).
@@ -52,26 +55,11 @@ const RASTER: { ext: string; mime: string; test: (b: Buffer) => boolean }[] = [
   },
 ];
 
-/**
- * SVG logos are allowed but rejected if they carry anything executable or
- * external: scripts, event handlers, javascript:/data: links, foreign
- * objects, or external references. (Logos render via <img>, which never
- * runs SVG script, but the file is same-origin if opened directly.)
- */
-function checkSvg(buf: Buffer): boolean {
-  const text = buf.toString("utf8");
-  if (!/<svg[\s>]/i.test(text.slice(0, 4096))) return false;
-  if (/<\s*(script|style|foreignObject|iframe|object|embed|form|a[\s>])/i.test(text)) return false;
-  if (/\son\w+\s*=/i.test(text)) return false;
-  if (/(javascript|vbscript|data)\s*:/i.test(text)) return false;
-  if (/(?:href|src|xlink:href)\s*=\s*(?:["']\s*)?(?:https?:)?\/\//i.test(text)) return false;
-  if (/@import|url\s*\(/i.test(text)) return false;
-  if (/<!ENTITY|<!DOCTYPE[^>]*\[/i.test(text)) return false;
-  return true;
-}
 
 async function removeLogoFile(logoUrl: string | null) {
-  if (!logoUrl) return;
+  // Only uploaded files are ever deleted — never the shipped promo
+  // default logos (/images/app-logo*.svg).
+  if (!logoUrl || !logoUrl.startsWith("/uploads/logo/")) return;
   await unlink(path.join(LOGO_DIR(), path.basename(logoUrl))).catch(() => {});
 }
 
@@ -79,7 +67,7 @@ export const POST = handle(async (req: Request) => {
   const me = await requireAdmin(req, "manage_settings");
   assertUploadSize(req, 5*1024*1024);
   rateLimitIp(req, "logo-upload", 60, 60*60_000, String(me.id));
-  const form = await req.formData().catch(() => null);
+  const form = await readFormDataCapped(req, 5*1024*1024);
   const target = parseTarget(
     form?.get("target") ?? new URL(req.url).searchParams.get("target"),
   );
@@ -115,7 +103,8 @@ export const POST = handle(async (req: Request) => {
   if (replaced && replaced !== saved[field] && replaced !== other)
     await removeLogoFile(replaced);
   await audit(me.id, "admin.styles.logo_upload", `upload:${name}`, { target, size: file.size, type: mime }, req);
-  return json({ styles: saved, presets: STYLE_PRESETS, palette: stylePalette(saved), css: saved.primary === DEFAULT_STYLES.primary && saved.accent === DEFAULT_STYLES.accent ? "" : styleCss(saved), target, url: saved[field] }, 201);
+  const verticalTheme = await getVerticalTheme().catch(() => "default" as const);
+  return json({ styles: saved, verticalTheme, effective: effectiveColours(saved, verticalTheme), presets: STYLE_PRESETS, palette: stylePalette(saved), css: saved.primary === DEFAULT_STYLES.primary && saved.accent === DEFAULT_STYLES.accent ? "" : styleCss(saved), target, url: saved[field] }, 201);
 });
 
 export const DELETE = handle(async (req: Request) => {
@@ -128,5 +117,6 @@ export const DELETE = handle(async (req: Request) => {
   if (current[field] && current[field] !== other)
     await removeLogoFile(current[field]);
   await audit(me.id, "admin.styles.logo_remove", "styles", { target }, req);
-  return json({ styles: saved, presets: STYLE_PRESETS, palette: stylePalette(saved), css: saved.primary === DEFAULT_STYLES.primary && saved.accent === DEFAULT_STYLES.accent ? "" : styleCss(saved), target });
+  const verticalTheme = await getVerticalTheme().catch(() => "default" as const);
+  return json({ styles: saved, verticalTheme, effective: effectiveColours(saved, verticalTheme), presets: STYLE_PRESETS, palette: stylePalette(saved), css: saved.primary === DEFAULT_STYLES.primary && saved.accent === DEFAULT_STYLES.accent ? "" : styleCss(saved), target });
 });

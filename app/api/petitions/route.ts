@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { rateLimitIp } from "@/lib/rate-limit";
-import { handle, json, readBody, str, ApiError } from "@/lib/api";
+import { handle, json, readBody, str, ApiError, searchTerm } from "@/lib/api";
 import { getSessionUser, requireActiveUser, notifyAdmins, ADMIN_ROLES, assertNotMaintenance, siteSetting, siteSettingOn } from "@/lib/auth";
 import { cleanWindowMinutes, DEFAULT_VOTING_WINDOW_MINUTES, VOTING_WINDOW_SETTING } from "@/lib/voting";
 import { petitionOut, petitionInclude } from "@/lib/serialize";
@@ -31,7 +31,7 @@ export const GET = handle(async (req: Request) => {
   if (category && category !== "all") where.category = { slug: category };
   if (!isAdmin) where.category = { ...(where.category as object), enabled: true };
   if (featured) where.featured = true;
-  if (q) where.OR = [{ title: { contains: q } }, { description: { contains: q } }];
+  if (q) where.OR = [{ title: { contains: searchTerm(q) } }, { description: { contains: searchTerm(q) } }];
 
   const rawLimit = url.searchParams.get("limit") ?? url.searchParams.get("pageSize");
   const rawPage = url.searchParams.get("page");

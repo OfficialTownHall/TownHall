@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TownHall User Guide</title>
-<meta name="description" content="How to use TownHall, the WebHosting.coop member governance site: petitions and voting, blog, meetings, forums, projects, profiles and the admin dashboard.">
+<meta name="description" content="How to use TownHall, the TownHall member governance site: petitions and voting, blog, meetings, forums, projects, profiles and the admin dashboard.">
 <style>
 :root{
   --navy:#0b2a4a; --navy-2:#103a66; --blue:#1b6ac9; --blue-soft:#e8f1fb;
@@ -119,8 +119,8 @@ pre code{background:none; color:inherit; padding:0; font-size:.9rem}
   color:var(--navy); font-weight:700; background:var(--blue-soft);
 }
 .panel-option summary::-webkit-details-marker{display:none}
-.panel-option summary::before{content:"▸ "; color:var(--blue)}
-.panel-option[open] summary::before{content:"▾ "}
+.panel-option summary::before{content:"› "; color:var(--blue)}
+.panel-option[open] summary::before{content:"⌄ "}
 .panel-option summary:hover{text-decoration:underline}
 .panel-option-body{padding:.35rem 1.1rem 1rem}
 .panel-option-body table{background:#fff}
@@ -173,13 +173,6 @@ footer{
 </style>
 </head>
 <body>
-<header class="hero">
-  <div class="hero-inner">
-    <p class="kicker">WebHosting.coop</p>
-    <h1>TownHall User Guide</h1>
-    <p>TownHall is the WebHosting.coop member governance site: petitions and voting, a blog, board meetings, forums, projects, notifications, member profiles, and an administrative dashboard for running it all.</p>
-  </div>
-</header>
 <div class="layout">
 <div class="toc-slot" id="toc-slot">
 <nav class="toc" id="toc" aria-label="Contents">
@@ -198,7 +191,7 @@ footer{
 <li><a href="#11-account-settings">11. Account settings</a></li>
 <li><a href="#12-roles-and-permissions">12. Roles and permissions</a></li>
 <li><a href="#13-admin-dashboard">13. Admin dashboard</a></li>
-<li><a href="#14-template-styles-navigation-header--footer-theme">14. Template: Styles, Navigation, Header &amp; Footer, Theme</a></li>
+<li><a href="#14-template-styles-navigation-header--footer-theme">14. Template: Logo, Theme, Styles, Navigation, Header &amp; Footer</a></li>
 <li><a href="#15-the-blog-editor-tinymce">15. The blog editor (TinyMCE)</a></li>
 <li><a href="#16-troubleshooting">16. Troubleshooting</a></li>
   </ol>
@@ -208,7 +201,16 @@ footer{
 <p>This guide covers TownHall running on your own domain as the <strong>Next.js + MySQL app</strong> (<code>townhall-nextjs</code>): the real, shared application, with the original TownHall templates served at their original <code>.html</code> URLs and backed by MySQL via Prisma. Accounts, votes, comments and settings are stored in the shared database and persist for everyone.</p>
 <p>Inside TownHall itself, the footer <strong>Support</strong> page is the novice guide to using each feature, and administrators also have the full documentation in the admin panel under <strong>Documentation</strong> (book icon in the admin sidebar). This guide is the complete reference for members, administrators and the person installing TownHall.</p>
 <hr>
-<section id="video-tutorials"><h2>Video tutorials</h2><p>Short narrated tutorials with captions and transcripts are embedded in the Support page of the app:</p><ul><li><strong>Getting Started and Your Profile</strong> (0:47) — <a href="videos/01-getting-started-profile.mp4">watch MP4</a> · <a href="videos/01-getting-started-profile.txt">transcript</a></li><li><strong>Petitions and Voting</strong> (0:41) — <a href="videos/02-petitions-voting.mp4">watch MP4</a> · <a href="videos/02-petitions-voting.txt">transcript</a></li><li><strong>Blog and Comments</strong> (0:43) — <a href="videos/03-blog-comments.mp4">watch MP4</a> · <a href="videos/03-blog-comments.txt">transcript</a></li><li><strong>Meetings, Zoom, and Roberts Rules</strong> (0:39) — <a href="videos/04-meetings-zoom.mp4">watch MP4</a> · <a href="videos/04-meetings-zoom.txt">transcript</a></li><li><strong>Forums and Discussion Threads</strong> (0:40) — <a href="videos/05-forums.mp4">watch MP4</a> · <a href="videos/05-forums.txt">transcript</a></li><li><strong>Projects, Sprints, and Backlog</strong> (0:40) — <a href="videos/06-projects-sprints-backlog.mp4">watch MP4</a> · <a href="videos/06-projects-sprints-backlog.txt">transcript</a></li><li><strong>Notifications, Account, and Security</strong> (0:40) — <a href="videos/07-notifications-account-security.mp4">watch MP4</a> · <a href="videos/07-notifications-account-security.txt">transcript</a></li><li><strong>The Admin Panel</strong> (0:48) — <a href="videos/08-admin-panel.mp4">watch MP4</a> · <a href="videos/08-admin-panel.txt">transcript</a></li><li><strong>Template, Styles, and Branding</strong> (0:40) — <a href="videos/09-template-styles.mp4">watch MP4</a> · <a href="videos/09-template-styles.txt">transcript</a></li><li><strong>Installing TownHall with the Wizard</strong> (0:55) — <a href="videos/10-installation-wizard.mp4">watch MP4</a> · <a href="videos/10-installation-wizard.txt">transcript</a></li></ul></section><h2 id="1-what-townhall-is">1. What TownHall is</h2>
+<section id="video-tutorials"><h2>Video tutorials</h2><p>Every numbered section of this guide starts with its own short narrated video tutorial, with captions and a transcript. Press play at the start of a section, then follow the written steps below it:</p><ul><li><strong>1. What TownHall Is</strong> (0:43) — <a href="../public/videos/guide-01-what-townhall-is.mp4">watch MP4</a> · <a href="../public/videos/guide-01-what-townhall-is.txt">transcript</a></li><li><strong>2. Installing TownHall with the Wizard</strong> (0:54) — <a href="../public/videos/10-installation-wizard.mp4">watch MP4</a> · <a href="../public/videos/10-installation-wizard.txt">transcript</a></li><li><strong>3. Getting Started</strong> (0:44) — <a href="../public/videos/guide-03-getting-started.mp4">watch MP4</a> · <a href="../public/videos/guide-03-getting-started.txt">transcript</a></li><li><strong>4. Your Profile and Complete Profile</strong> (0:47) — <a href="../public/videos/guide-04-profile-complete-profile.mp4">watch MP4</a> · <a href="../public/videos/guide-04-profile-complete-profile.txt">transcript</a></li><li><strong>5. Petitions and Voting</strong> (0:41) — <a href="../public/videos/02-petitions-voting.mp4">watch MP4</a> · <a href="../public/videos/02-petitions-voting.txt">transcript</a></li><li><strong>6. Blog and Comments</strong> (0:43) — <a href="../public/videos/03-blog-comments.mp4">watch MP4</a> · <a href="../public/videos/03-blog-comments.txt">transcript</a></li><li><strong>7. Meetings, Zoom, and Roberts Rules</strong> (0:39) — <a href="../public/videos/04-meetings-zoom.mp4">watch MP4</a> · <a href="../public/videos/04-meetings-zoom.txt">transcript</a></li><li><strong>8. Forums and Discussion Threads</strong> (0:40) — <a href="../public/videos/05-forums.mp4">watch MP4</a> · <a href="../public/videos/05-forums.txt">transcript</a></li><li><strong>9. Projects, Sprints, and Backlog</strong> (0:40) — <a href="../public/videos/06-projects-sprints-backlog.mp4">watch MP4</a> · <a href="../public/videos/06-projects-sprints-backlog.txt">transcript</a></li><li><strong>10. Notifications</strong> (0:41) — <a href="../public/videos/guide-10-notifications.mp4">watch MP4</a> · <a href="../public/videos/guide-10-notifications.txt">transcript</a></li><li><strong>11. Account Settings</strong> (0:45) — <a href="../public/videos/guide-11-account-settings.mp4">watch MP4</a> · <a href="../public/videos/guide-11-account-settings.txt">transcript</a></li><li><strong>12. Roles and Permissions</strong> (0:40) — <a href="../public/videos/guide-12-roles-permissions.mp4">watch MP4</a> · <a href="../public/videos/guide-12-roles-permissions.txt">transcript</a></li><li><strong>13. The Admin Dashboard</strong> (0:47) — <a href="../public/videos/guide-13-admin-dashboard.mp4">watch MP4</a> · <a href="../public/videos/guide-13-admin-dashboard.txt">transcript</a></li><li><strong>14. Template: Logo, Theme, Styles, Navigation, Header and Footer, Login and Register</strong> (0:44) — <a href="../public/videos/guide-14-template.mp4">watch MP4</a> · <a href="../public/videos/guide-14-template.txt">transcript</a></li><li><strong>15. The Blog Editor (TinyMCE)</strong> (0:45) — <a href="../public/videos/guide-15-blog-editor-tinymce.mp4">watch MP4</a> · <a href="../public/videos/guide-15-blog-editor-tinymce.txt">transcript</a></li><li><strong>16. Troubleshooting</strong> (0:42) — <a href="../public/videos/guide-16-troubleshooting.mp4">watch MP4</a> · <a href="../public/videos/guide-16-troubleshooting.txt">transcript</a></li></ul></section><h2 id="1-what-townhall-is">1. What TownHall is</h2>
+<figure class="tutorial-video" data-guide-section="1" style="margin:1rem 0 1.4rem">
+<video controls preload="none" playsinline poster="../public/videos/guide-01-what-townhall-is.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: What TownHall Is">
+<source src="../public/videos/guide-01-what-townhall-is.mp4" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-01-what-townhall-is.vtt" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-01-what-townhall-is.mp4">Download the What TownHall Is tutorial (MP4)</a>.
+</video>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> What TownHall Is (0:43). Captions are burned in and available as a caption track. <a href="../public/videos/guide-01-what-townhall-is.txt">Read the transcript</a>.</figcaption>
+</figure>
+
 <p>TownHall is a member governance site for organizations that make decisions together. It brings petitions and voting, a blog, board meetings, forums, projects, notifications and member profiles into one place, with an administrative dashboard for the people who run it.</p>
 <p>Members can read and discuss proposals, submit and vote on petitions, follow meetings and projects, and keep their profile and account settings up to date. Administrators, board members and moderators manage content, members, meetings, roles and the site&#x27;s appearance from the dashboard.</p>
 <h3 id="who-townhall-is-for">Who TownHall is for</h3>
@@ -227,6 +229,15 @@ footer{
 <li>Professional and Trade Associations</li>
 </ul>
 <h2 id="2-installing-and-running-townhall">2. Installing and running TownHall</h2>
+<figure class="tutorial-video" data-guide-section="2" style="margin:1rem 0 1.4rem">
+<video controls preload="none" playsinline poster="../public/videos/10-installation-wizard.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Installing TownHall with the Wizard">
+<source src="../public/videos/10-installation-wizard.mp4" type="video/mp4">
+<track kind="captions" src="../public/videos/10-installation-wizard.vtt" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/10-installation-wizard.mp4">Download the Installing TownHall with the Wizard tutorial (MP4)</a>.
+</video>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Installing TownHall with the Wizard (0:54). Captions are burned in and available as a caption track. <a href="../public/videos/10-installation-wizard.txt">Read the transcript</a>.</figcaption>
+</figure>
+
 <p>This section is for the person installing TownHall on their own domain. TownHall is the <strong>Next.js + MySQL app</strong> (<code>townhall-nextjs</code>), the real shared application. Start with the <strong>website (graphical) installer</strong> below; the manual installation instructions follow after it.</p>
 <h3 id="prerequisites">Prerequisites</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -235,7 +246,7 @@ footer{
 </tr></thead><tbody>
 <tr><td>Web browser</td><td>Yes</td></tr>
 <tr><td>Node.js + npm</td><td>Yes — Node.js 18.18 or newer (20 LTS recommended; Next.js 15 requires 18.18+)</td></tr>
-<tr><td>MySQL 8</td><td>Yes — your own MySQL 8 server with a database/user that can create and alter tables (the installers have no Docker option)</td></tr>
+<tr><td>MySQL 8 / MariaDB 10.4+</td><td>Yes — your own MySQL 8 or MariaDB 10.4-or-newer server with a database/user that can create and alter tables (the installers have no Docker option)</td></tr>
 <tr><td>Disk / internet</td><td>Writable app folder, 2 GB+ free recommended; outbound internet for npm downloads</td></tr>
 <tr><td>Free ports</td><td>3000 (app); MySQL reachable from the app server only</td></tr>
 <tr><td>HTTPS</td><td>Required for a public site (hosting panel SSL / reverse proxy)</td></tr>
@@ -306,15 +317,15 @@ footer{
 </ol>
 <p>The wizard steps are:</p>
 <ol>
-<li><strong>Welcome</strong> — lists the <strong>server requirements</strong> first (Node.js 18.18+ with npm; a MySQL 8 database server with a database/user that can create and alter tables; a writable app folder with 2 GB+ free disk recommended; outbound internet for npm downloads; a free app port, plus a domain and HTTPS reverse proxy for a public site), then checks this server against them.</li>
-<li><strong>Database</strong> — enter <strong>your own MySQL 8</strong> host, port, database name, username and password (there is no Docker install option). <strong>Test connection</strong> verifies the login and creates the database if your user is allowed to.</li>
-<li><strong>Your site</strong> — site name, company/copyright name, domain, <strong>application path</strong> (blank for a domain-root install, or your subpath such as <code>/townhall/demo</code>), app port, and the administrator&#x27;s name, email and password (plus an optional member/demo password). Passwords must be at least 8 characters; use 12+ mixed characters for the administrator.</li>
-<li><strong>Logo</strong> — upload your logo (PNG/JPG/SVG/WebP/GIF, up to 5 MB, with preview) or use the <strong>temporary TownHall logo</strong> and change it later in Admin → Template → Styles.</li>
+<li><strong>Welcome</strong> — lists the <strong>server requirements</strong> first (Node.js 18.18+ with npm; a MySQL 8 / MariaDB 10.4+ database server with a database/user that can create and alter tables; a writable app folder with 2 GB+ free disk recommended; outbound internet for npm downloads; a free app port, plus a domain and HTTPS reverse proxy for a public site), then checks this server against them.</li>
+<li><strong>Database</strong> — enter <strong>your own MySQL 8 / MariaDB 10.4+</strong> host, port, database name, username and password (there is no Docker install option). <strong>Test connection</strong> verifies the login and creates the database if your user is allowed to.</li>
+<li><strong>Your site</strong> — site name, company/copyright name, domain, <strong>application path</strong> (blank for a domain-root install, or your subpath such as <code>/townhall/demo</code>), app port, and the administrator&#x27;s name, email and password, an optional member/demo password, and an optional notification From address (blank = <code>notifications@&lt;your domain&gt;</code>; use an address on the same domain as the site). Passwords must be at least 8 characters; use 12+ mixed characters for the administrator. If you leave the member password blank, a generated one is used but never shown and cannot be recovered (see below).</li>
+<li><strong>Logo</strong> — upload your logo (PNG/JPG/SVG/WebP/GIF, up to 5 MB, with preview) or keep the <strong>default TownHall logo</strong> and change it later in Admin → Template → <strong>Logo</strong> (Styles is Colour Scheme + Site Font only; the admin panel logo is permanent).</li>
 <li><strong>Header and footer layout</strong> — choose with previews from the same layouts as Admin → Template → Header &amp; Footer: header <strong>Logo Left + Nav Right</strong> (default), <strong>Centered Logo</strong>, <strong>Stacked</strong> or <strong>Logo Right + Nav Left</strong>; footer <strong>Standard</strong> (default), <strong>Columns</strong>, <strong>Centered</strong> or <strong>Minimal</strong>. The choices are saved on install.</li>
-<li><strong>Options</strong> — the wizard explicitly asks <strong>“Install demo data?”</strong> (yes: 10 members with filled profiles and profile pictures, petitions, 23 blog posts with featured images and full content, meetings, 6 forum categories with 48 relevant threads, projects, 13 sprints, backlog, releases and roadmap; no: start empty with only your administrator account), plus production build and optional Zoom keys.</li>
-<li><strong>Review and install</strong> — passwords are never shown. The installer then writes <code>.env</code> (mode <code>600</code>), saves the logo, connects to the database, installs the software and database, the demo-data seed if you said yes, applies the site/company/logo/layout choices and administrator account, runs the production build, writes <code>deploy/</code> systemd/nginx/Caddy files (subpath-aware when an application path was entered), generates the Zoom/TOTP encryption key, removes the seed passwords from <code>.env</code> after seeding, and opens your TownHall site on your own domain. Restart the Node.js app in your hosting panel once after the wizard finishes.</li>
+<li><strong>Options</strong> — the wizard explicitly asks <strong>“Install demo data?”</strong> (yes: 10 users with filled profiles and profile pictures, 15 petitions with 0 votes, 23 blog posts with featured images and full content, 6 meetings, 6 forum categories with 48 relevant threads, 16 projects, 13 sprints, backlog, releases and roadmap; no: start empty with only your administrator account — the admin is always created), plus optional Zoom keys. The production build always runs in the graphical installer.</li>
+<li><strong>Review and install</strong> — passwords are never shown. The installer then writes <code>.env</code> (mode <code>600</code>), saves the logo, connects to the database, installs the software and database, the demo-data seed if you said yes, applies the site/company/logo/layout choices and administrator account, writes <code>APP_URL</code> from your domain, runs the production build (mandatory), writes <code>deploy/nginx.conf</code> and <code>deploy/Caddyfile</code> (subpath-aware when an application path was entered; the command-line installers instead write <code>deploy/townhall.service</code>, <code>deploy/nginx-townhall.conf</code> and <code>deploy/Caddyfile.example</code>), generates separate Zoom and TOTP encryption keys, scrubs the seed passwords from <code>.env</code> after install, writes both <code>install.lock</code> and <code>.townhall-installed</code>, and opens your TownHall site on your own domain. Restart the Node.js app in your hosting panel once after the wizard finishes.</li>
 </ol>
-<p>Safety: the wizard only works with your private one-time installation link and is reached on your own domain, never writes passwords to its log, and after a successful install writes <code>install.lock</code> and refuses to run again until you delete that file on the server.</p>
+<p>Safety: the wizard only works with your private one-time installation link and is reached on your own domain, never writes passwords to its log, and after a successful install writes both <code>install.lock</code> and <code>.townhall-installed</code> and refuses to run again while either file exists. Keep both (with <code>.env</code> and <code>public/uploads/</code>) when updating — losing them lets the installer run again, and re-seeding wipes existing data.</p>
 <h3 id="administrator-and-member-usernames-and-passwords">Administrator and member usernames and passwords</h3>
 <p>TownHall has <strong>no default passwords</strong>. The passwords are the ones chosen during installation in the <strong>Administrator password</strong> and <strong>Member / demo password</strong> fields (each at least 8 characters). This guide does not print an actual password for any account.</p>
 <h4 id="if-you-installed-demo-data">If you installed demo data</h4>
@@ -328,40 +339,33 @@ footer{
 <tr><td>Administrator</td><td><code>DavinciEffect</code></td><td>The <strong>Administrator email</strong> you entered in the graphical installer; for a manual/CLI seed, <code>SEED_ADMIN_EMAIL</code> (or <code>admin@townhall.local</code> if that setting was left unset)</td><td>The <strong>Administrator password</strong> you entered during installation (manual/CLI: <code>SEED_ADMIN_PASSWORD</code>)</td><td><code>https://yourdomain.com/admin</code></td></tr>
 <tr><td>Member (Emily Chen)</td><td><code>emily.chen</code></td><td><code>emily@townhall.local</code></td><td>The <strong>Member / demo password</strong> you entered during installation (manual/CLI: <code>SEED_MEMBER_PASSWORD</code>)</td><td><code>https://yourdomain.com/login.html</code></td></tr>
 </tbody></table></div>
-<p>Replace <code>yourdomain.com</code> with your own domain. Sign-in accepts the username or email, case-insensitively. The other seeded board, moderator and member accounts also use the member/demo password; the seeded board member and moderator can use <code>/admin</code>, while ordinary members use <code>login.html</code>.</p>
-<p>In the graphical installer, the Member / demo password is optional. If you leave it blank and install demo data, the installer generates a random member password and stores it as <code>SEED_MEMBER_PASSWORD</code> in the server&#x27;s <code>.env</code> file; it is not shown on the finish screen or in the install log. Enter a member password during installation if you want to sign in as Emily Chen right away. The command-line installers show a generated password once at the end if you leave a password prompt blank.</p>
+<p>Replace <code>yourdomain.com</code> with your own domain; on a subpath install prefix both sign-in paths with the subpath (for example <code>https://yourdomain.com/townhall/demo/admin</code> and <code>https://yourdomain.com/townhall/demo/login.html</code>). Sign-in accepts the username or email, case-insensitively. The other seeded board, moderator and member accounts also use the member/demo password; the seeded board member and moderator can use <code>/admin</code>, while ordinary members use <code>login.html</code>.</p>
+<p>In both the graphical and command-line installers, the Member / demo password is optional. If you leave it blank and install demo data, a random member password is generated but <strong>not shown anywhere</strong> — not on the finish screen, not in the install log — and the seed passwords are scrubbed from <code>.env</code> after install, so <strong>it cannot be recovered</strong>. Enter a member password during installation if you want to sign in as Emily Chen (<code>emily.chen</code>) right away; otherwise sign in as the administrator and reset her password in Admin → Members → Change Password.</p>
 <h4 id="if-you-did-not-install-demo-data">If you did not install demo data</h4>
-<p>The graphical installer creates only your administrator account. Its email is the <strong>Administrator email</strong> you entered, its starting username is the part of that email before <code>@</code> (with unsupported characters removed), and its password is the <strong>Administrator password</strong> you entered. Sign in at <code>https://yourdomain.com/admin</code>. There is no seeded Emily Chen/member account in an empty installation; members can register, or an administrator can add them in the dashboard.</p>
-<p>After first sign-in, change any password you shared during setup and remove the <code>SEED_ADMIN_PASSWORD</code> and <code>SEED_MEMBER_PASSWORD</code> lines from <code>.env</code> if they are no longer needed. Never publish or share <code>.env</code>.</p>
+<p>Both installers create your administrator account even with no demo data (and no other account). Its email is the <strong>Administrator email</strong> you entered, its starting username is the part of that email before <code>@</code> (with unsupported characters removed), and its password is the <strong>Administrator password</strong> you entered. Sign in at <code>https://yourdomain.com/admin</code>. There is no seeded Emily Chen/member account in an empty installation; members can register, or an administrator can add them in the dashboard.</p>
+<p>After first sign-in, change any password you shared during setup. The installers already scrub the seed passwords from <code>.env</code> after install. Never publish or share <code>.env</code>.</p>
+<h3 id="after-installing">After installing — first-run checklist</h3>
+<ol>
+<li><strong>Sign in</strong> at <code>https://yourdomain.com/admin</code> with the administrator email and password you chose during installation (on a subpath install, prefix the path: <code>https://yourdomain.com/townhall/demo/admin</code>). If you installed demo data and entered a member password, you can also sign in as the demo member <code>emily.chen</code> at <code>https://yourdomain.com/login.html</code>; if you left the member password blank, the generated one is not shown and cannot be recovered — reset it in Admin → Members → Change Password.</li>
+<li><strong>Template → Logo:</strong> upload your primary and footer logos (or keep the default TownHall logo). Logos live on the Logo page, not in Styles; the admin panel logo is permanent and always stays the TownHall logo.</li>
+<li><strong>Template → Theme:</strong> choose <strong>Current / Default</strong> (default colour scheme TownHall Blue, Primary <code>#2e7cc0</code>, Accent <code>#f59e0b</code>) or <strong>Civil &amp; Local Government</strong> (City of Riverton; default scheme Primary <code>#1b5e43</code>, Accent <code>#b9975b</code>). Switching theme applies that theme&#x27;s default colour scheme.</li>
+<li><strong>Template → Styles:</strong> Colour Scheme and Site Font only — adjust colours/font here if you want something other than the theme default.</li>
+<li><strong>Template → Header &amp; Footer:</strong> pick layouts and set the <strong>Copyright Name</strong> shown in the footer.</li>
+<li><strong>Content → About Us:</strong> replace the sample About page content, images and video with your own.</li>
+<li><strong>Admin → Notifications:</strong> confirm the notification <strong>From</strong> name and address (the installer pre-fills <code>notifications@yourdomain.com</code> unless you entered another address — use an address on the same domain as the site), save, then <strong>Send test email</strong>. If the From address is blank, no notification, broadcast or password-reset email is sent.</li>
+<li><strong>Overview:</strong> check the dashboard — use the <strong>Statistic</strong> and <strong>Timeframe</strong> dropdowns above the graph, and <strong>Download XLS</strong> / <strong>Print</strong> to export the selected statistic.</li>
+<li><strong>Hamburger:</strong> on desktop, the hamburger at the top of the admin sidebar collapses it to an icon rail (hover for labels); click again to expand. On phones it opens the sidebar as a slide-in menu.</li>
+<li><strong>Help:</strong> the public footer <strong>Support</strong> page is the novice feature guide, and Admin → <strong>Documentation</strong> holds the full guide; both include the 16 narrated, captioned video tutorials.</li>
+<li><strong>Replace the demo data:</strong> edit or delete the sample petitions, blog posts, meetings, forums and projects, or use Admin → Settings → Danger Zone → <strong>Delete All Demo Data</strong> (type DELETE; deletes all content and all users except the signed-in administrator, keeps settings, policies, categories, roles and the audit log; uploaded files are not deleted).</li>
+<li><strong>Back up:</strong> database + <code>public/uploads/</code> + <code>.env</code> + <code>install.lock</code> (and <code>.townhall-installed</code> if present). Keep all of them when you update — losing the marker files lets the installer run again and re-seeding wipes existing data.</li>
+</ol>
+
 <h3 id="manual-installation">Manual installation</h3>
-<p>Use these steps only if you prefer to install by hand instead of using the website installer above.</p>
+<p>The website installer above is the recommended route. Installing by hand — command-line installers (<code>install.sh</code> / <code>install.ps1</code>), manual database creation, environment-file setup, production process management and reverse proxies — is advanced/developer material and is documented in <strong>INSTALL.md</strong> (the “Quick install — command line (advanced / developer)”, “Your own MySQL / MariaDB” and “Running it for real” sections). Nothing in this guide requires a command window.</p>
 <h4 id="option-a-the-static-site">Option A: the static site</h4>
-<p>The static site is plain HTML/CSS/JS. There is nothing to install and no database; all data is stored in each visitor&#x27;s browser (<code>localStorage</code>), so it is a front end/demo, not a shared deployment.</p>
-<ol>
-<li>Unzip <code>townhall-default.zip</code> and open the <code>townhall-default</code> folder.</li>
-<li>Upload the <strong>contents</strong> of the folder via FTP to your own domain&#x27;s web folder (or any static host), then open <code>https://yourdomain.com</code> — replacing <code>yourdomain.com</code> with your own domain. No build step, environment variables or server configuration are needed.</li>
-<li>Only if you edit the Tailwind source (<code>css/input.css</code>) do you need Node: run <code>npm install</code> once, then <code>npm run build:css</code> to regenerate <code>css/tailwind.css</code>.</li>
-</ol>
-<p>Remember: accounts, votes, comments and settings created on the static site exist only in that one browser. Clearing site data deletes them, and other visitors never see them.</p>
+<p>The static site is plain HTML/CSS/JS with no database; all data is stored in each visitor&#x27;s browser (<code>localStorage</code>), so it is a front end/demo, not a shared deployment. Unzip it and upload the contents via FTP to your domain&#x27;s web folder, then open <code>https://yourdomain.com</code>. Accounts, votes, comments and settings created there exist only in that one browser.</p>
 <h4 id="option-b-the-nextjs-mysql-app-your-own-mysql">Option B: the Next.js + MySQL app (your own MySQL)</h4>
-<ol>
-<li>Unzip <code>townhall-nextjs.zip</code> and open the <code>townhall-nextjs</code> folder on your domain&#x27;s server, then create your environment file:</li>
-<p>``<code> cp .env.example .env   # then edit .env </code>``</p>
-<li>Create an empty database and a dedicated user in your MySQL 8 server for your domain, for example in the <code>mysql</code> client as an administrator:</li>
-<p>``<code>sql CREATE DATABASE townhall CHARACTER SET utf8mb4; CREATE USER &#x27;townhall&#x27;@&#x27;localhost&#x27; IDENTIFIED BY &#x27;choose-a-strong-password&#x27;; GRANT ALL PRIVILEGES ON townhall.* TO &#x27;townhall&#x27;@&#x27;localhost&#x27;; FLUSH PRIVILEGES; </code>``</p>
-<p>Adjust the host part (<code>&#x27;localhost&#x27;</code>, <code>&#x27;%&#x27;</code>, or a specific app-server address) to where the app connects from. Do not use the MySQL root account for the app.</p>
-<li>Set <code>DATABASE_URL</code> and the <code>SEED_*_PASSWORD</code> values in <code>.env</code> to match (there are no default passwords). <code>DATABASE_URL</code> format:</li>
-<p>``<code> DATABASE_URL=&quot;mysql://townhall:choose-a-strong-password@localhost:3306/townhall&quot; </code>``</p>
-<p>If the password contains special characters (<code>@</code>, <code>:</code>, <code>/</code>, <code>#</code>, etc.), URL-encode them or choose a password without them.</p>
-<li>Install dependencies (this also generates the Prisma client):</li>
-<p>``<code> npm install </code>``</p>
-<li>Create the database schema by applying all migrations:</li>
-<p>``<code> npx prisma migrate deploy </code>``</p>
-<li>Optionally load the sample dataset (skip this for an empty production database):</li>
-<p>``<code> npm run db:seed </code>``</p>
-<li>Start the app (see <a href="#running-in-production">Running in production</a>), then open <code>https://yourdomain.com</code> — replacing <code>yourdomain.com</code> with your own domain — and check that the home page loads, <code>/login.html</code> accepts a seeded login (the passwords you set in <code>SEED_ADMIN_PASSWORD</code> / <code>SEED_MEMBER_PASSWORD</code>), and <code>/admin</code> accepts a seeded ADMIN/BOARD/MODERATOR login.</li>
-</ol>
-<p>For a remote/managed MySQL (for example on another host or a cloud database), use the host, port and credentials your provider gives you in <code>DATABASE_URL</code>, and make sure the database firewall allows connections from the app server — and only from the app server.</p>
+<p>Use the graphical installer above, or follow the advanced command-line/manual steps in <strong>INSTALL.md</strong>. Either way you need your own MySQL 8 / MariaDB 10.4+ database, the 20 migrations applied, and — only if you want sample content — the demo-data seed (which wipes and recreates the sample dataset; never run it against a production database with real member data).</p>
 <h3 id="environment-variables">Environment variables</h3>
 <p>Configuration lives in <code>.env</code> in the project root (copied from <code>.env.example</code>). Restart the app after changing it. Never commit <code>.env</code> or share it — it contains your database password.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -370,39 +374,32 @@ footer{
 <th>Purpose</th>
 </tr></thead><tbody>
 <tr><td><code>DATABASE_URL</code></td><td>Yes</td><td>MySQL connection string: <code>mysql://USER:PASSWORD@HOST:3306/DATABASE</code></td></tr>
-<tr><td><code>SEED_ADMIN_EMAIL</code>, <code>SEED_ADMIN_PASSWORD</code>, <code>SEED_MEMBER_PASSWORD</code></td><td>Install/seed time</td><td>Seeded account credentials set by the installer. No defaults exist; removable from <code>.env</code> after first login.</td></tr>
+<tr><td><code>SEED_ADMIN_EMAIL</code>, <code>SEED_ADMIN_PASSWORD</code>, <code>SEED_MEMBER_PASSWORD</code></td><td>Install/seed time</td><td>Seeded account credentials set by the installer. No defaults exist; the installers scrub the passwords from <code>.env</code> after install.</td></tr>
 <tr><td><code>PORT</code>, <code>TOWNHALL_DOMAIN</code></td><td>No</td><td>App port / public domain used by the deploy snippets.</td></tr>
+<tr><td><code>APP_URL</code>, <code>SITE_URL</code></td><td>No</td><td>Public site URL; the installers write <code>APP_URL</code> from your domain (used in email links). <code>SITE_URL</code> is a fallback.</td></tr>
+<tr><td><code>NODE_ENV</code></td><td>Production</td><td>Set to <code>production</code> on a deployed site (hosting-panel Production mode).</td></tr>
+<tr><td><code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code>, <code>SMTP_PASS</code></td><td>No</td><td>Optional SMTP server for outgoing email; when unset, sending falls back to the host&#x27;s sendmail, then a local mail server.</td></tr>
+<tr><td><code>MAIL_FROM</code>, <code>MAIL_FROM_NAME</code></td><td>No</td><td>Optional server-level notification From address/name. Day to day the From is set in Admin → Notifications; if no From address is set, no email is sent.</td></tr>
+<tr><td><code>TOWNHALL_SENDMAIL_PATH</code></td><td>No</td><td>Path to the host&#x27;s <code>sendmail</code> binary if it is not on the default path.</td></tr>
 <tr><td><code>TOWNHALL_BASE_PATH</code></td><td>Subpath installs</td><td>The subpath TownHall is mounted under, e.g. <code>/townhall/demo</code>. Blank/unset = domain root. Must match the hosting-panel Application URL path; restart after changing.</td></tr>
-<tr><td><code>TOTP_ENCRYPTION_KEY</code></td><td>Production</td><td>Encrypts two-factor (authenticator) secrets at rest. The installers generate it (same value as the Zoom key by default); falls back to <code>ZOOM_CONFIG_ENCRYPTION_KEY</code>. Changing it means members must re-enroll two-factor.</td></tr>
+<tr><td><code>TOTP_ENCRYPTION_KEY</code></td><td>Production</td><td>Encrypts two-factor (authenticator) secrets at rest. The installers generate it as its own key, separate from the Zoom key; falls back to <code>ZOOM_CONFIG_ENCRYPTION_KEY</code> only if unset. Changing it means members must re-enroll two-factor.</td></tr>
 <tr><td><code>ZOOM_CONFIG_ENCRYPTION_KEY</code></td><td>Before saving Zoom credentials</td><td>Encrypts the stored Zoom client secret (AES-256-GCM). Set a long random value in production.</td></tr>
-<tr><td><code>PASSWORD_RESET_DEV_TOKEN</code></td><td>No — development only</td><td>Shows a labelled dev password-reset URL in development because email is not wired. <strong>Never enable on a deployed site.</strong></td></tr>
+<tr><td><code>PASSWORD_RESET_DEV_TOKEN</code></td><td>No — development only</td><td>Shows a labelled dev password-reset URL in development (for local testing without mail). <strong>Never enable on a deployed site.</strong></td></tr>
 <tr><td><code>ZOOM_OAUTH_BASE_URL</code>, <code>ZOOM_API_BASE_URL</code></td><td>No — tests only</td><td>Point Zoom calls at the mock Zoom server. Leave unset in production.</td></tr>
 </tbody></table></div>
-<p>Generate a Zoom encryption key with:</p>
-<pre><code>openssl rand -base64 32</code></pre>
-<p>Set <code>ZOOM_CONFIG_ENCRYPTION_KEY</code> <strong>before</strong> entering the Zoom client secret in Admin → Settings. If you change the key later, the stored secret can no longer be decrypted and must be re-entered. In production the app fails closed: Zoom and two-factor secrets are not stored without a configured encryption key. The installers generate one key and write it as both <code>ZOOM_CONFIG_ENCRYPTION_KEY</code> and <code>TOTP_ENCRYPTION_KEY</code>.</p>
+<p>Advanced/manual installs: see INSTALL.md for generating keys by hand.</p>
+<p>Set <code>ZOOM_CONFIG_ENCRYPTION_KEY</code> <strong>before</strong> entering the Zoom client secret in Admin → Settings. If you change the key later, the stored secret can no longer be decrypted and must be re-entered. In production the app fails closed: Zoom and two-factor secrets are not stored without a configured encryption key. The installers generate separate keys for <code>ZOOM_CONFIG_ENCRYPTION_KEY</code> and <code>TOTP_ENCRYPTION_KEY</code>.</p>
 <h3 id="database-migrations-and-seeding">Database: migrations and seeding</h3>
 <ul>
-<li><strong>Migrations</strong> are the versioned schema changes in <code>prisma/migrations/</code> (<code>0_init</code> through <code>16_security_hardening</code>). The newest are <code>15_forum_moderation</code> (admin forum management: pin/lock/hide/reply moderation) and <code>16_security_hardening</code> (encrypted two-factor secrets and related security fields) — existing databases must run <code>npx prisma migrate deploy</code> to get them, then restart. <code>npx prisma migrate deploy</code> applies any that have not run yet, in order, and is safe to re-run: already-applied migrations are skipped. Run it on first install and after every code update.</li>
-<li><code>npm run db:push</code> (<code>prisma db push</code>) pushes the schema directly without migration history. It is a development shortcut only; prefer <code>migrate deploy</code> anywhere data matters.</li>
-<li><strong>Seeding</strong> (<code>npm run db:seed</code>) wipes and recreates the sample dataset: 10 users with filled profiles/profile pictures, 8 voting categories, petitions, 23 blog posts with featured images, meetings, 16 projects with tasks/milestones, 13 sprints, backlog items, releases, roadmap, comments, 6 forum categories with 48 threads and replies, policies, role permissions and site settings. Statistics throughout the site and admin panel are computed from these live records, so they stay correct as you edit. Re-seeding forum categories is idempotent and keeps member-created categories, but treat the seed as destructive: do not run it against a production database with real member data.</li>
+<li><strong>Migrations</strong> are the 20 versioned schema changes in <code>prisma/migrations/</code> (<code>00_init</code> through <code>19_company_name_townhall</code>). The newest are <code>17_employment_history</code> (Complete Profile employment history), <code>18_promo_logo_default</code> (default TownHall logo) and <code>19_company_name_townhall</code> (company name TownHall) — existing databases must apply them (the installers do this; see INSTALL.md for the advanced command), then restart. Before migrating, the installers run the one-time rename shim (<code>scripts/rename-legacy-migrations.mjs</code>), which renames any legacy unpadded migration records to the current zero-padded names so they are not re-applied; it is a no-op on a fresh database. Applying migrations is safe to re-run: already-applied ones are skipped. They run on first install and after every code update.</li>
+<li>Pushing the schema directly without migration history is a development shortcut only; prefer the installers / <code>migrate deploy</code> anywhere data matters (INSTALL.md, advanced).</li>
+<li><strong>Seeding</strong> wipes and recreates the sample dataset: 10 users with filled profiles/profile pictures, 8 voting categories, 15 petitions with 0 votes, 23 blog posts with featured images, 6 meetings, 16 projects with tasks/milestones, 13 sprints, backlog items, releases, roadmap, comments, 6 forum categories with 48 threads and replies, policies, role permissions and site settings. Statistics throughout the site and admin panel are computed from these live records, so they stay correct as you edit. Re-seeding forum categories is idempotent and keeps member-created categories, but treat the seed as destructive: do not run it against a production database with real member data.</li>
 <li><strong>Change the seeded account passwords immediately</strong> in any real deployment, and do not publish a seeded deployment with the sample credentials unchanged. Seeded passwords are the ones you set at install time (<code>SEED_ADMIN_PASSWORD</code> / <code>SEED_MEMBER_PASSWORD</code>) — no defaults exist; this guide deliberately does not repeat them. Better still, seed only to explore, then start production from a fresh migrated database and create your own administrator account.</li>
 </ul>
 <h3 id="running-in-production">Running in production</h3>
-<p>For your own domain, use the production build:</p>
-<pre><code>npm install
-npx prisma migrate deploy
-npm run build
-npm start            # serves on port 3000</code></pre>
-<ul>
-<li>Set <code>NODE_ENV=production</code> in the environment, and use your host&#x27;s <code>PORT</code> setting if port 3000 is not where your server should listen.</li>
-<li>Put the app behind HTTPS — a reverse proxy such as nginx, Caddy or your hosting platform&#x27;s load balancer terminating TLS and forwarding to the Node process. Keep the Node process running with your platform&#x27;s process manager (systemd, PM2, etc.) so it restarts on failure and on reboot.</li>
-<li>Use production database credentials in <code>DATABASE_URL</code>, a real <code>ZOOM_CONFIG_ENCRYPTION_KEY</code>, and make sure <code>PASSWORD_RESET_DEV_TOKEN</code> is <strong>not</strong> set.</li>
-<li>Do not expose MySQL (port 3306) to the public internet. Only the app server needs to reach it.</li>
-<li>Back up the database regularly (for example <code>mysqldump</code>) <strong>together with</strong> the uploads folder below, and test restoring the backup.</li>
-</ul>
+<p>On a hosting panel, the Node.js app (<code>server.js</code>, Production mode) runs TownHall for you — after installing, restart it once in the panel and open your domain. <code>NODE_ENV=production</code> must be set (the panel&#x27;s Production mode does this), HTTPS must be in front of the app (hosting-panel SSL / reverse proxy), MySQL must not be exposed to the public internet, and <code>PASSWORD_RESET_DEV_TOKEN</code> must not be set. Standalone-server process management (systemd, reverse proxies, manual builds) is advanced material in <strong>INSTALL.md</strong> (“Running it for real”). Back up the database regularly together with the uploads folder below, and test restoring the backup.</p>
 <h3 id="uploads-making-them-persist">Uploads: making them persist</h3>
-<p>Uploaded files — profile/cover/gallery photos, blog featured images, logos, theme backgrounds and About videos — are written under <code>public/uploads/</code> (<code>avatar/</code>, <code>blog/</code>, <code>logo/</code>, <code>profile/</code>, <code>theme/</code>). The app server process must be able to write there.</p>
+<p>Uploaded files — profile/cover/gallery photos, blog featured images, logos, theme backgrounds and About videos — are written under <code>public/uploads/</code> (<code>about/</code>, <code>avatar/</code>, <code>blog/</code>, <code>login/</code>, <code>logo/</code>, <code>profile/</code>, <code>theme/</code>). The app server process must be able to write there.</p>
 <ul>
 <li>On a normal server/VM the folder persists as-is; include it in backups.</li>
 <li>On container or ephemeral hosting (where the filesystem is wiped on redeploy), mount a <strong>persistent volume</strong> at <code>public/uploads/</code> or uploads will disappear on the next deploy even though the database still references them.</li>
@@ -417,19 +414,18 @@ npm start            # serves on port 3000</code></pre>
 </ol>
 <p>Live Zoom meeting creation has not been tested against a real Zoom account yet, so test with your own Zoom app before relying on it.</p>
 <h3 id="updating-an-existing-installation">Updating an existing installation</h3>
+<blockquote><p><strong>Keep these files from the old install:</strong> <code>.env</code>, <code>public/uploads/</code>, <code>install.lock</code> and <code>.townhall-installed</code>. If the marker files are lost, the installer will offer to run again — and re-running it / re-seeding <strong>wipes existing data</strong>. Never delete them during an update.</p></blockquote>
 <ol>
-<li><strong>Back up first:</strong> dump the database and copy <code>public/uploads/</code> and your <code>.env</code>.</li>
-<li>Replace the code with the new version (keep your <code>.env</code> and <code>public/uploads/</code>).</li>
-<li>Reinstall and migrate:</li>
-<p>``<code> npm install npx prisma migrate deploy </code>``</p>
-<li>Rebuild and restart: <code>npm run build</code>, then restart the production process, then check <code>https://yourdomain.com</code>.</li>
+<li><strong>Back up first:</strong> the database, <code>public/uploads/</code>, <code>.env</code>, <code>install.lock</code> and <code>.townhall-installed</code>.</li>
+<li>Replace the code with the new version, keeping <code>.env</code>, <code>public/uploads/</code>, <code>install.lock</code> and <code>.townhall-installed</code>.</li>
+<li>Apply any new migrations and rebuild (the command-line installer does this without re-seeding — see INSTALL.md, advanced), then restart the Node.js app in your hosting panel.</li>
 <li>Spot-check the home page, login, <code>/admin</code>, and one page that uses the new feature.</li>
 </ol>
 <p>Notes:</p>
 <ul>
-<li>New features add migrations; the code expects the matching schema, so skipping <code>migrate deploy</code> after an update causes page/API errors.</li>
+<li>New features add migrations (20 so far, <code>00_init</code> through <code>19_company_name_townhall</code>); the code expects the matching schema, so skipping the migration step after an update causes page/API errors.</li>
 <li>One existing migration, <code>10_reset_petition_votes</code>, intentionally deletes existing petition votes and reactivates petitions. Read new migration names before applying them to a live database.</li>
-<li>Never edit a migration that has already been applied; Prisma records checksums and will complain.</li>
+<li>Never edit a migration that has already been applied.</li>
 <li>To roll back, restore the database backup and uploads, and put back the previous code version. There is no automatic down-migration.</li>
 </ul>
 <h3 id="before-going-live">Before going live</h3>
@@ -439,9 +435,18 @@ npm start            # serves on port 3000</code></pre>
 <li><code>ZOOM_CONFIG_ENCRYPTION_KEY</code> / <code>TOTP_ENCRYPTION_KEY</code> set (the installers generate them); <code>PASSWORD_RESET_DEV_TOKEN</code> unset; Zoom tested with your own Zoom app, or Zoom left disabled with manual join links.</li>
 <li>HTTPS in front of the app. Subpath installs: the hosting-panel Application URL path and <code>TOWNHALL_BASE_PATH</code> match exactly.</li>
 <li>Enroll administrators in two-factor authentication (Account Settings → Security) before turning on &quot;Require two-factor authentication for admins&quot;.</li>
-<li>Still to wire before relying on it: email delivery (password reset, notifications). Two-factor (TOTP) verification at sign-in <strong>is</strong> wired: enrolled members/admins are challenged for their authenticator code, and one-time backup recovery codes are accepted once and consumed.</li>
+<li>Email delivery (password reset, notifications, broadcasts) <strong>is</strong> wired: HTML logo emails via SMTP env settings, else sendmail, else a local mail server. Confirm the same-domain From address in Admin → Notifications and send a test email — a blank From address means nothing is sent. Two-factor (TOTP) verification at sign-in <strong>is</strong> wired: enrolled members/admins are challenged for their authenticator code, and one-time backup recovery codes are accepted once and consumed.</li>
 </ul>
 <h2 id="3-getting-started">3. Getting started</h2>
+<figure class="tutorial-video" data-guide-section="3" style="margin:1rem 0 1.4rem">
+<video controls preload="none" playsinline poster="../public/videos/guide-03-getting-started.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Getting Started">
+<source src="../public/videos/guide-03-getting-started.mp4" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-03-getting-started.vtt" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-03-getting-started.mp4">Download the Getting Started tutorial (MP4)</a>.
+</video>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Getting Started (0:44). Captions are burned in and available as a caption track. <a href="../public/videos/guide-03-getting-started.txt">Read the transcript</a>.</figcaption>
+</figure>
+
 <h3 id="browsing-without-an-account">Browsing without an account</h3>
 <p>Anyone can read the public pages: Home, TownHall (petitions), Blog, Meetings, Forums and Projects, in that navigation order. The public &quot;What is TownHall?&quot; / &quot;How TownHall Works&quot; page and the public Privacy, Terms of Service and Cookie Policy pages use the signed-out header and footer, with <strong>Login</strong> and <strong>Join Now</strong> buttons. Clicking the logo while signed out returns to the login page.</p>
 <p>You must be signed in to vote, comment, rate forum threads, mark replies helpful, submit petitions, or add forum categories. If you try while signed out you are prompted to log in and returned to where you were.</p>
@@ -463,31 +468,51 @@ npm start            # serves on port 3000</code></pre>
 <h3 id="forgot-password">Forgot password</h3>
 <p>Click <strong>Forgot Password?</strong> on the login page.</p>
 <ul>
-<li><strong>App:</strong> a single-use reset token (hashed, expires after 1 hour) is created and all existing sessions are revoked when the password is reset. The response is deliberately generic so it never reveals whether an account exists. <strong>Email delivery is not wired yet</strong> — the reset link is not actually sent until an operator configures a mail transport (see <a href="#2-installing-and-running-townhall">Installing</a>). Until then, an administrator must help members who are locked out.</li>
+<li><strong>App:</strong> a single-use reset token (hashed, expires after 1 hour) is created and all existing sessions are revoked when the password is reset. The response is deliberately generic so it never reveals whether an account exists. The reset link is emailed from the From address set in Admin &gt; Notifications &gt; Notification Email (use an address on the same domain as this site; send a test email there first). If no From address is set, no email is sent and an administrator must help members who are locked out.</li>
 <li><strong>Static site:</strong> the reset is simulated with an on-screen code.</li>
-<li><strong>Demo:</strong> an admin-issued reset code is used, because email is not connected.</li>
+<li><strong>Demo/static:</strong> an admin-issued/on-screen reset code is used, because those browser-local copies have no mail server. The installed app emails the reset link (above).</li>
 </ul>
 <h2 id="4-your-profile-and-complete-profile">4. Your profile and Complete Profile</h2>
-<p>Your member profile shows your cover photo, profile photo, name, username and occupation headline, profile URL, About section, Experience, expert tags/skills, occupation and company logo, photo gallery, About video, recent votes and voting history. Sections with nothing saved yet show a placeholder or stay hidden until you fill them in — for example the About section does not appear until you write your About description, and the Portfolio and GitHub links stay hidden until you enter them. Headings such as &quot;About <em>Brian</em>&quot; use your own first name from your account settings.</p>
+<figure class="tutorial-video" data-guide-section="4" style="margin:1rem 0 1.4rem">
+<video controls preload="none" playsinline poster="../public/videos/guide-04-profile-complete-profile.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Your Profile and Complete Profile">
+<source src="../public/videos/guide-04-profile-complete-profile.mp4" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-04-profile-complete-profile.vtt" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-04-profile-complete-profile.mp4">Download the Your Profile and Complete Profile tutorial (MP4)</a>.
+</video>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Your Profile and Complete Profile (0:47). Captions are burned in and available as a caption track. <a href="../public/videos/guide-04-profile-complete-profile.txt">Read the transcript</a>.</figcaption>
+</figure>
+
+<p>Your member profile shows your cover photo, profile photo, name, username and occupation headline, profile URL, About section, Experience (including your skills list), occupation and company logo, photo gallery, About video, recent votes and voting history. Sections with nothing saved yet show a placeholder or stay hidden until you fill them in — for example the About section does not appear until you write your About description, and the Portfolio and GitHub links stay hidden until you enter them. Headings such as &quot;About <em>Brian</em>&quot; use your own first name from your account settings.</p>
 <h3 id="complete-profile-steps">Complete Profile steps</h3>
 <p>The <strong>Complete Profile</strong> section lists steps as links. Each link (or its checkbox) opens a modal with the relevant fields; saving checks the box, updates the completion ring and percentage, and reflects the data on your profile immediately. When <strong>all</strong> steps are complete, the whole Complete Profile section is removed.</p>
 <p>The steps are:</p>
 <ol>
 <li><strong>Create Username</strong> — validated; must be unique. Also used to sign in.</li>
-<li><strong>Select Profile URL</strong> — a slug with a live <code>townhall.webhosting.coop/&lt;slug&gt;</code> preview. Reserved words and taken slugs are rejected.</li>
+<li><strong>Select Profile URL</strong> — a slug with a live preview of your profile address on this site (<code>/&lt;slug&gt;</code>). Saving it makes that address open your member profile; your username address (<code>/&lt;username&gt;</code>) opens it too. Reserved words and taken slugs are rejected.</li>
 <li><strong>Upload Profile Photo</strong> — choose or drop an image; preview, then save. The new photo replaces your main profile picture, header avatar and your avatars on comments and author sections.</li>
 <li><strong>Upload Cover Photo</strong> — same flow; replaces the profile cover. The &quot;Update Cover Image&quot; button on the cover opens this modal too.</li>
 <li><strong>Write About Description</strong> — the About section appears with exactly this text once saved.</li>
 <li><strong>Upload About Video</strong> — upload a video file (MP4/WebM/MOV) or paste a YouTube, Vimeo or direct video link. Until then the About card shows a &quot;No About video yet&quot; placeholder.</li>
 <li><strong>Write Experience Paragraph</strong> — starts empty; any non-empty text saves and appears under Professional Summary in the Experience tab. The modal also has a <strong>GitHub URL</strong> field; the GitHub link/icon on your profile updates from it and stays hidden until entered.</li>
-<li><strong>Add Subject Matter Expert Tags</strong> — comma-separated tags. These fill the skills list in the Experience section (a &quot;No skills added yet&quot; placeholder shows until then). Each tag word on a profile links to <strong>Find an Expert</strong>, the profile/expert search page filtered to that tag, where you can also search by tag or member name. On a blog post or petition, the author&#x27;s verified subject-expert shield and (Subject Expert) link show only when one of the author&#x27;s tag words matches the post/petition title or content; with no match they are removed.</li>
+<li><strong>Add Skill</strong> — a skill with its level and optional years of experience, plus optional more skills separated by commas; the same form as <strong>+ Add Skill</strong> in the Experience section, and your current skills can be removed here too. Skills fill the list in the Experience section (a &quot;No skills added yet&quot; placeholder shows until then). Each skill on a profile links to <strong>Find an Expert</strong>, the profile/expert search page filtered to that skill, where you can also search by skill or member name. On a blog post or petition, the author&#x27;s verified subject-expert shield and (Subject Expert) link show only when one of the author&#x27;s skill words matches the post/petition title or content; with no match they are removed.</li>
 <li><strong>Add Current Occupation</strong> — occupation, optional company, optional <strong>Portfolio URL</strong>, and optional <strong>company logo</strong> upload. The Occupation card is empty with a placeholder until saved.</li>
 <li><strong>Add Photos For Photo Gallery</strong> — select <strong>more than one photo at once</strong> (Ctrl/Cmd-click, or add batches); each photo is previewed and can be removed before saving. Photos appear in the right-side Photo Gallery; clicking one opens a full-screen lightbox with an <strong>×</strong> to close, previous/next arrows, a counter, and Escape/backdrop-click to close.</li>
 <li><strong>Add Portfolio Link</strong> — the portfolio link shown on your profile; hidden until a URL is saved. It can also be set from the Occupation modal.</li>
+<li><strong>Add Employment History</strong> — company/organisation, job title, location, start and end dates (or tick “I currently work here”), and responsibilities (one per line). Employment History starts empty (“No employment history added yet.”) and each saved position appears in the Experience tab; repeat the step to add more positions. The <strong>Download Resume</strong> button only appears once you have work history.</li>
 </ol>
+<p>Until you upload your own, your profile shows a <strong>generic TownHall cover image</strong> and a <strong>faded default profile photo</strong> — in both the Default and Civil &amp; Local Government themes, on the profile, voting history and experience pages. An uploaded cover photo or profile photo always replaces the default at full strength, and the defaults do not count as uploads: the Upload Profile Photo and Upload Cover Photo steps stay open until you save your own images. Once you save a cover photo it is the cover shown right away whenever your profile pages load — there is no generic cover first and no switch or flash while the page loads.</p>
 <p>Changing Complete Profile information also updates the text underneath your name (username, occupation headline and profile URL). The About excerpt and &quot;Expert in:&quot; list are deliberately <strong>not</strong> shown there.</p>
 <p>Supported image formats are JPG, PNG, GIF, WebP and AVIF (5 MB limit in the app). Unsupported files (for example HEIC in the static/app builds) produce a clear in-modal error and the modal stays open. In the demo, photos of any format are accepted and resized/converted on save.</p>
 <h2 id="5-petitions-and-voting">5. Petitions and voting</h2>
+<figure class="tutorial-video" data-guide-section="5" style="margin:1rem 0 1.4rem">
+<video controls preload="none" playsinline poster="../public/videos/02-petitions-voting.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Petitions and Voting">
+<source src="../public/videos/02-petitions-voting.mp4" type="video/mp4">
+<track kind="captions" src="../public/videos/02-petitions-voting.vtt" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/02-petitions-voting.mp4">Download the Petitions and Voting tutorial (MP4)</a>.
+</video>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Petitions and Voting (0:41). Captions are burned in and available as a caption track. <a href="../public/videos/02-petitions-voting.txt">Read the transcript</a>.</figcaption>
+</figure>
+
 <h3 id="reading-petitions">Reading petitions</h3>
 <p>The TownHall page and home page list petitions by category. Each petition title and its &quot;Read Full Vote&quot; link open the individual petition page, which shows the full text, author section, vote counts, status and comments. Pagination numbers appear once a list grows past ten votes.</p>
 <h3 id="voting">Voting</h3>
@@ -501,11 +526,20 @@ npm start            # serves on port 3000</code></pre>
 <h3 id="submitting-a-petition">Submitting a petition</h3>
 <p>Use the Submit a Petition form while signed in. In the app the petition is saved to the database, goes live immediately, and you are taken to its individual page; administrators are notified. Admins can approve, feature, close out or delete petitions from the dashboard (see <a href="#13-admin-dashboard">Admin dashboard</a>).</p>
 <h2 id="6-blog-and-comments">6. Blog and comments</h2>
+<figure class="tutorial-video" data-guide-section="6" style="margin:1rem 0 1.4rem">
+<video controls preload="none" playsinline poster="../public/videos/03-blog-comments.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Blog and Comments">
+<source src="../public/videos/03-blog-comments.mp4" type="video/mp4">
+<track kind="captions" src="../public/videos/03-blog-comments.vtt" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/03-blog-comments.mp4">Download the Blog and Comments tutorial (MP4)</a>.
+</video>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Blog and Comments (0:43). Captions are burned in and available as a caption track. <a href="../public/videos/03-blog-comments.txt">Read the transcript</a>.</figcaption>
+</figure>
+
 <ul>
-<li>The <strong>WebHosting.coop Blog</strong> listing shows <strong>5 posts at a time</strong> by default, with numbered pagination (there is no &quot;Show more&quot; button). Administrators can change the count in Admin → Blog Posts (&quot;Blog listings shown&quot;); the public listing follows immediately.</li>
+<li>The <strong>TownHall Blog</strong> listing shows <strong>5 posts at a time</strong> by default, with numbered pagination (there is no &quot;Show more&quot; button). Administrators can change the count in Admin → Blog Posts (&quot;Blog listings shown&quot;); the public listing follows immediately.</li>
 <li>Every blog title, image and Read link — on the listing, in the sidebar tabs, in related posts and in the admin panel — opens that post&#x27;s own page. New posts created in the admin panel get their own page and listing entry at once.</li>
-<li>The home hero slider shows featured posts only (maximum 14 slides, at most 7 thumbnails visible, newest first). Each featured post uses one distinct, title-relevant image, identical in the hero, thumbnail, blog slider, listing, post page and sidebar tabs.</li>
-<li>A blog post page shows the featured image, the post body, a <strong>Blog Post Author</strong> section above the comments, and the comment list. The author&#x27;s picture, About text and social icons come from that author&#x27;s user record (editable in Admin → Members and in Account Settings), so they stay correct everywhere the author appears. When one of the author&#x27;s subject-matter expert tags matches a word in the post title or content, a shield and <strong>Subject Expert</strong> link to the author&#x27;s profile are shown; with no matching tag, neither is shown. The same applies on petition pages.</li>
+<li>The home hero slider shows featured posts only (maximum 14 slides, at most 7 thumbnails visible, newest first). Each featured post uses one distinct, title-relevant image, identical in the hero, thumbnail, blog slider, listing, post page and sidebar tabs. On the Blog page, the featured slider's thumbnails overlay the bottom of the featured image, like the home hero thumbnail strip; clicking one jumps to that post (on phones the strip shows thumbnail images only).</li>
+<li>A blog post page shows the featured image, the post body, a <strong>Blog Post Author</strong> section above the comments, and the comment list. The author&#x27;s picture, About text and social icons come from that author&#x27;s user record (editable in Admin → Members and in Account Settings), so they stay correct everywhere the author appears. When one of the author&#x27;s profile skills matches a word in the post title or content, a shield and <strong>Subject Expert</strong> link to the author&#x27;s profile are shown; with no matching skill, neither is shown. The same applies on petition pages.</li>
 <li><strong>Posting a comment:</strong> type in the comment box and submit. Your comment appears below with its content, author, time, vote count and thumbs up/down voting, plus its own reply box. Replies are indented.</li>
 <ul>
 <li>If comment moderation is on (app), your new comment is held as <strong>Pending moderation</strong> — you can see it with an amber badge, other members cannot, until a moderator approves it.</li>
@@ -516,6 +550,15 @@ npm start            # serves on port 3000</code></pre>
 </ul>
 <p>Writing and editing posts is an admin task — see <a href="#15-the-blog-editor-tinymce">The blog editor (TinyMCE)</a>.</p>
 <h2 id="7-meetings-and-zoom">7. Meetings and Zoom</h2>
+<figure class="tutorial-video" data-guide-section="7" style="margin:1rem 0 1.4rem">
+<video controls preload="none" playsinline poster="../public/videos/04-meetings-zoom.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Meetings, Zoom, and Roberts Rules">
+<source src="../public/videos/04-meetings-zoom.mp4" type="video/mp4">
+<track kind="captions" src="../public/videos/04-meetings-zoom.vtt" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/04-meetings-zoom.mp4">Download the Meetings, Zoom, and Roberts Rules tutorial (MP4)</a>.
+</video>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Meetings, Zoom, and Roberts Rules (0:39). Captions are burned in and available as a caption track. <a href="../public/videos/04-meetings-zoom.txt">Read the transcript</a>.</figcaption>
+</figure>
+
 <p>The Meetings page lists board meetings with agenda, date/time and join information. There is no RSVP button; use <strong>Join Meeting</strong> when a join link exists. Published minutes open in a &quot;Minutes Published&quot; modal with Download and Print. Online meetings are labelled &quot;Online (Video Call)&quot;.</p>
 <h3 id="zoom-administrators">Zoom (administrators)</h3>
 <p>Admin → Settings → Zoom configures Zoom Server-to-Server OAuth:</p>
@@ -527,7 +570,16 @@ npm start            # serves on port 3000</code></pre>
 </ol>
 <p>Live Zoom meeting creation has not been tested against a real Zoom account; there is no update/delete sync, recording or webhook support.</p>
 <h2 id="8-forums">8. Forums</h2>
-<p>The Forums page lists categories in two sections (WebHosting.coop Announcements and WebHosting Services) with collapsible section bars. Clicking a category expands its thread list underneath it; thread titles are plain (not bold, no hover background) and open their own thread pages. A <strong>Latest Threads</strong> section, styled like the category sections, shows the newest thread from each category. The seeded demo data has 6 categories with 8 relevant threads each.</p>
+<figure class="tutorial-video" data-guide-section="8" style="margin:1rem 0 1.4rem">
+<video controls preload="none" playsinline poster="../public/videos/05-forums.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Forums and Discussion Threads">
+<source src="../public/videos/05-forums.mp4" type="video/mp4">
+<track kind="captions" src="../public/videos/05-forums.vtt" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/05-forums.mp4">Download the Forums and Discussion Threads tutorial (MP4)</a>.
+</video>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Forums and Discussion Threads (0:40). Captions are burned in and available as a caption track. <a href="../public/videos/05-forums.txt">Read the transcript</a>.</figcaption>
+</figure>
+
+<p>The Forums page lists categories in two sections (TownHall Announcements and WebHosting Services) with collapsible section bars. Clicking a category expands its thread list underneath it; thread titles are plain (not bold, no hover background) and open their own thread pages. A <strong>Latest Threads</strong> section, styled like the category sections, shows the newest thread from each category. The seeded demo data has 6 categories with 8 relevant threads each.</p>
 <p>On a thread page you can:</p>
 <ul>
 <li>Rate the thread 1–5 stars (grey until you rate, then yellow; one rating per member, average shown).</li>
@@ -535,9 +587,18 @@ npm start            # serves on port 3000</code></pre>
 <li>Reply, including nested replies to individual comments. Comments start <strong>hidden</strong> — select <strong>Comments</strong> (the downward triangle) to show them. Comment cards are styled distinctly from the thread title so it is clear they are comments.</li>
 <li><strong>Report Abuse</strong> — reports go to the admin moderation queue.</li>
 </ul>
-<p>Writing a new thread requires sign-in. <strong>Add a New Category</strong> is available only to members with the moderate permission, plus admins; other members do not see it and the API rejects the request.</p>
-<p>Administrators manage the forums in <strong>Admin → Forums</strong>: categories and threads can be created, edited, pinned, locked and hidden, and replies moderated; changes reflect on the public forums immediately. Forum abuse reports also appear in the Moderation queue.</p>
+<p>Writing a new thread requires sign-in. The <strong>Add Thread</strong> modal&#x27;s body uses the same self-hosted TinyMCE rich-text editor as the blog editor (see <a href="#15-the-blog-editor-tinymce">The blog editor (TinyMCE)</a>) — formatting, links, lists, tables, images and more, with the same toolbar, sanitising on save (scripts, event handlers and unsafe links are stripped) and a plain-text fallback if the editor fails to load. The formatting is shown on the thread page. <strong>Add a New Category</strong> is available only to members with the moderate permission, plus admins; other members do not see it and the API rejects the request.</p>
+<p>Administrators manage the forums in <strong>Admin → Forums</strong>: categories and threads can be created, edited, pinned, locked and hidden, and replies moderated; changes reflect on the public forums immediately. The <strong>New thread</strong> / Edit thread body there uses the same self-hosted TinyMCE rich-text editor, toolbar and sanitising on save as the public <strong>Add Thread</strong> modal and the blog editor, with the same plain-text fallback if the editor fails to load. Forum abuse reports also appear in the Moderation queue.</p>
 <h2 id="9-projects-roadmap-and-releases">9. Projects, roadmap and releases</h2>
+<figure class="tutorial-video" data-guide-section="9" style="margin:1rem 0 1.4rem">
+<video controls preload="none" playsinline poster="../public/videos/06-projects-sprints-backlog.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Projects, Sprints, and Backlog">
+<source src="../public/videos/06-projects-sprints-backlog.mp4" type="video/mp4">
+<track kind="captions" src="../public/videos/06-projects-sprints-backlog.vtt" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/06-projects-sprints-backlog.mp4">Download the Projects, Sprints, and Backlog tutorial (MP4)</a>.
+</video>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Projects, Sprints, and Backlog (0:40). Captions are burned in and available as a caption track. <a href="../public/videos/06-projects-sprints-backlog.txt">Read the transcript</a>.</figcaption>
+</figure>
+
 <ul>
 <li><strong>Projects</strong> lists cooperative projects; each project page shows its description, tasks, milestones and comments, and ticket numbers link to the individual project/ticket pages.</li>
 <li>The <strong>inverted project management system (PMS)</strong> covers sprints, backlogs and releases. Releases are connected to the admin PMS. <strong>Active Sprints</strong> opens the current active sprint, its statistics are computed from that sprint&#x27;s live projects/tasks, and every sprint lists its projects. <strong>Backlog</strong> lists the projects that are currently backlogged under <strong>Backlogs</strong>, each linking to its own page. Sprints, projects and backlog items are all manageable in the admin panel, and statistics update from the live data.</li>
@@ -545,8 +606,26 @@ npm start            # serves on port 3000</code></pre>
 <li>Admins manage projects, tasks, milestones, sprints, backlog items, releases and roadmap items from the dashboard. In the app, a release&#x27;s linked issues are derived from the backlog (there is no direct release-to-issue link in the database yet).</li>
 </ul>
 <h2 id="10-notifications">10. Notifications</h2>
-<p>Signed-in members have a notifications page listing petition, comment, meeting and system notifications. Notification preferences in Account Settings control which kinds you receive. Administrators can edit notification templates and send broadcasts from the dashboard; the admin topbar bell shows recent admin actions. Email delivery of notifications is not wired yet, so notifications are in-app only.</p>
+<figure class="tutorial-video" data-guide-section="10" style="margin:1rem 0 1.4rem">
+<video controls preload="none" playsinline poster="../public/videos/guide-10-notifications.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Notifications">
+<source src="../public/videos/guide-10-notifications.mp4" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-10-notifications.vtt" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-10-notifications.mp4">Download the Notifications tutorial (MP4)</a>.
+</video>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Notifications (0:41). Captions are burned in and available as a caption track. <a href="../public/videos/guide-10-notifications.txt">Read the transcript</a>.</figcaption>
+</figure>
+
+<p>Signed-in members have a notifications page listing petition, comment, meeting and system notifications. Notification preferences in Account Settings control which kinds you receive. Administrators can edit notification templates and send broadcasts from the dashboard; the admin topbar bell shows recent admin actions. Notifications also go by email where the template channel includes Email, sent as HTML (settings logo at the top, centred) from the From address in Admin &gt; Notifications.</p>
 <h2 id="11-account-settings">11. Account settings</h2>
+<figure class="tutorial-video" data-guide-section="11" style="margin:1rem 0 1.4rem">
+<video controls preload="none" playsinline poster="../public/videos/guide-11-account-settings.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Account Settings">
+<source src="../public/videos/guide-11-account-settings.mp4" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-11-account-settings.vtt" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-11-account-settings.mp4">Download the Account Settings tutorial (MP4)</a>.
+</video>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Account Settings (0:45). Captions are burned in and available as a caption track. <a href="../public/videos/guide-11-account-settings.txt">Read the transcript</a>.</figcaption>
+</figure>
+
 <p>This section explains every user account setting. Account settings have six pages, shown in a sidebar on each: <strong>Account Settings</strong>, <strong>Vote History</strong>, <strong>Notifications</strong>, <strong>Security</strong>, <strong>Privacy</strong> and <strong>Account Deactivation</strong>. Reach them from your name menu in the header (Account Settings, Notifications, Vote History, Log Out). You must be signed in; signed-out visitors are sent to the login page first.</p>
 <p>How saving works differs by page:</p>
 <ul>
@@ -563,13 +642,13 @@ npm start            # serves on port 3000</code></pre>
 <p><strong>Member Information</strong></p>
 <ul>
 <li><strong>First Name</strong> and <strong>Last Name</strong> (both required): your display name on your profile, petitions and comments; your first name appears in the header menu and in headings such as &quot;About <em>Brian</em>&quot;.</li>
-<li><strong>Username</strong> (required): 3–30 characters of letters, digits, <code>.</code>, <code>_</code> or <code>-</code>, starting with a letter or digit, no <code>@</code>, and unique. It is your public member name — and also a sign-in identity: you can log in with your email <strong>or</strong> your username. (The <code>townhall.webhosting.coop/&lt;username&gt;</code> address shown beside the field is the intended profile address; profile pages currently route via <code>member-profile.html</code>, and the separate profile-URL slug is set in Complete Profile.)</li>
+<li><strong>Username</strong> (required): 3–30 characters of letters, digits, <code>.</code>, <code>_</code> or <code>-</code>, starting with a letter or digit, no <code>@</code>, and unique. It is your public member name — and also a sign-in identity: you can log in with your email <strong>or</strong> your username. (The address shown beside the field is your profile address on this site: <code>/&lt;username&gt;</code> opens your member profile, as does the separate profile-URL slug (<code>/&lt;slug&gt;</code>) set in Complete Profile.)</li>
 </ul>
 <p><strong>Member Experience</strong></p>
 <ul>
 <li><strong>About:</strong> a short summary of your background, shown on your profile when Display Biography is on (Privacy page).</li>
 <li><strong>Website URL, GitHub URL, Facebook URL, X URL, LinkedIn URL, Reddit URL:</strong> all optional; if filled they must start with <code>http://</code> or <code>https://</code>. They appear as links/icons on your profile and stay hidden while blank. Note the Privacy page&#x27;s Display Website switch gates <strong>all</strong> of these links, not just the website.</li>
-<li><strong>Subject Matter Expert Tags:</strong> type a tag and press Enter or comma to add it as a pill; × removes it; duplicates are ignored. Honest limits: these tags are stored separately from the Complete Profile expert tags that fill your profile skills list, and a tag longer than 40 characters is dropped when the page reloads — keep tags short and set profile skills via Complete Profile.</li>
+<li><strong>Skills:</strong> type a skill and press Enter or comma to add it as a pill; × removes it; duplicates are ignored. This is the same skills list as profile <strong>Add Skill</strong> and the Experience section — saving here updates your profile everywhere.</li>
 </ul>
 <p><strong>Personal Information</strong></p>
 <ul>
@@ -583,18 +662,18 @@ npm start            # serves on port 3000</code></pre>
 <h3 id="vote-history-page">Vote History page</h3>
 <p>Read-only: your votes cannot be changed here. It lists every petition you voted on, newest first, with its title, description, your Yes/No direction, and links to the petition, meeting notes and roadmap. <strong>Search Votes</strong> filters by title as you type; the list paginates ten per page. Stat cards show Completed Votes, Total Yes Votes, Total Down Votes and Board Approved counted from your own votes; the Total Votes and Active Petitions cards are template sample numbers, not live totals. Your own page always shows your votes; what <em>other</em> members see is controlled by Display Vote History in Privacy.</p>
 <h3 id="notifications-page">Notifications page</h3>
-<p>Two parts: <strong>Your Notifications</strong> (your in-app notification list — unread items are bold with a red dot; <strong>Mark read</strong> per item or <strong>Mark all as read</strong>; ten per page) and the <strong>preference switches</strong>. Despite the &quot;Email Notifications&quot; heading, delivery is <strong>in-app only</strong> — no email transport is wired yet.</p>
+<p>Two parts: <strong>Your Notifications</strong> (your in-app notification list — unread items are bold with a red dot; <strong>Mark read</strong> per item or <strong>Mark all as read</strong>; ten per page) and the <strong>preference switches</strong>. Notifications appear in-app, and types whose admin template channel includes Email are also emailed (HTML, logo header) from the From address in Admin → Notifications — provided a From address is set there; a blank From means no email is sent.</p>
 <p>Each switch auto-saves and controls one notification type: <strong>New Petitions</strong> (on), <strong>Petition Comments</strong> (on), <strong>Replies to My Comments</strong> (on), <strong>New Votes</strong> (off), <strong>Voting Deadlines</strong> (off), <strong>Board Decisions</strong> (on), <strong>Meeting Announcements</strong> (on), <strong>Roadmap Changes</strong> (on), <strong>Project Updates</strong> (off) and <strong>Member Mentions</strong> (off). A notification is created only if the admin template for that type is enabled, your switch is on, and the master Disable Notifications switch (Account Deactivation page) is off.</p>
 <p>Honest limits: notifications currently exist for comments on your petitions/posts/projects, petition status changes, new petitions (sent to admins/board/moderators, not all members), login alerts, deactivation requests and admin broadcasts. The switches for new votes, voting deadlines, meetings, roadmap, projects, mentions and replies save your preference, but nothing sends those notifications yet. Login Notifications is a switch on the Security page, not here.</p>
 <h3 id="security-page">Security page</h3>
 <ul>
 <li><strong>Change Password:</strong> enter your current password, a new password and confirmation, with a strength meter. The app requires the current password to be correct and the new one to be at least 8 characters (the on-screen advice to use 12+ mixed characters is good practice but not enforced; the static site does enforce 12+ and different-from-current). On success your other sessions are signed out; this session stays signed in.</li>
-<li><strong>Two-Factor Authentication:</strong> real authenticator-app (TOTP) protection. Enrolling asks for your current password, shows a QR code / manual secret unique to your account, and only enables after you enter a correct 6-digit code. The secret is stored encrypted (<code>TOTP_ENCRYPTION_KEY</code>). From then on, member <strong>and</strong> admin sign-in ask for the current code; a backup recovery code works once instead and is consumed. Disabling requires your password plus a current code. If an operator turns on &quot;Two-Factor Required for Admins&quot; in admin Settings, admin access is blocked until the admin has enrolled — enroll admins first.</li>
+<li><strong>Two-Factor Authentication:</strong> real authenticator-app (TOTP) protection. Enrolling asks for your current password, shows a QR code / manual secret unique to your account, and only enables after you enter a correct 6-digit code. The secret is stored encrypted (<code>TOTP_ENCRYPTION_KEY</code>). From then on, member <strong>and</strong> admin sign-in ask for the current code; a backup recovery code works once instead and is consumed. Disabling requires your password plus a current code; the &quot;Two-factor authentication turned off&quot; confirmation notification appears centred at the top of the screen. If an operator turns on &quot;Two-Factor Required for Admins&quot; in admin Settings, admin access is blocked until the admin has enrolled — enroll admins first.</li>
 <li><strong>Active Sessions:</strong> lists your signed-in sessions (browser, IP address, operating system, sign-in time; the current one is marked &quot;this device&quot;). <strong>Remove</strong> signs that device out immediately. Sessions last 1 day, or 30 days with Remember me.</li>
 <li><strong>Login History:</strong> a searchable list — but honestly it is the same active-sessions list, not a history: past, expired or revoked sign-ins do not appear, and there is no success/failure record. &quot;Last Access&quot; is the sign-in time.</li>
 <li><strong>Trusted Devices:</strong> the same session list again; <strong>Remove</strong> revokes that session. There is no separate trusted-device registry and no device verification at sign-in.</li>
 <li><strong>Login Notifications</strong> switch (on by default): creates an in-app &quot;New sign-in&quot; notification each time you sign in, provided the admin login-alerts setting is also on. No email is sent, and the master Disable Notifications switch does not stop these.</li>
-<li><strong>Account Recovery:</strong> choose a Recovery Type (Email Verification, SMS Verification or Backup Recovery Codes), set a Recovery Email and Recovery Phone Number, and use <strong>Generate Recovery Codes</strong> to create 10 one-time backup codes shown <strong>only once</strong> — save them somewhere safe; only their hashes are stored, regenerating invalidates the old set, and afterwards only the remaining count is code). The <strong>Recovery Email Notifications</strong> switch saves immediately; <strong>Save</strong> stores the type and contacts. Backup recovery codes <strong>are</strong> consumed: one code can be used once at the two-factor sign-in challenge instead of an authenticator code. Honest limit: email/SMS recovery delivery is not wired, so keep the backup codes themselves somewhere safe.</li>
+<li><strong>Account Recovery:</strong> choose a Recovery Type (Email Verification, SMS Verification or Backup Recovery Codes), set a Recovery Email and Recovery Phone Number, and use <strong>Generate Recovery Codes</strong> to create 10 one-time backup codes shown <strong>only once</strong> — save them somewhere safe; only their hashes are stored, regenerating invalidates the old set, and afterwards only the remaining count is code). The <strong>Recovery Email Notifications</strong> switch saves immediately; <strong>Save</strong> stores the type and contacts. Backup recovery codes <strong>are</strong> consumed: one code can be used once at the two-factor sign-in challenge instead of an authenticator code. Honest limit: no recovery message is sent by email/SMS for this setting (notification and password-reset email are wired separately), so keep the backup codes themselves somewhere safe.</li>
 <li><strong>Sign Out All Devices:</strong> signs out every session except this one, with no confirmation prompt.</li>
 </ul>
 <h3 id="privacy-page">Privacy page</h3>
@@ -611,7 +690,7 @@ npm start            # serves on port 3000</code></pre>
 <li><strong>Display Vote History:</strong> Public / Members Only / Private — who can see the petitions you voted on, when your profile itself is visible to them.</li>
 <li><strong>Allow Member Messages:</strong> Public / Members Only / Private — stored preference; there is no member-messaging feature enforcing it yet.</li>
 </ul>
-<p>Always visible when your profile is visible: avatar, username, role, title, expert tags, gallery, cover photo, About video and profile URL. Phone number and language are never shown.</p>
+<p>Always visible when your profile is visible: avatar, username, role, title, skills, gallery, cover photo, About video and profile URL. Phone number and language are never shown.</p>
 <h3 id="account-deactivation-page">Account Deactivation page</h3>
 <p>Four auto-saving switches and two delete buttons. In the app these are <strong>requests for board review</strong>, not instant actions; in the demo they take effect immediately; in the static site they are recorded in that browser only.</p>
 <ul>
@@ -623,6 +702,15 @@ npm start            # serves on port 3000</code></pre>
 <li><strong>Delete Account Permanently:</strong> the same request flow with a stronger warning (account, profile, access and settings). Again, no account or data deletion is performed by the code; treat it as a formal request to the board.</li>
 </ul>
 <h2 id="12-roles-and-permissions">12. Roles and permissions</h2>
+<figure class="tutorial-video" data-guide-section="12" style="margin:1rem 0 1.4rem">
+<video controls preload="none" playsinline poster="../public/videos/guide-12-roles-permissions.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Roles and Permissions">
+<source src="../public/videos/guide-12-roles-permissions.mp4" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-12-roles-permissions.vtt" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-12-roles-permissions.mp4">Download the Roles and Permissions tutorial (MP4)</a>.
+</video>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Roles and Permissions (0:40). Captions are burned in and available as a caption track. <a href="../public/videos/guide-12-roles-permissions.txt">Read the transcript</a>.</figcaption>
+</figure>
+
 <div class="table-wrap"><table><thead><tr>
 <th>Role</th>
 <th>Can do</th>
@@ -635,7 +723,16 @@ npm start            # serves on port 3000</code></pre>
 </tbody></table></div>
 <p>Admin → Roles edits the permission matrix (which roles may moderate comments, manage settings, manage members, and so on). Forum category creation, for example, follows the moderate-comments permission, with admins always allowed. You cannot demote or suspend yourself or the last admin. Every admin change is written to the audit log.</p>
 <h2 id="13-admin-dashboard">13. Admin dashboard</h2>
-<p>This section explains every admin panel section and option. The <strong>Template</strong> pages (Styles, Navigation, Header &amp; Footer, Theme) have their own section next; everything else is here.</p>
+<figure class="tutorial-video" data-guide-section="13" style="margin:1rem 0 1.4rem">
+<video controls preload="none" playsinline poster="../public/videos/guide-13-admin-dashboard.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: The Admin Dashboard">
+<source src="../public/videos/guide-13-admin-dashboard.mp4" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-13-admin-dashboard.vtt" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-13-admin-dashboard.mp4">Download the The Admin Dashboard tutorial (MP4)</a>.
+</video>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> The Admin Dashboard (0:47). Captions are burned in and available as a caption track. <a href="../public/videos/guide-13-admin-dashboard.txt">Read the transcript</a>.</figcaption>
+</figure>
+
+<p>This section explains every admin panel section and option. The <strong>Template</strong> pages (Logo, Theme, Styles, Navigation, Header &amp; Footer, Login / Register) have their own section next; everything else is here.</p>
 <h3 id="who-can-use-the-admin-panel">Who can use the admin panel</h3>
 <p>Sign in at <strong><code>/admin</code></strong> (demo: <code>#/admin</code>) with an ADMIN, BOARD or MODERATOR account. The admin login asks for email, password and an optional <strong>Remember me</strong> (a longer session); member credentials are denied there — members use the normal login page. Suspended accounts cannot sign in.</p>
 <p>What each role may actually do is controlled by the permission matrix (see <a href="#12-roles-and-permissions">Roles and permissions</a>). Two things to know:</p>
@@ -645,9 +742,9 @@ npm start            # serves on port 3000</code></pre>
 </ul>
 <p>In the <strong>static site</strong> there is no server: admin sign-in is a browser-local demo check, there is no real permission enforcement, and every edit persists only in that browser. Never enter real secrets (especially a Zoom client secret) into the static admin.</p>
 <h3 id="finding-your-way-around">Finding your way around</h3>
-<p>The sidebar groups the sections: <strong>Overview</strong>; <strong>Governance</strong> (Petitions &amp; Voting, Voting Categories, Roadmap &amp; Priorities, Board Meetings); <strong>Content</strong> (Blog Posts, Policy Pages, Notifications); <strong>Community</strong> (Members, Roles &amp; Permissions, Comments, Moderation, Forums); <strong>Projects</strong> (Projects, PMS: Sprints &amp; Releases, Reports &amp; Analytics); <strong>Template</strong> (Styles, Navigation, Header &amp; Footer, Theme — scroll down, it sits below Projects); <strong>System</strong> (Security &amp; Audit, Settings, <strong>Documentation</strong> — the full user guide in the admin theme, with a book icon); then <strong>View Site</strong>, which returns to the public home page.</p>
+<p>The sidebar groups the sections: <strong>Overview</strong>; <strong>Governance</strong> (Petitions &amp; Voting, Voting Categories, Roadmap &amp; Priorities, Board Meetings); <strong>Content</strong> (Blog Posts, About Us, Policy Pages, Notifications); <strong>Community</strong> (Members, Roles &amp; Permissions, Comments, Moderation, Forums); <strong>Projects</strong> (Projects, PMS: Sprints &amp; Releases, Reports &amp; Analytics); <strong>Template</strong> (Logo, Theme, Styles, Navigation, Header &amp; Footer, Login / Register — scroll down, it sits below Projects); <strong>System</strong> (Security &amp; Audit, Settings, <strong>Documentation</strong> — the full user guide in the admin theme, with a book icon); then <strong>View Site</strong>, which returns to the public home page.</p>
 <p>Admin actions update <strong>in place without refreshing</strong>: approving a petition flips its status and the stat counts immediately, and the same applies to blog publish/feature, member promote/suspend, comment/moderation decisions, project/PMS status, meeting minutes, policy toggles, reordering and form saves. If the server rejects a change, the panel rolls back and shows the error. Admin changes are reflected on the live public site.</p>
-<p>The topbar shows the page title, a bell (recent admin actions, with a link to the full audit log), and your avatar/name menu, whose item is <strong>Log out</strong>. On phones the hamburger opens the sidebar as a slide-in menu. Throughout the panel:</p>
+<p>The topbar shows the page title, a bell (recent admin actions, with a link to the full audit log), and your avatar/name menu, whose item is <strong>Log out</strong>. On desktop, the hamburger to the right of the logo at the top of the sidebar collapses the sidebar to icons only (hover an icon to see its label in a tooltip; click the hamburger again to expand it — your choice is remembered). On phones the topbar hamburger opens the sidebar as a slide-in menu. Throughout the panel:</p>
 <ul>
 <li><strong>&quot;?&quot; icons</strong> beside headings, fields and columns explain what the option does and its limits (hover, focus or tap; Escape dismisses).</li>
 <li><strong>Stat cards</strong> at the top of most pages summarise counts; in the app they are filled from the database on load.</li>
@@ -655,7 +752,7 @@ npm start            # serves on port 3000</code></pre>
 <li><strong>Modals</strong> (add/edit forms) have Close (×) and Cancel; destructive actions ask for confirmation first. A toast confirms each save.</li>
 </ul>
 <h3 id="overview">Overview</h3>
-<p>The landing dashboard. Nine stat cards: Total Members, Active Petitions, Votes Cast, Open Projects, Blog Posts, Upcoming Meetings, Comments in Review (links to the moderation queue), Notifications Sent, and Deactivation Requests (links to Security). Below: a &quot;Manage TownHall&quot; link grid mirroring the sidebar, <strong>Votes per Month</strong> (last 12 months) and <strong>Petitions by Category</strong> charts, a Recent Activity list from the audit log, <strong>Pending Approvals</strong> (each pending petition with <strong>Approve</strong> to publish it and <strong>Flag</strong> to pull it from public listings), and the next three Upcoming Meetings. There are no settings here — it is a summary and shortcut page.</p>
+<p>The landing dashboard. Nine stat cards: Total Members, Active Petitions, Votes Cast, Open Projects, Blog Posts, Upcoming Meetings, Comments in Review (links to the moderation queue), Notifications Sent, and Deactivation Requests (links to Security). Below: a graph with a <strong>Statistic</strong> dropdown above its title listing all nine stat cards above (with the current card total in brackets; Votes Cast is selected first) and a <strong>Timeframe</strong> dropdown (Hour, Day, Week, Month — the default — Last 6 Months, or Past Year), plus a breakdown doughnut for the selected statistic. Every statistic graphs per-period counts: each period shows how many records are dated inside it — for Total Members, how many members joined in that month — so the period values add up to the count inside the selected timeframe. Records dated before or after the timeframe, or with no date shown, are not plotted in any period; the graph subtitle reconciles them (in-timeframe + before + after + no date shown = the stat-card total), and when nothing falls inside the timeframe the graph says so plainly. Upcoming Meetings instead counts meetings scheduled in each future span. The doughnut always breaks down the whole current stat card, so it sums to the card total. <strong>Download XLS</strong> and <strong>Print</strong> export the selected statistic and timeframe with the same per-period meaning and reconciliation. Then a Recent Activity list from the audit log, <strong>Pending Approvals</strong> (each pending petition with <strong>Approve</strong> to publish it and <strong>Flag</strong> to pull it from public listings), and the next three Upcoming Meetings. There are no settings here — it is a summary and shortcut page.</p>
 <h3 id="petitions-voting">Petitions &amp; Voting</h3>
 <p>Stat cards: Active, Pending Review, Passed, Flagged.</p>
 <ul>
@@ -688,12 +785,23 @@ npm start            # serves on port 3000</code></pre>
 </ul>
 <p>Live Zoom creation is untested until real Zoom credentials are entered in Settings; in the static site only manual/default links work.</p>
 <h3 id="blog-posts">Blog Posts</h3>
-<p>Stat cards: Published, Drafts, Scheduled, Total Views. Search and status filter (All / Published / Draft / Scheduled). The <strong>Blog listings shown</strong> setting controls how many posts the public WebHosting.coop Blog listing shows per page (default 5, paginated); saving it updates the public listing.</p>
+<p>Stat cards: Published, Drafts, Scheduled, Total Views. Search and status filter (All / Published / Draft / Scheduled). The <strong>Blog listings shown</strong> setting controls how many posts the public TownHall Blog listing shows per page (default 5, paginated); saving it updates the public listing.</p>
 <ul>
 <li><strong>Table:</strong> Post (title — linked to the post&#x27;s public page — Featured badge, category), Author, Status, Views, Comments count, Date, Actions: <strong>View</strong>, <strong>Edit</strong>, <strong>Publish</strong> (draft/scheduled → live), <strong>Unpublish</strong> (back to draft), <strong>Feature/Unfeature</strong> (pins the post to the home hero and blog hero), <strong>Delete</strong> (confirmed).</li>
 <li><strong>New Post / Edit modal</strong> (expand-to-fullscreen button beside Close; Escape exits fullscreen and keeps the modal open): Title (required; renaming changes the post&#x27;s link), Category, Status (Published / Draft / Scheduled), Excerpt (blank = start of the body), <strong>Body</strong> in the TinyMCE editor (see <a href="#15-the-blog-editor-tinymce">The blog editor</a>), and a <strong>Featured</strong> toggle (featuring a draft has no public effect until published).</li>
 </ul>
 <p>&quot;Scheduled&quot; does not publish automatically at the date — an admin must click Publish.</p>
+<h3 id="about-us">About Us</h3>
+<p><strong>Content &rarr; About Us</strong> (info icon) customizes the whole public About Us page. Everything is stored on the server and shown to every visitor; <strong>Save About Page</strong> applies your edits, <strong>View About Page</strong> opens the public page to check them, and <strong>Reset Whole Page to Default</strong> removes all customization (including uploads) and restores the shipped page.</p>
+<ul>
+<li><strong>Page Title &amp; Sharing:</strong> browser/search title, meta description, and an uploaded share image (Open Graph/Twitter, recommended 1200 &times; 630).</li>
+<li><strong>Hero Banner</strong> and <strong>Breadcrumb:</strong> heading and subheading, each with a <strong>Show section</strong> switch. The breadcrumb&rsquo;s last label follows the hero heading.</li>
+<li><strong>Intro &amp; Video:</strong> heading and subheading, plus the video &mdash; <strong>YouTube URL</strong> (any watch/youtu.be/Shorts/embed link, shown in the privacy-enhanced player), an <strong>uploaded video file</strong> (MP4, WebM or MOV up to 50 MB; uploading switches the source to the file), or <strong>No video</strong> &mdash; and the player&rsquo;s accessible title.</li>
+<li><strong>Press Logo Slider:</strong> the five logos scrolling in a seamless marquee (it pauses when a visitor hovers over it), each shown in the same size box. Replace any logo with your own upload (transparent PNG or SVG, about 720 &times; 224, up to 5 MB) and alt text, or <strong>Reset logo to default</strong>; replacements save immediately and persist on the server.</li>
+<li><strong>Content sections</strong> (Cooperative Web Hosting, Innovative Features, Member Voting, Complete Transparency, Monthly Member Meetings, Server Redundancy): heading (light part + bold part), body text (blank line = new paragraph), bullet points / feature items, and an uploaded section image with alt text &mdash; each with a <strong>Show section</strong> switch.</li>
+<li><strong>Closing Panel &amp; Button:</strong> heading, body, and the button&rsquo;s label, link (a page on this site, a full https:// address, mailto:, or an anchor) and <strong>Show button</strong> switch.</li>
+</ul>
+<p>Image and video uploads apply as soon as you upload them (unsaved edits are saved first); <strong>Reset image</strong> returns one image to its shipped default, and <strong>Reset section</strong> restores one section in the form (press Save to apply). Saved About content shows exactly as entered in both themes; text and images left at the shipped default keep each theme&rsquo;s own wording and imagery. The header/footer &ldquo;About Us&rdquo; link label itself is managed under Template &rarr; Navigation / Header &amp; Footer.</p>
 <h3 id="policy-pages">Policy Pages</h3>
 <p>Stat cards: Policy Pages, Published, Drafts, Last Updated.</p>
 <ul>
@@ -707,7 +815,7 @@ npm start            # serves on port 3000</code></pre>
 <li><strong>Send a Broadcast:</strong> Audience (All members / Board members / Moderators), Subject, Message, channel checkboxes <strong>Email</strong> and <strong>In-app</strong>, then <strong>Send broadcast</strong> (immediate). It creates in-app notifications for audience members who have not opted out.</li>
 <li><strong>Recent Broadcasts</strong> list and a <strong>Delivery Stats</strong> panel.</li>
 </ul>
-<p>Honest limit, stated in the panel: <strong>email is not wired up</strong> — only in-app delivery works, so keep In-app ticked to reach members, and treat the email delivery/open figures as illustrative.</p>
+<p><strong>Notification Email:</strong> set the From name and address at the top of Admin &gt; Notifications. <strong>Use an email address on the same domain as this site</strong> (for example notifications@yourdomain.com) — email from a different domain is likely to be rejected or marked as spam (SPF/DKIM/DMARC). Save, then <strong>Send test email</strong>. Notification and broadcast emails are HTML with the logo from Template &gt; Logo at the top, centred; broadcasts with the Email channel ticked email the chosen audience (members who disabled notifications are skipped), templates whose channel includes Email also email the member, and password-reset email uses the same From address. Sending uses SMTP settings from the server environment when set (<code>SMTP_HOST</code>/<code>SMTP_PORT</code>/<code>SMTP_USER</code>/<code>SMTP_PASS</code>), otherwise the host&#x27;s sendmail (<code>TOWNHALL_SENDMAIL_PATH</code>), otherwise a local mail server. <strong>If the From address is blank, no email is sent.</strong> The installer pre-fills <code>notifications@yourdomain.com</code> unless another address was entered.</p>
 <h3 id="members">Members</h3>
 <p>Stat cards: Total Members, Admins, Moderators, Suspended. Search and filter (All / Admins / Moderators / Members / Suspended).</p>
 <ul>
@@ -731,11 +839,11 @@ npm start            # serves on port 3000</code></pre>
 <p>The queue for flagged/pending comments <strong>and</strong> forum &quot;Report Abuse&quot; submissions. Category/thread management itself lives in Admin → Forums (below).</p>
 <p>Stat cards: Flagged Comments, Pending Review, Removed Today, Active Warnings. Search, filter (All / Flagged / Pending / Approved / Removed), link back to All comments.</p>
 <ul>
-<li><strong>Queue table:</strong> Comment (with context; forum reports appear as &quot;Forum report: …&quot;), Author, Reports count, Status, Actions: <strong>Approve</strong>, <strong>Remove</strong>, and <strong>Warn</strong> (records a warning to the author and returns the comment to pending for a final decision).</li>
+<li><strong>Queue table:</strong> Comment (with context; forum reports appear as &quot;Forum report: …&quot;), Author, Status, Actions: <strong>Approve</strong>, <strong>Remove</strong>, and <strong>Warn</strong> (records a warning to the author and returns the comment to pending for a final decision).</li>
 </ul>
-<p>If Comment Moderation is on in Settings, every new comment starts as Pending here until approved.</p>
+<p>If the <strong>Comment Moderation</strong> toggle is on in <a href="#settings">Settings</a>, every new comment starts as Pending here until approved; with it off, comments appear immediately and only reach this queue when flagged or reported. Decisions update in place without refreshing, and every approve/remove/warn decision is written to the <a href="#security-audit">Audit Log</a>.</p>
 <h3 id="forums">Forums</h3>
-<p>Manage the public forums: categories and threads can be created and edited, threads pinned, locked or hidden, and replies moderated. Counts (categories, threads, replies) come from the live forum data, and every change reflects on the public Forums pages immediately. Abuse reports from thread pages also land in the Moderation queue.</p>
+<p>Manage the public forums: categories and threads can be created and edited (the thread <strong>Body</strong> is the same full TinyMCE rich-text editor as the public Add Thread modal and the blog editor, sanitised on save), threads pinned, locked or hidden, and replies moderated. Counts (categories, threads, replies) come from the live forum data, and every change reflects on the public Forums pages immediately. Abuse reports from thread pages also land in the Moderation queue.</p>
 <h3 id="documentation">Documentation</h3>
 <p>The full TownHall user guide — this document — inside the admin panel, in the admin theme, with a sticky Contents list. The public counterpart is the footer <strong>Support</strong> page, which explains how to use each feature in novice, plain language.</p>
 <h3 id="projects">Projects</h3>
@@ -747,7 +855,7 @@ npm start            # serves on port 3000</code></pre>
 <li><strong>New Project / Edit modal:</strong> Project name, Description, Owner/team, Status, and a Progress slider/percentage. Sprint assignment comes from the PMS, not this form.</li>
 </ul>
 <h3 id="pms-sprints-releases">PMS: Sprints &amp; Releases</h3>
-<p>Stat cards: Active Sprint, Backlog Issues, In Progress, Done This Sprint.</p>
+<p>Stat cards: Active Sprint, Backlog Issues, In Progress, Done This Sprint. Sprints, Backlogs, and Releases are separate sections under Projects: a sprint can only be created in the Sprints section, a backlog item only in the Backlogs section, and a release only in the Releases section.</p>
 <ul>
 <li><strong>Current Sprint Board:</strong> four columns (To Do / In Progress / In Review / Done) with issue cards (code, title, points, assignee). The board is read-only; actions live in the Backlogs table.</li>
 <li><strong>Sprints list:</strong> name, goal, date range and a status pill — click the pill to cycle Scheduled → In Progress → Completed. <strong>Create Sprint form:</strong> Sprint name, Goal, Start date, End date.</li>
@@ -768,29 +876,42 @@ npm start            # serves on port 3000</code></pre>
 <li><strong>Security Settings toggles</strong> (kept in sync with Settings → Security): Require two-factor authentication for admins, Login alerts, Trusted devices, Account recovery, and a Session timeout dropdown (15 minutes to 8 hours). Members enroll an authenticator app from Account Settings → Security (Enable 2FA, add the secret key, enter its 6-digit code); after that, sign-in asks for the current code, and a backup recovery code works once instead. Turning the admin 2FA requirement on blocks admin access for admins who have not enrolled, so enroll admins first. Trusted devices remain a stored list, and login alerts are in-app only.</li>
 <li><strong>Active Sessions table:</strong> Member, Device/Browser, Location, Last Active, Status, and <strong>Revoke</strong> (signs that device out immediately).</li>
 <li><strong>Account Deactivation Requests table:</strong> Member, Requested date, Reason, Status, <strong>Approve</strong> / <strong>Deny</strong>. This records the decision on the request; it does not itself delete the member&#x27;s data.</li>
-<li><strong>Audit Log:</strong> search by actor or action, filter by category (Sign-in, Security, Petitions, Moderation, Members, Settings), with Time, Actor, Action and Target columns. Every admin change writes an entry here.</li>
+<li><strong>Audit Log:</strong> search by actor or action (searched on the server, so older entries are found too), filter by category (Sign-in, Security, Petitions, Moderation, Members, Settings), with Time, Actor, Action and Target columns. Every admin change writes an entry here. The topbar bell opens a dropdown of the most recent admin actions, with a <strong>View all in Security &amp; Audit</strong> link to this log.</li>
 </ul>
 <h3 id="settings">Settings</h3>
 <p>Each block saves with its own <strong>Save Changes</strong> button, except Styles and Zoom, which save separately (Styles is covered in the next section).</p>
 <ul>
-<li><strong>Site Settings:</strong> Site Name, Tagline, and <strong>Maintenance Mode</strong> (on = non-admins get a maintenance page; login and public policy pages stay reachable, and admins bypass it).</li>
+<li><strong>Site Settings:</strong> Site Name, <strong>Blog Posts Per Page</strong> (how many posts the public blog listing shows per page, 1–50, default 5), Tagline, <strong>GitHub URL</strong> (controls the <strong>GitHub</strong> link in the public top bar in both themes: leave it blank — the default — to hide that link, or enter a full <code>https://</code> address and the top bar shows the GitHub link pointing at exactly that URL; GitHub links inside page content and on member profiles are separate), and the <strong>Maintenance Mode</strong> toggle (on = non-admins get a maintenance page; login and public policy pages stay reachable, and admins bypass it).</li>
 <li><strong>Voting &amp; Petitions:</strong> Votes Required to Pass (a saved threshold — an admin still marks petitions Passed manually), Petition Voting Window in days (legacy default; the per-member minutes window on the Petitions page governs changing/withdrawing votes),   <strong>Petition Review Required</strong> (on = new member submissions wait as Pending Review for admin approval; off = they publish immediately and admins are notified), <strong>Comment Moderation</strong> (on = all new comments are pending and hidden until approved; off = comments appear immediately and are reviewed if reported).</li>
 <li><strong>Notifications:</strong> Weekly Email Digest (stored only — no digest is emailed), New Petition Alerts (in-app to admins), Moderation Alerts (in-app to moderators when comments are flagged/held).</li>
 <li><strong>Security:</strong> Two-Factor Required for Admins (real TOTP enrollment required for admin access) and Session Timeout (admin sessions idle-expire at the configured timeout), mirroring Security &amp; Audit, plus a link to the public Security page.</li>
 <li><strong>Policy Pages mini-list:</strong> Privacy, Terms and Cookie pages with last-updated dates and Edit links.</li>
 <li><strong>Zoom Meetings:</strong> <strong>Enable Zoom</strong> toggle; Zoom Account ID, Client ID, Client Secret (password field — leave blank to keep the stored secret; only &quot;secret saved / not saved&quot; is ever shown, and in the app it is encrypted at rest), Host email / Zoom user ID (blank = the Zoom account owner), Default duration in minutes, Default timezone; <strong>Test Connection</strong> (checks the Server-to-Server OAuth credentials) and <strong>Save Zoom Settings</strong>. Set <code>ZOOM_CONFIG_ENCRYPTION_KEY</code> first — see <a href="#2-installing-and-running-townhall">Installing and running TownHall</a>. In the static site, Zoom settings are browser-local only, with an extra Default Meeting Link fallback field and a Clear button; do not enter a real secret there.</li>
-<li><strong>Danger Zone — Delete All Demo Data:</strong> permanently deletes demo content — petitions, votes, blog posts, comments, meetings, forum threads/replies, projects, sprints, backlog, roadmap, notifications and demo member accounts — after you type <strong>DELETE</strong> to confirm. ADMIN role only. Your administrator account, site settings, policy pages, voting/forum categories, role permissions and the audit log are kept; uploaded files are not removed. Back up first: this cannot be undone from the dashboard. In the static site it clears every TownHall record saved in that browser (sample content built into the template files remains).</li>
+<li><strong>Danger Zone — Delete All Demo Data:</strong> permanently deletes <strong>all</strong> content — petitions, votes, blog posts, comments, meetings, forum threads/replies, projects, sprints, backlog, roadmap and notifications — and <strong>all users except the signed-in administrator</strong>, after you type <strong>DELETE</strong> to confirm. ADMIN role only. Site settings, policy pages, voting/forum categories, role permissions and the audit log are kept; uploaded files are not deleted. Back up first: this cannot be undone from the dashboard. In the static site it clears every TownHall record saved in that browser (sample content built into the template files remains).</li>
 </ul>
-<h2 id="14-template-styles-navigation-header--footer-theme">14. Template: Styles, Navigation, Header &amp; Footer, Theme</h2>
-<p>The <strong>TEMPLATE</strong> section sits in the admin sidebar under PROJECTS (scroll down — it is below the fold). Each link has an icon to the left of its title. In the app these choices are stored in the database and apply to every visitor; in the static site they are browser-local. The four pages compose: logos/colours/font from Styles, links from Navigation, layout from Header &amp; Footer, backgrounds from Theme.</p>
-<h3 id="styles">Styles</h3>
-<p>In the app, Styles is a section of the Settings page (the sidebar link jumps to it); in the static site it is its own page. Changes apply immediately.</p>
+<h2 id="14-template-styles-navigation-header--footer-theme">14. Template: Logo, Theme, Styles, Navigation, Header &amp; Footer</h2>
+<figure class="tutorial-video" data-guide-section="14" style="margin:1rem 0 1.4rem">
+<video controls preload="none" playsinline poster="../public/videos/guide-14-template.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Template: Logo, Theme, Styles, Navigation, Header and Footer, Login and Register">
+<source src="../public/videos/guide-14-template.mp4" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-14-template.vtt" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-14-template.mp4">Download the Template: Logo, Theme, Styles, Navigation, Header and Footer, Login and Register tutorial (MP4)</a>.
+</video>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Template: Logo, Theme, Styles, Navigation, Header and Footer, Login and Register (0:44). Captions are burned in and available as a caption track. <a href="../public/videos/guide-14-template.txt">Read the transcript</a>.</figcaption>
+</figure>
+
+<p>The <strong>TEMPLATE</strong> section sits in the admin sidebar under PROJECTS (scroll down — it is below the fold). Each link has an icon to the left of its title. In the app these choices are stored in the database and apply to every visitor; in the static site they are browser-local. The pages compose: logos from Logo, the site theme, Login / Register image and backgrounds from Theme, colours/font from Styles, links from Navigation, and layout plus the copyright name from Header &amp; Footer.</p>
+<h3 id="logo">Logo</h3>
+<p>The first link under TEMPLATE, with its own page. Changes apply immediately.</p>
 <ul>
-<li><strong>Primary Logo:</strong> upload/change the logo shown in the header and admin, with a preview, or remove it to restore the default.</li>
+<li><strong>Primary Logo:</strong> upload/change the logo shown in the public site header, with a preview, or remove it to restore the default TownHall logo (from townhall.software, used in both themes; the admin panel logo always stays that logo).</li>
 <li><strong>Footer Logo:</strong> a separate footer logo with its own upload/remove. If unset, the footer falls back to the primary logo, then to the default. App uploads accept JPG/PNG/GIF/WebP/AVIF/SVG up to 5 MB; static uploads are smaller and stay in that browser.</li>
-<li><strong>Colour Scheme:</strong> six presets — TownHall Blue (default), Emerald, Royal Purple, Crimson, Forest, and Slate &amp; Orange. Clicking a preset applies and saves it. For custom colours, use the primary/accent colour pickers or type 6-digit hex values, then <strong>Apply Custom Colours</strong>; lighter/darker shades are derived automatically.</li>
-<li><strong>Site Font:</strong> a grid of preview cards, each rendered in its own typeface — Poppins (default), Inter, Roboto, Open Sans, Lato, Montserrat, Raleway, Nunito, Work Sans, DM Sans, Source Sans 3, Playfair Display, Merriweather and Lora. Clicking applies the font site-wide, public pages and admin, immediately. Non-default fonts load from Google Fonts, so they need internet to display; fallback stacks are in place.</li>
-<li><strong>Reset to Default:</strong> restores the default logos, TownHall Blue colours and the Poppins font together.</li>
+</ul>
+<h3 id="styles">Styles</h3>
+<p>In the app, Styles is a section of the Settings page (the sidebar link jumps to it); in the static site it is its own page. Styles holds <strong>only</strong> Colour Scheme and Site Font — site logos live on the Logo page above, and the admin panel logo is permanent. Changes apply immediately.</p>
+<ul>
+<li><strong>Colour Scheme:</strong> presets — TownHall Blue (default), Emerald, Royal Purple, Crimson, Forest, Slate &amp; Orange, and Civil &amp; Local Government. Each theme has its own default colour scheme (shown with swatches and hex on its Theme selector card): Current / Default uses <strong>TownHall Blue</strong> (Primary <strong>#2e7cc0</strong>, Accent <strong>#f59e0b</strong>) and Civil &amp; Local Government uses <strong>Civil &amp; Local Government</strong> (Primary <strong>#1b5e43</strong>, Accent <strong>#b9975b</strong>), and the scheme highlighted here is the one the public site is using. Clicking a preset applies and saves it across the public site in the current theme (an explicit choice overrides that theme&#x27;s default scheme; the admin panel always keeps its original blue), and it stays in use until you switch theme, which applies the new theme&#x27;s default scheme instead (your logo and site font are kept). For custom colours, use the primary/accent colour pickers or type 6-digit hex values, then <strong>Apply Custom Colours</strong>; lighter/darker shades are derived automatically.</li>
+<li><strong>Site Font:</strong> a grid of preview cards, each rendered in its own typeface — Poppins (default), Inter, Roboto, Open Sans, Lato, Montserrat, Raleway, Nunito, Work Sans, DM Sans, Source Sans 3, Playfair Display, Merriweather and Lora. Clicking applies the font across the public site immediately (the admin panel keeps its original blue look). Non-default fonts load from Google Fonts, so they need internet to display; fallback stacks are in place.</li>
+<li><strong>Reset to Default:</strong> restores the default logos (on the Logo page), TownHall Blue colours and the Poppins font together.</li>
 </ul>
 <h3 id="navigation">Navigation</h3>
 <p>Two link editors with the same controls:</p>
@@ -805,11 +926,19 @@ npm start            # serves on port 3000</code></pre>
 <li><strong>Header:</strong> Logo Left + Nav Right (default), Centered Logo, Stacked (full-width brand nav bar), or Logo Right + Nav Left.</li>
 <li><strong>Navigation arrangement:</strong> Horizontal (default), Centered, Pills, or Spread.</li>
 <li><strong>Footer:</strong> Standard (default), Columns, Centered, or Minimal (no logo).</li>
-<li><strong>Company Name:</strong> an input pre-filled with <strong>WebHosting.coop</strong> (maximum 80 characters). <strong>Save Company Name</strong> replaces only the name in the footer copyright line (&quot;Copyright © 2026 &lt;name&gt;&quot;) on every public page, including the signed-out login/legal footers; page content and logos are unchanged.</li>
-<li><strong>Reset to Default:</strong> restores all three layouts and the company name.</li>
+<li><strong>Copyright Name:</strong> an input pre-filled with <strong>TownHall</strong> (maximum 80 characters), with a live <strong>Preview</strong> of the footer line. <strong>Save Copyright Name</strong> replaces only the name in the footer copyright line (&quot;Copyright © 2026 &lt;name&gt;&quot;) on every public page, including the signed-out login/legal footers; page content and logos are unchanged. A saved copyright name is used in both themes (Default and Civil &amp; Local Government); until you save one, the footer shows <strong>TownHall</strong> in the Default theme and <strong>City of Riverton</strong> in the Civil theme.</li>
+<li><strong>Reset to Default:</strong> restores all three layouts and the copyright name (TownHall / City of Riverton).</li>
 </ul>
-<p>The standalone login page keeps its own header/footer; its logo and colours still come from Styles, and its links from Navigation.</p>
+<p>The standalone login page keeps its own header/footer; its logo still comes from Logo, its colours from Styles, and its links from Navigation.</p>
 <h3 id="theme">Theme</h3>
+<p>The Theme page holds the site theme selector, the Login / Register image, and the background panels below. The sidebar <strong>Login / Register</strong> link jumps straight to that section of this page.</p>
+<p><strong>Site Theme (Vertical)</strong> — two thumbnail cards; click one to select and save it for every visitor, and the selected card is badged <strong>✓ Selected</strong> with a status line underneath:</p>
+<ul>
+<li><strong>Current / Default</strong> — the original TownHall site, unchanged. Its card shows its default colour scheme: <strong>TownHall Blue</strong>, Primary <strong>#2e7cc0</strong> · Accent <strong>#f59e0b</strong>.</li>
+<li><strong>Civil &amp; Local Government</strong> — rebrands the whole public site as the fictional <strong>City of Riverton</strong>: page titles and sharing (Open Graph/Twitter) descriptions, petitions, blog, forums, meetings, projects, roadmap and notifications are rewritten as local-government demo content (roads, parks, zoning, budget, public safety, utilities, library and transit), with a green/gold/slate palette and faded civic imagery in the hero, top bar, footer and sub-page headers. Its card shows its default colour scheme: <strong>Civil &amp; Local Government</strong>, Primary <strong>#1b5e43</strong> · Accent <strong>#b9975b</strong> — the colours the Civil site itself uses.</li>
+</ul>
+<p>Switching shows a full-screen overlay with the TownHall logo, a spinner and &quot;Switching to …&quot; until the reloaded page has finished loading; if saving fails the overlay clears and the cards are re-enabled. The Civil theme is a presentation overlay only — your database records are never modified, and switching back to Current / Default restores the original site exactly. The admin panel is never restyled (it always keeps the TownHall logo and its original blue sidebar), and the public logo and favicon are the same in both themes. Switching theme applies that theme&#x27;s default colour scheme (above), replacing any <a href="#styles">Styles</a> colour scheme you saved, while your logo and site font are kept; a scheme you then save under Styles applies until the next theme switch. Other choices you explicitly save win in both themes: a saved <a href="#header-footer">Copyright Name</a>, an uploaded Login / Register image (below), customized About Us page content, an enabled per-page faded background (below), and members&#x27; uploaded profile cover/profile photos (the generic TownHall cover and faded default profile photo also show in both themes until a member uploads their own).</p>
+<p><strong>Login / Register</strong> — upload the right-side image shown on the Login, Register, Forgot Password and Reset Password pages (and the admin sign-in), with a preview and status line. JPG, PNG, GIF, WebP or AVIF up to 5 MB; the recommended size is <strong>1600 × 1260 pixels</strong> (about 5:4, matching the default). An uploaded image is shown to every visitor in both themes; <strong>Reset to Default Image</strong> returns to the current default image, and <strong>View Login Page</strong> opens the login page to check it.</p>
 <p>Backgrounds for four areas, each with its own identical panel: <strong>Top Bar</strong> (the utility bar), <strong>Hero Slider</strong> (home/blog hero), <strong>Footer</strong>, and <strong>Sub Page Header</strong> (the blue band on inner pages). Each panel has a preview and five mode buttons:</p>
 <ul>
 <li><strong>Default Image</strong> — the template&#x27;s original background.</li>
@@ -819,7 +948,17 @@ npm start            # serves on port 3000</code></pre>
 <li><strong>No Background</strong> — transparent; the panel warns that the area&#x27;s white text may become unreadable.</li>
 </ul>
 <p><strong>Save &amp; Apply</strong> publishes that area; <strong>Reset This Area</strong> returns just that area to its default. The global <strong>Reset to Default</strong> returns all four areas to the template images without touching Styles, Navigation or Header &amp; Footer. In the app, uploaded theme images live under <code>public/uploads/theme/</code> — on container hosting that folder needs a persistent volume, backed up with the database.</p>
+<p><strong>Per-Page Faded Backgrounds</strong> &mdash; below the four areas, every public page (Home, About Us, Blog, Login, &hellip;) has its own row: upload an image (JPG/PNG/GIF/WebP/AVIF up to 5 MB, wide images about 1920 &times; 600 work best) and it is shown <strong>faded</strong> behind that page&rsquo;s hero/header band &mdash; the same faded treatment on all pages, in both themes (pages without a band use the top bar, or a light faded page background on standalone pages like Login). Uploading switches the page on; the <strong>Show faded background</strong> toggle turns it off without losing the upload, <strong>Reset page</strong> removes that page&rsquo;s image, and <strong>Reset All Page Backgrounds</strong> clears them all. Everything persists on the server, and an enabled per-page background wins over the site-wide Hero Slider / Sub Page Header backgrounds for that page only. Use the filter box to find a page quickly.</p>
 <h2 id="15-the-blog-editor-tinymce">15. The blog editor (TinyMCE)</h2>
+<figure class="tutorial-video" data-guide-section="15" style="margin:1rem 0 1.4rem">
+<video controls preload="none" playsinline poster="../public/videos/guide-15-blog-editor-tinymce.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: The Blog Editor (TinyMCE)">
+<source src="../public/videos/guide-15-blog-editor-tinymce.mp4" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-15-blog-editor-tinymce.vtt" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-15-blog-editor-tinymce.mp4">Download the The Blog Editor (TinyMCE) tutorial (MP4)</a>.
+</video>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> The Blog Editor (TinyMCE) (0:45). Captions are burned in and available as a caption track. <a href="../public/videos/guide-15-blog-editor-tinymce.txt">Read the transcript</a>.</figcaption>
+</figure>
+
 <p>Admin → Blog Posts → New Post (or Edit) opens the post modal. The <strong>Body</strong> field is the TinyMCE rich-text editor, self-hosted (no API key or CDN) in the static/app builds.</p>
 <ul>
 <li><strong>Menubar:</strong> File, Edit, View, Insert, Format, Tools, Table, Help.</li>
@@ -830,22 +969,31 @@ npm start            # serves on port 3000</code></pre>
 <li>If the editor ever fails to load, a plain-text fallback is provided so the post can still be written and saved.</li>
 </ul>
 <h2 id="16-troubleshooting">16. Troubleshooting</h2>
+<figure class="tutorial-video" data-guide-section="16" style="margin:1rem 0 1.4rem">
+<video controls preload="none" playsinline poster="../public/videos/guide-16-troubleshooting.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Troubleshooting">
+<source src="../public/videos/guide-16-troubleshooting.mp4" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-16-troubleshooting.vtt" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-16-troubleshooting.mp4">Download the Troubleshooting tutorial (MP4)</a>.
+</video>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Troubleshooting (0:42). Captions are burned in and available as a caption track. <a href="../public/videos/guide-16-troubleshooting.txt">Read the transcript</a>.</figcaption>
+</figure>
+
 <ul>
 <li><strong>&quot;I can&#x27;t vote/comment.&quot;</strong> You are probably signed out, or your account is suspended. Sign in and try again; voting and commenting require a session.</li>
 <li><strong>&quot;My vote is locked.&quot;</strong> Your personal voting window expired after you voted. That is by design; other members can still vote.</li>
 <li><strong>&quot;My comment doesn&#x27;t show.&quot;</strong> If moderation is on, it is pending — you see it with a &quot;Pending moderation&quot; badge; others see it after approval.</li>
 <li><strong>&quot;The admin login rejects me.&quot;</strong> <code>/admin</code> accepts only ADMIN, BOARD and MODERATOR accounts. Members sign in at <code>login.html</code>.</li>
-<li><strong>&quot;I can&#x27;t find Styles/Navigation/Theme.&quot;</strong> They are under the <strong>TEMPLATE</strong> heading in the admin sidebar, below PROJECTS — scroll the sidebar down.</li>
+<li><strong>&quot;I can&#x27;t find Logo/Theme/Styles/Navigation.&quot;</strong> They are under the <strong>TEMPLATE</strong> heading in the admin sidebar, below PROJECTS — scroll the sidebar down.</li>
 <li><strong>&quot;My upload was rejected.&quot;</strong> Check the format (JPG/PNG/GIF/WebP/AVIF for images; MP4/WebM/MOV for video) and size (5 MB images, 50 MB video in the app). The modal names the problem file.</li>
 <li><strong>&quot;The editor toolbar is blank / I can&#x27;t type.&quot;</strong> Hard-refresh the page and reopen the post modal; click directly in the Body area. If it persists, use the plain-text fallback and report the browser/version.</li>
 <li><strong>&quot;My changes disappeared.&quot;</strong> In the static site, data lives in one browser — clearing site data, or switching browser/device, loses it. Use the Next.js app for shared, durable data.</li>
-<li><strong>&quot;Password reset email never arrives.&quot;</strong> Email delivery is not wired yet; ask an administrator for help until an operator configures mail.</li>
+<li><strong>&quot;Password reset email never arrives.&quot;</strong> Check spam, then ask an administrator to confirm the From email in Admin &gt; Notifications is set (same domain as the site) and that Send test email arrives.</li>
 <li><strong>&quot;Zoom Join button is missing.&quot;</strong> Join appears only when the meeting has a Zoom or manual join link; check Admin → Meetings and the Zoom settings test connection.</li>
-<li><strong>After updating the app, pages error.</strong> Run <code>npx prisma migrate deploy</code> — new features add migrations, and the code expects the matching schema.</li>
-<li><strong>&quot;Port 3000 (or 3306) is already in use.&quot;</strong> Another process is listening there. Stop it, or run the app on another port (<code>npm run dev -- -p 3001</code>, or set your host&#x27;s <code>PORT</code>).</li>
-<li><strong>&quot;Can&#x27;t reach database server&quot; (Prisma P1001) during migrate/seed.</strong> MySQL is not running or <code>DATABASE_URL</code> points at the wrong host/port. Check that your MySQL 8 server is running and reachable from the app server, and that its firewall allows the connection.</li>
+<li><strong>After updating the app, pages error.</strong> Apply the new migrations (INSTALL.md, advanced) — new features add migrations, and the code expects the matching schema.</li>
+<li><strong>&quot;Port 3000 (or 3306) is already in use.&quot;</strong> Another process is listening there. Stop it, or set your host's <code>PORT</code> to a free port (INSTALL.md, advanced).</li>
+<li><strong>&quot;Can&#x27;t reach database server&quot; (Prisma P1001) during migrate/seed.</strong> MySQL is not running or <code>DATABASE_URL</code> points at the wrong host/port. Check that your MySQL 8 / MariaDB 10.4+ server is running and reachable from the app server, and that its firewall allows the connection.</li>
 <li><strong>&quot;Access denied for user&quot; from MySQL.</strong> The user/password in <code>DATABASE_URL</code> do not match the database, or the user was created for a different host (<code>&#x27;townhall&#x27;@&#x27;localhost&#x27;</code> cannot connect from another machine). Fix the credentials or the user&#x27;s host, and URL-encode special characters in the password.</li>
-<li><strong>&quot;Table doesn&#x27;t exist&quot; / pages error after an update.</strong> Migrations have not been applied to this database. Run <code>npx prisma migrate deploy</code>, then restart the app.</li>
+<li><strong>&quot;Table doesn&#x27;t exist&quot; / pages error after an update.</strong> Migrations have not been applied to this database. Run the migration step in INSTALL.md (advanced), then restart the app.</li>
 <li><strong>Seed fails or sample data is missing.</strong> Make sure migrations ran first and <code>DATABASE_URL</code> points at the database you think it does. Remember the seed wipes and recreates the sample dataset — never run it to &quot;fix&quot; a production database with real data.</li>
 <li><strong>Uploaded images disappear after redeploying.</strong> The uploads folder is on ephemeral storage. Mount a persistent volume at <code>public/uploads/</code> (see <a href="#uploads-making-them-persist">Uploads: making them persist</a>).</li>
 <li><strong>Uploads fail with a permission error.</strong> The app process cannot write to <code>public/uploads/</code>. Fix ownership/permissions for the user the Node process runs as.</li>
@@ -858,7 +1006,7 @@ npm start            # serves on port 3000</code></pre>
 </ul>
 </main>
 </div>
-<footer>TownHall User Guide &middot; WebHosting.coop</footer>
+<footer>TownHall User Guide &middot; TownHall</footer>
 <script>
 (function () {
   var slot = document.getElementById('toc-slot');
@@ -954,6 +1102,9 @@ npm start            # serves on port 3000</code></pre>
   if (window.ResizeObserver) new ResizeObserver(request).observe(document.body);
   update();
 })();
+</script>
+<script>
+(function(){try{if(new URLSearchParams(window.location.search).get('print')==='1'){window.addEventListener('load',function(){setTimeout(function(){window.focus();window.print();},350);});}}catch(e){}})();
 </script>
 </body>
 </html>

@@ -2,7 +2,7 @@ import { rateLimitIp } from "@/lib/rate-limit";
 import { randomUUID } from "crypto";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
-import { handle, json, ApiError, assertUploadSize } from "@/lib/api";
+import { handle, json, ApiError, assertUploadSize, readFormDataCapped } from "@/lib/api";
 import { requireAdmin, audit } from "@/lib/auth";
 
 /**
@@ -39,7 +39,7 @@ export const POST = handle(async (req: Request) => {
   const me = await requireAdmin(req, "publish_blog_posts");
   assertUploadSize(req, 5*1024*1024);
   rateLimitIp(req, "blog-upload", 60, 60*60_000, String(me.id));
-  const form = await req.formData().catch(() => null);
+  const form = await readFormDataCapped(req, 5*1024*1024);
   const file = form?.get("file");
   if (!file || typeof file === "string") throw new ApiError(400, "Choose an image file to upload");
   if (file.size === 0) throw new ApiError(400, "The uploaded file is empty");

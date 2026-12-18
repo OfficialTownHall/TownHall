@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { handle, json, readBody, str, date, ApiError, enumVal } from "@/lib/api";
+import { handle, json, readBody, str, date, ApiError, enumVal, searchTerm } from "@/lib/api";
 import { requireAdmin, audit } from "@/lib/auth";
 import { meetingOut } from "@/lib/serialize";
 import { attemptZoomMeeting } from "@/lib/zoom-db";
@@ -37,7 +37,7 @@ export const GET = handle(async (req: Request) => {
   const q = url.searchParams.get("q")?.trim();
   const status = url.searchParams.get("status")?.trim().toUpperCase();
   const where: Record<string, unknown> = {};
-  if (q) where.OR = [{ title: { contains: q } }, { location: { contains: q } }];
+  if (q) where.OR = [{ title: { contains: searchTerm(q) } }, { location: { contains: searchTerm(q) } }];
   if (status && status !== "ALL") where.status = status;
   const [rows, total] = await Promise.all([
     prisma.meeting.findMany({ where, include: { rsvps: true }, orderBy: { startsAt: "desc" }, ...pageArgs(limit, offset) }),

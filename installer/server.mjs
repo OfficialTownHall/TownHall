@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// TownHall graphical installer — no dependencies, Node >= 18.
+// TownHall graphical installer — no dependencies, Node >= 18.18
+// (excluding 19.0-19.7, which Next.js does not support).
 // Served at https://yourdomain.com/install — or under a subpath such as
 // https://yourdomain.com/townhall/demo/install when TOWNHALL_BASE_PATH
 // is set (no port in the URL either way) — by the
@@ -38,7 +39,7 @@ function normalizeBasePath(raw) {
 }
 const BASE_PATH = normalizeBasePath(process.env.TOWNHALL_BASE_PATH) || "";
 
-const job = { state: "idle", percent: 0, current: "", log: [], error: "", adminEmail: "", port: 3000, domain: "", basePath: BASE_PATH };
+const job = { state: "idle", percent: 0, current: "", log: [], error: "", warnings: [], adminEmail: "", port: 3000, domain: "", basePath: BASE_PATH };
 let secrets = [];
 function redact(s) {
   let out = String(s);
@@ -84,8 +85,16 @@ const rand = (n = 24) => crypto.randomBytes(n).toString("base64url");
 const ident = (v) => /^[A-Za-z0-9_]+$/.test(v || "");
 const emailOk = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v || "");
 
+/** Next.js needs Node >= 18.18, excluding 19.0-19.7. */
+export function nodeVersionOk(version) {
+  const [major, minor] = String(version || "").replace(/^v/, "").split(".").map(Number);
+  if (!Number.isInteger(major) || !Number.isInteger(minor)) return false;
+  if (major === 18) return minor >= 18;
+  if (major === 19) return minor >= 8;
+  return major > 19;
+}
+
 function requirements() {
-  const nodeMajor = Number(process.versions.node.split(".")[0]);
   const npm = which("npm"), mysql = which("mysql");
   let disk = "unknown";
   try {
@@ -96,12 +105,19 @@ function requirements() {
   try { fs.accessSync(ROOT, fs.constants.W_OK); writable = true; } catch { /* no */ }
   return {
     locked: fs.existsSync(LOCK),
+    // Hosting-panel values (cPanel sets PORT / TOWNHALL_BASE_PATH as
+    // environment variables). null = panel did not provide one, so the
+    // wizard cannot compare. The wizard warns when the entered app
+    // port / application path differs from the panel's, because the
+    // panel — not .env — decides where the app is actually served.
+    panelPort: process.env.PORT ? Number(process.env.PORT) || null : null,
+    panelBasePath: process.env.TOWNHALL_BASE_PATH !== undefined ? BASE_PATH : null,
     items: [
-      { name: "Node.js 18.18+", ok: nodeMajor >= 18, required: true, detail: `Node ${process.versions.node}` },
+      { name: "Node.js 18.18+ (not 19.0–19.7)", ok: nodeVersionOk(process.versions.node), required: true, detail: `Node ${process.versions.node}` },
       { name: "npm", ok: !!npm, required: true, detail: npm ? versionOf("npm") : "npm not found in PATH" },
-      { name: "MySQL 8 database server", ok: false, required: false, detail: "Required — you will enter its host, database, username and password in the Database step" },
+      { name: "MySQL 8 or MariaDB 10.4+ database server", ok: false, required: false, detail: "Required — you will enter its host, database, username and password in the Database step" },
       { name: "Outbound internet (npm downloads)", ok: true, required: false, detail: "Needed so npm can download packages during installation" },
-      { name: "MySQL client (for testing external DB)", ok: !!mysql, required: false, detail: mysql ? versionOf("mysql") : "Not found — connection test falls back to a TCP check" },
+      { name: "MySQL/MariaDB client (for testing external DB)", ok: !!mysql, required: false, detail: mysql ? versionOf("mysql") : "Not found — connection test falls back to a TCP check" },
       { name: "Disk space", ok: true, required: false, detail: disk },
       { name: "App folder writable", ok: writable, required: true, detail: ROOT },
     ],
@@ -123,8 +139,9 @@ async function testDatabase(db) {
   if (STUB) return { message: `[stub] Database “${db.name}” connection OK.` };
   if (!db.host || !db.user || !db.password) throw new Error("Enter the database host, username and password.");
   if (!hostOk(db.host)) throw new Error("Database host may contain only letters, numbers, dots, hyphens and underscores.");
-  if (/^[\s-]/.test(db.user)) throw new Error("Database username must not start with a space or hyphen.");
+  if (/^[\s-]/.test(db.user) || db.user.length > 128) throw new Error("Database username must not start with a space or hyphen.");
   const port = Number(db.port) || 3306;
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Enter a valid database port.");
   if (which("mysql")) {
     // Password goes via MYSQL_PWD, never on the command line / in logs.
     const env = { MYSQL_PWD: db.password };
@@ -132,17 +149,17 @@ async function testDatabase(db) {
       `CREATE DATABASE IF NOT EXISTS \`${db.name}\`; SELECT 1;`];
     const r = spawnSync("mysql", args, { encoding: "utf8", env: { ...process.env, ...env }, timeout: 15000 });
     if (r.status !== 0) {
-      const err = redact((r.stderr || r.stdout || "MySQL connection failed").trim().split(/\r?\n/)[0]);
+      const err = redact((r.stderr || r.stdout || "Database connection failed").trim().split(/\r?\n/)[0]);
       throw new Error(`Could not connect / create the database: ${err}`);
     }
-    return { message: `Connected to MySQL at ${db.host}:${port}. Database “${db.name}” exists (created if it was missing).` };
+    return { message: `Connected to the database server at ${db.host}:${port}. Database “${db.name}” exists (created if it was missing).` };
   }
   const reachable = await tcpCheck(db.host, port);
   if (!reachable) throw new Error(`Nothing answered at ${db.host}:${port}. Check the host, port and firewall.`);
-  return { message: `${db.host}:${port} is reachable. No MySQL client is installed here, so the login itself will be verified by Prisma during installation — make sure database “${db.name}” exists and the user can use it.` };
+  return { message: `${db.host}:${port} is reachable. No MySQL/MariaDB client is installed here, so the login itself will be verified by Prisma during installation — make sure database “${db.name}” exists and the user can use it.` };
 }
 
-function validate(c) {
+export function validate(c) {
   if (!c || typeof c !== "object") return "Invalid request.";
   const { database: db, site, logo } = c;
   if (!db || !ident(db.name)) return "Database name may contain only letters, numbers and underscores.";
@@ -152,17 +169,44 @@ function validate(c) {
   if (!domainOk(site?.domain)) return "Enter a valid domain name, or leave it blank.";
   if (normalizeBasePath(site?.basePath) === null) return "Application path must look like /townhall/demo (letters, numbers, hyphens, underscores, slashes), or be left blank for a domain-root install.";
   if (!site?.siteName?.trim() || !site?.companyName?.trim()) return "Enter the site name and company name.";
+  if (site.companyName.trim().length > 80 || /[<>]/.test(site.companyName))
+    return "Company / copyright name must be 80 characters or fewer and contain no < or >.";
+  if (site.notificationFromEmail?.trim() &&
+      (!emailOk(site.notificationFromEmail.trim()) || site.notificationFromEmail.trim().length > 254))
+    return "Enter a valid notification From email, or leave it blank.";
+  if (site.notificationFromName?.trim() &&
+      (site.notificationFromName.trim().length > 80 || /[<>"\r\n]/.test(site.notificationFromName)))
+    return "Notification From name must be 80 characters or fewer and contain no <, > or quotes.";
   if (!site.adminName?.trim()) return "Enter the administrator name.";
   if (!emailOk(site.adminEmail)) return "Enter a valid administrator email.";
   if (!site.adminPassword || site.adminPassword.length < 8) return "Administrator password must be at least 8 characters.";
+  if (Buffer.byteLength(site.adminPassword, "utf8") > 72) return "Administrator password must be 72 bytes or fewer.";
   if (site.memberPassword && site.memberPassword.length < 8) return "Member password must be at least 8 characters, or leave it blank.";
+  if (site.memberPassword && Buffer.byteLength(site.memberPassword, "utf8") > 72) return "Member password must be 72 bytes or fewer.";
+  if (site.siteName.length > 200 ||
+      site.adminName.length > 120 || site.adminEmail.length > 254)
+    return "Site/admin name or email is too long.";
   if (!(Number(site.port) >= 1 && Number(site.port) <= 65535)) return "Enter a valid app port.";
-  if (logo?.mode === "upload" && !logo.dataUrl) return "Choose a logo file, or select the temporary logo.";
+  if (logo?.mode === "upload" && !logo.dataUrl) return "Choose a logo file, or select the TownHall logo.";
   const headers = ["logo-left", "centered-logo", "stacked", "logo-right"];
   const footers = ["standard", "columns", "centered", "minimal"];
   if (!headers.includes(c.layout?.header)) return "Choose a header layout.";
   if (!footers.includes(c.layout?.footer)) return "Choose a footer layout.";
   if (typeof c.options?.seed !== "boolean" || c.options?.demoDataAnswered !== true) return "Please answer: install demo data — yes or no?";
+  // Zoom: all three keys or none, with length caps (mirrors
+  // scripts/apply-install-settings.mjs ZOOM_LIMITS). A partial set
+  // would store a Zoom config that can never authenticate.
+  const zoom = [c.options?.zoomAccountId, c.options?.zoomClientId, c.options?.zoomClientSecret]
+    .map((v) => String(v || "").trim());
+  const zoomGiven = zoom.filter(Boolean).length;
+  if (zoomGiven !== 0 && zoomGiven !== 3)
+    return "Zoom needs all three of account ID, client ID and client secret, or leave all three blank.";
+  if (zoom[0].length > 128) return "Zoom account ID must be 128 characters or fewer.";
+  if (zoom[1].length > 128) return "Zoom client ID must be 128 characters or fewer.";
+  if (zoom[2].length > 512) return "Zoom client secret must be 512 characters or fewer.";
+  // The production build is mandatory (see install()): an install
+  // that skips it would lock itself without a .next build to serve,
+  // so options.build is accepted for compatibility and ignored.
   return "";
 }
 
@@ -176,11 +220,17 @@ function saveLogo(logo) {
     let buf = Buffer.from(m[2], "base64");
     if (buf.length > 5 * 1024 * 1024) throw new Error("Logo is larger than 5 MB.");
     if (m[1] === "image/svg+xml") {
-      const text = buf.toString("utf8");
+      // Entity-decode a copy for screening (&#106;avascript: etc.).
+      const text = buf.toString("utf8")
+        .replace(/&#x([0-9a-fA-F]+);?/g, (_x, h) => String.fromCodePoint(Math.min(parseInt(h, 16) || 0, 0x10ffff)))
+        .replace(/&#(\d+);?/g, (_x, d) => String.fromCodePoint(Math.min(parseInt(d, 10) || 0, 0x10ffff)))
+        .replace(/&colon;/gi, ":").replace(/&sol;/gi, "/");
       // Reject (do not try to scrub) anything executable or external:
       // unquoted event handlers and foreignObject bypass naive scrubbing.
       if (!/<svg[\s>]/i.test(text.slice(0, 4096)) ||
-          /<\s*(script|style|foreignObject|iframe|object|embed|form|a[\s>])/i.test(text) ||
+          /<\s*(script|style|foreignObject|iframe|object|embed|form|a[\s>]|animate|set|handler)/i.test(text) ||
+          [...text.matchAll(/(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)]
+            .some((x) => { const v = (x[1] ?? x[2] ?? x[3] ?? "").trim(); return v && !v.startsWith("#"); }) ||
           /@import|url\s*\(/i.test(text) ||
           /\son\w+\s*=/i.test(text) ||
           /(javascript|vbscript|data)\s*:/i.test(text) ||
@@ -201,8 +251,9 @@ function saveLogo(logo) {
     fs.writeFileSync(path.join(dir, file), buf);
     return `/uploads/logo/${file}`;
   }
-  fs.copyFileSync(path.join(HERE, "assets", "temp-logo.svg"), path.join(dir, "temp-logo.svg"));
-  return "/uploads/logo/temp-logo.svg";
+  // Default logo = the promotional townhall.software logo shipped
+  // with the app (public/images/app-logo.svg); nothing to copy.
+  return "/images/app-logo.svg";
 }
 
 function envQuote(v) {
@@ -215,113 +266,175 @@ function envQuote(v) {
     .replace(/\r/g, "\\r").replace(/\n/g, "\\n") + '"';
 }
 const hostOk = (v) => /^[A-Za-z0-9._-]+$/.test(v || "") && !String(v).startsWith("-");
-const domainOk = (v) => !v || (/^[A-Za-z0-9.-]+$/.test(v) && v.includes(".") && !v.startsWith("-") && !v.includes(".."));
+/** Blank is allowed; otherwise a real hostname: dot-separated labels
+ *  of letters/numbers/hyphens, no label starting or ending with a
+ *  hyphen, no leading/trailing dot, alphabetic TLD. */
+export function domainOk(v) {
+  if (!v) return true;
+  const domain = String(v).trim();
+  if (domain.length > 253 || domain !== v) return false;
+  const labels = domain.split(".");
+  if (labels.length < 2) return false;
+  if (!labels.every((l) => /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(l)))
+    return false;
+  return /^[A-Za-z]{2,63}$/.test(labels[labels.length - 1]);
+}
 
-async function install(c) {
-  const { database: db, site, logo, options } = c;
-  const memberPassword = site.memberPassword || rand(12);
-  const zoomKey = rand(32);
-  const dbUrl = `mysql://${encodeURIComponent(db.user)}:${encodeURIComponent(db.password)}@${db.host}:${Number(db.port) || 3306}/${db.name}`;
-  secrets.push(site.adminPassword, memberPassword, db.password, options.zoomClientSecret, zoomKey, dbUrl);
-
-  const step = (percent, current) => { job.percent = percent; job.current = current; log(`— ${current}`); };
-
-  step(5, "Writing configuration (.env)");
+/** .env lines for a graphical install. APP_URL (the trusted origin
+ *  email links are built from) is written only when a domain was
+ *  entered; without it the app falls back to the request Host header
+ *  until an operator sets APP_URL, which the finish screen warns
+ *  about. Zoom/TOTP keys are independent random values. */
+export function buildEnvLines({ dbUrl, site, memberPassword, zoomKey, totpKey }) {
+  const basePath = normalizeBasePath(site.basePath) || "";
   const lines = [
     "# Written by the TownHall graphical installer. Never commit this file.",
+    "NODE_ENV=production",
     `DATABASE_URL=${envQuote(dbUrl)}`,
     `PORT=${Number(site.port)}`,
     `TOWNHALL_DOMAIN=${envQuote(site.domain || "")}`,
-    `TOWNHALL_BASE_PATH=${envQuote(normalizeBasePath(site.basePath) || "")}`,
+    `TOWNHALL_BASE_PATH=${envQuote(basePath)}`,
+  ];
+  if (site.domain) lines.push(`APP_URL=${envQuote(`https://${site.domain}${basePath}`)}`);
+  lines.push(
     `SEED_ADMIN_EMAIL=${envQuote(site.adminEmail.toLowerCase())}`,
     `SEED_ADMIN_PASSWORD=${envQuote(site.adminPassword)}`,
     `SEED_MEMBER_PASSWORD=${envQuote(memberPassword)}`,
     `ZOOM_CONFIG_ENCRYPTION_KEY=${envQuote(zoomKey)}`,
-    `TOTP_ENCRYPTION_KEY=${envQuote(zoomKey)}`,
-  ];
-  if (options.zoomAccountId || options.zoomClientId || options.zoomClientSecret) {
-    lines.push("# Zoom keys from the installer — also enter them in Admin → Settings → Zoom.",
-      `ZOOM_ACCOUNT_ID=${envQuote(options.zoomAccountId || "")}`,
-      `ZOOM_CLIENT_ID=${envQuote(options.zoomClientId || "")}`,
-      `ZOOM_CLIENT_SECRET=${envQuote(options.zoomClientSecret || "")}`);
-  }
-  fs.writeFileSync(path.join(ROOT, ".env"), lines.join("\n") + "\n", { mode: 0o600 });
-  try { fs.chmodSync(path.join(ROOT, ".env"), 0o600); } catch { /* windows */ }
+    `TOTP_ENCRYPTION_KEY=${envQuote(totpKey)}`,
+  );
+  return lines;
+}
 
-  step(12, logo.mode === "upload" ? "Saving your logo" : "Saving the temporary logo");
-  const logoUrl = saveLogo(logo);
-
-  step(20, "Checking the database connection");
-  const t = await testDatabase(db);
-  log(t.message);
-
-  step(35, "Installing packages (npm ci) — this can take a few minutes");
-  await run("npm", fs.existsSync(path.join(ROOT, "package-lock.json")) ? ["ci"] : ["install"]);
-
-  step(55, "Creating database tables (Prisma migrations)");
-  await run("npx", ["prisma", "migrate", "deploy"]);
-
-  if (options.seed) {
-    step(68, "Installing demo data (seed)");
-    await run("npm", ["run", "db:seed"], {
-      env: { SEED_ADMIN_EMAIL: site.adminEmail.toLowerCase(), SEED_ADMIN_PASSWORD: site.adminPassword, SEED_MEMBER_PASSWORD: memberPassword },
-    });
-  }
-
-  step(76, "Applying site name, company name, logo and administrator");
-  await applySettings({ site, logoUrl, layout: c.layout });
-
-  if (options.build) {
-    step(86, "Building TownHall for production (npm run build)");
-    await run("npm", ["run", "build"]);
-  }
-
+/** Remove the install-time seed passwords from .env. Runs in a
+ *  finally block so a failed install does not leave them behind
+ *  either. */
+function scrubSeedPasswords() {
   try {
     const envPath = path.join(ROOT, ".env");
     const kept = fs.readFileSync(envPath, "utf8").split(/\r?\n/)
       .filter((line) => !/^SEED_(ADMIN|MEMBER)_PASSWORD=/.test(line));
     fs.writeFileSync(envPath, kept.join("\n"), { mode: 0o600 });
-    fs.chmodSync(envPath, 0o600);
-  } catch { /* .env already written above; scrub is best-effort */ }
-
-  step(95, "Writing deploy files (systemd / nginx / Caddy)");
-  writeDeploy(site);
-
-  fs.writeFileSync(LOCK, JSON.stringify({ installedAt: new Date().toISOString(), domain: site.domain || "", basePath: normalizeBasePath(site.basePath) || "", port: Number(site.port) }, null, 2) + "\n");
-  job.percent = 100; job.current = "Done"; job.state = "done";
-  job.adminEmail = site.adminEmail.toLowerCase(); job.port = Number(site.port); job.domain = site.domain || ""; job.basePath = normalizeBasePath(site.basePath) || "";
-  log("Installation complete. Installer locked (install.lock).");
+    try { fs.chmodSync(envPath, 0o600); } catch { /* windows */ }
+  } catch { /* .env may not have been written yet */ }
 }
 
-// Runs after npm ci + migrations, using the app's own Prisma client.
-async function applySettings({ site, logoUrl, layout }) {
-  if (STUB) { log("[stub] apply settings via Prisma"); return; }
-  const script = `
-    const { PrismaClient } = require("@prisma/client");
-    const bcrypt = require("bcryptjs");
-    const cfg = JSON.parse(process.env.INSTALLER_CFG);
-    (async () => {
-      const prisma = new PrismaClient();
-      const set = (key, value) => prisma.siteSetting.upsert({ where: { key }, create: { key, value }, update: { value } });
-      await set("site_name", cfg.siteName);
-      const stylesRow = await prisma.siteSetting.findUnique({ where: { key: "style_settings" } }).catch(() => null);
-      let styles = {}; try { styles = JSON.parse(stylesRow?.value || "{}"); } catch {}
-      await set("style_settings", JSON.stringify({ preset: "townhall-blue", primary: "#2e7cc0", accent: "#f59e0b", font: "poppins", ...styles, logoUrl: cfg.logoUrl }));
-      const hfRow = await prisma.siteSetting.findUnique({ where: { key: "header_footer_layout" } }).catch(() => null);
-      let hf = {}; try { hf = JSON.parse(hfRow?.value || "{}"); } catch {}
-      await set("header_footer_layout", JSON.stringify({ navigation: "horizontal", ...hf, header: cfg.headerLayout, footer: cfg.footerLayout, companyName: cfg.companyName }));
-      const hash = await bcrypt.hash(cfg.adminPassword, 10);
-      await prisma.user.upsert({
-        where: { email: cfg.adminEmail },
-        create: { name: cfg.adminName, email: cfg.adminEmail, username: cfg.adminEmail.split("@")[0].replace(/[^a-zA-Z0-9._-]/g, ""), passwordHash: hash, role: "ADMIN", status: "ACTIVE", settings: { create: {} } },
-        update: { name: cfg.adminName, passwordHash: hash, role: "ADMIN", status: "ACTIVE" },
+async function install(c) {
+  const { database: db, site, logo, options } = c;
+  const memberPassword = site.memberPassword || rand(12);
+  // Independent keys: sharing one value would let a leak of either
+  // decrypt both the Zoom secret and members' TOTP secrets.
+  const zoomKey = rand(32);
+  const totpKey = rand(32);
+  const dbUrl = `mysql://${encodeURIComponent(db.user)}:${encodeURIComponent(db.password)}@${db.host}:${Number(db.port) || 3306}/${db.name}`;
+  secrets.push(site.adminPassword, memberPassword, db.password, options.zoomClientSecret, zoomKey, totpKey, dbUrl);
+  job.warnings = site.domain ? [] : [
+    "No domain was entered, so APP_URL was not written to .env. " +
+    "Until you set APP_URL=https://yourdomain.com (plus your application path, if any) in .env and restart, " +
+    "links in notification and password-reset emails are built from the incoming request's Host header, " +
+    "which a visitor can spoof. Set APP_URL before inviting members.",
+  ];
+
+  const step = (percent, current) => { job.percent = percent; job.current = current; log(`— ${current}`); };
+
+  step(5, "Writing configuration (.env)");
+  // Zoom keys are NOT written to .env (the secret would sit there in
+  // plaintext and nothing reads it): applySettings stores them in
+  // ZoomConfig with the secret AES-256-GCM encrypted, like the
+  // Admin > Settings > Zoom form.
+  fs.writeFileSync(path.join(ROOT, ".env"),
+    buildEnvLines({ dbUrl, site, memberPassword, zoomKey, totpKey }).join("\n") + "\n",
+    { mode: 0o600 });
+  try { fs.chmodSync(path.join(ROOT, ".env"), 0o600); } catch { /* windows */ }
+
+  try {
+    step(12, logo.mode === "upload" ? "Saving your logo" : "Using the TownHall logo");
+    const logoUrl = saveLogo(logo);
+
+    step(20, "Checking the database connection");
+    const t = await testDatabase(db);
+    log(t.message);
+
+    step(35, "Installing packages (npm ci) — this can take a few minutes");
+    // --include=dev: prisma, tsx and typescript are devDependencies
+    // and the migration/seed/build steps below need them, even when
+    // the panel runs this process with NODE_ENV=production.
+    await run("npm", fs.existsSync(path.join(ROOT, "package-lock.json"))
+      ? ["ci", "--include=dev"] : ["install", "--include=dev"]);
+
+    step(55, "Creating database tables (Prisma migrations)");
+    // Existing databases recorded migrations 0-9 under unpadded names;
+    // rename those records first (no-op on a fresh database).
+    // DATABASE_URL is passed explicitly: the shim's own .env parsing
+    // cannot unescape the quoted value written above.
+    await run("node", ["scripts/rename-legacy-migrations.mjs"], { env: { DATABASE_URL: dbUrl } });
+    await run("npx", ["prisma", "migrate", "deploy"], { env: { DATABASE_URL: dbUrl } });
+
+    if (options.seed) {
+      step(68, "Installing demo data (seed)");
+      await run("npm", ["run", "db:seed"], {
+        env: { DATABASE_URL: dbUrl, SEED_ADMIN_EMAIL: site.adminEmail.toLowerCase(), SEED_ADMIN_PASSWORD: site.adminPassword, SEED_MEMBER_PASSWORD: memberPassword },
       });
-      await prisma.$disconnect();
-      console.log("Settings applied.");
-    })().catch((e) => { console.error(e.message); process.exit(1); });`;
-  await run("node", ["-e", script], {
-    env: { INSTALLER_CFG: JSON.stringify({ siteName: site.siteName, companyName: site.companyName, logoUrl, adminName: site.adminName, adminEmail: site.adminEmail.toLowerCase(), adminPassword: site.adminPassword, headerLayout: layout.header, footerLayout: layout.footer }) },
-  });
+    }
+
+    step(76, "Applying site name, company name, logo and administrator");
+    await applySettings({ site, logoUrl, layout: c.layout, options, zoomKey, dbUrl });
+
+    // Mandatory: without a production build there is no .next for
+    // `npm start` to serve, and install.lock would then lock the
+    // wizard out of fixing it. There is no opt-out.
+    step(86, "Building TownHall for production (npm run build)");
+    await run("npm", ["run", "build"], { env: { NODE_ENV: "production" } });
+
+    step(95, "Writing deploy files (systemd / nginx / Caddy)");
+    writeDeploy(site);
+
+    fs.writeFileSync(LOCK, JSON.stringify({ installedAt: new Date().toISOString(), domain: site.domain || "", basePath: normalizeBasePath(site.basePath) || "", port: Number(site.port) }, null, 2) + "\n");
+    job.percent = 100; job.current = "Done"; job.state = "done";
+    job.adminEmail = site.adminEmail.toLowerCase(); job.port = Number(site.port); job.domain = site.domain || ""; job.basePath = normalizeBasePath(site.basePath) || "";
+    for (const warning of job.warnings) log(`WARNING: ${warning}`);
+    log("Installation complete. Installer locked (install.lock).");
+  } finally {
+    scrubSeedPasswords();
+  }
+}
+
+// Runs after npm ci + migrations, using the app's own Prisma client
+// via the shared scripts/apply-install-settings.mjs (the CLI
+// installers call the same script; see its header for the env
+// contract). It also creates the full default SiteSettings on a
+// no-demo-data install, so seeded and unseeded sites match. A Zoom
+// upsert failure inside it exits non-zero and fails this step
+// visibly in the log — it is never swallowed.
+async function applySettings({ site, logoUrl, layout, options, zoomKey, dbUrl }) {
+  const env = {
+    DATABASE_URL: dbUrl,
+    INSTALL_MODE: "first",
+    INSTALL_ADMIN_NAME: site.adminName,
+    INSTALL_ADMIN_EMAIL: site.adminEmail.toLowerCase(),
+    INSTALL_ADMIN_PASSWORD: site.adminPassword,
+    INSTALL_SITE_NAME: site.siteName,
+    INSTALL_COMPANY_NAME: site.companyName,
+    INSTALL_LOGO_URL: logoUrl,
+    INSTALL_HEADER_LAYOUT: layout.header,
+    INSTALL_FOOTER_LAYOUT: layout.footer,
+    INSTALL_NOTIFICATION_FROM_EMAIL: (site.notificationFromEmail || "").trim().toLowerCase(),
+    INSTALL_NOTIFICATION_FROM_NAME: (site.notificationFromName || "").trim(),
+    INSTALL_ZOOM_ACCOUNT_ID: (options?.zoomAccountId || "").trim(),
+    INSTALL_ZOOM_CLIENT_ID: (options?.zoomClientId || "").trim(),
+    INSTALL_ZOOM_CLIENT_SECRET: (options?.zoomClientSecret || "").trim(),
+    ZOOM_CONFIG_ENCRYPTION_KEY: zoomKey,
+  };
+  if (STUB) {
+    // Non-secret summary only, so a stubbed run still proves the
+    // wiring (notification From, layouts, Zoom all-or-none).
+    log(`[stub] apply settings via scripts/apply-install-settings.mjs ` +
+      `(mode=first, logo=${logoUrl}, header=${layout.header}, footer=${layout.footer}, ` +
+      `notificationFrom=${env.INSTALL_NOTIFICATION_FROM_EMAIL || "(none)"}, ` +
+      `zoom=${env.INSTALL_ZOOM_ACCOUNT_ID ? "provided" : "none"})`);
+    return;
+  }
+  await run("node", ["scripts/apply-install-settings.mjs"], { env });
 }
 
 function writeDeploy(site) {
@@ -396,7 +509,8 @@ function tokenMatches(candidate) {
 
 function cookieToken(req) {
   const match = /(?:^|;\s*)th_installer=([^;]+)/.exec(req.headers.cookie || "");
-  return match ? decodeURIComponent(match[1]) : "";
+  if (!match) return "";
+  try { return decodeURIComponent(match[1]); } catch { return match[1]; }
 }
 
 export async function installerHandler(req, res) {
@@ -448,13 +562,36 @@ export async function installerHandler(req, res) {
       if (fs.existsSync(LOCK)) return send(res, 200, `<!doctype html><title>TownHall Installer</title><body style="font-family:system-ui;max-width:640px;margin:60px auto;padding:0 20px"><h1>TownHall is already installed</h1><p>The installer is locked (<code>install.lock</code> exists) so it cannot be run again by accident. Delete <code>install.lock</code> on the server only if you really want to reinstall.</p></body>`, "text/html");
       return send(res, 200, fs.readFileSync(path.join(HERE, "index.html"), "utf8"), "text/html; charset=utf-8");
     }
-    if (url.pathname === "/install/temp-logo.svg" || url.pathname === "/temp-logo.svg") {
+    if (url.pathname === "/install/townhall-logo.svg" || url.pathname === "/townhall-logo.svg" ||
+        url.pathname === "/install/temp-logo.svg" || url.pathname === "/temp-logo.svg") {
       return send(res, 200, fs.readFileSync(path.join(HERE, "assets", "temp-logo.svg"), "utf8"), "image/svg+xml");
     }
     if (!authed) return send(res, 401, { error: "Invalid installer token. Open the full private link: https://yourdomain.com/install?token=… with your own domain." });
     if ((url.pathname === "/install/api/requirements" || url.pathname === "/api/requirements")) return send(res, 200, requirements());
     if ((url.pathname === "/install/api/status" || url.pathname === "/api/status")) {
-      return send(res, 200, { state: job.state, percent: job.percent, current: job.current, log: job.log, error: job.error, adminEmail: job.adminEmail, port: job.port, domain: job.domain, basePath: job.basePath });
+      return send(res, 200, { state: job.state, percent: job.percent, current: job.current, log: job.log, error: job.error, warnings: job.warnings, adminEmail: job.adminEmail, port: job.port, domain: job.domain, basePath: job.basePath });
+    }
+    if (req.method === "POST") {
+      // CSRF: cookie is SameSite=Strict, but a same-site subdomain
+      // could still POST; require a same-host Origin/Referer when
+      // the browser sends one.
+      const src = req.headers.origin || req.headers.referer;
+      if (src) {
+        let srcHost = "";
+        try { srcHost = new URL(src).host.toLowerCase(); } catch { /* reject below */ }
+        const hosts = [req.headers.host, String(req.headers["x-forwarded-host"] || "").split(",")[0]]
+          .map((h) => String(h || "").trim().toLowerCase()).filter(Boolean);
+        if (!srcHost || (hosts.length && !hosts.includes(srcHost)))
+          return send(res, 403, { error: "Cross-origin request rejected." });
+      }
+      // Rate-limit the powerful POSTs even with a valid token
+      // (test-db is a TCP/MySQL probe; install runs commands).
+      const ip = req.socket?.remoteAddress || "unknown";
+      const key = "post:" + ip;
+      const now = Date.now();
+      const rec = authAttempts.get(key);
+      if (!rec || rec.resetAt <= now) authAttempts.set(key, { count: 1, resetAt: now + 15 * 60_000 });
+      else if (++rec.count > 60) return send(res, 429, { error: "Too many installer requests. Wait 15 minutes." });
     }
     if (req.method === "POST" && (url.pathname === "/install/api/test-db" || url.pathname === "/api/test-db")) {
       const body = await readBody(req);
@@ -467,7 +604,7 @@ export async function installerHandler(req, res) {
       const body = await readBody(req);
       const problem = validate(body);
       if (problem) return send(res, 400, { error: problem });
-      Object.assign(job, { state: "running", percent: 0, current: "Starting…", log: [], error: "" });
+      Object.assign(job, { state: "running", percent: 0, current: "Starting…", log: [], error: "", warnings: [] });
       install(body).catch((e) => {
         job.state = "failed"; job.error = redact(e.message || String(e)); job.current = "Failed";
         log(`ERROR: ${job.error}`);

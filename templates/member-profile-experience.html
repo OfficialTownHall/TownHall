@@ -18,6 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/tailwind.css" />
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" as="image" href="images/cover-default.svg" fetchpriority="high" data-profile-cover-preload />
 </head>
 <body class="bg-white font-sans antialiased">
 <!-- ============ Top bar ============ -->
@@ -59,8 +60,8 @@
 <!-- ============ Main nav ============ -->
 <div class="border-t-4 border-b-4 border-[#80b0dc] bg-white">
   <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4">
-    <a href="index.html" aria-label="WebHosting.coop home">
-      <img src="images/uploaded/logo.svg" alt="WebHosting.coop — Internet Cooperative Association" class="h-16 w-auto" />
+    <a href="index.html" aria-label="TownHall home">
+      <img src="images/app-logo.svg" alt="TownHall" class="h-16 w-auto" />
     </a>
     <button type="button" id="mobile-nav-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav-menu" class="flex h-11 w-11 items-center justify-center rounded-md border border-[#155282] text-[#155282] hover:bg-[#dbe9f3] lg:hidden">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-6 w-6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -125,7 +126,7 @@
 
 <!-- ============ Cover ============ -->
 <section class="relative">
-  <img id="profile-cover-img" src="images/member-profile-cover.jpg" alt="Brian Modansky’s cover photo — code on a screen" class="h-[320px] w-full object-cover md:h-[360px]" />
+  <img id="profile-cover-img" src="images/cover-default.svg" alt="TownHall cover photo" class="h-[320px] w-full bg-brand-dark object-cover md:h-[360px]" fetchpriority="high" decoding="async" data-profile-cover="generic" />
   <button type="button" data-modal-open="member-link" data-link-title="Update Cover Image" data-link-form="update-cover" data-link-body="Choose a new cover image. Pick a file to see a preview — front-end only, nothing is uploaded or stored." class="absolute right-6 top-6 cursor-pointer rounded-lg bg-[#155282] px-5 py-3 text-lg font-medium text-white transition hover:bg-brand-darker">Update Cover Image</button>
   <div class="absolute inset-x-0 bottom-0 bg-black/85">
     <div class="mx-auto flex max-w-7xl items-center px-4 py-2 pl-36 md:pl-[232px]">
@@ -143,12 +144,12 @@
   </div>
   <div class="pointer-events-none absolute inset-x-0 bottom-0">
     <div class="mx-auto max-w-7xl px-4">
-      <img src="images/member-profile-avatar.jpg" alt="Brian Modansky" class="pointer-events-auto relative h-28 w-28 translate-y-1/2 rounded-full object-cover ring-4 ring-white md:h-[200px] md:w-[200px]" />
+      <img id="profile-main-photo" data-profile-photo src="images/avatar-default.svg" alt="Brian Modansky" class="pointer-events-auto relative h-28 w-28 translate-y-1/2 rounded-full object-cover ring-4 ring-white md:h-[200px] md:w-[200px]" />
     </div>
   </div>
 </section>
 <div class="mx-auto max-w-7xl px-4">
-  <nav class="flex flex-wrap items-center gap-3 py-2 pl-36 text-xl md:pl-[232px]" aria-label="Breadcrumb">
+  <nav class="flex flex-wrap items-center gap-3 py-2 text-xl" aria-label="Breadcrumb" data-breadcrumb>
     <a href="index.html" class="font-bold text-gray-600 hover:underline">Home</a>
     <span class="text-gray-500" aria-hidden="true">&raquo;</span>
     <a href="member-profile.html" class="font-bold text-gray-600 hover:underline">My Profile</a>
@@ -185,7 +186,7 @@
   <div class="flex flex-wrap items-center justify-between gap-4">
 <h2 class="flex items-center gap-3 text-3xl font-bold">Professional Summary <span class="tip-wrap relative inline-block align-middle"><button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none" aria-label="About Brian Modansky"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button><span class="tip-bubble tip-in absolute left-1/2 top-full z-30 mt-2 hidden w-64 -translate-x-1/2 rounded-lg border border-gray-200 bg-white p-3 text-left text-sm font-normal leading-snug text-gray-700 shadow-xl">A summary of this member's professional background and experience.</span></span></h2>
 <hr class="mt-2 border-t-2 border-dashed border-[#7fb3d9]" />
-    <button type="button" data-modal-open="member-link" data-link-title="Download Resume" data-link-form="download-resume" data-link-body="Choose a format for the resume download. Download is not connected yet — placeholder." class="flex cursor-pointer items-center gap-2 rounded-lg bg-brand-dark px-4 py-2 text-xl font-semibold text-white transition hover:bg-[#155282]">
+    <button type="button" data-download-resume hidden data-modal-open="member-link" data-link-title="Download Resume" data-link-form="download-resume" data-link-body="Choose a format for the resume download. Download is not connected yet — placeholder." class="flex cursor-pointer items-center gap-2 rounded-lg bg-brand-dark px-4 py-2 text-xl font-semibold text-white transition hover:bg-[#155282]">
       <span class="flex h-9 w-9 items-center justify-center rounded-md bg-white/20"><svg viewBox="0 0 24 24" class="h-6 w-6 text-white" aria-hidden="true"><path fill="currentColor" d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" /></svg></span>
       Download Resume
     </button>
@@ -195,7 +196,7 @@
 <section class="mt-12" aria-labelledby="employment-history-heading">
 <h2 class="flex items-center gap-3 text-3xl font-bold">Employment History <span class="tip-wrap relative inline-block align-middle"><button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none" aria-label="About Professional Summary"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button><span class="tip-bubble tip-in absolute left-1/2 top-full z-30 mt-2 hidden w-64 -translate-x-1/2 rounded-lg border border-gray-200 bg-white p-3 text-left text-sm font-normal leading-snug text-gray-700 shadow-xl">Where this member has worked, and the roles they held.</span></span></h2>
 <hr class="mt-2 border-t-2 border-dashed border-[#7fb3d9]" />
-  <div class="mt-2">
+  <div class="mt-2" data-employment-history-list>
 <article class="border-t border-dashed border-gray-400 py-8 first:border-t-0 first:pt-0">
   <div class="flex flex-col gap-4 sm:flex-row">
     <div class="flex h-24 w-24 shrink-0 items-start justify-center"><img src="images/member-profile-experience-threecolts.png" alt="Threecolts, LLC logo" class="max-h-24 max-w-full object-contain" /></div>
@@ -294,9 +295,9 @@
 </article>
 <article class="border-t border-dashed border-gray-400 py-8 first:border-t-0 first:pt-0">
   <div class="flex flex-col gap-4 sm:flex-row">
-    <div class="flex h-24 w-24 shrink-0 items-start justify-center"><img src="images/member-profile-experience-webhosting.png" alt="WebHosting.coop Cooperative Association logo" class="max-h-24 max-w-full object-contain" /></div>
+    <div class="flex h-24 w-24 shrink-0 items-start justify-center"><img src="images/member-profile-experience-webhosting.png" alt="TownHall Cooperative Association logo" class="max-h-24 max-w-full object-contain" /></div>
     <div class="min-w-0">
-      <h3 class="text-2xl font-bold">WebHosting.coop Cooperative Association</h3>
+      <h3 class="text-2xl font-bold">TownHall Cooperative Association</h3>
       <p class="mt-1 text-xl font-semibold text-gray-500">Co-Founder / Chairman / Creative Director - Austin, TX</p>
       <p class="mt-1 text-xl text-gray-500">06/20/2022- 12/01/2025</p>
     </div>
@@ -308,9 +309,9 @@
       <li class="flex gap-3"><span class="mt-2.5 h-2.5 w-2.5 shrink-0 rounded-full bg-gray-500" aria-hidden="true"></span><span>Shape and oversee all marketing communications, steering the design, vision, and public image of both the association and foundation.</span></li>
       <li class="flex gap-3"><span class="mt-2.5 h-2.5 w-2.5 shrink-0 rounded-full bg-gray-500" aria-hidden="true"></span><span>Develop, code, and upkeep the association&rsquo;s website, control panels, and TownHall software.</span></li>
       <li class="flex gap-3"><span class="mt-2.5 h-2.5 w-2.5 shrink-0 rounded-full bg-gray-500" aria-hidden="true"></span><span>Create print marketing materials for public events, such as banners, table throws, business cards, fliers, and other promotional items.</span></li>
-      <li class="flex gap-3"><span class="mt-2.5 h-2.5 w-2.5 shrink-0 rounded-full bg-gray-500" aria-hidden="true"></span><span>Define the vision and strategic path for the WebHosting.coop Foundation, driving its goals and initiatives.</span></li>
-      <li class="flex gap-3"><span class="mt-2.5 h-2.5 w-2.5 shrink-0 rounded-full bg-gray-500" aria-hidden="true"></span><span>Build and design free online training courses, syllabi, and materials for the WebHosting.coop Foundation.</span></li>
-      <li class="flex gap-3"><span class="mt-2.5 h-2.5 w-2.5 shrink-0 rounded-full bg-gray-500" aria-hidden="true"></span><span>Develop, code, and maintain the WebHosting.coop Foundation&rsquo;s website to keep it functional, current, and aligned with its mission.</span></li>
+      <li class="flex gap-3"><span class="mt-2.5 h-2.5 w-2.5 shrink-0 rounded-full bg-gray-500" aria-hidden="true"></span><span>Define the vision and strategic path for the TownHall Foundation, driving its goals and initiatives.</span></li>
+      <li class="flex gap-3"><span class="mt-2.5 h-2.5 w-2.5 shrink-0 rounded-full bg-gray-500" aria-hidden="true"></span><span>Build and design free online training courses, syllabi, and materials for the TownHall Foundation.</span></li>
+      <li class="flex gap-3"><span class="mt-2.5 h-2.5 w-2.5 shrink-0 rounded-full bg-gray-500" aria-hidden="true"></span><span>Develop, code, and maintain the TownHall Foundation&rsquo;s website to keep it functional, current, and aligned with its mission.</span></li>
   </ul>
 </article>
 <article class="border-t border-dashed border-gray-400 py-8 first:border-t-0 first:pt-0">
@@ -394,18 +395,18 @@
       </span>
     </span>
   </button>
-  <p class="mt-5 text-xl"><span class="font-bold">Portfolio:</span><br /><a href="https://modansky.net" target="_blank" rel="noreferrer" class="text-brand hover:underline">https://modansky.net</a></p>
+  <p class="mt-5 text-xl"><span class="font-bold">Portfolio:</span><br /><a href="https://modansky.net" target="_blank" rel="noreferrer" title="https://modansky.net" class="portfolio-link-truncate text-brand hover:underline">https://modansky.net</a></p>
 </section>
 <section class="rounded-2xl border border-gray-300 bg-gray-50 p-6" aria-labelledby="occupation-heading">
-  <h2 id="occupation-heading" class="flex items-center gap-3 text-2xl font-bold">Occupation <span class="tip-wrap relative inline-block align-middle"><button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none" aria-label="About About Brian"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button><span class="tip-bubble tip-in absolute left-1/2 top-full z-30 mt-2 hidden w-64 -translate-x-1/2 rounded-lg border border-gray-200 bg-white p-3 text-left text-sm font-normal leading-snug text-gray-700 shadow-xl">This member's current role at WebHosting.coop.</span></span></h2>
-  <img src="images/logo-header.jpg" alt="WebHosting.coop — Internet Cooperative Association" class="mt-5 w-full max-w-[320px]" />
+  <h2 id="occupation-heading" class="flex items-center gap-3 text-2xl font-bold">Occupation <span class="tip-wrap relative inline-block align-middle"><button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none" aria-label="About About Brian"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button><span class="tip-bubble tip-in absolute left-1/2 top-full z-30 mt-2 hidden w-64 -translate-x-1/2 rounded-lg border border-gray-200 bg-white p-3 text-left text-sm font-normal leading-snug text-gray-700 shadow-xl">This member's current role at TownHall.</span></span></h2>
+  <img src="images/app-logo.svg" alt="TownHall" class="mt-5 w-full max-w-[320px]" />
   <p class="mt-5 text-xl"><span class="font-bold">Current Position:</span><br /><span class="text-brand">Co-Founder and Chairman</span></p>
 </section>
 <section class="rounded-2xl border border-gray-300 bg-gray-50 p-6" aria-labelledby="experience-card-heading">
   <h2 id="experience-card-heading" class="flex items-center gap-3 text-2xl font-bold">Experience <span class="tip-wrap relative inline-block align-middle"><button type="button" class="tip-btn inline-flex h-7 w-7 items-center justify-center rounded-full text-lg leading-none" aria-label="About Occupation"><img src="images/uploaded/question.svg" alt="" class="h-7 w-7" /></button><span class="tip-bubble tip-in absolute left-1/2 top-full z-30 mt-2 hidden w-64 -translate-x-1/2 rounded-lg border border-gray-200 bg-white p-3 text-left text-sm font-normal leading-snug text-gray-700 shadow-xl">The skills and subjects this member has experience in.</span></span></h2>
   <ul id="experience-skill-list" class="mt-4 space-y-1 text-xl"><li data-skill-placeholder class="text-gray-500">No skills added yet.</li></ul>
   <hr class="my-4 border-t-2 border-dashed border-[#7fb3d9]" />
-  <a href="#" data-modal-open="member-link" data-link-title="Add Skill" data-link-form="add-skill" data-link-body="Add a skill to the Experience list, with its level and years of experience. Front-end only — nothing is saved." class="text-xl font-bold text-brand hover:underline">+ Add Skill</a>
+  <a href="#" data-modal-open="member-link" data-link-title="Add Skill" data-link-form="add-skill" data-link-body="Add a skill to the Experience list on your profile, with its level and years of experience." class="text-xl font-bold text-brand hover:underline">+ Add Skill</a>
 </section>
     </aside>
   </div>
@@ -415,7 +416,7 @@
 <footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
   <div class="mx-auto max-w-7xl px-4 py-12">
     <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
-      <img src="images/uploaded/Header-Footer/logo-footer.svg" alt="WebHosting.coop — Internet Cooperative Association" class="mx-auto h-16 w-auto md:mx-0" />
+      <img src="images/app-logo-footer.svg" alt="TownHall" class="mx-auto h-16 w-auto md:mx-0" />
       <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
         <a href="townhall.html" class="hover:underline">TownHall</a>
         <a href="blog.html" class="hover:underline">Blog</a>
@@ -428,7 +429,7 @@
     </div>
     <hr class="mt-10 border-white/40" />
     <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
-      <p class="text-center md:text-left">Copyright © 2026 WebHosting.coop</p>
+      <p class="text-center md:text-left">Copyright © 2026 TownHall</p>
       <nav class="flex justify-center gap-8 md:justify-start" aria-label="Legal">
         <a href="privacy.html" class="hover:underline">Privacy Policy</a>
         <a href="terms-of-service.html" class="hover:underline">Terms of Service</a>
@@ -470,5 +471,7 @@
 <div id="modal-root"></div>
 <script src="js/site.js"></script>
 <script src="js/modals.js"></script>
+<script src="js/member-profile.js"></script>
+<script src="js/complete-profile.js"></script>
 </body>
 </html>

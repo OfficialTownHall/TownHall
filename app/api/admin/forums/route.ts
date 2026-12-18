@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { sanitizeBlogHtml, blogHtmlToText } from "@/lib/sanitize-html";
 import { handle, json, readBody, str, num, bool, slugify, ApiError } from "@/lib/api";
 import { requireAdmin, audit } from "@/lib/auth";
 import { FORUM_SECTIONS } from "@/lib/forum";
@@ -124,9 +125,9 @@ export const POST = handle(async (req: Request) => {
   }
   if (kind === "thread") {
     const title = str(body.title);
-    const text = str(body.body);
+    const text = sanitizeBlogHtml(str(body.body));
     const categoryId = num(body.categoryId);
-    if (!title || !text) throw new ApiError(400, "Thread title and body are required");
+    if (!title || !blogHtmlToText(text)) throw new ApiError(400, "Thread title and body are required");
     if (!categoryId) throw new ApiError(400, "Category is required");
     const category = await prisma.forumCategory.findUnique({ where: { id: categoryId } });
     if (!category) throw new ApiError(400, "Unknown category");

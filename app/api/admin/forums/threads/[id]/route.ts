@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { handle, json, readBody, str, num, bool, idParam, ApiError } from "@/lib/api";
 import { requireAdmin, audit } from "@/lib/auth";
 import { adminForumData } from "../../route";
+import { sanitizeBlogHtml, blogHtmlToText } from "@/lib/sanitize-html";
 
 /** PATCH/DELETE /api/admin/forums/threads/:id — edit title/body, move to
  * another category, and moderate: pinned (leads its category publicly),
@@ -18,8 +19,8 @@ export const PATCH = handle(async (req: Request, ctx: { params: Promise<{ id: st
     data.title = title;
   }
   if (body.body !== undefined) {
-    const text = str(body.body);
-    if (!text) throw new ApiError(400, "Thread body is required");
+    const text = sanitizeBlogHtml(str(body.body));
+    if (!blogHtmlToText(text)) throw new ApiError(400, "Thread body is required");
     data.body = text;
   }
   if (body.categoryId !== undefined) {

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { rateLimitIp } from "@/lib/rate-limit";
 import { handle, json, readBody, ApiError } from "@/lib/api";
 import { requireAdmin, audit } from "@/lib/auth";
 
@@ -13,6 +14,7 @@ import { requireAdmin, audit } from "@/lib/auth";
  */
 export const POST = handle(async (req: Request) => {
   const me = await requireAdmin(req, "manage_settings");
+  rateLimitIp(req, "demo-data-delete", 5, 60 * 60_000, String(me.id));
   if (me.role !== "ADMIN") {
     throw new ApiError(403, "Only an administrator can delete demo data");
   }

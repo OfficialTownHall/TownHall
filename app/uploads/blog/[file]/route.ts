@@ -35,6 +35,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ file: string }
         "Content-Length": String(data.length),
         "Cache-Control": "public, max-age=31536000, immutable",
         "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; sandbox",
       },
     });
   } catch {

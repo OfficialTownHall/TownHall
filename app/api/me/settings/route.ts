@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { handle, json, readBody, bool, ApiError } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
+import { rateLimitIp } from "@/lib/rate-limit";
 import {
   EMAIL_RE, isValidPhone, RECOVERY_TYPES,
 } from "@/lib/account-settings";
@@ -40,6 +41,7 @@ export const GET = handle(async (req: Request) => {
 
 export const PATCH = handle(async (req: Request) => {
   const me = await requireUser(req);
+  rateLimitIp(req, "settings-update", 240, 60 * 60_000, String(me.id));
   const body = await readBody(req);
   const data: Record<string, boolean | string | null> = {};
   for (const f of BOOL_FIELDS) {

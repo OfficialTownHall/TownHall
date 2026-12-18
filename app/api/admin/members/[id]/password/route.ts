@@ -59,6 +59,9 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
     data: { revokedAt: new Date() },
   });
 
+  await prisma.passwordResetToken.updateMany({
+    where: { userId: id, usedAt: null }, data: { usedAt: new Date() },
+  }).catch(() => undefined);
   await audit(me.id, "admin.member.password_change", `user:${id}`,
     { sessionsRevoked: revoked.count, self: target.id === me.id }, req);
   return json({ ok: true, memberId: id, sessionsRevoked: revoked.count });

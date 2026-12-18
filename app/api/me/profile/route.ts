@@ -5,6 +5,11 @@ import { petitionOut, petitionInclude } from "@/lib/serialize";
 import {
   USERNAME_RE, USERNAME_MESSAGE, EMAIL_RE, isValidPhone, URL_RE, URL_MESSAGE,
 } from "@/lib/account-settings";
+import { cleanSkills } from "@/lib/skills";
+import { rateLimitIp } from "@/lib/rate-limit";
+import {
+  PROFILE_SLUG_RE, isReservedProfileSlug,
+} from "@/lib/profile-url";
 
 // RecoveryCode is migration 11; the generated client in some sandboxes
 // predates it (prisma generate needs network), so reach it via a cast.
@@ -56,8 +61,9 @@ export const GET = handle(async (req: Request) => {
 
 /**
  * PATCH /api/me/profile — account-settings.html Save. Every field on
- * the page persists: name, username, about (bio), expert tags
- * (experience), website/GitHub/social URLs, email, phone, country
+ * the page persists: name, username, about (bio), skills (stored in
+ * the expertTags column; `skills` and the legacy `expertTags` body
+ * keys are both accepted), website/GitHub/social URLs, email, phone, country
  * and language. Changing email or username changes the sign-in
  * identity (both are accepted at login); each must stay unique
  * (409 when another member already uses it). Phone/country/language
@@ -66,12 +72,19 @@ export const GET = handle(async (req: Request) => {
  */
 export const PATCH = handle(async (req: Request) => {
   const me = await requireUser(req);
+  rateLimitIp(req, "profile-update", 120, 60 * 60_000, String(me.id));
   const body = await readBody(req);
   const data: Record<string, unknown> = {};
   for (const k of ["name", "bio", "experience", "title", "avatar", "location", "website", "githubUrl", "facebookUrl", "xUrl", "linkedinUrl", "redditUrl", "phone", "country", "language", "coverPhoto", "aboutVideo", "experienceParagraph", "portfolioUrl"] as const) {
     if (body[k] !== undefined) data[k] = optStr(body[k]) ?? null;
   }
   if (data.name === null) throw new ApiError(400, "Name cannot be empty");
+  // Length caps (schema String = varchar(191); Text fields bounded too).
+  for (const [k, max] of [["name",120],["title",191],["location",191],["website",191],["githubUrl",191],["facebookUrl",191],["xUrl",191],["linkedinUrl",191],["redditUrl",191],["portfolioUrl",191],["avatar",191],["coverPhoto",191],["aboutVideo",191],["bio",5000],["experience",5000]] as const) {
+    const v = data[k];
+    if (typeof v === "string" && v.length > max)
+      throw new ApiError(400, `That ${k} value is too long.`);
+  }
   for (const k of ["website", "githubUrl", "facebookUrl", "xUrl", "linkedinUrl", "redditUrl", "portfolioUrl"]) {
     const v = data[k];
     if (typeof v === "string" && v !== "" && !URL_RE.test(v))
@@ -87,12 +100,23 @@ export const PATCH = handle(async (req: Request) => {
     const username = str(body.username);
     if (!username) throw new ApiError(400, "Username is required.");
     if (!USERNAME_RE.test(username)) throw new ApiError(400, USERNAME_MESSAGE);
+    // The username is a profile address (/<username>), so it may
+    // not be a reserved site word, nor another member's profile
+    // URL — one address must name exactly one member.
+    if (isReservedProfileSlug(username))
+      throw new ApiError(400, "That username is a reserved word. Choose another.");
     const taken = await prisma.user.findUnique({
       where: { username } as never,
       select: { id: true },
     }).catch(() => null);
     if (taken && taken.id !== me.id)
       throw new ApiError(409, "That username is already taken. Choose another.");
+    const slugTaken = await prisma.user.findUnique({
+      where: { profileUrl: username } as never,
+      select: { id: true },
+    }).catch(() => null);
+    if (slugTaken && slugTaken.id !== me.id)
+      throw new ApiError(409, "That username is already taken as a profile URL. Choose another.");
     data.username = username;
   }
   if (body.email !== undefined) {
@@ -107,28 +131,31 @@ export const PATCH = handle(async (req: Request) => {
     data.email = email;
   }
 
-  // Complete Profile checklist fields (migration 12).
-  const PROFILE_SLUG_RE = /^[A-Za-z0-9][A-Za-z0-9-]{2,39}$/;
-  const RESERVED_SLUGS = ["admin", "login", "register", "blog", "townhall", "forum", "forums", "meetings", "projects", "api", "member-profile", "account-settings", "privacy", "terms-of-service", "cookie-policy", "support", "help", "www", "webhosting", "coop"];
+  // Complete Profile checklist fields (migration 12). The slug is
+  // a real route (/<slug>, lib/profile-url.ts): reserved site
+  // words are refused, and it may not collide with another
+  // member's profile URL or username.
   if (body.profileUrl !== undefined) {
     const slug = str(body.profileUrl);
-    if (!slug || !PROFILE_SLUG_RE.test(slug) || RESERVED_SLUGS.includes(slug.toLowerCase()))
+    if (!slug || !PROFILE_SLUG_RE.test(slug) || isReservedProfileSlug(slug))
       throw new ApiError(400, "Use 3-40 letters, numbers or dashes for your profile URL, and not a reserved word.");
     const taken = await prisma.user.findUnique({
       where: { profileUrl: slug } as never, select: { id: true },
     }).catch(() => null);
     if (taken && taken.id !== me.id)
       throw new ApiError(409, "That profile URL is already taken. Choose another.");
+    const usernameTaken = await prisma.user.findUnique({
+      where: { username: slug } as never, select: { id: true },
+    }).catch(() => null);
+    if (usernameTaken && usernameTaken.id !== me.id)
+      throw new ApiError(409, "That profile URL is already taken as a username. Choose another.");
     data.profileUrl = slug;
   }
-  if (body.expertTags !== undefined) {
-    const raw = Array.isArray(body.expertTags)
-      ? body.expertTags
-      : String(body.expertTags ?? "").split(",");
-    const tags = raw.map((t) => String(t).trim()).filter(Boolean).slice(0, 30);
-    if (tags.some((t) => t.length > 60))
-      throw new ApiError(400, "Each expert tag must be 60 characters or fewer.");
-    data.expertTags = JSON.stringify(tags);
+  if (body.skills !== undefined || body.expertTags !== undefined) {
+    const skills = cleanSkills(body.skills !== undefined ? body.skills : body.expertTags);
+    if (skills.some((t) => t.length > 60))
+      throw new ApiError(400, "Each skill must be 60 characters or fewer.");
+    data.expertTags = JSON.stringify(skills);
   }
   if (body.galleryPhotos !== undefined) {
     if (!Array.isArray(body.galleryPhotos) || body.galleryPhotos.length > 24 ||
@@ -142,6 +169,23 @@ export const PATCH = handle(async (req: Request) => {
     if (typeof v === "string" && v !== "" &&
         !(/^(\/uploads\/(profile|avatar)\/[A-Za-z0-9._-]+|https:\/\/[^\s"'<>]+)$/.test(v)))
       throw new ApiError(400, "That media value must be an uploaded file or a valid URL.");
+  }
+  if (body.employmentHistory !== undefined) {
+    if (!Array.isArray(body.employmentHistory) || body.employmentHistory.length > 30)
+      throw new ApiError(400, "Employment history must be a list of up to 30 positions.");
+    data.employmentHistory = body.employmentHistory.map((job) => {
+      const j = (job ?? {}) as Record<string, unknown>;
+      const clean = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
+      const entry = {
+        company: clean(j.company, 200), title: clean(j.title, 200),
+        location: clean(j.location, 200), startDate: clean(j.startDate, 40),
+        endDate: clean(j.endDate, 40), current: j.current === true,
+        responsibilities: clean(j.responsibilities, 5000),
+      };
+      if (!entry.company || !entry.title)
+        throw new ApiError(400, "Each position needs a company and a job title.");
+      return entry;
+    });
   }
   if (typeof data.experienceParagraph === "string" &&
       data.experienceParagraph.length > 5000)

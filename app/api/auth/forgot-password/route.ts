@@ -33,7 +33,7 @@ export const POST = handle(async (req: Request) => {
   rateLimitIp(req, "forgot-password", 10, 60 * 60_000, email);
 
   let devResetUrl: string | undefined;
-  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+  if (email.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     const user = await prisma.user
       .findUnique({ where: { email } })
       .catch(() => null);

@@ -1,10 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { handle, json } from "@/lib/api";
 import { getSessionUser, ADMIN_ROLES } from "@/lib/auth";
+import { parseSkills } from "@/lib/skills";
 
 /**
- * GET /api/members?tag=<expertise>&q=<name-or-tag>
- * Profile / expert search: members whose Subject Matter Expert tags
+ * GET /api/members?tag=<skill>&q=<name-or-skill>
+ * Profile / expert search: members whose profile skills
  * (or name/username, for q) match. Privacy mirrors
  * GET /api/members/[id]: deactivated and private profiles are hidden
  * from other members, members-only profiles need a session, and the
@@ -38,19 +39,10 @@ export const GET = handle(async (req: Request) => {
 
     const extra = user as unknown as {
       username: string | null;
+      profileUrl: string | null;
       expertTags: string | null;
     };
-    let expertTags: string[] = [];
-    if (typeof extra.expertTags === "string" && extra.expertTags.trim()) {
-      try {
-        const parsed = JSON.parse(extra.expertTags);
-        if (Array.isArray(parsed)) {
-          expertTags = parsed.filter((t) => typeof t === "string");
-        }
-      } catch {
-        expertTags = extra.expertTags.split(",").map((t) => t.trim()).filter(Boolean);
-      }
-    }
+    const expertTags = parseSkills(extra.expertTags, user.experience);
     const displayName =
       privileged || s?.showRealName !== false ? user.name : "TownHall Member";
     if (needle) {
@@ -65,10 +57,12 @@ export const GET = handle(async (req: Request) => {
         id: user.id,
         name: displayName,
         username: extra.username ?? null,
+        profileUrl: extra.profileUrl ?? null,
         role: user.role,
         title: user.title,
         avatar: user.avatar,
         expertTags,
+        skills: expertTags,
       },
     ];
   });

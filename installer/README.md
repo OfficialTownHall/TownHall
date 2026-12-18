@@ -23,21 +23,34 @@ Use the full private, token-protected link
 shown in the Node.js app log in your hosting panel). Open it in your
 browser and follow
 the steps: server requirements listed and checked → database (your
-own MySQL 8 host/port/database/username/password with a connection
-test that creates the database if permitted; no Docker option) →
-site and administrator questions (including the optional
-application path for subpath installs) → logo upload or temporary logo →
-header/footer layout choice with previews (same layouts as Admin →
-Template → Header & Footer, saved on install) → options (explicit
-“Install demo data?” yes/no — yes installs 10 members, 15
-petitions, 23 blog posts, 6 forum categories with 48 threads,
-projects/sprints/backlog matching the demo — production build,
-optional Zoom keys) → review → automatic install with progress
-(migrations through `16_security_hardening`, generated Zoom/TOTP
-encryption key, seed passwords scrubbed from `.env`) → finish
-instructions. Restart the Node.js app once after the wizard.
+own MySQL 8 or MariaDB 10.4+ host/port/database/username/password
+with a connection test that creates the database if permitted; no
+Docker option) → site and administrator questions (including the
+optional application path for subpath installs, an optional
+member/demo password — blank means a generated password that is not
+shown and cannot be recovered, so enter one to sign in as
+`emily.chen` or reset it later in Admin → Members — and an optional
+notification From address, defaulting to
+`notifications@<your domain>`) → logo upload or keep the default
+TownHall logo (change it later in Admin → Template → Logo; Styles
+is Colour Scheme + Site Font only, and the admin logo is permanent)
+→ header/footer layout choice with previews (same layouts as Admin
+→ Template → Header & Footer, saved on install) → options (explicit
+“Install demo data?” yes/no — yes installs 10 users, 15 petitions
+with 0 votes, 23 blog posts, 6 meetings, 6 forum categories with 48
+threads, 16 projects, 13 sprints, backlog/roadmap matching the
+demo; no still creates your administrator account — plus optional
+Zoom keys; the production build always runs) → review → automatic
+install with progress (20 migrations, `00_init` through
+`19_company_name_townhall`; `APP_URL` written from your domain;
+separate generated Zoom and TOTP encryption keys; seed passwords
+scrubbed from `.env`; `deploy/nginx.conf` + `deploy/Caddyfile`
+written; both `install.lock` and `.townhall-installed` written) →
+finish instructions. Restart the Node.js app once after the wizard.
 Demo data can later be removed in Admin → Settings → Danger Zone →
-Delete All Demo Data.
+Delete All Demo Data (deletes all content and all users except the
+signed-in administrator; keeps settings/policies/categories/roles/
+audit log; uploads are not deleted).
 
 Replace `yourdomain.com` with your own domain. Your domain points to
 the Node.js app (`server.js`), which serves the installer at `/install`
@@ -48,8 +61,29 @@ domain, with no port number. `INSTALLER_TOKEN` sets your own token.
 
 - The wizard requires the private one-time installation link.
 - Passwords are never shown in the review step or written to the log;
-  they are stored only in `.env` (mode `600`).
-- After a successful install it writes `install.lock` and refuses to
-  run again. Delete `install.lock` on the server only if you really
-  want to reinstall. 
+  the secret is stored AES-256-GCM encrypted in the database (never in `.env`).
+- After a successful install it writes both `install.lock` and
+  `.townhall-installed` and refuses to run again while either
+  exists. Keep both (with `.env` and `public/uploads/`) when you
+  update — losing them lets the installer run again, and re-seeding
+  wipes existing data. Delete both only if you really want to
+  reinstall.
 - Advanced server administrators can see `../INSTALL.md`.
+
+## After installing (short checklist)
+
+1. Sign in at `https://yourdomain.com/admin` (prefix your subpath if
+   you used one).
+2. Template → **Logo** (primary/footer; admin logo is permanent),
+   **Theme** (Default `#2e7cc0`/`#f59e0b` or Civil
+   `#1b5e43`/`#b9975b`), **Styles** (Colour Scheme + Site Font),
+   **Header & Footer** (Copyright Name).
+3. Content → **About Us**: replace the sample content.
+4. Admin → **Notifications**: confirm the same-domain From address,
+   save, **Send test email** (blank From = no email sent).
+5. **Overview**: Statistic/Timeframe dropdowns, Download XLS, Print;
+   hamburger collapses the sidebar to an icon rail.
+6. Footer **Support** + Admin **Documentation**: 16 video tutorials.
+7. Replace the demo data (or Delete All Demo Data), then back up
+   database + `public/uploads/` + `.env` + `install.lock` +
+   `.townhall-installed`. Full checklist: `../INSTALL.md`.

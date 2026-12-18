@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { handle, json } from "@/lib/api";
+import { handle, json, searchTerm } from "@/lib/api";
 
 /**
  * PMS board data: sprints, backlog, releases and status reports.
@@ -16,7 +16,7 @@ export const GET = handle(async (req: Request) => {
   const q = (url.searchParams.get("q") ?? "").trim();
   const sprintRaw = url.searchParams.get("sprintId");
   const backlogWhere: Record<string, unknown> = {};
-  if (q) backlogWhere.title = { contains: q };
+  if (q) backlogWhere.title = { contains: searchTerm(q) };
   if (sprintRaw === "none") backlogWhere.sprintId = null;
   else if (sprintRaw !== null && Number.isFinite(Number(sprintRaw)))
     backlogWhere.sprintId = Number(sprintRaw);

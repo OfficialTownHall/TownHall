@@ -3,7 +3,7 @@ import { handle, json, readBody, str, rawStr, ApiError } from "@/lib/api";
 import { rateLimitIp } from "@/lib/rate-limit";
 import {
   verifyPasswordOrDummy, createSession, sessionCookieHeader, publicUser,
-  audit, siteSettingOn, siteSetting, ADMIN_ROLES, findUserByIdentity, assertSecondFactor,
+  audit, siteSettingOn, siteSetting, ADMIN_ROLES, findUserByIdentity, assertSecondFactor, destroySession,
 } from "@/lib/auth";
 
 /**
@@ -54,6 +54,7 @@ export const POST = handle(async (req: Request) => {
   const timeoutMin = Number(await siteSetting("session_timeout_minutes").catch(() => null));
   const maxAgeSeconds = Number.isFinite(timeoutMin) && timeoutMin >= 15
     ? Math.min(timeoutMin, 480) * 60 : undefined;
+  await destroySession(req).catch(() => undefined); // rotate: kill any presented session
   const token = await createSession(user.id, req, remember, maxAgeSeconds);
   const settings = await prisma.userSettings.findUnique({ where: { userId: user.id } }).catch(() => null);
   if (settings?.loginAlerts !== false && await siteSettingOn("login_alerts", true)) {

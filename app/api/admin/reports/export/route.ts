@@ -4,9 +4,11 @@ import { reportAggregates } from "@/lib/reports";
 
 function csvCell(v: unknown): string {
   let s = String(v ?? "");
-  // Spreadsheet formula injection: neutralise leading =, +, -, @, tab/CR.
-  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  // Spreadsheet formula injection: neutralise =, +, -, @, |, % even
+  // after leading whitespace/control chars (Excel trims them), and
+  // quote cells containing CR as well as LF/comma/quote.
+  if (/^[\s\u0000-\u001f]*[=+\-@|%]/.test(s)) s = "'" + s;
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 /** Minimal multi-page PDF (Helvetica, plain text lines) — no dependency. */
@@ -77,6 +79,7 @@ export const GET = handle(async (req: Request) => {
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": 'attachment; filename="townhall-report.pdf"',
+        "Cache-Control": "no-store",
       },
     });
   }
@@ -97,6 +100,7 @@ export const GET = handle(async (req: Request) => {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": 'attachment; filename="townhall-report.csv"',
+      "Cache-Control": "no-store",
     },
   });
 });

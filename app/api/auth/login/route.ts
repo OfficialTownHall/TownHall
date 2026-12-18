@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { handle, json, readBody, str, rawStr, ApiError } from "@/lib/api";
 import { rateLimitIp } from "@/lib/rate-limit";
-import { verifyPasswordOrDummy, createSession, sessionCookieHeader, publicUser, audit, siteSettingOn, siteSetting, ADMIN_ROLES, findUserByIdentity, assertSecondFactor } from "@/lib/auth";
+import { verifyPasswordOrDummy, createSession, sessionCookieHeader, publicUser, audit, siteSettingOn, siteSetting, ADMIN_ROLES, findUserByIdentity, assertSecondFactor, destroySession } from "@/lib/auth";
 
 export const POST = handle(async (req: Request) => {
   const body = await readBody(req);
@@ -24,6 +24,7 @@ export const POST = handle(async (req: Request) => {
     maxAgeSeconds = (Number.isFinite(timeoutMin) && timeoutMin >= 15
       ? Math.min(timeoutMin, 480) : 480) * 60;
   }
+  await destroySession(req).catch(() => undefined); // rotate: kill any presented session
   const token = await createSession(user.id, req, remember, maxAgeSeconds);
   // Login Notifications toggle (security.html) + admin Login alerts toggle.
   const settings = await prisma.userSettings.findUnique({ where: { userId: user.id } }).catch(() => null);

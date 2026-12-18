@@ -5,6 +5,22 @@ import { getStyleSettings, applyStylesToHtml, isDefaultStyles } from "@/lib/styl
 import { getNavLinks, applyNavigationToHtml, getFooterLinks, applyFooterToHtml } from "@/lib/navigation";
 import { getHeaderFooterLayout, applyHeaderFooterToHtml, applyCompanyNameToHtml, isDefaultHeaderFooter } from "@/lib/header-footer";
 import { getThemeBackgrounds, applyThemeBackgroundsToHtml, isDefaultThemeBackgrounds } from "@/lib/theme-backgrounds";
+import { getVerticalTheme, applyCivilThemeToHtml } from "@/lib/vertical-theme";
+import { LOGIN_IMAGE_PAGES, getLoginImage, applyLoginImageToHtml } from "@/lib/login-image";
+import { ABOUT_PAGE_FILE, getAboutContent, applyAboutPageToHtml } from "@/lib/about-page";
+import { PAGE_BACKGROUND_FILES, getPageBackgrounds, applyPageBackgroundToHtml } from "@/lib/page-backgrounds";
+import { GITHUB_URL_SETTING_KEY, applyGithubUrlToHtml } from "@/lib/site-github";
+import { PROFILE_COVER_PAGES, savedProfileCover, applyProfileCoverToHtml } from "@/lib/profile-cover";
+import {
+  savedProfilePhoto, applyProfileMainPhotoToHtml,
+  applyViewerProfilePhotoToHtml, DEFAULT_PROFILE_PHOTO,
+  DEFAULT_PROFILE_PHOTO_ADMIN,
+} from "@/lib/profile-photo";
+import {
+  isProfileRouteCandidate, resolveProfileOwner, canonicalProfileSlug,
+  applyProfileIdentityToHtml, type ProfileOwner,
+} from "@/lib/profile-url";
+import { prisma } from "@/lib/prisma";
 import { BASE_PATH, withBasePath } from "@/lib/base-path";
 
 export const runtime = "nodejs";
@@ -84,6 +100,34 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
     return redirect(`/${rel}.html${qs}`);
   }
 
+  // Member profile address (lib/profile-url.ts): a single segment
+  // matching a saved profileUrl or username serves that member's
+  // profile template at this URL — /brian-modansky, /DavinciEffect,
+  // /emily.chen. Explicit app routes above win over a legacy claim;
+  // asset extensions (robots.txt, favicon.ico…) stay files. An
+  // unknown or deactivated member's slug is a plain 404. A known
+  // slug (rel still the bare segment — /admin has already been
+  // rewritten to admin-login.html above) then flows through the
+  // normal member-profile.html pipeline
+  // below (member-only login gate with `next` back to the slug,
+  // maintenance mode, styles/nav/theme, saved cover), with the
+  // owner's identity painted server-side and __TH__.profileUserId
+  // telling the client wiring whose profile this is.
+  let profileOwner: ProfileOwner | null = null;
+  let profileSlug: string | null = null;
+  if (parts.length === 1 && rel === parts[0].toLowerCase() &&
+      isProfileRouteCandidate(parts[0]) &&
+      !MIME[path.extname(rel).toLowerCase()]) {
+    profileOwner = await resolveProfileOwner(
+      prisma as never, parts[0],
+    ).catch(() => null);
+    if (!profileOwner || profileOwner.status === "DEACTIVATED") {
+      return new Response("Not found", { status: 404 });
+    }
+    profileSlug = parts[0];
+    rel = "member-profile.html";
+  }
+
   // Non-HTML: serve from public/ if present (in case this catch-all sees asset
   // requests); otherwise 404. Templates are .html only.
   if (!rel.endsWith(".html")) {
@@ -150,7 +194,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
       { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
   if (!isAdmin && MEMBER_ONLY.has(fileName) && !user) {
-    return redirect(`/login.html?next=${encodeURIComponent("/" + rel)}`);
+    // A profile address returns to itself after sign-in, not to
+    // member-profile.html.
+    const next = profileSlug
+      ? `/${encodeURIComponent(profileSlug)}`
+      : "/" + rel;
+    return redirect(`/login.html?next=${encodeURIComponent(next)}`);
   }
 
   const file = await containedFile(path.join(process.cwd(), "templates"), rel.split("/"));
@@ -162,10 +211,22 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
     return new Response("Not found", { status: 404, headers: { "Content-Type": "text/html" } });
   }
 
+  // Admin Template > Theme vertical selector (SiteSetting
+  // "vertical_theme"): "civil-government" overlays the City of
+  // Riverton presentation (below + public/js/vertical-theme.js);
+  // "default" injects nothing and pages stay exactly as shipped.
+  const verticalTheme = await getVerticalTheme().catch(() => "default" as const);
+  // The admin panel (and the admin sign-in) NEVER changes with the
+  // app theme: permanent promo logo, permanent original blue
+  // sidebar/hover/active. Civil branding is public-site only.
+  const isAdminSurface = isAdmin || fileName === "admin-login.html";
+  const civil = verticalTheme === "civil-government" && !isAdminSurface;
+
   // Admin Settings > Site Name / Tagline, applied server-side to public
   // pages: the site name replaces "TownHall" in the <title>, and a custom
   // tagline replaces the seeded default tagline where a template shows it.
-  if (!isAdmin) {
+  // Skipped under the civil theme, whose title/meta/company win.
+  if (!isAdmin && !civil) {
     const [siteName, tagline] = await Promise.all([
       siteSetting("site_name").catch(() => null),
       siteSetting("tagline").catch(() => null),
@@ -175,16 +236,20 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
       html = html.replace(/<title>([^<]*)<\/title>/i,
         (_m, inner: string) => `<title>${inner.replace(/TownHall/g, escHtml(siteName.trim()))}</title>`);
     }
-    const DEFAULT_TAGLINE = "Your Voice, Your Vote — Shape WebHosting.coop Through Townhall.";
+    const DEFAULT_TAGLINE = "Your Voice, Your Vote — Shape TownHall Together.";
     if (tagline && tagline.trim() && tagline.trim() !== DEFAULT_TAGLINE) {
       html = html.split(DEFAULT_TAGLINE).join(escHtml(tagline.trim()));
       html = html.split(DEFAULT_TAGLINE.replace("—", "&mdash;")).join(escHtml(tagline.trim()));
     }
   }
 
-  // Admin Styles: custom logo + colour scheme, applied server-side to
-  // every page (public header/footer + admin). No-op when default.
-  const styles = await getStyleSettings().catch(() => null);
+  // Admin Template > Logo/Styles: custom logo + colour scheme, applied
+  // server-side to public pages only. The admin panel is permanent
+  // (promo logo, original blue hover/active) whatever Logo/Styles say.
+  // No-op when default.
+  const styles = !isAdminSurface
+    ? await getStyleSettings().catch(() => null)
+    : null;
   if (styles && !isDefaultStyles(styles)) html = applyStylesToHtml(html, styles);
 
   // Admin Styles > Navigation: custom primary-navigation links, applied
@@ -195,11 +260,14 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
     "privacy-public.html", "terms-of-service-public.html",
     "cookie-policy-public.html",
   ]);
-  // Company name (Header & Footer) replaces the copyright holder on
-  // every public page, including standalone login/legal footers.
+  // Copyright Name (Header & Footer) replaces the copyright holder
+  // on every public page, including standalone login/legal footers.
+  // An explicitly saved name wins in both themes (the civil pass
+  // below is told so); untouched defaults are TownHall here and
+  // City of Riverton under Civil.
   const headerFooter = !isAdmin ? await getHeaderFooterLayout().catch(() => null) : null;
   if (headerFooter && STANDALONE.has(fileName)) {
-    html = applyCompanyNameToHtml(html, headerFooter.companyName);
+    html = applyCompanyNameToHtml(html, headerFooter.companyName, headerFooter.companyNameExplicit);
   }
   if (!isAdmin && !STANDALONE.has(fileName)) {
     const navLinks = await getNavLinks().catch(() => null);
@@ -209,7 +277,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
 
     // Admin Template > Header & Footer: header/navigation/footer
     // layout, applied server-side to public pages. No-op at defaults;
-    // composes with the Styles logo/colours and Navigation links above.
+    // composes with the Logo/Styles logo/colours and Navigation links above.
     const layout = headerFooter;
     if (layout && !isDefaultHeaderFooter(layout)) {
       html = applyHeaderFooterToHtml(html, layout);
@@ -220,8 +288,176 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
     // applied server-side to public pages. No-op at defaults.
     const backgrounds = await getThemeBackgrounds().catch(() => null);
     if (backgrounds && !isDefaultThemeBackgrounds(backgrounds)) {
-      html = applyThemeBackgroundsToHtml(html, backgrounds);
+      html = applyThemeBackgroundsToHtml(html, backgrounds, civil);
     }
+  }
+
+  // Civil & Local Government (public pages only): server-side
+  // title/meta/OG and the City of Riverton copyright name (unless
+  // an explicit Copyright Name was saved — that wins). The logo
+  // and favicon are never swapped — the promo logo is permanent in
+  // both themes (a Styles upload still wins on the public site).
+  // Body/demo-content rewriting is the client overlay's job;
+  // database records are never touched.
+  if (civil) html = applyCivilThemeToHtml(html, headerFooter?.companyName, headerFooter?.companyNameExplicit);
+
+  // Admin Settings > GitHub URL: controls the public top-bar GitHub
+  // link in BOTH themes (applied after the civil pass, and marked
+  // data-vertical-keep, so the overlay cannot rewrite it). Unset or
+  // blank removes the link and its separator server-side; a saved
+  // URL is shown exactly as entered. Admin surfaces have no top-bar
+  // GitHub link and are never touched.
+  if (!isAdminSurface) {
+    const githubUrl = await siteSetting(GITHUB_URL_SETTING_KEY).catch(() => null);
+    html = applyGithubUrlToHtml(html, githubUrl);
+  }
+
+  // Admin Template > Theme > Login / Register: uploaded right-side
+  // image for the auth pages, applied after the civil pass so an
+  // explicit upload wins in both themes. No upload = the current
+  // default image, unchanged.
+  if (LOGIN_IMAGE_PAGES.has(fileName)) {
+    const loginImage = await getLoginImage().catch(() => null);
+    if (loginImage) html = applyLoginImageToHtml(html, loginImage);
+  }
+
+  // Admin CONTENT > About Us: whole-page customization of the public
+  // About page, applied after the civil pass so admin-changed
+  // content/images/video and section toggles win in both themes.
+  // Fields left at the shipped default are untouched here and keep
+  // their civil-overlay treatment (lib/about-page.ts).
+  if (fileName === ABOUT_PAGE_FILE && !isAdmin) {
+    const about = await getAboutContent().catch(() => null);
+    if (about) html = applyAboutPageToHtml(html, about);
+  }
+
+  // Admin Template > Theme > Per-Page Faded Backgrounds: this page's
+  // own uploaded background, auto-faded behind its header band (top
+  // bar / light page background on band-less pages), same treatment
+  // on all pages. Applied last so an enabled per-page background
+  // wins over the site-wide Theme backgrounds in both themes; the
+  // toggle off (or no upload) injects nothing.
+  if (!isAdmin && PAGE_BACKGROUND_FILES.has(fileName)) {
+    const pageBgs = await getPageBackgrounds().catch(() => null);
+    if (pageBgs) html = applyPageBackgroundToHtml(html, pageBgs[fileName], civil);
+  }
+
+  // Profile cover + identity, defined at first paint: the templates
+  // are authored with the generic TownHall cover and the demo
+  // member's name/address, so resolve the profile owner here and
+  // paint theirs instead — no generic-then-saved switch/flash while
+  // complete-profile.js / app-wiring.js fetch the profile. The
+  // owner is the slug route's member, else ?id=, else the viewer.
+  // Another member: one lookup, with the same privacy rules as
+  // /api/members/:id (a private profile's cover/avatar are never
+  // painted for someone else, and the real name is withheld when
+  // Display Real Name is off). No saved cover, a private profile,
+  // or a failed lookup paints the generic cover, which is also the
+  // final cover whenever none is saved.
+  if (!isAdmin && PROFILE_COVER_PAGES.has(fileName) && user) {
+    const idParam = new URL(req.url).searchParams.get("id");
+    const viewId = profileOwner
+      ? profileOwner.id
+      : idParam && /^\d+$/.test(idParam) ? Number(idParam) : null;
+    let owner: ProfileOwner | null = profileOwner;
+    if (!owner && viewId !== null && viewId !== user.id) {
+      owner = await prisma.user.findUnique({
+        where: { id: viewId },
+        select: {
+          id: true, name: true, role: true, status: true,
+          username: true, profileUrl: true, avatar: true,
+          coverPhoto: true,
+          settings: {
+            select: {
+              profileVisibility: true, profilePublic: true,
+              showRealName: true,
+            },
+          },
+        },
+      }).catch(() => null) as ProfileOwner | null;
+      if (owner && owner.status === "DEACTIVATED") owner = null;
+    }
+    const privileged = !!owner && (owner.id === user.id ||
+      (ADMIN_ROLES as readonly string[]).includes(user.role));
+    const visibility = owner?.settings?.profileVisibility ??
+      (owner?.settings?.profilePublic === false ? "private" : "public");
+    // These pages are member-only, so a signed-in viewer may see
+    // public and members-only profiles (mirrors /api/members/:id).
+    const canSeeProfile = privileged || visibility === "public" ||
+      visibility === "members-only";
+    let cover: string | null = null;
+    if (viewId === null || viewId === user.id) {
+      cover = savedProfileCover(
+        (user as unknown as { coverPhoto?: string | null }).coverPhoto);
+    } else if (owner && canSeeProfile) {
+      cover = savedProfileCover(owner.coverPhoto);
+    }
+    html = applyProfileCoverToHtml(html, cover ? withBasePath(cover) : null);
+
+    if (fileName === "member-profile.html") {
+      const sessionOwner = user as unknown as {
+        profileUrl?: string | null;
+      };
+      const identityOwner = owner ?? (viewId === null || viewId === user.id
+        ? {
+            id: user.id, name: user.name, username: user.username ?? null,
+            profileUrl: sessionOwner.profileUrl ?? null,
+            avatar: user.avatar ?? null, settings: null,
+          }
+        : null);
+      if (identityOwner) {
+        const ownOrPrivileged = identityOwner.id === user.id || privileged;
+        const displayName = ownOrPrivileged ||
+            identityOwner.settings?.showRealName !== false
+          ? identityOwner.name : "TownHall Member";
+        const slug = canonicalProfileSlug(identityOwner);
+        const profileHref = slug
+          ? withBasePath(`/${encodeURIComponent(slug)}`) : null;
+        const avatar = identityOwner.avatar;
+        const avatarSrc = (ownOrPrivileged || canSeeProfile) && avatar &&
+            /^(\/(uploads\/avatar|images)\/[A-Za-z0-9._\/-]+|https:\/\/[^\s"'<>]+)$/
+              .test(avatar)
+          ? withBasePath(avatar) : null;
+        html = applyProfileIdentityToHtml(html, {
+          displayName,
+          profileHref,
+          profileUrlText: profileHref
+            ? new URL(req.url).origin + profileHref : null,
+          avatarSrc,
+        });
+      }
+    }
+
+    // Profile photo, defined at first paint (lib/profile-photo.ts):
+    // the owner's uploaded photo on all three profile pages, else
+    // the faded default — never default-then-uploaded while the
+    // client wiring fetches. Same owner/visibility resolution as
+    // the cover above; a private profile's photo is never painted
+    // for someone else.
+    let ownerPhoto: string | null = null;
+    if (viewId === null || viewId === user.id) {
+      ownerPhoto = savedProfilePhoto(user.avatar);
+    } else if (owner && canSeeProfile) {
+      ownerPhoto = savedProfilePhoto(owner.avatar);
+    }
+    html = applyProfileMainPhotoToHtml(
+      html, ownerPhoto ? withBasePath(ownerPhoto) : null);
+  }
+
+  // The signed-in viewer's own photo, defined at first paint
+  // everywhere it is authored: public header account button,
+  // admin topbar, Account Settings picture slot. Uploaded photo
+  // when saved, else the faded default; signed-out pages keep
+  // the authored Log In icon (no viewer photo to show).
+  if (user) {
+    const viewerPhoto = savedProfilePhoto(user.avatar);
+    html = applyViewerProfilePhotoToHtml(
+      html,
+      viewerPhoto
+        ? withBasePath(viewerPhoto)
+        : isAdmin ? DEFAULT_PROFILE_PHOTO_ADMIN : DEFAULT_PROFILE_PHOTO,
+      viewerPhoto ? "saved" : "default",
+    );
   }
 
   // Forums > Add a New Category: visible only with the moderate
@@ -234,10 +470,22 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
     user: user
       ? { id: user.id, name: user.name, email: user.email, role: user.role,
           username: user.username ?? null, avatar: user.avatar ?? null,
+          profileUrl:
+            (user as unknown as { profileUrl?: string | null }).profileUrl ?? null,
           ...(canAddForumCategory === undefined ? {} : { canAddForumCategory }) }
       : null,
     page: rel,
     basePath: BASE_PATH,
+    // Profile-address route (/<profileUrl> or /<username>): whose
+    // profile this page is, so the wiring loads that member (and
+    // hides the Complete Profile checklist for anyone else).
+    ...(profileOwner
+      ? { profileUserId: profileOwner.id, profileSlug }
+      : {}),
+    // Only where the overlay/selector needs it, so default-theme
+    // pages other than Admin > Theme are byte-identical to before.
+    // Admin pages other than Theme never see the app theme at all.
+    ...(civil || rel === "admin/theme.html" ? { verticalTheme } : {}),
   };
   const wiring = withBasePath(isAdmin ? "/js/admin-wiring.js" : "/js/app-wiring.js");
   const thScript =
@@ -246,12 +494,68 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
   // __TH__ goes right after <body> so the original page scripts (which
   // load at the end of the body) can see it and skip their front-end-only
   // handlers; the wiring script itself stays before </body>.
+  // Theme switch in progress (Admin > Theme selector sets the flag
+  // before reloading): paint the logo + spinner overlay immediately,
+  // before any admin chrome, until vertical-theme.js removes it once
+  // the reloaded page has finished loading.
+  const switchOverlay = rel === "admin/theme.html"
+    ? `<script>(function(){try{var c=sessionStorage.getItem("th-theme-switching");` +
+      `if(!c)return;var s=document.createElement("style");s.id="th-theme-switch-style";` +
+      `s.textContent="@keyframes th-theme-spin{to{transform:rotate(360deg)}}" +` +
+      `"#th-theme-switch-overlay .th-theme-spinner{animation:th-theme-spin .8s linear infinite}" +` +
+      `"@media (prefers-reduced-motion:reduce){#th-theme-switch-overlay .th-theme-spinner{animation-duration:2.4s}}";` +
+      `document.head.appendChild(s);var o=document.createElement("div");` +
+      `o.id="th-theme-switch-overlay";o.setAttribute("role","status");` +
+      `o.setAttribute("aria-live","polite");o.setAttribute("aria-label","Switching theme, please wait");` +
+      `o.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.25rem;background:#ffffff;transition:opacity .25s ease";` +
+      `o.innerHTML='<img src="${withBasePath("/images/app-logo.svg")}" alt="TownHall" style="width:220px;max-width:70vw;height:auto">' +` +
+      `'<div class="th-theme-spinner" aria-hidden="true" style="width:44px;height:44px;border-radius:9999px;border:5px solid #dbe9f3;border-top-color:#2e7cc0"></div>' +` +
+      `'<p data-th-switch-text style="margin:0;font:600 1rem/1.4 system-ui,sans-serif;color:#0d1b2e">' +` +
+      `(c==="civil-government"?"Switching to Civil &amp; Local Government…":"Switching to Current / Default…")+"</p>";` +
+      `document.body.appendChild(o);}catch(e){}})();</script>`
+    : "";
   html = /<body[^>]*>/i.test(html)
-    ? html.replace(/<body[^>]*>/i, (m) => `${m}${thScript}`)
-    : thScript + html;
+    ? html.replace(/<body[^>]*>/i, (m) => `${m}${thScript}${switchOverlay}`)
+    : thScript + switchOverlay + html;
   html = /<\/body>/i.test(html)
     ? html.replace(/<\/body>/i, `${wiringScript}</body>`)
     : html + wiringScript;
+
+  // Vertical-theme overlay/selector script: deferred in <head> so it
+  // runs before the wiring script hydrates API content (its
+  // MutationObserver then rewrites that content as it renders), and
+  // only when civil is active or on Admin > Theme (selector cards).
+  // Under civil, hide until the overlay's first apply to avoid a
+  // flash of default branding; the script removes the hide style,
+  // with timed/no-JS fallbacks so a page can never stay hidden.
+  // Public civil pages get the overlay; Admin > Theme gets the
+  // script for its selector cards only (the script itself refuses
+  // to restyle/rewrite any admin page). No other admin page loads it.
+  if (civil || rel === "admin/theme.html") {
+    const verticalScript =
+      `<script src="${withBasePath("/js/vertical-theme.js")}" defer></script>`;
+    // Civil first paint: page hidden until the overlay's first apply,
+    // but never blank — logo + spinner show until complete (the
+    // pseudo-elements opt back into visibility). The script removes
+    // this style in unhide(); timed/no-JS fallbacks clear it too.
+    const hide = civil
+      ? `<style id="vertical-theme-hide">` +
+        `html{visibility:hidden!important}` +
+        `html::before{content:"";position:fixed;inset:0;z-index:9998;visibility:visible;` +
+        `background:#fff url("${withBasePath("/images/app-logo.svg")}") center calc(50% - 56px)/220px auto no-repeat}` +
+        `html::after{content:"";position:fixed;left:50%;top:calc(50% + 24px);z-index:9999;` +
+        `width:44px;height:44px;margin-left:-22px;border-radius:9999px;visibility:visible;` +
+        `border:5px solid #dbe9f3;border-top-color:#2e7cc0;animation:th-theme-spin .8s linear infinite}` +
+        `@keyframes th-theme-spin{to{transform:rotate(360deg)}}` +
+        `@media (prefers-reduced-motion:reduce){html::after{animation-duration:2.4s}}` +
+        `</style>` +
+        `<noscript><style>html{visibility:visible!important}html::before,html::after{display:none}</style></noscript>` +
+        `<script>setTimeout(function(){var s=document.getElementById("vertical-theme-hide");if(s)s.remove();},3000);</script>`
+      : "";
+    html = /<\/head>/i.test(html)
+      ? html.replace(/<\/head>/i, `${hide}${verticalScript}</head>`)
+      : hide + verticalScript + html;
+  }
 
   return new Response(html, {
     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },

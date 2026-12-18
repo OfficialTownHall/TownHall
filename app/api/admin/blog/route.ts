@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { handle, json, readBody, str, num, slugify, ApiError } from "@/lib/api";
+import { handle, json, readBody, str, num, slugify, ApiError, searchTerm } from "@/lib/api";
 import { requireAdmin, audit } from "@/lib/auth";
 import { blogOut } from "@/lib/serialize";
 import { sanitizeBlogHtml, blogHtmlToText } from "@/lib/sanitize-html";
@@ -39,7 +39,7 @@ export const GET = handle(async (req: Request) => {
   const status = url.searchParams.get("status")?.trim().toUpperCase();
   const featured = url.searchParams.get("featured");
   const where: Record<string, unknown> = {};
-  if (q) where.OR = [{ title: { contains: q } }, { excerpt: { contains: q } }, { body: { contains: q } }];
+  if (q) where.OR = [{ title: { contains: searchTerm(q) } }, { excerpt: { contains: searchTerm(q) } }, { body: { contains: searchTerm(q) } }];
   if (status && status !== "ALL") where.status = status;
   if (featured === "true" || featured === "1") where.featured = true;
   if (featured === "false" || featured === "0") where.featured = false;

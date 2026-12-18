@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
-import { handle, json, idParam, ApiError } from "@/lib/api";
+import { handle, json, idParam, ApiError, searchTerm } from "@/lib/api";
 import { getSessionUser, ADMIN_ROLES } from "@/lib/auth";
 import { petitionOut, petitionInclude } from "@/lib/serialize";
+import { parseSkills } from "@/lib/skills";
 
 export const GET = handle(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const id = idParam((await ctx.params).id);
@@ -24,17 +25,9 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ id: stri
     username: string | null; githubUrl: string | null; country: string | null;
     profileUrl: string | null; coverPhoto: string | null;
     aboutVideo: string | null; experienceParagraph: string | null;
-    expertTags: string | null; galleryPhotos: unknown; portfolioUrl: string | null;
+    expertTags: string | null; galleryPhotos: unknown; portfolioUrl: string | null; employmentHistory: unknown;
   };
-  let expertTags: string[] = [];
-  if (typeof extra.expertTags === "string" && extra.expertTags.trim()) {
-    try {
-      const parsed = JSON.parse(extra.expertTags);
-      if (Array.isArray(parsed)) expertTags = parsed.filter((t) => typeof t === "string");
-    } catch {
-      expertTags = extra.expertTags.split(",").map((t) => t.trim()).filter(Boolean);
-    }
-  }
+  const expertTags = parseSkills(extra.expertTags, user.experience);
   const member = canSeeProfile
     ? {
         id: user.id, name: displayName, username: extra.username ?? null,
@@ -58,7 +51,10 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ id: stri
           (s?.showExperience !== false && s?.showBiography !== false)
           ? extra.experienceParagraph ?? null : null,
         expertTags,
+        skills: expertTags,
         galleryPhotos: Array.isArray(extra.galleryPhotos) ? extra.galleryPhotos : [],
+        employmentHistory: privileged || (s?.showExperience !== false && s?.showBiography !== false)
+          ? (Array.isArray(extra.employmentHistory) ? extra.employmentHistory : []) : [],
         portfolioUrl: privileged || s?.showWebsite ? extra.portfolioUrl ?? null : null,
         ...(privileged || (me && s?.showEmail) ? { email: user.email } : {}),
         ...(privileged ? { status: user.status } : {}),
@@ -79,7 +75,7 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ id: stri
   const url = new URL(req.url);
   const votesQ = (url.searchParams.get("votesQ") ?? "").trim();
   const votesWhere: Record<string, unknown> = { userId: id };
-  if (votesQ) votesWhere.petition = { title: { contains: votesQ } };
+  if (votesQ) votesWhere.petition = { title: { contains: searchTerm(votesQ) } };
   const votesRawLimit = url.searchParams.get("votesLimit");
   const votesLimit =
     votesRawLimit === null

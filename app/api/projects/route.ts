@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { handle, json, ApiError } from "@/lib/api";
+import { handle, json, ApiError, searchTerm } from "@/lib/api";
 import { projectOut, projectInclude } from "@/lib/serialize";
 
 /**
@@ -17,7 +17,7 @@ export const GET = handle(async (req: Request) => {
     if (!["PLANNING","IN_PROGRESS","ON_TRACK","AT_RISK","BACKLOG","COMPLETED","ARCHIVED"].includes(status.toUpperCase())) throw new ApiError(400, "Invalid project status");
     where.status = status.toUpperCase();
   }
-  if (q) where.OR = [{ name: { contains: q } }, { description: { contains: q } }];
+  if (q) where.OR = [{ name: { contains: searchTerm(q) } }, { description: { contains: searchTerm(q) } }];
   const rawLimit = url.searchParams.get("limit") ?? url.searchParams.get("pageSize");
   const rawPage = url.searchParams.get("page");
   const paged = rawLimit !== null || rawPage !== null;

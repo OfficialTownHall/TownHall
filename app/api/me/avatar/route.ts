@@ -3,7 +3,7 @@ import { mkdir, unlink, writeFile } from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/prisma";
 import { rateLimitIp } from "@/lib/rate-limit";
-import { handle, json, ApiError, assertUploadSize } from "@/lib/api";
+import { handle, json, ApiError, assertUploadSize, readFormDataCapped } from "@/lib/api";
 import { requireUser, publicUser, audit } from "@/lib/auth";
 
 /**
@@ -39,7 +39,7 @@ export const POST = handle(async (req: Request) => {
   const me = await requireUser(req);
   assertUploadSize(req, 5*1024*1024);
   rateLimitIp(req, "avatar", 60, 60*60_000, String(me.id));
-  const form = await req.formData().catch(() => null);
+  const form = await readFormDataCapped(req, 5*1024*1024);
   const file = form?.get("file");
   if (!file || typeof file === "string")
     throw new ApiError(400, "Choose an image file to upload");

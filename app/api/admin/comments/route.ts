@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { handle, json } from "@/lib/api";
+import { handle, json, searchTerm } from "@/lib/api";
 import { requireAdmin } from "@/lib/auth";
 import { commentOut, commentInclude } from "@/lib/serialize";
 
@@ -37,7 +37,7 @@ export const GET = handle(async (req: Request) => {
   const statuses = statusParam ? statusParam.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean) : null;
   const where: Record<string, unknown> = {};
   if (statuses) where.status = { in: statuses };
-  if (q) where.body = { contains: q };
+  if (q) where.body = { contains: searchTerm(q) };
   const [rows, total] = await Promise.all([
     prisma.comment.findMany({
     where,

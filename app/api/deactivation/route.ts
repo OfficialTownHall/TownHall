@@ -1,10 +1,13 @@
 import { prisma } from "@/lib/prisma";
-import { handle, json, readBody, str } from "@/lib/api";
+import { handle, json, readBody, str, ApiError } from "@/lib/api";
+import { rateLimitIp } from "@/lib/rate-limit";
 import { requireUser, notifyAdmins, audit } from "@/lib/auth";
 
 export const POST = handle(async (req: Request) => {
   const me = await requireUser(req);
+  rateLimitIp(req, "deactivation", 10, 60 * 60_000, String(me.id));
   const reason = str((await readBody(req)).reason);
+  if (reason.length > 2000) throw new ApiError(400, "Reason must be 2,000 characters or fewer");
   const existing = await prisma.deactivationRequest.findFirst({
     where: { userId: me.id, status: "PENDING" },
   });

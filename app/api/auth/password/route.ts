@@ -24,6 +24,10 @@ export const POST = handle(async (req: Request) => {
     },
     data: { revokedAt: new Date() },
   }).catch(() => ({ count: 0 }));
+  // Outstanding reset links must not survive a password change.
+  await prisma.passwordResetToken.updateMany({
+    where: { userId: me.id, usedAt: null }, data: { usedAt: new Date() },
+  }).catch(() => undefined);
   await audit(me.id, "auth.password_change", `user:${me.id}`,
     { revokedSessions: revoked.count }, req);
   return json({ ok: true, revokedSessions: revoked.count });

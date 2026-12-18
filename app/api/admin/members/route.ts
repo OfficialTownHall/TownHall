@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
-import { handle, json, readBody, str, rawStr, ApiError, enumVal } from "@/lib/api";
+import { rateLimitIp } from "@/lib/rate-limit";
+import { handle, json, readBody, str, rawStr, ApiError, enumVal, searchTerm } from "@/lib/api";
 import { requireAdmin, audit, hashPassword, assertPasswordPolicy, publicUser } from "@/lib/auth";
 
 /** ?limit=&offset= (aliases perPage/pageSize, or ?page= with limit). No limit = all rows. */
@@ -36,7 +37,7 @@ export const GET = handle(async (req: Request) => {
   const status = url.searchParams.get("status")?.trim().toUpperCase();
   const role = url.searchParams.get("role")?.trim().toUpperCase();
   const where: Record<string, unknown> = {};
-  if (q) where.OR = [{ name: { contains: q } }, { email: { contains: q } }];
+  if (q) where.OR = [{ name: { contains: searchTerm(q) } }, { email: { contains: searchTerm(q) } }];
   if (status && status !== "ALL") where.status = status;
   if (role && role !== "ALL") where.role = role;
   const [rows, total] = await Promise.all([
@@ -59,6 +60,7 @@ export const GET = handle(async (req: Request) => {
 export const POST = handle(async (req: Request) => {
   const me = await requireAdmin(req, "manage_members");
   const body = await readBody(req);
+  rateLimitIp(req, "admin-member-create", 60, 60 * 60_000, String(me.id));
   const name = str(body.name), email = str(body.email).toLowerCase();
   const generated = !rawStr(body.password);
   const password = rawStr(body.password) || randomBytes(12).toString("base64url");
@@ -67,6 +69,7 @@ export const POST = handle(async (req: Request) => {
   if (role !== "MEMBER" && me.role !== "ADMIN") throw new ApiError(403, "Only an admin can create an account with an admin-panel role");
   if (str(body.avatar) && !/^(\/(?!\/)|https:\/\/)/.test(str(body.avatar))) throw new ApiError(400, "Avatar must be a site path or https URL");
   if (!name || !email) throw new ApiError(400, "Name and email are required");
+  if (name.length > 120) throw new ApiError(400, "Name must be 120 characters or fewer");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) throw new ApiError(400, "Enter a valid email address");
   if (await prisma.user.findUnique({ where: { email } })) {
     throw new ApiError(409, "An account with that email already exists");
