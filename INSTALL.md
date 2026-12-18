@@ -6,17 +6,20 @@ live. There are **no default passwords** — you choose the administrator
 password during installation (both installers always create your
 administrator account, even if you install no demo data). The
 member/demo password is optional: if you leave it blank, a random one
-is generated but **not shown anywhere and scrubbed from `.env` after
-install, so it cannot be recovered**. Enter a member password if you
-want to sign in as the demo member `emily.chen` right away; otherwise
-reset that account's password later in Admin → Members → Change
-Password.
+is generated. In the **graphical installer** that generated member
+password is **not shown anywhere and is scrubbed from `.env` after
+install, so it cannot be recovered** — enter a member password if you
+want to sign in as the demo member `emily.chen` right away, or reset
+that account's password later in Admin → Members → Change Password.
+The **command-line installers** instead print any generated passwords
+once when they finish; save them then, because they are scrubbed from
+`.env` after install.
 
 ## Requirements
 
 | Requirement | Notes |
 | --- | --- |
-| Node.js 18.18+ | 20 LTS recommended (Next.js 15). Includes npm. |
+| Node.js 18.18+ (except 19.0–19.7) | 20 LTS recommended (Next.js 15). Includes npm. Node 19.0–19.7 is not supported. |
 | MySQL 8 or MariaDB 10.4+ | Your own MySQL 8 / MariaDB 10.4-or-newer server, with a database/user that can create and alter tables. The installers have no Docker option. |
 | Disk / internet | Writable app folder, 2 GB+ free recommended (project + `node_modules` + build output + `public/uploads/`); outbound internet for npm downloads. Back up uploads with the database. |
 | Free ports | App port (default 3000); MySQL reachable from the app server only. |
@@ -25,8 +28,11 @@ Password.
 
 On cPanel/shared hosting, MySQL database/user names are usually
 prefixed with your account name (e.g. `account_townhall`): create the
-database and user in cPanel, add the user with **All Privileges**,
-and enter the full prefixed names in the wizard.
+user in cPanel, add the user with **All Privileges**, and enter the
+full prefixed names in the wizard. The installer creates the database
+if it is missing and your database user has permission to; if your
+host does not allow that (common on cPanel), create the database in
+your hosting panel first.
 
 ## Easiest: graphical installer (install-web.sh)
 
@@ -35,7 +41,8 @@ TownHall also ships a **graphical web installer**. Install on your own domain:
 1. Unzip `townhall-nextjs.zip` on your computer.
 2. Upload the unzipped folder via FTP to your domain's server folder.
 3. In your hosting panel, start the Node.js app for your domain
-   with startup file `server.js` and Node 20 LTS (18.18+ minimum).
+   with startup file `server.js` and Node 20 LTS (18.18+ minimum,
+   except 19.0–19.7, which is not supported).
    Domain-root install: Application URL path blank, then go to
    **`https://yourdomain.com/install`**. Subpath install (for example
    `yourdomain.com/townhall/demo`): set the Application URL path to
@@ -55,7 +62,10 @@ you started it:
   token-protected link `https://yourdomain.com/install?token=…` is
   printed in the Node.js app log in your hosting panel; copy the whole
   link (subpath installs include the subpath before `/install`). No
-  port number is needed.
+  port number is needed. Keep the link private: the token is reusable
+  until the Node.js app is restarted (the cookie it sets in your
+  browser lasts 24 hours), and with the token the install status can
+  still be read after the installer has locked.
 - **Standalone server (advanced):** run `./install-web.sh` in a
   terminal on the server; it prints the same kind of private
   token-protected `/install` link in that terminal. Put it behind your
@@ -66,7 +76,7 @@ you started it:
 Open the full private link in your browser and follow the wizard:
 
 1. **Welcome** — lists the **server requirements** first (Node.js
-   18.18+ with npm; a MySQL 8 or MariaDB 10.4+ database server with a database/user
+   18.18+ with npm, except Node 19.0–19.7; a MySQL 8 or MariaDB 10.4+ database server with a database/user
    that can create and alter tables; a writable app folder with
    2 GB+ free disk recommended; outbound internet for npm downloads;
    a free app port, plus a domain and HTTPS reverse proxy for a
@@ -74,16 +84,18 @@ Open the full private link in your browser and follow the wizard:
 2. **Database** — enter **your own MySQL 8 / MariaDB 10.4+** host, port, database
    name, username and password (there is no Docker install option).
    **Test connection** verifies the login and creates the database
-   if your user is allowed to.
+   if it is missing and your user is allowed to; otherwise create
+   the database in your hosting panel first, then test again.
 3. **Your site** — site name, company/copyright name, domain,
    **application path** (blank for domain root, or your subpath such
    as `/townhall/demo`), app port, the administrator's name,
-   email and password, an optional member/demo password (blank =
-   generated, not shown, not recoverable — enter one to sign in as
-   `emily.chen`, otherwise reset it later in Admin → Members), and an
-   optional notification **From** address (blank = the default
-   `notifications@<your domain>`; use an address on the same domain
-   as the site).
+   email and password, an optional member/demo password (in the
+   wizard, blank = generated, not shown and not recoverable — enter
+   one to sign in as `emily.chen`, otherwise reset it later in
+   Admin → Members), and an optional notification **From** address
+   (use an address on the same domain as the site; in the wizard,
+   leaving it blank stores nothing, so no email is sent until you
+   set a From address in Admin → Notifications).
 4. **Logo** — upload your logo (PNG/JPG/SVG/WebP/GIF, up to 5 MB, with
    preview) or keep the **default TownHall logo** and change it later
    in Admin → Template → **Logo** (Styles holds only Colour Scheme
@@ -94,7 +106,9 @@ Open the full private link in your browser and follow the wizard:
    Right + Nav Left**; footer **Standard** (default), **Columns**,
    **Centered** or **Minimal**. The choices are saved on install.
 6. **Options** — the wizard explicitly asks **“Install demo data?”**
-   (yes: 10 users with filled profiles, 15 petitions with 0 votes,
+   and you must answer yes or no; choosing yes also requires ticking
+   a confirmation checkbox acknowledging that installing demo data
+   wipes/replaces existing content in the database (yes: 10 users with filled profiles, 15 petitions with 0 votes,
    23 blog posts with featured images, 6 meetings, 6 forum categories
    with 48 threads, 16 projects, 13 sprints, backlog and roadmap;
    no: start empty — your administrator account is still created),
@@ -114,14 +128,18 @@ Open the full private link in your browser and follow the wizard:
    `APP_URL` from your domain, runs the production build (mandatory),
    writes subpath-aware `deploy/nginx.conf` and `deploy/Caddyfile`,
    generates separate Zoom and TOTP encryption keys, scrubs the seed
-   passwords from `.env` after install, writes both `install.lock`
-   and `.townhall-installed`, and shows how to start TownHall
-   (`npm start`).
-   Restart the Node.js app in your hosting panel once afterwards.
+   passwords from `.env` after install, and writes both
+   `install.lock` and `.townhall-installed` (either marker locks the
+   installer). When the wizard finishes, restart the Node.js app in
+   your hosting panel once, then open your domain.
 
-Safety: the wizard only works with the private one-time token (from
-the hosting-panel app log, or from the terminal for the standalone
-route) and is reached on your own domain, never writes passwords to
+Safety: the wizard only works with the private installation token
+(from the hosting-panel app log, or from the terminal for the
+standalone route). The token is reusable until the app is restarted
+(the cookie it sets lasts 24 hours), and with the token the install
+status can still be read after the installer has locked, so keep the
+link private. The wizard is reached on your own domain, never writes
+passwords to
 its log, and after a successful install writes both `install.lock`
 and `.townhall-installed` and refuses to run again while either file
 exists. Delete both on the server only if you really want to
@@ -154,26 +172,34 @@ If PowerShell refuses to run the script, allow it for this session:
 
 ## What the installer does
 
-1. Lists the server requirements and checks Node.js ≥ 18.18 and npm.
+1. Lists the server requirements and checks Node.js ≥ 18.18
+   (except 19.0–19.7, which is not supported) and npm.
 2. Asks for the public domain, app port, **your own MySQL 8 /
    MariaDB 10.4+** database details, header/footer layout, whether
-   to install demo data, the administrator password (the admin
-   account is created even with no demo data), an optional
-   member/demo password (blank = generated, not shown, scrubbed from
-   `.env`, not recoverable — enter one to sign in as `emily.chen`,
-   otherwise reset it in Admin → Members), and an optional
-   notification From address (blank = `notifications@<your domain>`).
+   to install demo data (you must answer yes or no; a
+   non-interactive CLI run seeds demo data only when it is
+   explicitly requested with `--demo-data yes` — PowerShell
+   `-DemoData yes`), the administrator password (the admin account
+   is created even with no demo data), an optional member/demo
+   password (blank = generated; the CLI prints generated passwords
+   once when it finishes, then scrubs them from `.env` — save them
+   then, or reset `emily.chen` later in Admin → Members), and an
+   optional notification From address (in the CLI, blank defaults
+   to `notifications@<your domain>`).
    Every answer can also come from flags or
    environment variables (below) for unattended installs.
 3. Generates secrets (separate Zoom and TOTP encryption keys), writes `APP_URL` from your domain, and
    writes `.env` with mode `600`. An existing `.env` is **kept** on
    re-runs unless `--force-env` / `-ForceEnv` is given — the installer
    is idempotent and safe to re-run after an update.
-4. Connects to your MySQL server (create the database/user first —
-   SQL below; the graphical wizard can create the database if your
-   user is allowed to).
+4. Connects to your MySQL server. The installer creates the
+   database if it is missing and your database user has permission
+   to; otherwise create the database in your hosting panel first
+   (or with the SQL below).
 5. Runs `npm ci` (or `npm install`), `npx prisma migrate deploy`,
-   the demo-data seed if you answered yes (re-seeding later is
+   the demo-data seed only if you answered yes (or explicitly
+   requested it non-interactively with `--demo-data yes`;
+   re-seeding later is
    destructive and needs `--seed` plus a typed confirmation),
    applies the header/footer layout, and `npm run build`.
 6. Writes `deploy/` snippets — the CLI names are
@@ -187,18 +213,22 @@ If PowerShell refuses to run the script, allow it for this session:
    HTTP health check, then open `https://yourdomain.com` (your own domain).
 
 When it finishes it prints your domain URL, the admin login email and
-how to start the app. It never prints passwords: the seed passwords
-are scrubbed from `.env` after install, so a member password you left
-blank (generated for you) cannot be recovered — reset `emily.chen` in
-Admin → Members → Change Password if you need that account.
+how to start the app. Any passwords the CLI generated for you (for
+example a member password you left blank) are printed once at the
+end — save them then, because the seed passwords are scrubbed from
+`.env` after install and cannot be recovered afterwards; if you lose
+one, reset that account (for example `emily.chen`) in Admin → Members
+→ Change Password.
 
 Sign in at `https://yourdomain.com/login.html`; the admin dashboard is at `https://yourdomain.com/admin`
 (ADMIN/BOARD/MODERATOR accounts only). On a subpath install, prefix
 both paths with the subpath (for example
 `https://yourdomain.com/townhall/demo/admin`). With demo data the
-administrator username is `DavinciEffect` and the demo member is
-`emily.chen`; on an empty install the administrator's starting
-username is the part of the admin email before `@`. Seeded members
+administrator username is `DavinciEffect` only when the administrator
+name you entered is Brian Modansky; otherwise (and on an empty
+install) the administrator's starting username is derived from the
+part of the admin email before `@`. The demo member is
+`emily.chen`. Seeded members
 use the member password you set; replace the sample content before
 real use.
 
@@ -215,7 +245,9 @@ SEED_ADMIN_PASSWORD='...' SEED_MEMBER_PASSWORD='...' \
 ./install.sh --yes --domain yourdomain.com --port 3000
 ```
 
-Useful flags: `--base-path /townhall/demo` (subpath install;
+Useful flags: `--demo-data yes|no` (PowerShell `-DemoData yes|no`;
+a non-interactive run seeds demo data only with `--demo-data yes`),
+`--base-path /townhall/demo` (subpath install;
 PowerShell `-BasePath`), `--dry-run` (print the plan, change nothing),
 `--skip-seed` (empty database, no sample data — the administrator is still created), `--skip-build` (CLI only; the graphical build is mandatory),
 `--force-env`, `--start`, `--systemd`, `--help` for the full list.
@@ -226,8 +258,10 @@ PowerShell equivalents: `-Yes -DryRun -SkipSeed -SkipBuild -ForceEnv
 
 MySQL 8 and MariaDB 10.4+ are both supported.
 
-Create an empty database and a dedicated user first, e.g. as a MySQL
-administrator:
+The installer creates the database if it is missing and your
+database user has permission to; otherwise create an empty database
+in your hosting panel first (or with the SQL below), with a dedicated
+user, e.g. as a MySQL administrator:
 
 ```sql
 CREATE DATABASE townhall CHARACTER SET utf8mb4;
@@ -278,7 +312,7 @@ Migrations are 20 in total, `00_init` through
 (Complete Profile employment history), `18_promo_logo_default`
 (default TownHall logo) and `19_company_name_townhall` (company name
 TownHall). Existing databases must run `npx prisma migrate deploy`
-and restart. The installers first run the one-time rename shim
+and restart. The installers first run the legacy-migration rename shim
 (`scripts/rename-legacy-migrations.mjs`), which renames any legacy
 unpadded migration records in `_prisma_migrations` to the current
 zero-padded names so Prisma does not try to re-apply them; it is a
@@ -314,8 +348,10 @@ are sent as HTML with the Template → Logo logo at the top. Sending
 uses the `SMTP_*` environment settings when set, otherwise the host's
 sendmail (`TOWNHALL_SENDMAIL_PATH` if it lives elsewhere), otherwise
 a local mail server. The From name/address is set in Admin →
-Notifications (the installer pre-fills `notifications@<your domain>`
-unless you entered another address); use an address on the **same
+Notifications (the CLI installer defaults it to
+`notifications@<your domain>` when left blank; the graphical wizard
+stores nothing when it is left blank, so no email is sent until you
+set it in Admin → Notifications); use an address on the **same
 domain** as the site or mail is likely to be rejected/spam-flagged
 (SPF/DKIM/DMARC), save, then **Send test email**. If the From address
 is blank, nothing is sent.
@@ -327,9 +363,11 @@ is blank, nothing is sent.
    install, prefix the path: `https://yourdomain.com/townhall/demo/admin`).
    If you installed demo data and entered a member password, you can also
    sign in as the demo member `emily.chen` at
-   `https://yourdomain.com/login.html`; if you left the member password
-   blank, the generated one is not shown and cannot be recovered — reset
-   it in Admin → Members → Change Password.
+   `https://yourdomain.com/login.html`. If you left the member password
+   blank in the graphical installer, the generated one was not shown
+   and cannot be recovered — reset it in Admin → Members → Change
+   Password. (The CLI installers print generated passwords once when
+   they finish.)
 2. **Template → Logo:** upload your primary and footer logos (or keep
    the default TownHall logo). Logos live on the Logo page, not in
    Styles; the admin panel logo is permanent and always stays the
@@ -346,9 +384,10 @@ is blank, nothing is sent.
 6. **Content → About Us:** replace the sample About page content,
    images and video with your own.
 7. **Admin → Notifications:** confirm the notification **From** name
-   and address (the installer pre-fills `notifications@yourdomain.com`
-   unless you entered another address — use an address on the same
-   domain as the site), save, then **Send test email**. If the From
+   and address (the CLI installer defaults a blank From to
+   `notifications@yourdomain.com`; the graphical wizard stores
+   nothing when it is left blank — use an address on the same domain
+   as the site), save, then **Send test email**. If the From
    address is blank, no notification, broadcast or password-reset email
    is sent.
 8. **Overview:** check the dashboard — use the **Statistic** and
@@ -367,13 +406,14 @@ is blank, nothing is sent.
     administrator, keeps settings, policies, categories, roles and the
     audit log; uploaded files are not deleted).
 12. **Back up:** database + `public/uploads/` + `.env` + `install.lock`
-    (and `.townhall-installed` if present). Keep all of them when you
+    + `.townhall-installed`. Keep all of them when you
     update — losing the marker files lets the installer run again and
     re-seeding wipes existing data.
 
 ## Troubleshooting
 
-- **"Node.js ... is too old"** — install Node 20 LTS and re-run.
+- **"Node.js ... is too old"** — install Node 20 LTS (18.18+ is
+  required, except 19.0–19.7, which is not supported) and re-run.
 - **Prisma P1001 (can't reach database)** — MySQL is not running or
   `DATABASE_URL` host/port/credentials are wrong; check the firewall
   allows the app server (and only it) to reach MySQL.
@@ -392,8 +432,10 @@ is blank, nothing is sent.
 - **Bot check before cPanel login** — host bot protection, not a
   password error; pass the check or ask the host to allowlist you.
 - **Can't sign in as the demo member (`emily.chen`)** — if you left
-  the member password blank at install, the generated password was
-  never shown and was scrubbed from `.env`; it cannot be recovered.
+  the member password blank in the graphical installer, the generated
+  password was never shown and was scrubbed from `.env`; it cannot be
+  recovered. (The CLI installers print generated passwords once when
+  they finish.)
   Sign in as the administrator and reset it in Admin → Members →
   Change Password.
 - **Forgot the administrator password** — it is the password you

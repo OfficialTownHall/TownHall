@@ -16,30 +16,52 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const port = Number(process.env.PORT || 3000);
-const hostname = process.env.HOSTNAME || "0.0.0.0";
 const root = __dirname;
-const installed = () => fs.existsSync(path.join(root, "install.lock"));
+// Installed = either marker exists: the graphical installer and the
+// CLI installers both write install.lock + .townhall-installed, and
+// older CLI installs may have only .townhall-installed.
+const installed = () =>
+  fs.existsSync(path.join(root, "install.lock")) ||
+  fs.existsSync(path.join(root, ".townhall-installed"));
 
 function normalizeBasePath(raw) {
   const v = String(raw || "").trim();
   if (!v || v === "/") return "";
-  if (!/^\/[A-Za-z0-9._~\/-]+$/.test(v) || v.includes("..") || v.includes("//")) return "";
+  // Dot segments (/. and /..) are rejected outright (returning ""
+  // = domain root, as for any other invalid value): they would let
+  // the prefix escape itself when a proxy or browser normalises it.
+  if (!/^\/[A-Za-z0-9._~\/-]+$/.test(v) || v.includes("..") || v.includes("//") ||
+      v.split("/").some((segment) => segment === "." || segment === "..")) return "";
   return v.replace(/\/+$/, "");
 }
-// Next.js loads .env itself, but the prefix must be known here before
-// routing, so read the two routing values directly when the hosting
-// panel did not provide them as real environment variables.
+// Next.js loads .env itself, but the routing values (and the listen
+// port/host) must be known here before routing, so read them
+// directly when the hosting panel did not provide them as real
+// environment variables. The graphical installer writes PORT,
+// HOSTNAME (when set), TOWNHALL_BASE_PATH and TOWNHALL_DOMAIN to
+// .env; a panel-provided environment variable always wins.
 function envFileValue(name) {
   try {
     const text = fs.readFileSync(path.join(root, ".env"), "utf8");
+    let found = "";
     for (const line of text.split(/\r?\n/)) {
       const m = new RegExp("^" + name + "=(.*)$").exec(line.trim());
-      if (m) return m[1].trim().replace(/^"(.*)"$/, "$1").replace(/^'(.*)'$/, "$1");
+      if (m) {
+        // Last occurrence wins, matching dotenv. Strip any of the
+        // quote kinds the installer may write and unescape \$.
+        found = m[1].trim()
+          .replace(/^"(.*)"$/, "$1").replace(/^'(.*)'$/, "$1").replace(/^`(.*)`$/, "$1")
+          .replace(/\\\$/g, "$");
+      }
     }
+    return found;
   } catch { /* no .env yet */ }
   return "";
 }
+const rawPort = process.env.PORT || envFileValue("PORT") || 3000;
+const port = Number.isInteger(Number(rawPort)) && Number(rawPort) >= 1 && Number(rawPort) <= 65535
+  ? Number(rawPort) : 3000;
+const hostname = process.env.HOSTNAME || envFileValue("HOSTNAME") || "0.0.0.0";
 const BASE_PATH = normalizeBasePath(
   process.env.TOWNHALL_BASE_PATH || envFileValue("TOWNHALL_BASE_PATH"));
 if (BASE_PATH && !process.env.TOWNHALL_BASE_PATH) {
@@ -90,7 +112,7 @@ const server = http.createServer(async (req, res) => {
     }
     const isInstall = url.pathname === "/install" || url.pathname.startsWith("/install/");
     if (isInstall || !installed()) {
-      // Installer (locked page once install.lock exists). Root redirects
+      // Installer (locked page once either install marker exists). Root redirects
       // to /install, preserving the private token, until installed.
       const handler = await getInstallerHandler();
       return handler(req, res);

@@ -11,7 +11,8 @@
   Lists server requirements, checks Node/npm, asks for your MySQL 8 /
   MariaDB 10.4+ database, header/footer layout and whether to install
   demo data, generates secrets, writes .env, runs npm ci
-  --include=dev, prisma migrate deploy, the seed (first run only),
+  --include=dev, prisma migrate deploy, the seed (only when demo data
+  is explicitly chosen; non-interactive unspecified = no demo data),
   scripts/apply-install-settings.mjs (creates the admin account +
   default settings, also on a no-seed first install; on an upgrade
   re-run it never resets the admin password and only applies layout
@@ -31,12 +32,12 @@ param(
   [string]$Domain = $env:TOWNHALL_DOMAIN,
   [string]$BasePath = $env:TOWNHALL_BASE_PATH,
   [string]$AppUrl = $(if ($env:APP_URL) { $env:APP_URL } elseif ($env:SITE_URL) { $env:SITE_URL } else { '' }),
-  [int]$Port = $(if ($env:PORT) { [int]$env:PORT } else { 3000 }),
+  [string]$Port = $(if ($env:PORT) { $env:PORT } else { '3000' }),
   [ValidateSet('logo-left','centered-logo','stacked','logo-right')][string]$HeaderLayout = $(if ($env:TOWNHALL_HEADER_LAYOUT) { $env:TOWNHALL_HEADER_LAYOUT } else { $env:INSTALL_HEADER_LAYOUT }),
   [ValidateSet('standard','columns','centered','minimal')][string]$FooterLayout = $(if ($env:TOWNHALL_FOOTER_LAYOUT) { $env:TOWNHALL_FOOTER_LAYOUT } else { $env:INSTALL_FOOTER_LAYOUT }),
   [ValidateSet('yes','no')][string]$DemoData = $env:TOWNHALL_DEMO_DATA,
   [string]$DbHost = $(if ($env:TOWNHALL_DB_HOST) { $env:TOWNHALL_DB_HOST } else { '127.0.0.1' }),
-  [int]$DbPort = $(if ($env:TOWNHALL_DB_PORT) { [int]$env:TOWNHALL_DB_PORT } else { 3306 }),
+  [string]$DbPort = $(if ($env:TOWNHALL_DB_PORT) { $env:TOWNHALL_DB_PORT } else { '3306' }),
   [string]$DbName = $(if ($env:TOWNHALL_DB_NAME) { $env:TOWNHALL_DB_NAME } else { 'townhall' }),
   [string]$DbUser = $(if ($env:TOWNHALL_DB_USER) { $env:TOWNHALL_DB_USER } else { 'townhall' }),
   [string]$DbPassword = $env:TOWNHALL_DB_PASSWORD,
@@ -48,7 +49,7 @@ param(
   [string]$LogoUrl = $env:INSTALL_LOGO_URL,
   [string]$FooterLogoUrl = $env:INSTALL_FOOTER_LOGO_URL,
   [string]$SmtpHost = $env:SMTP_HOST,
-  [int]$SmtpPort = $(if ($env:SMTP_PORT) { [int]$env:SMTP_PORT } else { 587 }),
+  [string]$SmtpPort = $(if ($env:SMTP_PORT) { $env:SMTP_PORT } else { '587' }),
   [string]$SmtpUser = $env:SMTP_USER,
   [switch]$SmtpSecure,
   [string]$MailFrom = $(if ($env:MAIL_FROM) { $env:MAIL_FROM } else { $env:INSTALL_NOTIFICATION_FROM_EMAIL }),
@@ -74,6 +75,7 @@ $adminPassword  = $(if ($env:SEED_ADMIN_PASSWORD) { $env:SEED_ADMIN_PASSWORD } e
 $memberPassword = "$env:SEED_MEMBER_PASSWORD"
 $generated = @()
 $backfill = [ordered]@{}
+$script:seedPasswordsScrubbed = $false
 
 # Which settings did the user explicitly give (parameter or env var)?
 $explicit = @{
@@ -123,26 +125,69 @@ function Prompt-Secret($Question, $Suffix = '(leave empty to generate)') {
   try { return [Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr) }
   finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr); $secure.Dispose() }
 }
-# dotenv-safe double quoting (escapes $, `, ", \, newlines) - same as the
-# graphical installer, so secrets containing $ are not expanded by dotenv.
+# dotenv-safe quoting. @next/env/dotenv only unescapes \$ (plus \n/\r
+# in double quotes) - it does NOT unescape \\, \" or \`, so escaping
+# those would corrupt the value the app reads. Pick a quote character
+# the value does not contain and escape $ only; only a value that
+# defeats all three quote styles (newline/CR plus quote characters)
+# falls back to double quotes escaping $, newline, CR and ".
 function Env-Quote($Value) {
-  $v = "$Value" -replace '\\', '\\\\' -replace '"', '\"' -replace '\$', '\$$' `
-       -replace '`', '\`' -replace "`r", '\r' -replace "`n", '\n'
-  return '"' + $v + '"'
+  $v = "$Value"
+  $escDollar = $v -creplace '\$', '\$$'
+  if (-not $v.Contains('\') -and -not $v.Contains('"') -and -not $v.Contains('`') -and
+      -not $v.Contains("`n") -and -not $v.Contains("`r")) {
+    return '"' + $escDollar + '"'
+  }
+  if (-not $v.Contains("'") -and -not $v.Contains("`n") -and -not $v.Contains("`r")) {
+    return "'" + $escDollar + "'"
+  }
+  if (-not $v.Contains('`') -and -not $v.Contains("`n") -and -not $v.Contains("`r")) {
+    return '`' + $escDollar + '`'
+  }
+  $legacy = $escDollar -creplace '"', '\"' -creplace "`r", '\r' -creplace "`n", '\n'
+  return '"' + $legacy + '"'
 }
 function Test-Email($Value) {
   return ("$Value" -match '^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$')
 }
-function Test-AppUrl($Value) {
+function Test-AppUrl($Value, $BasePathValue) {
+  # Absolute http(s), no credentials, no query/fragment, and the path
+  # must equal the base path (blank path when the base path is blank),
+  # or the app would generate URLs that do not match its routing.
+  if ("$Value" -match '[?#]') { return $false }
   $uri = $null
   if (-not [uri]::TryCreate("$Value", [uriKind]::Absolute, [ref]$uri)) { return $false }
-  return (($uri.Scheme -eq 'http' -or $uri.Scheme -eq 'https') -and $uri.Host -and -not $uri.UserInfo)
+  $path = $uri.AbsolutePath.TrimEnd('/')
+  return (($uri.Scheme -eq 'http' -or $uri.Scheme -eq 'https') -and $uri.Host -and
+          -not $uri.UserInfo -and $path -ceq "$BasePathValue")
+}
+function Assert-Port($Label, $Value) {
+  # Integer 1-65535; returns it as [int]. Port parameters are
+  # [string] so param/env/.env/prompt values all get this clear
+  # message instead of a binder conversion error.
+  $s = "$Value".Trim()
+  $n = [long]0
+  if ($s -notmatch '^\d+$' -or -not [long]::TryParse($s, [ref]$n) -or $n -lt 1 -or $n -gt 65535) {
+    throw "$Label must be an integer between 1 and 65535 (got '$Value')."
+  }
+  return [int]$n
+}
+function Assert-LogoUrl($Label, $Value) {
+  # The app only honours an uploaded logo or the shipped defaults;
+  # anything else is silently ignored there, so refuse it here.
+  if (-not "$Value") { return }
+  if (@('/images/app-logo.svg', '/images/app-logo-footer.svg') -ccontains "$Value") { return }
+  if ("$Value" -cmatch '^/uploads/logo/([A-Za-z0-9._-]+)$' -and
+      $Matches[1] -notin @('.', '..') -and "$Value".Length -le 500) { return }
+  throw "$Label must be /uploads/logo/<file> or a shipped default (/images/app-logo.svg, /images/app-logo-footer.svg) (got '$Value')."
 }
 function Assert-Password($Label, $Value) {
-  # bcrypt limit is 8-72 BYTES; multi-byte characters count for more.
+  # At least 8 characters AND 8-72 bytes (bcrypt): a 2-emoji password
+  # is 8 bytes but under 8 characters, and must fail here, not later.
+  $chars = "$Value".Length
   $n = [Text.Encoding]::UTF8.GetByteCount("$Value")
-  if ($n -lt 8 -or $n -gt 72) {
-    throw "$Label must be 8-72 bytes long (got $n bytes; bcrypt ignores anything past 72 bytes)."
+  if ($chars -lt 8 -or $n -lt 8 -or $n -gt 72) {
+    throw "$Label must be at least 8 characters and 8-72 bytes long (got $chars characters, $n bytes; bcrypt ignores anything past 72 bytes)."
   }
 }
 # Seeded demo accounts (prisma/seed.ts): the ADMIN email must not collide.
@@ -195,24 +240,28 @@ function Apply-Backfill {
   $lines = [System.Collections.ArrayList]@([IO.File]::ReadAllLines((Join-Path $PWD '.env')))
   foreach ($k in @($script:backfill.Keys)) {
     $line = "$k=$(Env-Quote $script:backfill[$k])"
+    # dotenv is last-occurrence-wins, so replace the LAST matching line.
     $found = -1
     for ($i = 0; $i -lt $lines.Count; $i++) {
-      if ($lines[$i] -match "^\s*$k\s*=") { $found = $i; break }
+      if ($lines[$i] -match "^\s*(?:export\s+)?$k\s*=") { $found = $i }
     }
     if ($found -ge 0) { $lines[$found] = $line } else { [void]$lines.Add($line) }
   }
   Write-EnvFile (($lines -join "`n") + "`n")
 }
 function Scrub-SeedPasswords {
-  # After a successful install (seeded or not) the seed passwords must
-  # not sit in .env. Rewriting the same path preserves the ACL.
+  # The seed passwords must not sit in .env - scrubbed on success AND
+  # on failure (the try/finally around the main body). Rewriting the
+  # same path preserves the ACL.
+  if ($script:seedPasswordsScrubbed) { return }
+  $script:seedPasswordsScrubbed = $true
   if (-not (Test-Path .env)) { return }
   if ($DryRun) {
     Write-Host '[dry-run] would remove SEED_ADMIN_PASSWORD/SEED_MEMBER_PASSWORD lines from .env'
     return
   }
   $kept = [IO.File]::ReadAllLines((Join-Path $PWD '.env')) |
-    Where-Object { $_ -notmatch '^SEED_(ADMIN|MEMBER)_PASSWORD=' }
+    Where-Object { $_ -notmatch '^\s*(?:export\s+)?SEED_(ADMIN|MEMBER)_PASSWORD=' }
   Write-EnvFile (($kept -join "`n") + "`n")
 }
 function Write-Markers {
@@ -272,21 +321,49 @@ function Health-Check {
   Warn "App did not answer on port $Port yet (last HTTP $status). Check the process/logs."
 }
 
+# Main body in try/finally so seed passwords are scrubbed from .env
+# on failure as well as success (see the finally at the end). A
+# dry-run changes nothing, and the success path scrubs explicitly.
+try {
+
+# ------------------------------------------- early validation (param/env)
+# Normalize layout/demo values to lowercase (so -HeaderLayout
+# LOGO-LEFT works) and validate env-sourced values, which bypass
+# ValidateSet, before prompting, writing or migrating.
+$HeaderLayout = "$HeaderLayout".ToLowerInvariant()
+$FooterLayout = "$FooterLayout".ToLowerInvariant()
+$DemoData = "$DemoData".ToLowerInvariant()
+if ($HeaderLayout -and $HeaderLayout -notin @('logo-left','centered-logo','stacked','logo-right')) {
+  throw '-HeaderLayout must be logo-left, centered-logo, stacked or logo-right.'
+}
+if ($FooterLayout -and $FooterLayout -notin @('standard','columns','centered','minimal')) {
+  throw '-FooterLayout must be standard, columns, centered or minimal.'
+}
+if ($DemoData -and $DemoData -notin @('yes','no')) {
+  throw '-DemoData must be yes or no.'
+}
+$Port = Assert-Port '-Port' $Port
+$DbPort = Assert-Port '-DbPort' $DbPort
+$SmtpPort = Assert-Port '-SmtpPort' $SmtpPort
+Assert-LogoUrl '-LogoUrl' $LogoUrl
+Assert-LogoUrl '-FooterLogoUrl' $FooterLogoUrl
+
 if (-not (Test-Path package.json) -or -not (Test-Path prisma\schema.prisma)) {
   throw 'Run install.ps1 from inside the TownHall project folder.'
 }
 
 Say 'Server requirements'
-Write-Host '  * Node.js 18.18+ (20 LTS recommended) with npm'
+Write-Host '  * Node.js 18.18+ or 19.8+ or 20+ (19.0-19.7 excluded; 20 LTS recommended) with npm'
 Write-Host '  * MySQL 8 or MariaDB 10.4+ database server + database/user that can create/alter tables'
 Write-Host '  * Writable app folder, 2 GB+ free disk recommended'
 Write-Host '  * Outbound internet for npm downloads; free TCP port for the app'
 Say 'Checking prerequisites'
-if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw 'Node.js not found. Install Node.js 20 LTS: https://nodejs.org' }
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) { throw 'Node.js not found. Install Node.js 20 LTS (18.18+, 19.8+ or 20+ required; 19.0-19.7 excluded): https://nodejs.org' }
 if (-not (Get-Command npm  -ErrorAction SilentlyContinue)) { throw 'npm not found (it ships with Node.js).' }
 $nodeVer = (node -p 'process.versions.node')
-node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit(a>18||(a===18&&b>=18)?0:1)'
-if ($LASTEXITCODE -ne 0) { throw "Node.js $nodeVer is too old - TownHall needs 18.18+ (20 LTS recommended)." }
+# Next.js 15 engines: ^18.18.0 || ^19.8.0 || >=20.0.0 - 19.0-19.7 rejected.
+node -e 'const [a,b]=process.versions.node.split(".").map(Number); process.exit((a===18&&b>=18)||(a===19&&b>=8)||a>=20?0:1)'
+if ($LASTEXITCODE -ne 0) { throw "Node.js $nodeVer is not supported - TownHall needs 18.18+, 19.8+ or 20+ (19.0-19.7 are excluded; 20 LTS recommended)." }
 Write-Host "Node.js $nodeVer, npm $(npm --version)"
 Write-Host 'Database: your own MySQL 8 or MariaDB 10.4+ server'
 
@@ -301,6 +378,15 @@ if ($alreadyInstalled) {
   Write-Host '  no seed/wipe, admin password unchanged, layout kept unless explicitly given.'
 }
 
+# -SkipBuild on a first install would write install markers for an
+# app that has never been built; only allow it with an existing build.
+if ($SkipBuild -and -not $alreadyInstalled -and -not (Test-Path '.next\BUILD_ID')) {
+  throw '-SkipBuild cannot be used on a first install unless a production build already exists (.next\BUILD_ID not found). Re-run without -SkipBuild so the app is built before the install markers are written.'
+}
+if ($SkipBuild -and $alreadyInstalled -and -not (Test-Path '.next\BUILD_ID')) {
+  Warn '-SkipBuild given but no production build found (.next\BUILD_ID missing) - the app will not start until you run: npm run build'
+}
+
 # ------------------------------------------------------------- seed decision
 if ($DemoData -eq 'no') { $SkipSeed = $true }
 if ($DemoData -eq 'yes') { $Seed = $true }
@@ -309,7 +395,14 @@ if (-not $DemoData -and -not $SkipSeed -and -not $Seed -and -not $alreadyInstall
   if ($DemoData -eq 'no') { $SkipSeed = $true }
   if ($DemoData -eq 'yes') { $Seed = $true }
 }
-$doSeed = (-not $SkipSeed) -and ($Seed -or -not $alreadyInstalled)
+# Seed only when explicitly chosen (-DemoData yes /
+# TOWNHALL_DEMO_DATA=yes / -Seed / interactive yes). A non-interactive
+# first install with no demo-data choice installs NO demo data.
+$doSeed = (-not $SkipSeed) -and $Seed
+if (-not $alreadyInstalled -and -not $DemoData -and -not $SkipSeed -and -not $Seed -and $Yes) {
+  Write-Host 'Demo data: not specified in this non-interactive install, so NO demo data will be installed.'
+  Write-Host '  To install demo data, use -DemoData yes (or TOWNHALL_DEMO_DATA=yes, or -Seed).'
+}
 if ($doSeed -and $alreadyInstalled) {
   if ($DryRun) {
     Write-Host "[dry-run] re-seeding an installed site would require typing 'seed' (interactive) or TOWNHALL_FORCE_SEED=1 (non-interactive)."
@@ -350,10 +443,19 @@ if (Test-Path .env) {
   foreach ($line in [IO.File]::ReadAllLines((Join-Path $PWD '.env'))) {
     if ($line -match '^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$') {
       $v = $Matches[2].Trim()
+      # Read exactly what the app (@next/env/dotenv) reads: strip
+      # matching quotes (double, single or backtick), unescape only
+      # \$ -> $, plus \n/\r in double-quoted values. Doubled
+      # backslashes stay as-is. (-creplace: \N/\R are not escapes.)
       if ($v.Length -ge 2 -and $v.StartsWith('"') -and $v.EndsWith('"')) {
-        $v = $v.Substring(1, $v.Length - 2) -replace '\\(.)', '$1'
-      } elseif ($v.Length -ge 2 -and $v.StartsWith("'") -and $v.EndsWith("'")) {
-        $v = $v.Substring(1, $v.Length - 2)
+        $v = $v.Substring(1, $v.Length - 2) -creplace '\\\$', '$$' `
+             -creplace '\\n', "`n" -creplace '\\r', "`r"
+      } elseif ($v.Length -ge 2 -and
+                (($v.StartsWith("'") -and $v.EndsWith("'")) -or
+                 ($v.StartsWith('`') -and $v.EndsWith('`')))) {
+        $v = $v.Substring(1, $v.Length - 2) -creplace '\\\$', '$$'
+      } else {
+        $v = $v -creplace '\\\$', '$$'
       }
       $old[$Matches[1]] = $v
     }
@@ -365,13 +467,18 @@ $script:keepEnv = $keepEnv
 
 $Domain       = Resolve-Kept '-Domain'       $explicit.Domain       $Domain       (Old 'TOWNHALL_DOMAIN')    'TOWNHALL_DOMAIN'    ''
 $BasePath     = Resolve-Kept '-BasePath'     $explicit.BasePath     $BasePath     (Old 'TOWNHALL_BASE_PATH') 'TOWNHALL_BASE_PATH' ''
-$Port         = [int](Resolve-Kept '-Port'   $explicit.Port         $Port         (Old 'PORT')               'PORT'               3000)
+$Port         = Assert-Port '-Port'     (Resolve-Kept '-Port'   $explicit.Port         $Port         (Old 'PORT')               'PORT'               3000)
 $SmtpHost     = Resolve-Kept '-SmtpHost'     $explicit.SmtpHost     $SmtpHost     (Old 'SMTP_HOST')          'SMTP_HOST'          ''
-$SmtpPort     = [int](Resolve-Kept '-SmtpPort' $explicit.SmtpPort   $SmtpPort     (Old 'SMTP_PORT')          'SMTP_PORT'          587)
+$SmtpPort     = Assert-Port '-SmtpPort' (Resolve-Kept '-SmtpPort' $explicit.SmtpPort   $SmtpPort     (Old 'SMTP_PORT')          'SMTP_PORT'          587)
 $SmtpUser     = Resolve-Kept '-SmtpUser'     $explicit.SmtpUser     $SmtpUser     (Old 'SMTP_USER')          'SMTP_USER'          ''
 $smtpSecureValue = Resolve-Kept '-SmtpSecure' $explicit.SmtpSecure  $smtpSecureValue (Old 'SMTP_SECURE')     'SMTP_SECURE'        ''
 $MailFrom     = Resolve-Kept '-MailFrom'     $explicit.MailFrom     $MailFrom     (Old 'MAIL_FROM')          'MAIL_FROM'          ''
 $MailFromName = Resolve-Kept '-MailFromName' $explicit.MailFromName $MailFromName (Old 'MAIL_FROM_NAME')     'MAIL_FROM_NAME'     'TownHall'
+# A kept .env value wins over an explicit parameter/env value (warned
+# above), so that explicit choice must not be pushed to the database
+# settings on an upgrade either - the kept value is not a new choice.
+if ($keepEnv -and (Old 'MAIL_FROM'))      { $explicit['MailFrom'] = $false }
+if ($keepEnv -and (Old 'MAIL_FROM_NAME')) { $explicit['MailFromName'] = $false }
 # SMTP password: kept .env wins; $env:SMTP_PASS fills a blank; never a parameter.
 if ($keepEnv -and (Old 'SMTP_PASS')) {
   if ($smtpPass -and $smtpPass -ne (Old 'SMTP_PASS')) {
@@ -400,7 +507,7 @@ if (-not $memberPassword) { $memberPassword = Old 'SEED_MEMBER_PASSWORD' }
 # ------------------------------------------------------------------- inputs
 if (-not $keepEnv) {
   if (-not $Domain) { $Domain = Prompt 'Public domain (blank if none yet)' '' }
-  $Port = [int](Prompt 'App port' $Port)
+  $Port = Assert-Port '-Port' (Prompt 'App port' $Port)
 } elseif (-not $Domain -and -not $Yes) {
   $Domain = Prompt 'Public domain (blank if none yet)' ''
 }
@@ -409,6 +516,8 @@ if ($Domain -and $Domain -notmatch '^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A
 }
 if ($BasePath -and $BasePath -notmatch '^/[A-Za-z0-9._~/-]+$') { throw 'Base path must look like /townhall/demo, or be blank.' }
 if ($BasePath -match '\.\.|//') { throw 'Base path must look like /townhall/demo, or be blank.' }
+# Dot segments (/townhall/./demo, /townhall/.) would not match routing.
+if ($BasePath -match '(^|/)\.(/|$)') { throw 'Base path must not contain dot segments (. or ..), e.g. /townhall/demo.' }
 $BasePath = $BasePath.TrimEnd('/')
 
 if (-not $AppUrl -and $Domain) { $AppUrl = "https://$Domain$BasePath" }
@@ -416,14 +525,17 @@ if (-not $keepEnv -and -not $explicit.AppUrl -and -not $Yes) {
   $AppUrl = Prompt 'Public app URL (blank if none yet)' $AppUrl
 }
 if ($AppUrl) {
-  if (-not (Test-AppUrl $AppUrl)) { throw "-AppUrl must be an absolute http(s) URL without credentials (got '$AppUrl')." }
+  if (-not (Test-AppUrl $AppUrl $BasePath)) {
+    $baseNote = $(if ($BasePath) { $BasePath } else { '<blank>' })
+    throw "-AppUrl must be an absolute http(s) URL without credentials, query or fragment, whose path equals the base path '$baseNote' (got '$AppUrl'; set -BasePath to match the URL path, or fix -AppUrl)."
+  }
   $AppUrl = $AppUrl.TrimEnd('/')
 }
 if (-not $MailFrom -and $Domain) { $MailFrom = "notifications@$Domain" }
 if (-not $keepEnv -and -not $Yes) {
   $SmtpHost = Prompt 'SMTP host (blank = sendmail/localhost fallback)' $SmtpHost
   if ($SmtpHost) {
-    $SmtpPort = [int](Prompt 'SMTP port' $SmtpPort)
+    $SmtpPort = Assert-Port '-SmtpPort' (Prompt 'SMTP port' $SmtpPort)
     $SmtpUser = Prompt 'SMTP username (blank = no SMTP auth)' $SmtpUser
     if (-not $smtpPass -and $SmtpUser) { $smtpPass = Prompt-Secret 'SMTP password' '(leave empty for none)' }
   }
@@ -452,13 +564,13 @@ if ($needAdminCreds) {
   if (-not $AdminName -or $AdminName.Length -gt 120) { throw 'ADMIN name must be 1-120 characters.' }
   $AdminEmail = "$AdminEmail".ToLowerInvariant()
   Assert-AdminEmail $AdminEmail
-  if (-not $adminPassword) { $adminPassword = Prompt-Secret 'ADMIN password (8-72 bytes)' }
+  if (-not $adminPassword) { $adminPassword = Prompt-Secret 'ADMIN password (at least 8 characters, 8-72 bytes)' }
   $adminPassword = Ensure-Password $adminPassword "ADMIN  $AdminEmail"
   Assert-Password 'ADMIN password' $adminPassword
 }
 if ($doSeed) {
   if (-not $memberPassword) {
-    $memberPassword = Prompt-Secret 'Demo member password - shared by ALL seeded demo accounts, incl. Board/Moderator (8-72 bytes)'
+    $memberPassword = Prompt-Secret 'Demo member password - shared by ALL seeded demo accounts, incl. Board/Moderator (at least 8 characters, 8-72 bytes)'
   }
   $memberPassword = Ensure-Password $memberPassword 'DEMO MEMBER (shared by ALL seeded demo accounts, incl. Board/Moderator - change/delete demo accounts before real use)  emily@townhall.local'
   Assert-Password 'Demo member password' $memberPassword
@@ -484,17 +596,37 @@ if ($keepEnv) {
   if ((Old 'NODE_ENV') -and (Old 'NODE_ENV') -ne 'production') {
     Warn "NODE_ENV in .env is '$(Old 'NODE_ENV')', not 'production' - leaving it as-is."
   }
-  # Database parameters cannot change a kept DATABASE_URL; say so plainly.
-  $dbUri = $null
-  [void][uri]::TryCreate((Old 'DATABASE_URL'), [uriKind]::Absolute, [ref]$dbUri)
-  if ($dbUri) {
-    if ($explicit.DbHost) { Warn-Conflict '-DbHost' $DbHost $dbUri.Host 'DATABASE_URL' }
-    if ($explicit.DbPort) { Warn-Conflict '-DbPort' $DbPort $(if ($dbUri.Port -gt 0) { $dbUri.Port } else { 3306 }) 'DATABASE_URL' }
-    if ($explicit.DbName) { Warn-Conflict '-DbName' $DbName $dbUri.AbsolutePath.TrimStart('/') 'DATABASE_URL' }
-    if ($explicit.DbUser) { Warn-Conflict '-DbUser' $DbUser ([uri]::UnescapeDataString($dbUri.UserInfo.Split(':')[0])) 'DATABASE_URL' }
-  }
-  if ($DbSsl -and (Old 'DATABASE_URL') -notmatch 'sslaccept=') {
-    Warn '-DbSsl ignored - the DATABASE_URL in the existing .env has no sslaccept parameter (use -ForceEnv to rewrite .env).'
+  if (-not (Old 'DATABASE_URL')) {
+    # Kept .env with a missing/blank DATABASE_URL: backfill it from
+    # the supplied database settings - the DB parameters/env are USED
+    # here, never silently ignored. Only the password is prompted for.
+    Write-Host "Existing .env has no DATABASE_URL - backfilling it from the supplied database settings ($DbUser@${DbHost}:${DbPort}/$DbName)."
+    if ($DbHost -notmatch '^[A-Za-z0-9._-]+$' -or $DbHost.StartsWith('-')) { throw 'Database host may contain only letters, numbers, dots, hyphens and underscores.' }
+    if ($DbName -notmatch '^[A-Za-z0-9_]+$') { throw 'Database name may contain only letters, numbers and underscores.' }
+    if ($DbUser -notmatch '^[A-Za-z0-9._-]+$' -or $DbUser.StartsWith('-')) { throw 'Database user may contain only letters, numbers, dots, hyphens and underscores.' }
+    $DbPort = Assert-Port '-DbPort' $DbPort
+    if (-not $DbPassword) { $DbPassword = Prompt-Secret 'Database password' '(required - the existing .env has no DATABASE_URL)' }
+    if (-not $DbPassword) {
+      throw 'The existing .env has no DATABASE_URL and no database password was supplied, so DATABASE_URL cannot be backfilled. Supply it via TOWNHALL_DB_PASSWORD (or -DbPassword), together with any -DbHost/-DbPort/-DbName/-DbUser settings, and re-run.'
+    }
+    $enc = [uri]::EscapeDataString($DbPassword)
+    $encUser = [uri]::EscapeDataString($DbUser)
+    $dbUrl = "mysql://${encUser}:${enc}@${DbHost}:${DbPort}/$DbName"
+    if ($DbSsl) { $dbUrl = "$dbUrl`?sslaccept=strict" }
+    Queue-Backfill 'DATABASE_URL' $dbUrl
+  } else {
+    # Database parameters cannot change a kept DATABASE_URL; say so plainly.
+    $dbUri = $null
+    [void][uri]::TryCreate((Old 'DATABASE_URL'), [uriKind]::Absolute, [ref]$dbUri)
+    if ($dbUri) {
+      if ($explicit.DbHost) { Warn-Conflict '-DbHost' $DbHost $dbUri.Host 'DATABASE_URL' }
+      if ($explicit.DbPort) { Warn-Conflict '-DbPort' $DbPort $(if ($dbUri.Port -gt 0) { $dbUri.Port } else { 3306 }) 'DATABASE_URL' }
+      if ($explicit.DbName) { Warn-Conflict '-DbName' $DbName $dbUri.AbsolutePath.TrimStart('/') 'DATABASE_URL' }
+      if ($explicit.DbUser) { Warn-Conflict '-DbUser' $DbUser ([uri]::UnescapeDataString($dbUri.UserInfo.Split(':')[0])) 'DATABASE_URL' }
+    }
+    if ($DbSsl -and (Old 'DATABASE_URL') -notmatch 'sslaccept=') {
+      Warn '-DbSsl ignored - the DATABASE_URL in the existing .env has no sslaccept parameter (use -ForceEnv to rewrite .env).'
+    }
   }
   # Backfill only missing/blank keys. Existing secrets are never
   # rotated; Zoom and TOTP keys are independent values on first install.
@@ -519,7 +651,7 @@ if ($keepEnv) {
   # here: rotating them would orphan the encrypted Zoom secret / TOTP
   # secrets. Missing ones are generated independently.
   $DbHost = Prompt 'MySQL/MariaDB host' $DbHost
-  $DbPort = [int](Prompt 'MySQL/MariaDB port' $DbPort)
+  $DbPort = Assert-Port '-DbPort' (Prompt 'MySQL/MariaDB port' $DbPort)
   $DbName = Prompt 'Database name' $DbName
   $DbUser = Prompt 'Database user' $DbUser
   if (-not $DbPassword) { $DbPassword = Prompt-Secret 'Database password' '(required)' }
@@ -612,6 +744,17 @@ if ($doSeed) {
 # not); on upgrade it never resets the admin password and layout is
 # passed only when explicitly requested. Every contract variable is
 # set or unset explicitly so a stale environment cannot leak in.
+# Notification From is passed to the settings script only on a first
+# install or when explicitly given via parameter/env - an upgrade
+# must not overwrite a From address/name customised in
+# Admin > Notifications with the .env/default values.
+$passMailFrom = $false; $passMailFromName = $false
+if ($installMode -eq 'first' -and $MailFrom) {
+  $passMailFrom = $true
+  if ($MailFromName) { $passMailFromName = $true }
+}
+if ($explicit.MailFrom -and $MailFrom)         { $passMailFrom = $true }
+if ($explicit.MailFromName -and $MailFromName) { $passMailFromName = $true }
 Say "Applying install settings (mode: $installMode)"
 if ($DryRun) {
   Write-Host "[dry-run] INSTALL_MODE=$installMode node $applyScript"
@@ -620,7 +763,13 @@ if ($DryRun) {
   $fNote = $(if ($FooterLayout) { $FooterLayout } else { '<unchanged>' })
   Write-Host "[dry-run]   admin: $adminNote"
   Write-Host "[dry-run]   layout: header=$hNote footer=$fNote"
-  Write-Host "[dry-run]   notification From: $MailFrom ($MailFromName)"
+  if ($passMailFrom -or $passMailFromName) {
+    $fromNote = $(if ($passMailFrom) { $MailFrom } else { '<unchanged>' })
+    $fromNameNote = $(if ($passMailFromName) { $MailFromName } else { '<unchanged>' })
+    Write-Host "[dry-run]   notification From: $fromNote ($fromNameNote)"
+  } else {
+    Write-Host '[dry-run]   notification From: <unchanged (upgrade; pass -MailFrom/-MailFromName to change it)>'
+  }
 } else {
   Set-InstallEnv 'INSTALL_MODE' $installMode
   if ($needAdminCreds) {
@@ -648,13 +797,12 @@ if ($DryRun) {
   if ($installMode -eq 'first' -or $explicit.FooterLayout) {
     Set-InstallEnv 'INSTALL_FOOTER_LAYOUT' $FooterLayout
   } else { Set-InstallEnv 'INSTALL_FOOTER_LAYOUT' '' }
-  if ($MailFrom) {
+  if ($passMailFrom) {
     Set-InstallEnv 'INSTALL_NOTIFICATION_FROM_EMAIL' $MailFrom
+  } else { Set-InstallEnv 'INSTALL_NOTIFICATION_FROM_EMAIL' '' }
+  if ($passMailFromName) {
     Set-InstallEnv 'INSTALL_NOTIFICATION_FROM_NAME' $MailFromName
-  } else {
-    Set-InstallEnv 'INSTALL_NOTIFICATION_FROM_EMAIL' ''
-    Set-InstallEnv 'INSTALL_NOTIFICATION_FROM_NAME' ''
-  }
+  } else { Set-InstallEnv 'INSTALL_NOTIFICATION_FROM_NAME' '' }
   try { Run @('node', $applyScript) }
   finally { [Environment]::SetEnvironmentVariable('INSTALL_ADMIN_PASSWORD', $null) }
 }
@@ -738,4 +886,14 @@ Write-Host '  .env holds secrets - never commit it. Seed password lines have bee
 if ($generated.Count) {
   Write-Host "`nGenerated passwords - save these now, shown only once (not kept in .env):"
   $generated | ForEach-Object { Write-Host "  $_" }
+}
+
+} finally {
+  # Scrub seed passwords from .env on failure too. A dry-run changes
+  # nothing; the success path already scrubbed (flag set), and a
+  # scrub failure here must not mask the original error.
+  if (-not $DryRun -and -not $script:seedPasswordsScrubbed) {
+    try { Scrub-SeedPasswords }
+    catch { Warn "Could not scrub seed passwords from .env: $($_.Exception.Message)" }
+  }
 }

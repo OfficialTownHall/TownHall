@@ -27,12 +27,19 @@ are served unchanged. New code is only:
 
 **Recommended — the graphical wizard** (see [INSTALL.md](INSTALL.md)):
 upload/unzip on your domain, start the Node.js app (`server.js`,
-Node 20 LTS) in your hosting panel — domain root or a subpath such
-as `/townhall/demo` with `TOWNHALL_BASE_PATH` set to match — then
-open the private `…/install?token=…` link from the app log and follow
-the wizard (requirements check, your own MySQL 8 / MariaDB 10.4+,
-site/administrator, logo, layouts, demo-data yes/no, review,
-automatic install; the production build is mandatory in the wizard).
+Node 20 LTS; 18.18+ required except 19.0–19.7) in your hosting
+panel — domain root or a subpath such as `/townhall/demo` with
+`TOWNHALL_BASE_PATH` set to match — then open the private
+`…/install?token=…` link from the app log and follow the wizard
+(requirements check, your own MySQL 8 / MariaDB 10.4+,
+site/administrator, logo, layouts, explicit demo-data yes/no —
+choosing yes also requires ticking a wipe-confirmation checkbox —
+review, automatic install; the production build is mandatory in the
+wizard, and when it finishes you restart the Node.js app in your
+hosting panel). The installer token is reusable until the app is
+restarted (the cookie it sets lasts 24 hours), and with the token
+the install status can still be read after the installer has
+locked, so keep the link private.
 The administrator account is always created, even with no demo data.
 CLI alternative (advanced/developer):
 
@@ -43,13 +50,19 @@ chmod +x install.sh
 ```
 
 On Windows: `.\install.ps1` (`-BasePath /townhall/demo` for a
-subpath; `install.sh --base-path` likewise). The installers check
-Node/npm, generate separate Zoom and TOTP encryption keys, write
-`.env` (mode 600) including `APP_URL` from your domain and the
-notification From default `notifications@<your domain>` (optional
-in the wizard/CLI; blank From in Admin → Notifications = no email
-sent), connect to your own MySQL 8 / MariaDB 10.4+ (no Docker
-option), run the migration rename shim
+subpath; `install.sh --base-path` likewise). A non-interactive CLI
+run seeds demo data only when explicitly requested
+(`--demo-data yes` / `-DemoData yes`). The installers check Node
+(18.18+, except 19.0–19.7)/npm, generate separate Zoom and TOTP
+encryption keys, write `.env` (mode 600) including `APP_URL` from
+your domain, and handle the notification From address: the CLI
+defaults a blank From to `notifications@<your domain>`, while the
+graphical wizard stores nothing when it is left blank (no email is
+sent until a From address is set in Admin → Notifications; a blank
+From there = no email sent). They connect to your own MySQL 8 /
+MariaDB 10.4+ (no Docker option), creating the database if it is
+missing and the database user has permission to (otherwise create
+it in your hosting panel first), run the migration rename shim
 (`scripts/rename-legacy-migrations.mjs`, for legacy unpadded
 migration records), `npm ci`, `prisma migrate deploy` (20
 migrations, `00_init` through `19_company_name_townhall`; newest
@@ -90,12 +103,18 @@ administrator password you choose — created even on an empty
 (no-demo-data) install, where its starting username is the email
 prefix. Seeded members (e.g. `emily@townhall.local`, one account —
 Tom Becker — suspended) use `SEED_MEMBER_PASSWORD`. In both
-installers the member password is optional: blank = generated, **not
-shown, scrubbed from `.env` after install and not recoverable** —
-enter one to sign in as `emily.chen`, otherwise reset her password
-in Admin → Members → Change Password. Sign-in accepts the email
-**or the username** (case-insensitive): with demo data the
-administrator is `DavinciEffect`, Emily is `emily.chen`, the other
+installers the member password is optional: blank = generated. In
+the graphical installer the generated member password is **not
+shown, is scrubbed from `.env` after install and cannot be
+recovered** — enter one to sign in as `emily.chen`, otherwise reset
+her password in Admin → Members → Change Password. The CLI
+installers print generated passwords once when they finish (save
+them then; they are scrubbed from `.env` afterwards). Sign-in
+accepts the email **or the username** (case-insensitive): with demo
+data the administrator username is `DavinciEffect` only when the
+administrator name entered is Brian Modansky, otherwise it is
+derived from the administrator email prefix; Emily is `emily.chen`,
+the other
 seeded members are `first.last` (e.g. `sarah.lindqvist`). New
 registrations get a starting username from their email prefix.
 Subpath installs prefix the sign-in URLs (`/<subpath>/admin`,
@@ -151,9 +170,10 @@ not deleted.
   set the new password, revoke every existing session, and return to
   the login page. **Email is wired**: the reset link is emailed as
   HTML (Template → Logo logo at the top) from the From address in
-  Admin → Notifications (installer default
-  `notifications@<your domain>`; same-domain address + Send test
-  there — a blank From means nothing is sent), via `SMTP_*` env
+  Admin → Notifications (the CLI installer defaults a blank From to
+  `notifications@<your domain>`; the graphical wizard stores nothing
+  when it is left blank — same-domain address + Send test there; a
+  blank From means nothing is sent), via `SMTP_*` env
   settings when set, else the host's sendmail
   (`TOWNHALL_SENDMAIL_PATH`), else a local mail server; the token is
   never in the API response. For local testing only, starting the
@@ -965,9 +985,13 @@ back to bio/seeded experience when a paragraph is saved. No migration.
 - Same-origin (CSRF) checks on mutations, security headers/CSP, rate
   limits on auth/posting/uploads, body/upload size caps, allowlist
   sanitization for blog and policy HTML, CSV formula neutralization.
-- Installer: token is exchanged for an HttpOnly cookie and stripped
-  from the URL; installer APIs are dead once `install.lock` exists;
-  seed passwords are removed from `.env` after seeding.
+- Installer: token is exchanged for an HttpOnly cookie (24 hours)
+  and stripped from the URL; the token itself is reusable until the
+  app is restarted, and with it the install status can still be read
+  after locking. Installer APIs are dead once either `install.lock`
+  or `.townhall-installed` exists (both markers are written and
+  honoured by the graphical and CLI installers); seed passwords are
+  removed from `.env` after seeding.
 - The static site is a browser-local demo only — its sign-in is not
   real authentication. Deploy the Next.js app for real accounts.
 - Registration is still instant (no email verification yet, though
@@ -1019,9 +1043,10 @@ back to bio/seeded experience when a paragraph is saved. No migration.
   page (see the dated section above).
 - **Notification email**: HTML logo emails for notifications,
   broadcasts and password reset (SMTP env → sendmail → localhost;
-  installer From default `notifications@<domain>`; same-domain
-  From + Send test in Admin → Notifications; blank From = nothing
-  sent).
+  the CLI installer defaults a blank From to
+  `notifications@<domain>`, the graphical wizard stores nothing when
+  it is left blank; same-domain From + Send test in Admin →
+  Notifications; blank From = nothing sent).
 - **Overview**: Statistic + Timeframe dropdowns (per-period counts),
   Download XLS and Print.
 - **TinyMCE thread editor**: forum Write a New Thread uses the same
@@ -1031,9 +1056,17 @@ back to bio/seeded experience when a paragraph is saved. No migration.
 - **16 tutorials**: Support and Admin → Documentation carry 16
   narrated, captioned video tutorials (one per guide section).
 - **Installer**: graphical + CLI both create the administrator even
-  with no demo data; blank member password = generated, not shown,
-  scrubbed, not recoverable (reset `emily.chen` in Admin → Members);
-  `install.lock` + `.townhall-installed` both written/guarded;
+  with no demo data; the wizard requires an explicit demo-data
+  yes/no (yes also needs the wipe-confirmation checkbox) and a
+  non-interactive CLI run seeds only with `--demo-data yes`; a blank
+  member password is generated — not shown/not recoverable in the
+  graphical installer (reset `emily.chen` in Admin → Members),
+  printed once by the CLI installers; Node 18.18+ except 19.0–19.7;
+  the database is created if missing when the user has permission
+  (otherwise create it in the hosting panel first); the token is
+  reusable until the app restarts (24-hour cookie; status readable
+  after locking with the token); `install.lock` +
+  `.townhall-installed` both written/guarded by both installers;
   `APP_URL` written from the domain; graphical build mandatory;
   MySQL 8 / MariaDB 10.4+; separate Zoom/TOTP keys; seed passwords
   scrubbed from `.env` after install.
