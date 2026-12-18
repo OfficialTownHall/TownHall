@@ -1,10 +1,19 @@
 /**
  * TownHall — "Complete Profile" 10-step checklist (member-profile.html).
  *
- * Steps (10% each): Create Username, Select Profile URL, Upload
+ * Steps: Create Username, Select Profile URL, Upload
  * Profile Photo, Upload Cover Photo, Write About Description,
- * Upload About Video, Write Experience Paragraph, Add Subject Matter
- * Expert Tags, Add Current Occupation, Add Photos For Photo Gallery.
+ * Upload About Video, Write Experience Paragraph, Add Skill,
+ * Add Current Occupation, Add Photos For Photo Gallery,
+ * Add Portfolio Link, Add Employment History.
+ *
+ * Add Skill (step 8, and the Experience card's "+ Add Skill")
+ * replaced the old Subject Matter Expert Tags step: skills are
+ * listed in the Experience section and are what Find an Expert
+ * search and the Subject Expert shield/link match against. They
+ * are stored in the existing expertTags field/API (no migration);
+ * an entry may carry its level/years ("Figma — Advanced · 5
+ * years") and matching/search use the plain skill name.
  *
  * Each step is a link that opens a modal with the relevant fields.
  * Saving a step checks its checkbox, repaints the ring/percentage
@@ -28,7 +37,8 @@
 (function () {
   "use strict";
   var section = document.getElementById("complete-profile-section");
-  if (!section) return;
+  if (!section && !document.querySelector("[data-employment-history-list]") &&
+      !document.getElementById("profile-cover-img")) return;
   var APP = !!window.__TH__;
 
   /* Subpath installs (e.g. /townhall/demo): prefix root-absolute URLs. */
@@ -46,7 +56,11 @@
     return v;
   }
   var params = new URLSearchParams(window.location.search);
-  var viewId = params.get("id");
+  /* Profile-address route (/<profileUrl> or /<username>): the
+     server resolved the slug and injected whose profile this is. */
+  var viewId = params.get("id") ||
+    (APP && window.__TH__.profileUserId != null
+      ? String(window.__TH__.profileUserId) : null);
   var ownProfile = !APP || !viewId ||
     (window.__TH__.user && String(window.__TH__.user.id) === String(viewId));
 
@@ -58,19 +72,32 @@
     { key: "about", label: "Write About Description" },
     { key: "aboutVideo", label: "Upload About Video" },
     { key: "experience", label: "Write Experience Paragraph" },
-    { key: "tags", label: "Add Subject Matter Expert Tags" },
+    { key: "skills", label: "Add Skill" },
     { key: "occupation", label: "Add Current Occupation" },
     { key: "gallery", label: "Add Photos For Photo Gallery" },
-    { key: "portfolio", label: "Add Portfolio Link" }
+    { key: "portfolio", label: "Add Portfolio Link" },
+    { key: "employmentHistory", label: "Add Employment History" }
   ];
   var USERNAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{2,29}$/;
   var SLUG_RE = /^[A-Za-z0-9][A-Za-z0-9-]{2,39}$/;
-  var RESERVED = ["admin", "login", "register", "blog", "townhall", "forum", "forums", "meetings", "projects", "api", "member-profile", "account-settings", "privacy", "terms-of-service", "cookie-policy", "support", "help", "www", "webhosting", "coop"];
+  /* Mirrors RESERVED_PROFILE_SLUGS in lib/profile-url.ts (the API
+     enforces it; this is the inline check). */
+  var RESERVED = ["admin", "admin-login", "api", "uploads", "images", "css", "js", "login", "register", "forgot-password", "reset-password", "favicon.ico", "robots.txt", "sitemap.xml", "blog", "townhall", "forum", "forums", "meetings", "projects", "member-profile", "account-settings", "privacy", "terms-of-service", "cookie-policy", "support", "help", "www", "webhosting", "coop", "about-us", "account-deactivation", "blog-post", "board-meetings", "board-meetings-roberts-rules-ai-assistant", "cookie-policy-public", "cooperative-webhosting", "documentation", "expert-search", "forum-thread", "how-townhall-works", "index", "individual-petition-page", "inverted-project-management-system", "inverted-project-management-system-backlogs", "inverted-project-management-system-releases", "inverted-project-management-system-reports", "member-profile-experience", "member-profile-voting-history", "notifications", "privacy-public", "privacy-settings", "project-management-individual-page", "roadmap-and-priorities", "security", "terms-of-service-public", "vote-history", "what-is-townhall"];
 
   var state = {
     username: "", profileUrl: "", photo: "", cover: "", about: "",
-    aboutVideo: "", experience: "", tags: [], occupation: "", companyLogo: "", gallery: [], portfolio: "", github: ""
+    aboutVideo: "", experience: "", skills: [], occupation: "", companyLogo: "", gallery: [], portfolio: "", github: "", employmentHistory: []
   };
+  /* True once saved state has actually loaded (static store read, or
+     a successful profile fetch). Until then reflect() must not touch
+     the cover: the server painted the final cover at first paint,
+     and an empty state here would downgrade it to the generic. */
+  var coverKnown = false;
+  /* Same guard for the profile photo: until saved state loads,
+     reflect() must not downgrade the photo the server painted at
+     first paint (uploaded photo, else faded default —
+     lib/profile-photo.ts) to the default. */
+  var photoKnown = false;
 
   function done(key) {
     var v = state[key];
@@ -79,6 +106,22 @@
   }
   function doneCount() {
     return STEPS.filter(function (s) { return done(s.key); }).length;
+  }
+  /* Plain skill name of an entry that may carry " — Level · N years". */
+  function skillName(entry) {
+    return String(entry || "").split(/\s+—\s+/)[0].trim();
+  }
+  function cleanSkillList(list) {
+    var seen = {}, out = [];
+    (Array.isArray(list) ? list : []).forEach(function (entry) {
+      var skill = String(entry || "").trim();
+      if (!skill) return;
+      var key = skillName(skill).toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(skill);
+    });
+    return out.slice(0, 30);
   }
 
 
@@ -171,39 +214,86 @@
 
   /* ---------------- reflection on the profile page ---------------- */
   function reflect() {
+    /* Only assign on an actual change: the server painted the
+       final photo at first paint, and re-assigning the same src
+       can flash/reload it. */
+    function setPhoto(img, url) {
+      if (img.src !== new URL(url, document.baseURI).href) img.src = url;
+    }
     if (state.photo) {
       /* Main profile photo + every authored avatar of this member
-         on the page, plus the header account avatar. Broadcast so
-         comment renderers (site.js / app-wiring.js) repaint their
-         own avatars immediately, not just on reload. */
-      window.__thProfilePhoto = state.photo;
+         on the page. The header account avatar, the broadcast and
+         __thProfilePhoto are the VIEWER's own photo, so they only
+         follow when this is the viewer's own profile — viewing
+         another member must never repaint the viewer's header or
+         own-comment avatars with that member's photo. Broadcast
+         so comment renderers repaint immediately on upload. */
       document.querySelectorAll(
         '#profile-main-photo, [data-profile-photo], img[alt="Brian Modansky"]'
-      ).forEach(function (img) { img.src = state.photo; });
-      var btn = document.getElementById("brian-menu-btn");
-      var slot = btn && btn.querySelector("span");
-      if (slot) {
-        var hImg = slot.querySelector("img");
-        if (!hImg) {
-          slot.textContent = "";
-          hImg = document.createElement("img");
-          hImg.alt = "";
-          hImg.className = "h-9 w-9 rounded-full object-cover";
-          slot.appendChild(hImg);
+      ).forEach(function (img) { setPhoto(img, state.photo); });
+      if (ownProfile) {
+        window.__thProfilePhoto = state.photo;
+        var btn = document.getElementById("brian-menu-btn");
+        var slot = btn && btn.querySelector("span");
+        if (slot) {
+          var hImg = slot.querySelector("img");
+          if (!hImg) {
+            slot.textContent = "";
+            hImg = document.createElement("img");
+            hImg.alt = "";
+            hImg.className = "h-9 w-9 rounded-full object-cover";
+            slot.appendChild(hImg);
+          }
+          setPhoto(hImg, state.photo);
         }
-        hImg.src = state.photo;
+        document.dispatchEvent(new CustomEvent("townhall:profile-photo", {
+          detail: { photo: state.photo }
+        }));
       }
-      document.dispatchEvent(new CustomEvent("townhall:profile-photo", {
-        detail: { photo: state.photo }
-      }));
+    } else if (photoKnown) {
+      /* No uploaded profile photo: the faded default profile photo
+         (images/avatar-default.svg is drawn faded; an uploaded
+         photo above replaces it at full strength). Only once the
+         saved state is known — a failed fetch leaves the
+         server-painted photo alone. */
+      document.querySelectorAll(
+        "#profile-main-photo, [data-profile-photo]"
+      ).forEach(function (img) { setPhoto(img, "images/avatar-default.svg"); });
     }
+    /* Cover: the server already painted the final cover at first
+       paint (saved cover when set, generic TownHall cover otherwise
+       — lib/profile-cover.ts), so only assign when the resolved URL
+       actually changes (a cover just uploaded in this session).
+       Re-assigning the same src, or downgrading to the generic
+       cover because the profile fetch failed (coverKnown false),
+       would flash/switch the cover after load. */
     var coverImg = document.getElementById("profile-cover-img");
-    if (coverImg && state.cover) coverImg.src = state.cover;
+    if (coverImg && (coverKnown || state.cover)) {
+      var coverSrc = state.cover || "images/cover-default.svg";
+      if (coverImg.src !== new URL(coverSrc, document.baseURI).href) {
+        coverImg.src = coverSrc;
+        coverImg.setAttribute("data-profile-cover",
+          state.cover ? "saved" : "generic");
+      }
+    }
     var urlLink = document.getElementById("profile-url-link");
     var slug = state.profileUrl || state.username;
     if (urlLink && slug) {
-      urlLink.href = "https://townhall.webhosting.coop/" + slug;
-      urlLink.textContent = "https://townhall.webhosting.coop/" + slug;
+      /* In the app the address is a real route on this site:
+         link to it (same tab) and show this site's actual URL.
+         The static site keeps the authored display address. */
+      if (APP) {
+        urlLink.href = bp("/" + encodeURIComponent(slug));
+        urlLink.textContent =
+          window.location.origin + bp("/" + encodeURIComponent(slug));
+        urlLink.removeAttribute("target");
+        urlLink.removeAttribute("rel");
+      } else {
+        urlLink.href = "https://townhall.webhosting.coop/" + slug;
+        urlLink.textContent = "https://townhall.webhosting.coop/" + slug;
+      }
+      if (urlLink.parentElement)
+        urlLink.parentElement.classList.remove("hidden");
     }
     // Text underneath the person's name: username and occupation
     // update immediately on every Complete Profile save
@@ -212,10 +302,9 @@
     // value stay empty; the whole headline stays hidden until at
     // least one of them is set. The About description is NOT shown
     // here under the username/name (removed 2026-12-13) — it only
-    // appears in the main About section below. The "Expert in: ..."
-    // tags line is NOT shown here either (removed 2026-12-13) —
-    // Subject Matter Expert Tags still fill the Experience
-    // section's skill list below.
+    // appears in the main About section below. Skills are NOT shown
+    // here either — they fill the Experience section's skill list
+    // below.
     var headline = document.getElementById("profile-headline");
     if (headline) {
       var hUser = document.getElementById("profile-headline-username");
@@ -258,10 +347,11 @@
     var portfolioLink = document.getElementById("portfolio-link");
     if (portfolioWrap && portfolioLink) {
       var portfolio = (state.portfolio || "").trim();
-      portfolioWrap.classList.toggle("hidden", !portfolio);
-      if (portfolio) {
+      portfolioWrap.classList.toggle("hidden", !portfolio || !/^https?:\/\//i.test(portfolio));
+      if (portfolio && /^https?:\/\//i.test(portfolio)) {
         portfolioLink.href = portfolio;
         portfolioLink.textContent = portfolio;
+        portfolioLink.title = portfolio;
       }
     }
     /* GitHub URL (entered in the Experience modal or Account
@@ -304,23 +394,78 @@
         el.classList.remove("hidden");
       });
     }
-    if (state.tags && state.tags.length) {
-      var list = document.getElementById("experience-skill-list");
-      if (list) {
-        list.innerHTML = "";
-        state.tags.forEach(function (t) {
-          var li = document.createElement("li");
-          /* Subject Matter Expert tag words link to the profile /
-             expert search page, filtered to that tag. */
-          var a = document.createElement("a");
-          a.href = "expert-search.html?tag=" + encodeURIComponent(t);
-          a.className = "dashed-link";
-          a.textContent = t;
-          li.appendChild(a);
-          list.appendChild(li);
+    /* Experience skill list: repainted on every reflect (including
+       back to the placeholder when the last skill is removed).
+       Each skill links to Find an Expert filtered to its plain
+       name. window.__thSkills lets app-wiring.js paint the same
+       list instead of a stale fetch result. */
+    window.__thSkills = (state.skills || []).slice();
+    var skillList = document.getElementById("experience-skill-list");
+    if (skillList) {
+      skillList.innerHTML = "";
+      if (!state.skills || !state.skills.length) {
+        var ph = document.createElement("li");
+        ph.setAttribute("data-skill-placeholder", "");
+        ph.className = "text-gray-500";
+        ph.textContent = "No skills added yet.";
+        skillList.appendChild(ph);
+      }
+      (state.skills || []).forEach(function (skill) {
+        var li = document.createElement("li");
+        var a = document.createElement("a");
+        a.href = "expert-search.html?tag=" + encodeURIComponent(skillName(skill));
+        a.className = "dashed-link";
+        a.textContent = skill;
+        li.appendChild(a);
+        skillList.appendChild(li);
+      });
+    }
+    /* "+ Add Skill" only on your own profile. */
+    document.querySelectorAll('[data-link-form="add-skill"]').forEach(function (link) {
+      link.style.display = ownProfile ? "" : "none";
+    });
+    /* Employment History: empty until the member adds entries in
+       Complete Profile (step 12); Download Resume only shows when
+       work history exists. */
+    var empList = document.querySelector("[data-employment-history-list]");
+    var empEntries = Array.isArray(state.employmentHistory) ? state.employmentHistory : [];
+    if (empList) {
+      empList.innerHTML = "";
+      if (!empEntries.length) {
+        var empEmpty = document.createElement("p");
+        empEmpty.className = "mt-5 text-xl text-gray-500";
+        empEmpty.setAttribute("data-employment-empty", "");
+        empEmpty.textContent = "No employment history added yet.";
+        empList.appendChild(empEmpty);
+      } else {
+        empEntries.forEach(function (job) {
+          var art = document.createElement("article");
+          art.className = "border-t border-dashed border-gray-400 py-8 first:border-t-0 first:pt-0";
+          var h = document.createElement("h3"); h.className = "text-2xl font-bold"; h.textContent = job.company || "";
+          art.appendChild(h);
+          var role = [job.title, job.location].filter(Boolean).join(" - ");
+          if (role) { var rp = document.createElement("p"); rp.className = "mt-1 text-xl font-semibold text-gray-500"; rp.textContent = role; art.appendChild(rp); }
+          var dates = [job.startDate, job.current ? "Present" : job.endDate].filter(Boolean).join(" - ");
+          if (dates) { var dp = document.createElement("p"); dp.className = "mt-1 text-xl text-gray-500"; dp.textContent = dates; art.appendChild(dp); }
+          if (job.responsibilities) {
+            var rh = document.createElement("h4"); rh.className = "mt-6 text-2xl font-bold"; rh.textContent = "Responsibilities:"; art.appendChild(rh);
+            var ul = document.createElement("ul"); ul.className = "mt-3 space-y-3 text-xl leading-relaxed text-gray-600";
+            String(job.responsibilities).split(/\n+/).map(function(x){return x.trim();}).filter(Boolean).forEach(function (line) {
+              var li = document.createElement("li"); li.className = "flex gap-3";
+              var dot = document.createElement("span"); dot.className = "mt-2.5 h-2.5 w-2.5 shrink-0 rounded-full bg-gray-500"; dot.setAttribute("aria-hidden","true");
+              var tx = document.createElement("span"); tx.textContent = line;
+              li.appendChild(dot); li.appendChild(tx); ul.appendChild(li);
+            });
+            art.appendChild(ul);
+          }
+          empList.appendChild(art);
         });
       }
     }
+    document.querySelectorAll("[data-download-resume]").forEach(function (btn) {
+      btn.hidden = !empEntries.length;
+      btn.style.display = empEntries.length ? "" : "none";
+    });
     var gallerySection = document.getElementById("photo-gallery-section");
     var galleryGrid = document.getElementById("photo-gallery-grid");
     if (gallerySection && galleryGrid && state.gallery && state.gallery.length) {
@@ -384,6 +529,7 @@
   /* ---------------- checklist + ring + section removal ---------------- */
   var removeTimer = null;
   function paint() {
+    if (!section || !section.isConnected) return;
     STEPS.forEach(function (s) {
       var box = section.querySelector('.profile-check[data-complete-item="' + s.key + '"]');
       if (box && box.checked !== done(s.key)) {
@@ -412,6 +558,13 @@
     try {
       var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
       if (saved && typeof saved === "object") Object.assign(state, saved);
+      /* Legacy store: skills were saved as `tags`. */
+      if ((!state.skills || !state.skills.length) && Array.isArray(state.tags))
+        state.skills = state.tags;
+      delete state.tags;
+      state.skills = cleanSkillList(state.skills);
+      if (/avatar-default\.svg/.test(state.photo || "")) state.photo = "";
+      if (/cover-default\.svg/.test(state.cover || "")) state.cover = "";
     } catch (e) { /* ignore */ }
     // Sync anything already saved in Account Settings.
     if (window.TownhallSettings) {
@@ -419,10 +572,12 @@
       if (!state.username && p.username) state.username = p.username;
       if (!state.about && p.about) state.about = p.about;
       if (!state.photo && p.photo) state.photo = p.photo;
-      if ((!state.tags || !state.tags.length) && Array.isArray(p.tags) && p.tags.length)
-        state.tags = p.tags;
+      if ((!state.skills || !state.skills.length) && Array.isArray(p.tags) && p.tags.length)
+        state.skills = p.tags;
       if (!state.github && p["github-url"]) state.github = p["github-url"];
     }
+    coverKnown = true;
+    photoKnown = true;
   }
   function staticSave() {
     try {
@@ -435,7 +590,7 @@
         username: state.username || undefined,
         about: state.about || undefined,
         photo: state.photo || undefined,
-        tags: state.tags && state.tags.length ? state.tags : undefined,
+        tags: state.skills || [],
         "github-url": state.github || ""
       });
     }
@@ -459,29 +614,44 @@
   }
   function stateFromUser(u) {
     if (!u) return;
+    coverKnown = true;
+    photoKnown = true;
     state.username = u.username || "";
     state.profileUrl = u.profileUrl || "";
-    state.photo = u.avatar || "";
-    state.cover = u.coverPhoto || "";
+    state.photo = u.avatar && !/avatar-default\.svg/.test(u.avatar) ? u.avatar : "";
+    state.cover = u.coverPhoto && !/cover-default\.svg/.test(u.coverPhoto)
+      ? u.coverPhoto : "";
     state.about = u.bio || "";
     state.aboutVideo = u.aboutVideo || "";
     state.experience = u.experienceParagraph || "";
-    state.tags = Array.isArray(u.expertTags)
-      ? u.expertTags
-      : (typeof u.expertTags === "string" && u.expertTags
-          ? u.expertTags.split(",").map(function (t) { return t.trim(); }).filter(Boolean)
-          : []);
+    var rawSkills = u.skills !== undefined ? u.skills : u.expertTags;
+    state.skills = cleanSkillList(Array.isArray(rawSkills)
+      ? rawSkills
+      : (typeof rawSkills === "string" && rawSkills
+          ? rawSkills.split(",").map(function (t) { return t.trim(); }).filter(Boolean)
+          : []));
     state.occupation = u.title || "";
     state.companyLogo = u.companyLogo || "";
     state.gallery = Array.isArray(u.galleryPhotos) ? u.galleryPhotos : [];
     state.portfolio = u.portfolioUrl || "";
     state.github = u.githubUrl || "";
+    state.employmentHistory = Array.isArray(u.employmentHistory) ? u.employmentHistory : [];
   }
+  var loadPromise = null;
   function appLoad() {
+    if (loadPromise) return loadPromise;
     var path = ownProfile ? bp("/api/me/profile") : bp("/api/members/") + encodeURIComponent(viewId);
-    return api(path).then(function (r) {
+    loadPromise = api(path).then(function (r) {
       stateFromUser(r.user || r.member);
     }).catch(function () { /* checklist stays as authored */ });
+    return loadPromise;
+  }
+  /* Resolves once saved state is in, so an Add Skill save made
+     while the profile fetch is still in flight merges with the
+     saved skills instead of overwriting them. */
+  function loadReady() {
+    if (!APP) { staticLoad(); return Promise.resolve(); }
+    return appLoad();
   }
 
   /* ---------------- image helpers (static downscale) ---------------- */
@@ -524,7 +694,8 @@
           '<p style="' + HINT + '">3–30 letters, numbers, dots, dashes or underscores. This is also a sign-in name.</p>';
       case "profileUrl":
         return '<label style="' + LABEL + '" for="cp-input">Profile URL</label>' +
-          '<div style="display:flex;align-items:center;gap:0.5rem;margin-top:0.25rem"><span style="font-size:1.125rem;color:#374151">townhall.webhosting.coop/</span>' +
+          '<div style="display:flex;align-items:center;gap:0.5rem;margin-top:0.25rem"><span style="font-size:1.125rem;color:#374151">' +
+          (APP ? window.location.host + BASE + "/" : "townhall.webhosting.coop/") + '</span>' +
           '<input id="cp-input" type="text" style="' + INPUT + ';margin-top:0" placeholder="your-name" /></div>' +
           '<p id="cp-url-preview" style="' + HINT + '"></p>' +
           '<p style="' + HINT + '">3–40 letters, numbers or dashes. Must be unique.</p>';
@@ -557,15 +728,23 @@
           '<label style="' + LABEL + ';margin-top:1rem" for="cp-input-2">GitHub URL (optional)</label>' +
           '<input id="cp-input-2" type="url" style="' + INPUT + '" placeholder="https://github.com/your-username" />' +
           '<p style="' + HINT + '">Shown as a GitHub icon with your social links on your profile. It stays hidden until you save it here.</p>';
-      case "tags":
-        return '<label style="' + LABEL + '" for="cp-input">Subject matter expert tags</label>' +
-          '<input id="cp-input" type="text" style="' + INPUT + '" placeholder="e.g. UX Design, Figma, HTML &amp; CSS" />' +
-          '<p style="' + HINT + '">Separate tags with commas.</p>';
+      case "skills":
+        return '<div id="cp-current-skills"></div>' +
+          '<label style="' + LABEL + '" for="cp-input">Skill</label>' +
+          '<input id="cp-input" type="text" style="' + INPUT + '" placeholder="e.g. Figma" />' +
+          '<label style="' + LABEL + ';margin-top:1rem" for="cp-skill-level">Skill level</label>' +
+          '<select id="cp-skill-level" style="' + INPUT + ';background:#fff;cursor:pointer">' +
+          '<option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select>' +
+          '<label style="' + LABEL + ';margin-top:1rem" for="cp-skill-years">Years of experience (optional)</label>' +
+          '<input id="cp-skill-years" type="number" min="0" max="60" style="' + INPUT + '" placeholder="e.g. 5" />' +
+          '<label style="' + LABEL + ';margin-top:1rem" for="cp-input-2">More skills (optional)</label>' +
+          '<input id="cp-input-2" type="text" style="' + INPUT + '" placeholder="e.g. UX Design, HTML &amp; CSS" />' +
+          '<p style="' + HINT + '">Separate more skills with commas. Skills appear in the Experience list on your profile, and are what Find an Expert and the Subject Expert link match against.</p>';
       case "occupation":
         return '<label style="' + LABEL + '" for="cp-input">Current occupation</label>' +
           '<input id="cp-input" type="text" style="' + INPUT + '" placeholder="e.g. Co-Founder and Chairman" />' +
           '<label style="' + LABEL + ';margin-top:1rem" for="cp-input-2">Company / organisation (optional)</label>' +
-          '<input id="cp-input-2" type="text" style="' + INPUT + '" placeholder="e.g. WebHosting.coop" />' +
+          '<input id="cp-input-2" type="text" style="' + INPUT + '" placeholder="e.g. TownHall" />' +
           '<label style="' + LABEL + ';margin-top:1rem" for="cp-input-3">Portfolio URL (optional)</label>' +
           '<input id="cp-input-3" type="url" style="' + INPUT + '" placeholder="https://your-portfolio.example" />' +
           '<p style="' + HINT + '">Shown as the Portfolio link on your profile. It stays hidden until you save it here (or in step 11, Add Portfolio Link).</p>' +
@@ -577,6 +756,22 @@
         return '<label style="' + LABEL + '" for="cp-input">Portfolio link</label>' +
           '<input id="cp-input" type="url" style="' + INPUT + '" placeholder="https://your-portfolio.example" />' +
           '<p style="' + HINT + '">Shown as the Portfolio link on your profile. It stays hidden until you save it here.</p>';
+      case "employmentHistory":
+        return (state.employmentHistory && state.employmentHistory.length
+          ? '<p style="' + HINT + ';margin-bottom:1rem">Saved: ' + state.employmentHistory.map(function(j){return (j.title||"") + (j.company ? " at " + j.company : "");}).join("; ") + '. Add another position below.</p>' : '') +
+          '<label style="' + LABEL + '" for="cp-input">Company / organisation</label>' +
+          '<input id="cp-input" type="text" style="' + INPUT + '" placeholder="e.g. City of Riverton" />' +
+          '<label style="' + LABEL + ';margin-top:1rem" for="cp-input-2">Job title</label>' +
+          '<input id="cp-input-2" type="text" style="' + INPUT + '" placeholder="e.g. Lead Designer" />' +
+          '<label style="' + LABEL + ';margin-top:1rem" for="cp-input-3">Location</label>' +
+          '<input id="cp-input-3" type="text" style="' + INPUT + '" placeholder="e.g. Austin, TX (Remote)" />' +
+          '<div style="display:flex;gap:1rem;margin-top:1rem"><div style="flex:1"><label style="' + LABEL + '" for="cp-emp-start">Start date</label>' +
+          '<input id="cp-emp-start" type="text" style="' + INPUT + '" placeholder="MM/YYYY" /></div>' +
+          '<div style="flex:1"><label style="' + LABEL + '" for="cp-emp-end">End date</label>' +
+          '<input id="cp-emp-end" type="text" style="' + INPUT + '" placeholder="MM/YYYY" /></div></div>' +
+          '<label style="display:flex;align-items:center;gap:0.5rem;margin-top:1rem;font-size:1.125rem;font-weight:600"><input id="cp-emp-current" type="checkbox" style="height:1.25rem;width:1.25rem" /> I currently work here</label>' +
+          '<label style="' + LABEL + ';margin-top:1rem" for="cp-emp-resp">Responsibilities</label>' +
+          '<textarea id="cp-emp-resp" rows="5" style="' + INPUT + '" placeholder="One responsibility per line"></textarea>';
       case "gallery":
         return '<label style="' + LABEL + '" for="cp-file">Gallery photos</label>' +
           '<input id="cp-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" multiple style="' + INPUT + '" />' +
@@ -586,6 +781,66 @@
     }
     return "";
   }
+
+  var stagedSkills = [];
+  function paintStagedSkills() {
+    var wrap = document.getElementById("cp-current-skills");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    if (!stagedSkills.length) return;
+    var heading = document.createElement("p");
+    heading.style.cssText = LABEL + ";margin-bottom:0.5rem";
+    heading.textContent = "Your skills";
+    wrap.appendChild(heading);
+    var row = document.createElement("div");
+    row.style.cssText = "display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.25rem";
+    stagedSkills.forEach(function (skill) {
+      var pill = document.createElement("span");
+      pill.style.cssText = "display:inline-flex;align-items:center;gap:0.5rem;border-radius:0.375rem;background:#f0f0f0;padding:0.5rem 1rem;font-size:1.125rem;color:#4b5563";
+      pill.textContent = skill;
+      var remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "\u00d7";
+      remove.setAttribute("aria-label", "Remove skill " + skillName(skill));
+      remove.style.cssText = "border:0;background:none;cursor:pointer;font-size:1.25rem;font-weight:700;line-height:1;color:#6b7280;padding:0";
+      remove.addEventListener("click", function () {
+        stagedSkills = stagedSkills.filter(function (x) { return x !== skill; });
+        paintStagedSkills();
+      });
+      pill.appendChild(remove);
+      row.appendChild(pill);
+    });
+    wrap.appendChild(row);
+  }
+
+  /* Persist the full skills list (expertTags field/API in the app,
+     browser-local on the static site), then repaint everywhere. */
+  function persistSkills(next) {
+    next = cleanSkillList(next);
+    if (next.some(function (skill) { return skill.length > 60; }))
+      return Promise.reject(new Error("Each skill must be 60 characters or fewer — shorten the skill name."));
+    var work = APP
+      ? api(bp("/api/me/profile"), { method: "PATCH", body: { skills: next, expertTags: next } })
+          .then(function (r) { stateFromUser(r.user); })
+      : Promise.resolve().then(function () { state.skills = next; staticSave(); });
+    return work.then(function () { reflect(); paint(); });
+  }
+  /* Used by the Experience card's "+ Add Skill" modal
+     (js/member-profile.js): appends, de-duplicated by skill name. */
+  function addSkills(entries) {
+    return loadReady().then(function () {
+      var before = (state.skills || []).length;
+      var next = cleanSkillList((state.skills || []).concat(entries || []));
+      if (next.length === before)
+        throw new Error("That skill is already in your Experience list.");
+      return persistSkills(next);
+    });
+  }
+  window.TownhallProfileSkills = {
+    add: addSkills,
+    get: function () { return (state.skills || []).slice(); },
+    openAddSkill: function () { openModal(STEPS[7]); }
+  };
 
   var modalRoot = null;
   function closeModal() {
@@ -618,7 +873,7 @@
     var file = document.getElementById("cp-file");
     // Prefill current values.
     if (input) {
-      if (step.key === "tags") input.value = (state.tags || []).join(", ");
+      if (step.key === "skills") input.value = "";
       else if (step.key === "occupation") {
         var parts = String(state.occupation || "").split(" at ");
         input.value = parts[0] || "";
@@ -632,11 +887,19 @@
         input.value = /^https?:\/\//.test(state.aboutVideo || "") ? state.aboutVideo : "";
       } else input.value = state[step.key] || "";
     }
+    if (step.key === "skills") {
+      /* Current skills, staged: × stages a removal, Save applies
+         removals plus the new skill(s). */
+      stagedSkills = (state.skills || []).slice();
+      paintStagedSkills();
+    }
     if (step.key === "profileUrl" && input) {
       var preview = document.getElementById("cp-url-preview");
       var paintPreview = function () {
         preview.textContent = input.value.trim()
-          ? "Your profile will be at https://townhall.webhosting.coop/" + input.value.trim()
+          ? "Your profile will be at " + (APP
+              ? window.location.origin + bp("/" + encodeURIComponent(input.value.trim()))
+              : "https://townhall.webhosting.coop/" + input.value.trim())
           : "";
       };
       input.addEventListener("input", paintPreview);
@@ -702,6 +965,23 @@
       throw new Error(label + " must be 5 MB or smaller.");
   }
 
+  /* After changing the profile URL/username while viewing your own
+     profile at its old address (/<old-slug>), move the address bar
+     to the new canonical address so a reload does not 404 on the
+     slug you just gave up. No-op anywhere else. */
+  function syncProfileRouteUrl() {
+    if (!APP || !window.__TH__.profileSlug) return;
+    var slug = state.profileUrl || state.username;
+    if (!slug) return;
+    var current = bp("/" + encodeURIComponent(window.__TH__.profileSlug));
+    if (window.location.pathname !== current) return;
+    var next = bp("/" + encodeURIComponent(slug));
+    if (next !== current) {
+      window.history.replaceState(null, "", next);
+      window.__TH__.profileSlug = slug;
+    }
+  }
+
   function saveStep(step) {
     var input = document.getElementById("cp-input");
     var input2 = document.getElementById("cp-input-2");
@@ -717,16 +997,18 @@
     if (step.key === "username") {
       if (!USERNAME_RE.test(value))
         return Promise.reject(new Error("Use 3–30 letters, numbers, dots, dashes or underscores.")).catch(restoreAndThrow);
+      if (RESERVED.indexOf(value.toLowerCase()) !== -1)
+        return Promise.reject(new Error("That username is a reserved word. Choose another.")).catch(restoreAndThrow);
       work = APP
         ? api(bp("/api/me/profile"), { method: "PATCH", body: { username: value } })
-            .then(function (r) { stateFromUser(r.user); })
+            .then(function (r) { stateFromUser(r.user); syncProfileRouteUrl(); })
         : Promise.resolve().then(function () { state.username = value; staticSave(); });
     } else if (step.key === "profileUrl") {
       if (!SLUG_RE.test(value) || RESERVED.indexOf(value.toLowerCase()) !== -1)
         return Promise.reject(new Error("Use 3–40 letters, numbers or dashes, and not a reserved word.")).catch(restoreAndThrow);
       work = APP
         ? api(bp("/api/me/profile"), { method: "PATCH", body: { profileUrl: value } })
-            .then(function (r) { stateFromUser(r.user); })
+            .then(function (r) { stateFromUser(r.user); syncProfileRouteUrl(); })
         : Promise.resolve().then(function () { state.profileUrl = value; staticSave(); });
     } else if (step.key === "about") {
       requireValue(value, "Write your about description first.");
@@ -752,13 +1034,29 @@
             state.github = githubUrl;
             staticSave();
           });
-    } else if (step.key === "tags") {
-      var tags = value.split(",").map(function (t) { return t.trim(); }).filter(Boolean);
-      if (!tags.length) return Promise.reject(new Error("Add at least one tag.")).catch(restoreAndThrow);
-      work = APP
-        ? api(bp("/api/me/profile"), { method: "PATCH", body: { expertTags: tags } })
-            .then(function (r) { stateFromUser(r.user); })
-        : Promise.resolve().then(function () { state.tags = tags; staticSave(); });
+    } else if (step.key === "skills") {
+      var nextSkills = stagedSkills.slice();
+      var removedAny = nextSkills.length !== (state.skills || []).length;
+      var moreSkills = input2
+        ? input2.value.split(",").map(function (t) { return t.trim(); }).filter(Boolean)
+        : [];
+      if (!value && !moreSkills.length && !removedAny)
+        return Promise.reject(new Error("Enter a skill first.")).catch(restoreAndThrow);
+      if (value) {
+        var levelEl = document.getElementById("cp-skill-level");
+        var yearsEl = document.getElementById("cp-skill-years");
+        var years = yearsEl ? yearsEl.value.trim() : "";
+        if (years && (!/^\d+$/.test(years) || Number(years) > 60))
+          return Promise.reject(new Error("Years of experience must be a whole number from 0 to 60.")).catch(restoreAndThrow);
+        var label = value + " \u2014 " + (levelEl ? levelEl.value : "Intermediate");
+        if (years) label += " \u00b7 " + years + (years === "1" ? " year" : " years");
+        nextSkills.push(label);
+      }
+      nextSkills = nextSkills.concat(moreSkills);
+      var cleanedSkills = cleanSkillList(nextSkills);
+      if ((value || moreSkills.length) && cleanedSkills.length === stagedSkills.length && !removedAny)
+        return Promise.reject(new Error("That skill is already in your Experience list.")).catch(restoreAndThrow);
+      work = loadReady().then(function () { return persistSkills(cleanedSkills); });
     } else if (step.key === "occupation") {
       requireValue(value, "Enter your current occupation first.");
       var occupation = value + (input2 && input2.value.trim() ? " at " + input2.value.trim() : "");
@@ -843,6 +1141,28 @@
         ? api(bp("/api/me/profile"), { method: "PATCH", body: { portfolioUrl: portfolioUrl } })
             .then(function (r) { stateFromUser(r.user); })
         : Promise.resolve().then(function () { state.portfolio = portfolioUrl; staticSave(); });
+    } else if (step.key === "employmentHistory") {
+      var empTitle = input2 ? input2.value.trim() : "";
+      requireValue(value, "Enter the company or organisation first.");
+      requireValue(empTitle, "Enter your job title first.");
+      var empLocEl = document.getElementById("cp-input-3");
+      var empStartEl = document.getElementById("cp-emp-start");
+      var empEndEl = document.getElementById("cp-emp-end");
+      var empCurEl = document.getElementById("cp-emp-current");
+      var empRespEl = document.getElementById("cp-emp-resp");
+      var job = {
+        company: value, title: empTitle,
+        location: empLocEl ? empLocEl.value.trim() : "",
+        startDate: empStartEl ? empStartEl.value.trim() : "",
+        endDate: empCurEl && empCurEl.checked ? "" : (empEndEl ? empEndEl.value.trim() : ""),
+        current: !!(empCurEl && empCurEl.checked),
+        responsibilities: empRespEl ? empRespEl.value.trim() : ""
+      };
+      var empNext = (Array.isArray(state.employmentHistory) ? state.employmentHistory : []).concat([job]);
+      work = APP
+        ? api((typeof bp === "function" ? bp("/api/me/profile") : "/api/me/profile"), { method: "PATCH", body: { employmentHistory: empNext } })
+            .then(function (r) { stateFromUser(r.user); })
+        : Promise.resolve().then(function () { state.employmentHistory = empNext; staticSave(); });
     } else if (step.key === "gallery") {
       if (!file || !file.files || !file.files.length)
         return Promise.reject(new Error("Choose at least one photo first.")).catch(restoreAndThrow);
@@ -884,6 +1204,10 @@
   }
 
   /* ---------------- wiring ---------------- */
+  if (!section) {
+    if (APP) appLoad().then(reflect); else { staticLoad(); reflect(); }
+    return;
+  }
   if (!ownProfile) {
     section.remove();
     appLoad().then(reflect);
@@ -891,10 +1215,14 @@
   }
   STEPS.forEach(function (step) {
     var link = section.querySelector('[data-complete-step="' + step.key + '"]');
+    var openStep = function () {
+      if (step.key === "skills") loadReady().then(function () { openModal(step); });
+      else openModal(step);
+    };
     if (link) {
       link.addEventListener("click", function (e) {
         e.preventDefault();
-        openModal(step);
+        openStep();
       });
     }
     var box = section.querySelector('.profile-check[data-complete-item="' + step.key + '"]');
@@ -903,7 +1231,7 @@
       // step's modal instead of toggling by hand.
       box.addEventListener("click", function (e) {
         e.preventDefault();
-        openModal(step);
+        openStep();
       });
     }
   });

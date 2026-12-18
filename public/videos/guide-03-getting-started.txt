@@ -1,0 +1,11 @@
+Getting Started
+
+Anyone can read the public pages: Home, TownHall for petitions, Blog, Meetings, Forums, and Projects, in that order.
+
+To join, choose Join Now, then enter your name, email, and password. Registering creates a member account and signs you in.
+
+Members sign in with their email or username and password. Tick Remember me if this is your own computer.
+
+You must be signed in to vote, comment, submit petitions, or post in forums. If you try while signed out, TownHall asks you to log in first.
+
+Forgot your password? Use the Forgot Password link on the login page, and ask an administrator for help if the reset email does not arrive.

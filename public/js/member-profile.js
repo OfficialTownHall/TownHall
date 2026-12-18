@@ -33,14 +33,16 @@
  * 4. Generic "member-link" modal: links/buttons with
  *    data-modal-open="member-link" carry data-link-title / data-link-body
  *    and, where the action has related fields, data-link-form
- *    ("add-skill", "upload-photo", "add-about", "add-tags",
+ *    ("add-skill", "upload-photo", "add-about",
  *    "update-cover", "download-resume"). This listener was registered
  *    before site.js's DOMContentLoaded handler, so it runs first in the
  *    click dispatch and fills the injected panel's title/body and shows
  *    the matching form panel on the next tick, after modals.js has
- *    injected the fragment. The Save button applies the form front-end
- *    only (nothing is uploaded, saved, or sent anywhere): Add Skill /
- *    tags append to the sidebar Experience list, the photo upload
+ *    injected the fragment. Add Skill saves through
+ *    js/complete-profile.js (TownhallProfileSkills: the expertTags
+ *    field/API in the app, browser-local on the static site) and
+ *    the skill appears in the sidebar Experience list; the other
+ *    forms apply front-end only: the photo upload
  *    replaces the avatar on Save, the cover upload replaces the
  *    primary cover photo live when picked (FileReader data URL) and
  *    on Save, About text replaces the About Brian paragraph, and
@@ -114,7 +116,7 @@
   ];
   var PALE = "#dde3d5";
   var BASE_DONE = 0; // no steps are complete yet; the 3 checklist items build up from 0
-  var TOTAL_STEPS = 11;
+  var TOTAL_STEPS = 12;
 
   function ringColors(filled) {
     var colors = [];
@@ -281,7 +283,8 @@
     if (placeholder) placeholder.remove();
     var li = document.createElement("li");
     var a = document.createElement("a");
-    a.href = "expert-search.html?tag=" + encodeURIComponent(text);
+    a.href = "expert-search.html?tag=" +
+      encodeURIComponent(String(text).split(/\s+—\s+/)[0].trim());
     a.className = "dashed-link";
     a.textContent = text;
     li.appendChild(a);
@@ -302,7 +305,12 @@
       document.querySelector(
         'img[alt="Brian Modansky’s cover photo — code on a screen"]'
       );
-    if (coverImg) coverImg.src = dataUrl;
+    // Only on an actual change: re-assigning the same src would
+    // repaint/flash the cover the server already defined.
+    if (coverImg && coverImg.src !== dataUrl) {
+      coverImg.src = dataUrl;
+      coverImg.setAttribute("data-profile-cover", "saved");
+    }
   }
 
   // Read an image file as a data URL, then call done(dataUrl).
@@ -378,9 +386,9 @@
     }, 0);
   });
 
-  // Add Skill tag field (partials/modals/member-link.html): same look and
-  // behaviour as the Subject Matter Expert Tags field on
-  // account-settings.html (js/account-settings.js). Type a tag and press
+  // Add Skill "More skills" field (partials/modals/member-link.html):
+  // same look and behaviour as the Skills field on
+  // account-settings.html (js/account-settings.js). Type a skill and press
   // Enter (or a comma) to add it as a removable pill; click a pill's × to
   // remove it. Duplicates (case-insensitive) are ignored. Delegated from
   // the document because the modal markup is injected at open time.
@@ -393,7 +401,7 @@
     remove.type = "button";
     remove.className =
       "skill-tag-remove cursor-pointer text-xl font-bold leading-none text-gray-500 hover:text-red-700";
-    remove.setAttribute("aria-label", "Remove tag " + tag);
+    remove.setAttribute("aria-label", "Remove skill " + tag);
     remove.innerHTML = "&times;";
     pill.appendChild(remove);
     return pill;
@@ -482,20 +490,48 @@
       var level = levelEl ? levelEl.value : "";
       var yearsEl = document.getElementById("member-link-skill-years");
       var years = yearsEl ? yearsEl.value.trim() : "";
+      if (years && (!/^\d+$/.test(years) || Number(years) > 60)) {
+        focusInvalid(yearsEl);
+        return;
+      }
       var label = name + " — " + level;
       if (years) label += " · " + years + (years === "1" ? " year" : " years");
-      appendSkill(label);
-      // Any skill tags typed into the tag field are added as skills too.
+      var entries = [label];
+      // Any more skills typed into the pill field are added too.
       var skillTagsBox = document.getElementById("member-link-skill-tags");
       if (skillTagsBox) {
         skillTagsBox.querySelectorAll(".skill-tag").forEach(function (pill) {
           var tag = pill.childNodes[0] ? pill.childNodes[0].textContent.trim() : "";
-          if (tag) appendSkill(tag);
+          if (tag) entries.push(tag);
         });
       }
-      if (nameEl) nameEl.value = "";
-      if (yearsEl) yearsEl.value = "";
-      closeModal();
+      var finishAddSkill = function () {
+        if (nameEl) nameEl.value = "";
+        if (yearsEl) yearsEl.value = "";
+        checkItem("skills");
+        closeModal();
+      };
+      if (window.TownhallProfileSkills && window.TownhallProfileSkills.add) {
+        saveBtn.disabled = true;
+        window.TownhallProfileSkills.add(entries).then(function () {
+          saveBtn.disabled = false;
+          finishAddSkill();
+        }).catch(function (err) {
+          saveBtn.disabled = false;
+          var errorEl = document.getElementById("member-link-error");
+          if (!errorEl) {
+            errorEl = document.createElement("p");
+            errorEl.id = "member-link-error";
+            errorEl.setAttribute("role", "alert");
+            errorEl.style.cssText = "margin-top:1rem;color:#b91c1c;font-weight:600";
+            saveBtn.parentNode.parentNode.insertBefore(errorEl, saveBtn.parentNode);
+          }
+          errorEl.textContent = (err && err.message) || "Could not save that skill. Please try again.";
+        });
+      } else {
+        entries.forEach(appendSkill);
+        finishAddSkill();
+      }
       return;
     }
 
@@ -527,28 +563,6 @@
       if (aboutSectionEl) aboutSectionEl.classList.remove("hidden");
       if (aboutEl) aboutEl.value = "";
       checkItem("about");
-      closeModal();
-      return;
-    }
-
-    if (form === "add-tags") {
-      var tagsEl = document.getElementById("member-link-tags-input");
-      var tags = tagsEl
-        ? tagsEl.value.split(",").map(function (t) {
-            return t.trim();
-          }).filter(function (t) {
-            return t.length > 0;
-          })
-        : [];
-      if (tags.length === 0) {
-        focusInvalid(tagsEl);
-        return;
-      }
-      tags.forEach(function (tag) {
-        appendSkill(tag);
-      });
-      if (tagsEl) tagsEl.value = "";
-      checkItem("tags");
       closeModal();
       return;
     }

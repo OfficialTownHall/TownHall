@@ -1,7 +1,7 @@
 /* Forum page (forum.html) — section collapse buttons + modal submits.
  *
  * Collapse: the triangular-arrow button in each section title bar
- * ("WebHosting.coop Announcements" / "WebHosting Services") collapses
+ * ("TownHall Announcements" / "WebHosting Services") collapses
  * the content below it and flips the arrow upside down; clicking again
  * expands the content and flips the arrow back.
  *

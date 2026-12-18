@@ -376,5 +376,8 @@
     });
   }
 
+  /* Comments are shown by default (Brian, 2026-12-18), matching the
+     template's first paint; the toggle still collapses/expands. */
+  setCommentsOpen(true);
   paintCounts();
 })();

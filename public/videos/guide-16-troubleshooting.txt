@@ -1,0 +1,11 @@
+Troubleshooting
+
+Cannot vote or comment? You are probably signed out, or your account is suspended. Sign in and try again.
+
+A locked vote means your personal one-hour window after voting has ended. That is by design, and other members can still vote.
+
+A comment that does not show is usually waiting for moderation. You see it marked as pending; others see it once approved.
+
+Cannot find Logo, Theme, or Styles? They sit under Template in the admin sidebar, below Projects. Scroll the sidebar down.
+
+If an upload is rejected, check its format and size. If the editor looks blank, refresh the page and click directly in the Body area.

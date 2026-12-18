@@ -48,6 +48,8 @@
   function safeHref(raw) {
     var href = String(raw || "").replace(/[\u0000-\u0020\u007f]/g, "");
     if (!href) return null;
+    if (/^[\\/]{2}/.test(href) && href.indexOf("//") !== 0) return null;
+    if (href.indexOf("////") === 0) return null;
     if (href.indexOf("//") === 0) return "https:" + href;
     var scheme = href.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
     if (scheme) {
@@ -71,6 +73,14 @@
       if (!STYLE_PROPS[prop]) return;
       if (!/^[a-zA-Z0-9#(),.%'" \-]+$/.test(val)) return;
       if (/url|expression|javascript/i.test(val)) return;
+      var bad = false;
+      val.replace(/(-?\d+(?:\.\d+)?)(px|em|rem|%|pt|vw|vh)?/g,
+        function (_m, n, unit) {
+          var v = Math.abs(Number(n));
+          if (unit === "%" ? v > 100 : unit ? v > 2000 : v > 100) bad = true;
+          return _m;
+        });
+      if (bad) return;
       out.push(prop + ": " + val);
     });
     return out.length ? out.join("; ") : null;
@@ -79,9 +89,10 @@
     if (!raw) return null;
     var src = String(raw).replace(/[\u0000-\u0020\u007f]/g, "");
     if (allowDataImage && /^data:image\/(png|jpeg|gif|webp);base64,[a-z0-9+/=]+$/i.test(src)) return src;
+    if (/^[\\/]{2}/.test(src) || src.indexOf("\\") !== -1) return null;
     if (/^https?:/i.test(src)) return src;
-    if (/^(\/|\.\/|\.\.\/|#|\?)/.test(src) && !/^\/\//.test(src)) return src;
-    if (!/^[a-z][a-z0-9+.-]*:/i.test(src) && !/^\/\//.test(src)) return src;
+    if (/^(\/|\.\/|\.\.\/|#|\?)/.test(src)) return src;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(src)) return src;
     return null;
   }
   function safeEmbed(raw) {
@@ -94,13 +105,14 @@
     return null;
   }
 
-  function cleanChildren(parent, doc) {
+  function cleanChildren(parent, doc, depth) {
+    depth = depth || 0;
     Array.prototype.slice.call(parent.childNodes).forEach(function (node) {
       if (node.nodeType === 8) { node.remove(); return; } // comments
       if (node.nodeType !== 1) return; // text stays; serializer escapes
       var name = node.tagName.toLowerCase();
       if (DROP_WITH_CONTENT[name]) { node.remove(); return; }
-      cleanChildren(node, doc);
+      if (depth < 60) cleanChildren(node, doc, depth + 1); else node.textContent = node.textContent;
       var tag = ALIASES[name] || name;
       if (!ALLOWED[tag]) { // unwrap unknown tags, keep their children
         while (node.firstChild) parent.insertBefore(node.firstChild, node);
@@ -189,9 +201,7 @@
         ["width", "height"].forEach(function (a) { var v = num(a); if (v) replacement.setAttribute(a, v); });
       }
       if (tag === "a") {
-        ["id", "name"].forEach(function (a) {
-          if (keep[a] && /^[A-Za-z][A-Za-z0-9_-]*$/.test(keep[a])) replacement.setAttribute(a, keep[a]);
-        });
+        /* No id/name: DOM-clobbering guard (mirrors server). */
         if (!href) { // unsafe link: keep the text, drop the anchor
           while (replacement.firstChild)
             parent.insertBefore(replacement.firstChild, replacement);

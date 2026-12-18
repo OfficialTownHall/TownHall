@@ -1,0 +1,11 @@
+The Admin Dashboard
+
+Administrators, board members, and moderators sign in at the admin login. The sidebar groups governance, content, community, projects, template, and system tools.
+
+Governance covers petitions and voting, categories, roadmap and priorities, and board meetings, including Zoom settings and published minutes.
+
+Content covers blog posts, policy pages, and notifications. Community covers members, roles, comments, moderation, and forums.
+
+Projects covers projects, sprints, backlogs, and releases, while Reports shows live statistics with print and export options.
+
+Actions update in place without refreshing the page, and Documentation in the sidebar holds this full guide whenever you need it.

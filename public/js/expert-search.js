@@ -1,12 +1,12 @@
 /* TownHall profile / expert search (expert-search.html).
- * Reached by clicking a Subject Matter Expert tag word on a member
- * profile (expert-search.html?tag=<tag>); also searchable directly.
- * In the Next.js app it reads GET /api/members?tag=&q= (privacy
- * enforced server-side). On the static site there is no API, so it
- * searches the built-in member directory below (the seeded members
- * and their expert tags) plus the signed-in member's own saved tags
- * from Complete Profile (localStorage), so a tag you just added
- * still finds you. */
+ * Reached by clicking a skill in the Experience list on a member
+ * profile (expert-search.html?tag=<skill>); also searchable
+ * directly. In the Next.js app it reads GET /api/members?tag=&q=
+ * (privacy enforced server-side). On the static site there is no
+ * API, so it searches the built-in member directory below (the
+ * seeded members and their skills) plus the signed-in member's
+ * own saved skills from Complete Profile (localStorage), so a
+ * skill you just added still finds you. */
 (function () {
   "use strict";
 
@@ -39,7 +39,8 @@
   function ownTags() {
     try {
       var saved = JSON.parse(localStorage.getItem("townhall.completeProfile.v1") || "null");
-      if (saved && Array.isArray(saved.tags)) return saved.tags.filter(Boolean);
+      var own = saved && (Array.isArray(saved.skills) ? saved.skills : saved.tags);
+      if (Array.isArray(own)) return own.filter(Boolean);
     } catch (e) { /* storage unavailable */ }
     return [];
   }
@@ -68,6 +69,13 @@
   }
 
   function profileHref(member) {
+    /* App: the member's profile address (/<profileUrl> or
+       /<username>) is a real route. Static directory entries have
+       no app route, so they keep the profile page link. */
+    var slug = member.profileUrl || member.username;
+    if (window.__TH__ && slug &&
+        /^[A-Za-z0-9][A-Za-z0-9._-]{2,39}$/.test(slug))
+      return bp("/" + encodeURIComponent(slug));
     return member.id
       ? "member-profile.html?id=" + encodeURIComponent(member.id)
       : "member-profile.html";
@@ -88,7 +96,18 @@
       nameLink.className = "text-brand hover:text-brand-dark hover:underline";
       nameLink.textContent = m.name;
       h.appendChild(nameLink);
-      card.appendChild(h);
+      /* Profile photo beside the name: uploaded photo, else the
+         faded default. */
+      var head = document.createElement("div");
+      head.className = "flex items-center gap-4";
+      var photo = document.createElement("img");
+      photo.src = (m.avatar && !/avatar-default\.svg/.test(m.avatar))
+        ? bp(m.avatar) : bp("/images/avatar-default.svg");
+      photo.alt = "";
+      photo.className = "h-14 w-14 shrink-0 rounded-full object-cover";
+      head.appendChild(photo);
+      head.appendChild(h);
+      card.appendChild(head);
       var meta = document.createElement("p");
       meta.className = "mt-1 text-lg text-gray-600";
       meta.textContent = [m.title, m.username ? "@" + m.username : ""].filter(Boolean).join(" · ");
@@ -98,7 +117,8 @@
       (m.expertTags || []).forEach(function (t) {
         var li = document.createElement("li");
         var a = document.createElement("a");
-        a.href = "expert-search.html?tag=" + encodeURIComponent(t);
+        a.href = "expert-search.html?tag=" +
+          encodeURIComponent(String(t).split(/\s+—\s+/)[0].trim());
         a.className = "inline-flex rounded-md bg-[#f0f0f0] px-4 py-1.5 text-base text-gray-700 hover:bg-gray-200 hover:underline";
         if (q && t.toLowerCase() === q.trim().toLowerCase()) a.setAttribute("aria-current", "true");
         a.textContent = t;
@@ -111,8 +131,8 @@
     if (status) {
       status.textContent = members.length
         ? members.length + (members.length === 1 ? " member" : " members") +
-          (q ? ' with expertise matching "' + q + '"' : " in the member directory")
-        : 'No members found with expertise matching "' + q + '". Try another tag or name.';
+          (q ? ' with skills matching "' + q + '"' : " in the member directory")
+        : 'No members found with skills matching "' + q + '". Try another skill or name.';
     }
   }
 

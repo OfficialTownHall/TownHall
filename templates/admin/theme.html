@@ -5,17 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Theme — TownHall Admin</title>
   <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+  <link rel="preload" as="image" href="../images/app-logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/admin.css">
+<script>try{if(localStorage.getItem("townhall.adminSidebarCollapsed.v1")==="1")document.documentElement.classList.add("admin-sidebar-collapsed")}catch(e){}</script>
 </head>
 <body class="bg-[#f3f4f5] font-sans text-slate-800 antialiased">
   <div id="admin-overlay" class="fixed inset-0 z-30 hidden bg-navy/60 lg:hidden"></div>
   <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-navy text-white transition-transform duration-300 lg:translate-x-0">
-    <div class="flex flex-col items-start gap-2 px-5 py-5">
-      <div class="flex items-center justify-center rounded-lg bg-white px-2 py-1.5"><img src="../images/uploaded/logo.svg" alt="TownHall logo" class="h-10 w-auto"></div>
-      <div class="min-w-0">
+    <div class="admin-sidebar-head flex flex-col items-start gap-2 px-5 py-5">
+      <div class="admin-sidebar-logo-row">
+        <div class="admin-sidebar-logo flex items-center justify-center rounded-lg bg-white px-2 py-1.5"><img src="../images/app-logo.svg" alt="TownHall logo" class="h-10 w-auto"></div>
+        <button type="button" data-admin-collapse-btn class="admin-collapse-btn" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      </div>
+      <div class="admin-sidebar-title min-w-0">
         <p class="truncate text-base font-bold leading-tight">TownHall</p>
         <p class="truncate text-xs text-brand-light">Admin Dashboard</p>
       </div>
@@ -29,25 +34,30 @@
           <a href="meetings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Board Meetings</span></a>
 <p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Content</p>
           <a href="blog.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Blog Posts</span></a>
+          <a href="about-us.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span>About Us</span></a>
           <a href="policies.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7l7-4 7 4"/><path d="M3 13l2-6 2 6a3.5 3.5 0 0 1-4 0ZM17 13l2-6 2 6a3.5 3.5 0 0 1-4 0Z"/><path d="M8 21h8"/></svg><span>Policy Pages</span></a>
-          <a href="notifications.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span>Notifications</span></a>
+          <a href="forums.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10h8M8 13.5h5"/><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span>Forums</span></a>
+          <a href="comments.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg><span>Comments</span></a>
+          <a href="moderation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="M9 12l2 2 4-4"/></svg><span>Moderation</span></a>
 <p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Community</p>
           <a href="members.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15.3c1.6.7 2.7 2.2 3 4.7"/></svg><span>Members</span></a>
           <a href="roles.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M12 12v3"/></svg><span>Roles &amp; Permissions</span></a>
-          <a href="comments.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg><span>Comments</span></a>
-          <a href="forums.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10h8M8 13.5h5"/><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span>Forums</span></a>
-          <a href="moderation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="M9 12l2 2 4-4"/></svg><span>Moderation</span></a>
 <p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Projects</p>
           <a href="projects.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>Projects</span></a>
-          <a href="pms.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="5" height="14" rx="1"/></svg><span>PMS: Sprints &amp; Releases</span></a>
+
+          <a href="pms.html#sprints-section" class="admin-nav-link admin-nav-subitem flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg><span>Sprints</span></a>
+          <a href="pms.html#backlogs-section" class="admin-nav-link admin-nav-subitem flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="1.6"/></svg><span>Backlogs</span></a>
+          <a href="pms.html#releases-section" class="admin-nav-link admin-nav-subitem flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2"/><path d="M14 4c3-2 7-2 7-2s0 4-2 7l-7 7H7v-5l7-7Z"/><circle cx="15" cy="9" r="2"/></svg><span>Releases</span></a>
           <a href="reports.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports &amp; Analytics</span></a>
 <p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Template</p>
+          <a href="logo.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 4.3L19 8l-3.5 3.4.8 4.8L12 14l-4.3 2.2.8-4.8L5 8l4.9-.7Z"/></svg><span>Logo</span></a>
+          <a href="theme.html" aria-current="page" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white bg-brand text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-4.5-4.5L9 19"/></svg><span>Theme</span></a>
           <a href="settings.html#styles-section" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21c-1 0-1.5-.8-1.5-1.7 0-1.2 1-1.8 2.3-1.8H15a6 6 0 0 0 6-6"/></svg><span>Styles</span></a>
           <a href="navigation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg><span>Navigation</span></a>
           <a href="header-footer.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18"/></svg><span>Header &amp; Footer</span></a>
-          <a href="theme.html" aria-current="page" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white bg-brand text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-4.5-4.5L9 19"/></svg><span>Theme</span></a>
-          <a href="theme.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-4.5-4.5L9 19"/></svg><span>Theme</span></a>
+          <a href="theme.html#login-register-section" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg><span>Login / Register</span></a>
 <p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">System</p>
+          <a href="notifications.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span>Notifications</span></a>
           <a href="security.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg><span>Security &amp; Audit</span></a>
           <a href="settings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg><span>Settings</span></a>
           <a href="documentation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg><span>Documentation</span></a>
@@ -70,6 +80,78 @@
       <p class="text-sm text-slate-600">Choose the backgrounds for the top bar, the hero slider, the footer and the sub page header. For each area you can keep the template image, upload a new background image, or have no background image and use a solid color or a gradient instead. Saving applies it to every public page for every visitor. Backgrounds combine with your Styles logo and colours, Navigation links and Header &amp; Footer layout.</p>
       <p id="theme-status" class="text-sm text-slate-500"></p>
       <p id="theme-error" class="hidden text-sm font-medium text-red-600" role="alert"></p>
+
+      <section id="vertical-theme-section" data-vertical-keep class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-base font-semibold text-navy">Site Theme (Vertical)</h2>
+        <p class="mt-1 text-sm text-slate-500">Choose the site-wide theme. <strong>Current / Default</strong> is the original TownHall site, unchanged. <strong>Civil &amp; Local Government</strong> rebrands the whole site — page titles and sharing descriptions, petitions, blog, forums, meetings, projects, roadmap and notifications — as the fictional City of Riverton, with local-government demo content (roads, parks, zoning, budget, public safety, utilities, library and transit). Your choice is saved on the server and applies to every visitor; switching back to Current / Default restores the original site exactly. Existing content, demo data and settings are not modified. Each theme has its own default colour scheme, shown on its card below: switching theme applies that theme's default scheme, replacing any colour scheme saved under Styles, while your logo and site font are kept. You can then pick a different scheme under Styles; it stays in use until the next theme switch. The admin panel always keeps its original blue.</p>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2" role="radiogroup" aria-label="Site theme">
+          <button type="button" role="radio" aria-checked="true" data-vertical-theme-option="default" class="vertical-theme-card relative overflow-hidden rounded-xl border-2 border-slate-200 bg-white text-left shadow-sm transition hover:border-brand focus:outline-none focus:ring-2 focus:ring-brand">
+            <img src="../images/hero-nextjs.jpg" alt="Current / Default theme preview — TownHall" class="h-40 w-full object-cover">
+            <span data-vertical-theme-badge class="absolute right-3 top-3 rounded-full bg-brand px-3 py-1 text-xs font-bold text-white shadow">✓ Selected</span>
+            <span class="block p-4">
+              <span class="block text-base font-semibold text-navy">Current / Default</span>
+              <span class="mt-1 block text-sm text-slate-500">TownHall — the site exactly as it is now.</span>
+              <span class="theme-default-scheme" data-theme-default-scheme="default" data-scheme-name="TownHall Blue" data-scheme-primary="#2e7cc0" data-scheme-accent="#f59e0b">
+                <span class="theme-default-scheme-label">Default colour scheme</span>
+                <span class="theme-default-scheme-row">
+                  <span class="theme-default-scheme-swatches" aria-hidden="true"><span class="theme-default-scheme-swatch" style="background:#2e7cc0"></span><span class="theme-default-scheme-swatch" style="background:#f59e0b;margin-left:-8px"></span></span>
+                  <span><strong>TownHall Blue</strong> · Primary #2e7cc0 · Accent #f59e0b</span>
+                </span>
+              </span>
+            </span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" data-vertical-theme-option="civil-government" class="vertical-theme-card relative overflow-hidden rounded-xl border-2 border-slate-200 bg-white text-left shadow-sm transition hover:border-brand focus:outline-none focus:ring-2 focus:ring-brand">
+            <img src="../images/civil/civil-audience-meeting.jpg" alt="Civil and Local Government theme preview — City of Riverton town hall meeting" class="h-40 w-full object-cover">
+            <span data-vertical-theme-badge class="absolute right-3 top-3 hidden rounded-full bg-brand px-3 py-1 text-xs font-bold text-white shadow">✓ Selected</span>
+            <span class="block p-4">
+              <span class="block text-base font-semibold text-navy">Civil &amp; Local Government</span>
+              <span class="mt-1 block text-sm text-slate-500">City of Riverton — a fictional demo city: roads, parks, zoning, budget, public safety, utilities, library and transit.</span>
+              <span class="theme-default-scheme" data-theme-default-scheme="civil-government" data-scheme-name="Civil &amp; Local Government" data-scheme-primary="#1b5e43" data-scheme-accent="#b9975b">
+                <span class="theme-default-scheme-label">Default colour scheme</span>
+                <span class="theme-default-scheme-row">
+                  <span class="theme-default-scheme-swatches" aria-hidden="true"><span class="theme-default-scheme-swatch" style="background:#1b5e43"></span><span class="theme-default-scheme-swatch" style="background:#b9975b;margin-left:-8px"></span></span>
+                  <span><strong>Civil &amp; Local Government</strong> · Primary #1b5e43 · Accent #b9975b</span>
+                </span>
+              </span>
+            </span>
+          </button>
+        </div>
+        <p data-vertical-theme-status class="mt-3 text-sm text-slate-500" role="status"></p>
+        <style>
+          /* Scoped: the compiled admin stylesheet predates these
+             thumbnail-card utilities (h-40, border-2, right-3, top-3). */
+          #vertical-theme-section .vertical-theme-card{display:block;width:100%;height:100%;padding:0;border-width:2px;vertical-align:top;cursor:pointer}
+          #vertical-theme-section .vertical-theme-card img{display:block;width:100%;height:10rem;object-fit:cover}
+          #vertical-theme-section [data-vertical-theme-badge]{position:absolute;right:.75rem;top:.75rem}
+          .vertical-theme-card.vertical-theme-selected{border-color:#2e7cc0;box-shadow:0 0 0 2px #2e7cc0}
+          /* Each card's default colour scheme: swatches + name + hex.
+             Scoped for the same reason as above (compiled admin CSS
+             predates these utilities); colours are the theme's own
+             authored palette, matching lib/styles.ts. */
+          #vertical-theme-section .theme-default-scheme{display:block;margin-top:.75rem}
+          #vertical-theme-section .theme-default-scheme-label{display:block;font-size:.75rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#64748b}
+          #vertical-theme-section .theme-default-scheme-row{display:flex;align-items:center;gap:.5rem;margin-top:.375rem;font-size:.875rem;line-height:1.25rem;color:#475569}
+          #vertical-theme-section .theme-default-scheme-row strong{font-weight:600;color:#334155}
+          #vertical-theme-section .theme-default-scheme-swatches{display:flex;flex-shrink:0}
+          #vertical-theme-section .theme-default-scheme-swatch{display:block;width:1.5rem;height:1.5rem;border-radius:9999px;border:1px solid #e2e8f0}
+        </style>
+      </section>
+
+      <section id="login-register-section" data-vertical-keep class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-base font-semibold text-navy">Login / Register</h2>
+        <p class="mt-1 text-sm text-slate-500">Upload the right-side image shown on the Login, Register, Forgot Password and Reset Password pages (and the admin sign-in). The image is saved on the server and shown to every visitor. Reset returns to the current default image.</p>
+        <div class="mt-4 overflow-hidden rounded-xl border border-slate-200">
+          <img id="login-image-preview" src="../images/login-hero.png" alt="Current Login / Register right-side image preview" class="block w-full object-cover" style="height:16rem">
+        </div>
+        <p id="login-image-status" class="mt-3 text-sm text-slate-500" role="status">The default Login / Register image is in use.</p>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <label class="block text-sm font-semibold text-slate-700" for="login-image-file">Upload image</label>
+          <input id="login-image-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" class="text-sm text-slate-600">
+          <button type="button" id="login-image-reset" class="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">Reset to Default Image</button>
+          <a href="../login.html" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">View Login Page</a>
+        </div>
+        <p class="mt-2 text-xs text-slate-500">Uploads are stored on the server and shown to every visitor. JPG, PNG, GIF, WebP or AVIF, 5 MB max. <strong>Recommended dimensions: 1600 × 1260 pixels</strong> (about a 5:4 ratio, matching the default image) — at least 1344 × 1056 pixels so it stays sharp on retina screens. The image fills the right-hand panel beside the sign-in form and scales down on smaller screens, so keep the main subject centred.</p>
+      </section>
 
       <section id="theme-topbar-section" data-theme-area="topbar" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 class="text-base font-semibold text-navy">Top Bar Background<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-theme-topbar" aria-label="About the top bar background">?</button><span class="tip-bubble" id="tip-theme-topbar" role="tooltip" hidden>The dark utility bar at the very top of every public page, above the main header. Choose the template image, upload your own, or use no image with a solid color or a gradient instead.</span></span></h2>
@@ -136,8 +218,8 @@
       </section>
 
       <section id="theme-hero-section" data-theme-area="hero" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 class="text-base font-semibold text-navy">Hero Slider Background<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-theme-hero" aria-label="About the hero slider background">?</button><span class="tip-bubble" id="tip-theme-hero" role="tooltip" hidden>The background behind the featured-post hero slider on the home page (and the blog slider). Choose the template image, upload your own, or use no image with a solid color or a gradient instead.</span></span></h2>
-        <p class="mt-1 text-sm text-slate-500">The background behind the featured-post hero slider on the home page (and the blog slider).</p>
+        <h2 class="text-base font-semibold text-navy">Hero Slider Background<span class="tip-wrap"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="tip-theme-hero" aria-label="About the hero slider background">?</button><span class="tip-bubble" id="tip-theme-hero" role="tooltip" hidden>The background behind the featured-post hero slider on the home page. Choose the template image, upload your own, or use no image with a solid color or a gradient instead.</span></span></h2>
+        <p class="mt-1 text-sm text-slate-500">The background behind the featured-post hero slider on the home page.</p>
         <div data-theme-preview class="mt-4 flex h-40 items-end overflow-hidden rounded-xl border border-slate-200 p-3" style="background-image:url('../images/uploaded/Index/hero-background-mobile.png');background-size:cover;background-position:center;background-color:#0d1b2e">
           <span class="rounded bg-black/45 px-2 py-1 text-xs font-semibold text-white">Hero Slider Background preview</span>
         </div>
@@ -324,6 +406,18 @@
           <button type="button" data-theme-save class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Save &amp; Apply</button>
           <button type="button" data-theme-reset-area class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Reset This Area</button>
           <span data-theme-status class="text-sm text-slate-500"></span>
+        </div>
+      </section>
+
+      <section id="page-backgrounds-section" class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="text-base font-semibold text-navy">Per-Page Faded Backgrounds</h2>
+        <p class="mt-1 text-sm text-slate-500">Give any public page its own background image, shown <strong>faded</strong> behind that page&rsquo;s hero / header band (the top bar, or a light page background, on pages without a band) — the same faded treatment on every page, in both themes. Upload an image for a page and it switches on; use the page&rsquo;s toggle to turn it off without losing the upload, or Reset to remove it and return to the site-wide backgrounds above. An enabled per-page background wins over the hero / sub page header backgrounds for that page only. JPG, PNG, GIF, WebP or AVIF, 5 MB or smaller; a wide image (about 1920 &times; 600 pixels) works best.</p>
+        <p id="page-bg-status" class="mt-3 text-sm text-slate-500" role="status" aria-live="polite">Loading per-page backgrounds&hellip;</p>
+        <p id="page-bg-error" class="mt-3 hidden rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert"></p>
+        <label class="about-field"><span>Find a page</span><input type="search" id="page-bg-search" class="about-input" placeholder="Type to filter pages, e.g. About" aria-label="Filter pages"></label>
+        <div id="page-bg-fields" class="mt-2"></div>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button type="button" id="page-bg-reset-all" class="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">Reset All Page Backgrounds</button>
         </div>
       </section>
 

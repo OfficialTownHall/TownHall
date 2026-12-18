@@ -1,0 +1,11 @@
+Your Profile and Complete Profile
+
+Your profile shows your cover and profile photos, name, username, occupation, About section, experience, expert tags, and gallery.
+
+The Complete Profile list walks you through each step. Open a step, fill in the form, and save; the check mark and percentage update at once.
+
+Add your username and profile address, upload profile and cover photos, and write your About description so members know who you are.
+
+Expert tags fill your skills list and link to Find an Expert. Add your occupation, portfolio link, gallery photos, and employment history too.
+
+Empty sections stay hidden or show a placeholder until you fill them in, so your profile always looks finished.

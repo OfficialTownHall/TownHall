@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.setAttribute("aria-checked", String(!on));
       btn.style.backgroundColor = !on ? "#155282" : "#d1d5db";
       const knob = btn.querySelector(".toggle-knob");
-      if (knob) knob.style.left = !on ? "2rem" : "0.25rem";
+      if (knob) knob.style.left = !on ? "1.75rem" : "0";
     });
     // Hover: a blue (on) toggle darkens, like every other blue button.
     // (The hover class on the element can't do this — the inline

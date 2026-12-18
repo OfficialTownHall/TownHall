@@ -35,8 +35,8 @@
     return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
-  function toast(msg) {
-    if (typeof window.adminToast === "function") window.adminToast(msg);
+  function toast(msg, options) {
+    if (typeof window.adminToast === "function") window.adminToast(msg, options);
   }
   function slug(v) {
     return String(v || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -236,7 +236,9 @@
       if (!labelEl) return;
       var labelClone = labelEl.cloneNode(true);
       labelClone.querySelectorAll(".tip-wrap").forEach(function (el) { el.remove(); });
-      if (slug(labelClone.textContent) !== target) return;
+      var labelSlug = slug(labelClone.textContent);
+      if (labelSlug !== target &&
+          !(target === "total-members" && labelSlug === "total-residents")) return;
       valueEl.textContent = value == null ? "—" : String(value);
       if (sub !== undefined) {
         var ps = card.querySelectorAll("p");
@@ -509,16 +511,18 @@
     el.textContent = msg || "";
     el.classList.toggle("hidden", !msg);
   }
-  function updateChart(id, labels, series) {
+  function updateChart(id, labels, series, opts) {
+    if (window.TownHallAdminCharts &&
+        window.TownHallAdminCharts.set(id, labels, series, opts || {})) return;
     var canvas = document.getElementById(id);
     if (!canvas || !window.Chart || typeof Chart.getChart !== "function") return;
     var chart = Chart.getChart(canvas);
     if (!chart) {
-      /* admin.js normally creates these charts from the authored sample
-         data; if that init was missed (e.g. Chart.js arrived late),
+      /* admin.js normally creates these charts (zero data until the
+         real series arrive); if that init was missed (e.g. Chart.js arrived late),
          create the chart here so the real data still shows instead of
          leaving a blank canvas. */
-      var doughnut = /doughnut/.test(id);
+      var doughnut = /doughnut|chart-petitions/.test(id);
       var palette = ["#2e7cc0", "#10b981", "#f59e0b", "#94a3b8", "#155282", "#38bdf8"];
       chart = new Chart(canvas, {
         type: doughnut ? "doughnut" : "bar",
@@ -538,7 +542,7 @@
             labels: { boxWidth: 10, boxHeight: 10, padding: 14, usePointStyle: true } } },
           scales: doughnut ? {} : {
             x: { grid: { display: false } },
-            y: { beginAtZero: true, ticks: { precision: 0 },
+            y: { beginAtZero: true, suggestedMax: 2, ticks: { precision: 0, maxTicksLimit: 6 },
                  grid: { color: "rgba(148, 163, 184, 0.2)" } }
           }
         }
@@ -580,7 +584,8 @@
     policies: {},
     lastMeeting: null,  /* meeting id last viewed (detail modal) */
     minutesMeeting: null,
-    settings: {}
+    settings: {},
+    overviewTimeframe: null /* latest Admin Overview chart data (XLS/Print) */
   };
   function findItem(key, id) {
     return (state.items[key] || []).filter(function (x) { return String(x.id) === String(id); })[0] || null;
@@ -619,6 +624,36 @@
       '<span class="block h-full rounded-full bg-emerald-500" style="width:' + pct + '%"></span></span>';
   }
 
+
+  var DOUGHNUT_TITLES = {
+    "petitions-category": ["Petitions by Category", "petitions"],
+    "petitions-status": ["Petitions by Status", "petitions"],
+    "projects-status": ["Projects by Status", "projects"]
+  };
+  function wireDoughnut(selectId, canvasId, titleId, subtitleId, charts) {
+    var sel = document.getElementById(selectId);
+    if (!sel || !charts || !charts.doughnut) return;
+    function apply() {
+      var g = charts.doughnut[sel.value];
+      if (!g) return;
+      updateChart(canvasId, g.labels, [g.values],
+        { totalLabel: DOUGHNUT_TITLES[sel.value][1] });
+      var t = document.getElementById(titleId);
+      if (t) t.textContent = DOUGHNUT_TITLES[sel.value][0];
+      var sub = document.getElementById(subtitleId);
+      if (sub) sub.textContent = fmtNum(g.total) + " " +
+        DOUGHNUT_TITLES[sel.value][1] + " total";
+    }
+    if (!sel.getAttribute("data-wired")) {
+      sel.setAttribute("data-wired", "1");
+      sel.addEventListener("change", function () {
+        if (sel._charts) { charts = sel._charts; }
+        apply();
+      });
+    }
+    sel._charts = charts;
+    apply();
+  }
   /* ---------------- overview (index) ---------------- */
   function loadOverview() {
     return Promise.all([
@@ -640,16 +675,18 @@
       var votes = pick(stats, ["votes", "totalVotes", "votesCast", "voteCount"]);
       var projects = pick(stats, ["openProjects", "projects", "projectCount"]);
       var posts = pick(stats, ["posts", "blogPosts", "postCount"]);
-      var upcoming = meetings.length;
+      var upcoming = pick(stats, ["upcomingMeetings"]) !== undefined
+        ? num(stats.upcomingMeetings) : meetings.length;
       var inReview = pick(stats, ["commentsInReview", "pendingComments", "flaggedComments", "comments"]);
       var notif = pick(stats, ["notificationsSent", "notifications", "notificationCount"]);
       if (notif === undefined && res[1]) notif = pick(res[1].stats || {}, ["total", "sent"]);
       var deact = pick(stats, ["deactivationRequests", "pendingDeactivations", "deactivations"]);
       if (deact === undefined && res[2])
         deact = listFrom(res[2], ["deactivations"]).filter(function (d) { return slug(d.status) === "pending"; }).length;
-      if (res[3]) {
+      if (res[3] && pick(stats, ["activePetitions"]) === undefined) {
         var allPetitions = listFrom(res[3], ["petitions"]);
-        activePet = allPetitions.filter(function (p) { return slug(p.status) === "active"; }).length;
+        if (allPetitions.length)
+          activePet = allPetitions.filter(function (p) { return slug(p.status) === "active"; }).length;
       }
       if (members !== undefined) setStat("Total Members", fmtNum(members), "");
       if (activePet !== undefined) setStat("Active Petitions", fmtNum(activePet),
@@ -664,29 +701,300 @@
       setStat("Notifications Sent", notif !== undefined ? fmtNum(notif) : "—", "");
       setStat("Deactivation Requests", deact !== undefined ? fmtNum(deact) : "—", "Review in Security");
 
-      var catRows = pick(data, ["votesByCategory", "petitionsByCategory", "byCategory"]) ||
-        pick(stats, ["votesByCategory", "petitionsByCategory"]);
-      var byCat = chartSeries(catRows);
-      if (byCat && Array.isArray(catRows)) {
-        /* doughnut = petitions per category; line = votes per category */
-        updateChart("chart-petitions", byCat.labels,
-          [catRows.map(function (c) { return num(pick(c, ["petitions", "petitionCount", "count"], 0)); })]);
-        var doughnutCard = document.getElementById("chart-petitions");
-        var sub = doughnutCard && doughnutCard.closest("div.rounded-xl") &&
-          doughnutCard.closest("div.rounded-xl").querySelector("span.text-xs");
-        if (sub) sub.textContent = fmtNum(activePet) + " active";
-        var byMonth = chartSeries(pick(data, ["votesByMonth", "monthlyVotes", "votesPerMonth"]) ||
-          pick(stats, ["votesByMonth", "monthlyVotes"]));
-        if (byMonth) updateChart("chart-votes", byMonth.labels, [byMonth.values]);
-        else {
-          updateChart("chart-votes", byCat.labels, [byCat.values]);
-          var lineCard = document.getElementById("chart-votes");
-          var card = lineCard && lineCard.closest("div.rounded-xl");
-          if (card) {
-            var h = card.querySelector("h2"); if (h) h.textContent = "Votes by Category";
-            var s2 = card.querySelector("span.text-xs"); if (s2) s2.textContent = "All petitions";
-          }
+      /* Charts: the Statistic dropdown above the graph title lists
+         every stat card at the top of this page (Brian 2026-12-18,
+         current card total in brackets) and, with the Timeframe
+         dropdown (default Month), drives both charts. Data comes
+         from the server per statistic+timeframe (charts.timeframe),
+         never sample numbers. Every statistic graphs per-period
+         counts: records dated inside each period (for Total
+         Members, who joined in that period), so the period values
+         sum to the in-window count. Upcoming Meetings counts
+         meetings scheduled in each future period. The subtitle,
+         XLS export and Print reconcile that in-window sum with
+         records before/after the timeframe and any with no date
+         shown, up to the stat-card total; the doughnut breaks
+         down the full card total. */
+      var timeframeSel = document.getElementById("chart-timeframe");
+      var statisticSel = document.getElementById("chart-statistic");
+      if (statisticSel) {
+        var cardTotals = {
+          "members": members, "active-petitions": activePet,
+          "votes": votes, "open-projects": projects,
+          "blog-posts": posts, "upcoming-meetings": upcoming,
+          "comments-in-review": inReview,
+          "notifications-sent": notif,
+          "deactivation-requests": deact
+        };
+        Array.prototype.forEach.call(statisticSel.options, function (opt) {
+          if (!opt.getAttribute("data-label"))
+            opt.setAttribute("data-label", opt.textContent.trim());
+          var total = cardTotals[opt.value];
+          opt.textContent = opt.getAttribute("data-label") +
+            (total !== undefined && total !== null
+              ? " (" + fmtNum(total) + ")" : "");
+        });
+      }
+      /* Per-period reconciliation shared by the subtitle (also
+         the Print view) and the XLS export: in-window period sum
+         + before + after + no date shown = stat-card total. */
+      var overviewReconciliation = function (tf, series) {
+        var rec = tf.reconciliation || {};
+        var inWindow = rec.inWindow !== undefined
+          ? num(rec.inWindow) : num(series.total);
+        return {
+          inWindow: inWindow,
+          beforeWindow: num(rec.beforeWindow),
+          afterWindow: num(rec.afterWindow),
+          undated: rec.undated !== undefined ? num(rec.undated)
+            : Math.max(0, num(tf.currentTotal) - inWindow),
+          currentTotal: num(tf.currentTotal)
+        };
+      };
+      var overviewDetail = function (tf, count) {
+        return count === 1
+          ? (tf.statisticDetailSingular || tf.statisticDetail || tf.unit || "record")
+          : (tf.statisticDetail || tf.unit || "records");
+      };
+      var overviewSubtitle = function (tf, series) {
+        var rec = overviewReconciliation(tf, series);
+        var parts = [tf.subtitle || "",
+          fmtNum(rec.inWindow) + " " + overviewDetail(tf, rec.inWindow) +
+            " in the selected timeframe"];
+        if (rec.beforeWindow > 0)
+          parts.push(fmtNum(rec.beforeWindow) + " before this timeframe");
+        if (rec.afterWindow > 0)
+          parts.push(fmtNum(rec.afterWindow) + " after this timeframe");
+        if (rec.undated > 0)
+          parts.push(fmtNum(rec.undated) + " with no date shown");
+        parts.push(fmtNum(rec.currentTotal) +
+          (tf.statistic === "upcoming-meetings"
+            ? " upcoming in total on the stat card"
+            : " on the stat card"));
+        return parts.filter(Boolean).join(" · ");
+      };
+      var applyTimeframeCharts = function (tf) {
+        if (!tf) return;
+        state.overviewTimeframe = tf;
+        if (timeframeSel && tf.timeframe) timeframeSel.value = tf.timeframe;
+        if (statisticSel && tf.statistic) statisticSel.value = tf.statistic;
+        var series = tf.series || tf.votes ||
+          { labels: [], values: [], total: 0 };
+        var statLabel = tf.statisticLabel || "Votes Cast";
+        var unit = tf.unit || "records";
+        var windowLabel = tf.windowLabel || "in this timeframe";
+        var detailLabel = tf.statisticDetail || statLabel;
+        updateChart("chart-votes", series.labels, [series.values],
+          { datasetLabels: [detailLabel.charAt(0).toUpperCase() +
+            detailLabel.slice(1)] });
+        var vTitle = document.getElementById("chart-votes-title");
+        if (vTitle) vTitle.textContent = statLabel;
+        var vCanvas = document.getElementById("chart-votes");
+        if (vCanvas) vCanvas.setAttribute("aria-label",
+          "Line chart of " + statLabel + " " + windowLabel +
+          ", per-period counts: " +
+          (tf.statisticDetail || unit) + " in each period");
+        var vSub = document.getElementById("chart-votes-subtitle");
+        if (vSub) vSub.textContent = overviewSubtitle(tf, series);
+        var vEmpty = document.getElementById("chart-votes-empty");
+        if (vEmpty) {
+          /* Empty in-window is honest per-period data, not a bug:
+             say plainly when the card total sits outside the
+             selected timeframe (or has no date shown). */
+          vEmpty.textContent = num(tf.currentTotal) > 0
+            ? "No " + (tf.statisticDetail || unit) +
+              " in the selected timeframe. " +
+              fmtNum(tf.currentTotal) + " " +
+              (tf.currentTotal === 1 ? unit.replace(/s$/, "") : unit) +
+              " on the stat card " +
+              (tf.currentTotal === 1 ? "falls" : "fall") +
+              " outside the selected timeframe or " +
+              (tf.currentTotal === 1 ? "has" : "have") +
+              " no date shown."
+            : "No records yet — " + statLabel +
+              " is 0 on the stat card.";
+          vEmpty.classList.toggle("hidden", !!series.total);
+          vEmpty.classList.toggle("flex", !series.total);
         }
+        var cats = tf.breakdown || tf.petitionsByCategory ||
+          { labels: [], values: [], total: 0 };
+        updateChart("chart-petitions", cats.labels, [cats.values],
+          { totalLabel: unit });
+        var pTitle = document.getElementById("chart-petitions-title");
+        if (pTitle) pTitle.textContent =
+          cats.title || "Petitions by Category";
+        var pCanvas = document.getElementById("chart-petitions");
+        if (pCanvas) pCanvas.setAttribute("aria-label",
+          "Doughnut chart: " + (cats.title || statLabel) +
+          " — breakdown of the current stat-card total");
+        var pSub = document.getElementById("chart-petitions-subtitle");
+        if (pSub) pSub.textContent = "Current total · " +
+          fmtNum(cats.total) + " " +
+          (cats.total === 1 ? unit.replace(/s$/, "") : unit) +
+          " on the stat card";
+        var pEmpty = document.getElementById("chart-petitions-empty");
+        if (pEmpty) {
+          pEmpty.textContent = "No records yet — " + statLabel +
+            " is 0 on the stat card.";
+          pEmpty.classList.toggle("hidden", !!cats.total);
+          pEmpty.classList.toggle("flex", !cats.total);
+        }
+      };
+      if (data.charts && data.charts.timeframe)
+        applyTimeframeCharts(data.charts.timeframe);
+      var reloadOverviewCharts = function () {
+        var key = timeframeSel ? timeframeSel.value : "month";
+        var stat = statisticSel ? statisticSel.value : "votes";
+        if (timeframeSel) timeframeSel.disabled = true;
+        if (statisticSel) statisticSel.disabled = true;
+        api("GET", bp("/api/admin/overview") +
+            "?timeframe=" + encodeURIComponent(key) +
+            "&statistic=" + encodeURIComponent(stat))
+          .then(function (fresh) {
+            if (fresh && fresh.charts)
+              applyTimeframeCharts(fresh.charts.timeframe);
+          })
+          .catch(function (err) { fail(err, "Could not load chart data."); })
+          .then(function () {
+            if (timeframeSel) timeframeSel.disabled = false;
+            if (statisticSel) statisticSel.disabled = false;
+          });
+      };
+      [timeframeSel, statisticSel].forEach(function (sel) {
+        if (sel && !sel.getAttribute("data-wired")) {
+          sel.setAttribute("data-wired", "1");
+          sel.addEventListener("change", reloadOverviewCharts);
+        }
+      });
+      /* XLS download + Print for the chart area (Brian 2026-12-18).
+         Both act on the currently selected statistic+timeframe —
+         the same payload that drew the charts
+         (state.overviewTimeframe, refreshed on every change). */
+      var xlsBtn = document.getElementById("chart-xls-download");
+      if (xlsBtn && !xlsBtn.getAttribute("data-wired")) {
+        xlsBtn.setAttribute("data-wired", "1");
+        xlsBtn.addEventListener("click", function () {
+          var tf = state.overviewTimeframe;
+          if (!tf) { toast("Chart data is still loading — try again in a moment."); return; }
+          var series = tf.series || tf.votes ||
+            { labels: [], values: [], total: 0 };
+          var cats = tf.breakdown || tf.petitionsByCategory ||
+            { labels: [], values: [], total: 0 };
+          var statLabel = tf.statisticLabel || "Votes Cast";
+          var cell = function (v, numeric) {
+            return '<Cell><Data ss:Type="' + (numeric ? "Number" : "String") +
+              '">' + esc(v) + "</Data></Cell>";
+          };
+          var row = function (cells) {
+            return "<Row>" + cells.join("") + "</Row>";
+          };
+          var sheet = function (name, header, labels, values, total, totalLabel, extraRows) {
+            var rows = [
+              row([cell("TownHall Admin Overview — " + name)]),
+              row([cell("Statistic"), cell(statLabel)]),
+              row([cell("Timeframe"), cell(tf.label || tf.timeframe || "")]),
+              row([cell("Window"), cell((tf.subtitle || "") + " (" +
+                (tf.windowLabel || "") + ")")]),
+              row([cell("Stat card total"), cell(num(tf.currentTotal), true)]),
+              row([cell("How to read"), cell(name !== statLabel
+                ? "Breakdown of the current stat-card total; the groups sum to the card total."
+                : "Each period counts " + (tf.statisticDetail || statLabel) +
+                  " in that period; the period values sum to the in-timeframe total. " +
+                  "In-timeframe + before + after + no date shown = stat card total.")]),
+              row([cell("Exported"), cell(new Date().toLocaleString("en-US"))])
+            ].concat(extraRows || []);
+            rows.push(row([]),
+              row([cell(header[0]), cell(header[1])]));
+            (labels || []).forEach(function (label, i) {
+              rows.push(row([cell(label), cell(num((values || [])[i]), true)]));
+            });
+            rows.push(row([cell(totalLabel), cell(num(total), true)]));
+            return '<Worksheet ss:Name="' + esc(name.slice(0, 31)) + '"><Table>' +
+              '<Column ss:Width="220"/><Column ss:Width="120"/>' +
+              rows.join("") + "</Table></Worksheet>";
+          };
+          /* SpreadsheetML 2003 workbook: a real .xls Excel/LibreOffice
+             open natively, with numeric value cells (not text). */
+          var xls = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+            '<?mso-application progid="Excel.Sheet"?>\n' +
+            '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" ' +
+            'xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">' +
+            sheet(statLabel, ["Period", tf.statisticDetail || statLabel],
+              series.labels, series.values,
+              /* Per-period values sum to the in-timeframe total;
+                 the reconciliation rows tie it to the card. */
+              series.total,
+              "Total in selected timeframe (sum of periods)",
+              (function () {
+                var rec = overviewReconciliation(tf, series);
+                return [
+                  row([cell("In selected timeframe (sum of periods)"),
+                    cell(rec.inWindow, true)]),
+                  row([cell("Before this timeframe"),
+                    cell(rec.beforeWindow, true)]),
+                  row([cell("After this timeframe"),
+                    cell(rec.afterWindow, true)]),
+                  row([cell("No date shown"), cell(rec.undated, true)]),
+                  row([cell("Reconciled total (stat card total)"),
+                    cell(rec.inWindow + rec.beforeWindow +
+                      rec.afterWindow + rec.undated, true)])
+                ];
+              })()) +
+            sheet(cats.title || "Breakdown",
+              ["Group", tf.unit || "Records"],
+              cats.labels, cats.values, cats.total,
+              "Total (stat card total)") +
+            "</Workbook>";
+          var blob = new Blob(["\ufeff" + xls],
+            { type: "application/vnd.ms-excel" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "townhall-overview-" +
+            slug(tf.statistic || statLabel) + "-" +
+            slug(tf.timeframe || tf.label || "charts") + "-" +
+            new Date().toISOString().slice(0, 10) + ".xls";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        });
+      }
+      var printBtn = document.getElementById("chart-print");
+      if (printBtn && !printBtn.getAttribute("data-wired")) {
+        printBtn.setAttribute("data-wired", "1");
+        printBtn.addEventListener("click", function () {
+          /* Print stylesheet (admin.css) shows only #overview-charts
+             while this class is on <body> (statistic/timeframe
+             controls hidden; the selected statistic is in the
+             chart titles/subtitles). Resize the canvases to the
+             print layout first so the graphs are not stretched, then
+             restore after the print dialog closes. */
+          var resizeCharts = function () {
+            ["chart-votes", "chart-petitions"].forEach(function (id) {
+              var canvas = document.getElementById(id);
+              var chart = canvas && window.Chart &&
+                typeof Chart.getChart === "function"
+                ? Chart.getChart(canvas) : null;
+              if (chart) chart.resize();
+            });
+          };
+          var cleanup = function () {
+            document.body.classList.remove("printing-overview-charts");
+            window.removeEventListener("afterprint", cleanup);
+            resizeCharts();
+          };
+          document.body.classList.add("printing-overview-charts");
+          window.addEventListener("afterprint", cleanup);
+          requestAnimationFrame(function () {
+            resizeCharts();
+            try { window.print(); } finally {
+              /* Chrome/Firefox block in print() until the dialog
+                 closes; afterprint covers the rest. Idempotent. */
+              setTimeout(cleanup, 500);
+            }
+          });
+        });
       }
 
       /* pending approvals */
@@ -1091,7 +1399,7 @@
   function zoomLaunchLink(m, label) {
     if (!m.joinUrl) return null;
     var a = document.createElement("a");
-    a.href = m.joinUrl;
+    if (/^https:\/\//i.test(m.joinUrl || "")) a.href = m.joinUrl;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     a.textContent = label || "Launch Zoom Meeting";
@@ -1383,7 +1691,49 @@
   }
 
   /* ---------------- notifications ---------------- */
+  function notificationEmailStatus(message, isError) {
+    var el = document.getElementById("notification-email-status");
+    if (!el) return;
+    el.textContent = message || "";
+    el.className = "rounded-lg border px-3 py-2 text-sm " + (isError
+      ? "border-red-200 bg-red-50 text-red-700"
+      : "border-emerald-200 bg-emerald-50 text-emerald-800") + (message ? "" : " hidden");
+  }
+  function loadNotificationEmail() {
+    var email = document.getElementById("notification-from-email");
+    if (!email) return;
+    api("GET", bp("/api/admin/notifications/email")).then(function (data) {
+      data = data || {};
+      email.value = data.fromEmail || "";
+      var name = document.getElementById("notification-from-name");
+      if (name) name.value = data.fromName || "TownHall";
+      if (data.fromEmail && data.sameDomain === false) {
+        notificationEmailStatus("Note: " + data.fromEmail +
+          " is not on the same domain as this site (" + (data.siteHost || "") +
+          "). Use an address on your site's own domain or receivers may reject the mail or mark it as spam.", true);
+      }
+    }).catch(function () { /* keep the empty form */ });
+    var testBtn = document.getElementById("notification-email-test");
+    if (testBtn && !testBtn.dataset.thBound) {
+      testBtn.dataset.thBound = "1";
+      testBtn.addEventListener("click", function () {
+        testBtn.disabled = true;
+        notificationEmailStatus("Sending test email…", false);
+        api("POST", bp("/api/admin/notifications/email"), { test: true })
+          .then(function (data) {
+            notificationEmailStatus("Test email sent to " + (data.to || "you") +
+              " from " + (data.fromEmail || "the From address") + ". Check your inbox (and spam folder).", false);
+            toast("Test email sent");
+          })
+          .catch(function (err) {
+            notificationEmailStatus((err && err.message) || "The test email could not be sent.", true);
+          })
+          .then(function () { testBtn.disabled = false; });
+      });
+    }
+  }
   function loadNotifications() {
+    loadNotificationEmail();
     var tbody = null;
     $$("main table").forEach(function (t) {
       if (/Notification|Type/.test(t.textContent) && t.querySelector("[data-toggle]")) tbody = t.querySelector("tbody");
@@ -1521,9 +1871,11 @@
         row.hidden = false;
         var tds = cells(row);
         var spans = tds[0].querySelectorAll("span");
-        if (spans[0] && m.avatar) {
+        if (spans[0]) {
           var av = document.createElement("img");
-          av.src = m.avatar; av.alt = m.name;
+          av.src = (m.avatar && !/avatar-default\.svg/.test(m.avatar))
+            ? bp(m.avatar) : bp("/images/avatar-default.svg");
+          av.alt = m.name;
           av.className = spans[0].className + " object-cover";
           spans[0].replaceWith(av);
         } else if (spans[0]) spans[0].textContent = initials(m.name);
@@ -1554,6 +1906,7 @@
           name: m.name, email: m.email, role: roleLabel(m.role), status: m.status,
           votes: String(m.votes), petitions: String(m.petitions),
           joined: m.joined ? fmtDate(m.joined, { month: "short", year: "numeric" }) : "—",
+          avatar: m.avatar || null,
           avatarClass: spans[0] ? spans[0].className : "",
           experience: m.experience, badges: m.badges, history: m.history
         };
@@ -1701,7 +2054,9 @@
       }
       setText(ps[1], c.target);
       setText(tds[1], c.author);
-      setText(tds[2], fmtNum(mode === "moderation" ? c.reports : c.votes));
+      /* Moderation has no Reports column (no report count in the
+         API); Comments keeps its Votes column at index 2. */
+      if (mode !== "moderation") setText(tds[2], fmtNum(c.votes));
       setPill(row.querySelector(".status-pill"), c.status, titleCase(c.status));
       var buttons = c.kind === "forum-report" ? [
         actionButton(tplBtn, "Reviewed", "approve", "approved", BTN_BRAND),
@@ -1714,10 +2069,14 @@
         var warn = actionButton(tplBtn, "Warn", "warn", "pending", BTN_PLAIN);
         warn.setAttribute("data-toast", "Warning issued to author — status set to Pending");
         buttons.push(warn);
-      } else {
+      } else if (mode !== "moderation") {
         var pin = actionButton(tplBtn, c.pinned ? "Unpin" : "Pin", null, null, BTN_PLAIN);
         pin.classList.add("pin-comment");
         buttons.push(pin);
+      }
+      if (mode === "moderation") {
+        var wrap = cells(row)[cells(row).length - 1].querySelector("div");
+        if (wrap) wrap.className = "moderation-actions";
       }
       setActions(row, buttons);
     }, mode === "moderation" ? "The moderation queue is clear." : "No comments yet.");
@@ -1736,7 +2095,7 @@
   }
   function loadModeration() {
     return Promise.all([
-      apiTry("GET", [bp("/api/admin/comments?status=FLAGGED,PENDING"), bp("/api/admin/moderation"), bp("/api/admin/comments")]),
+      apiTry("GET", [bp("/api/admin/comments?status=FLAGGED,PENDING"), bp("/api/admin/comments")]),
       api("GET", bp("/api/admin/forum-reports")).catch(function () { return { reports: [] }; })
     ])
       .then(function (res) {
@@ -1760,7 +2119,7 @@
         /* keep decided items visible for the filter, queue first */
         comments.sort(function (a, b) {
           var rank = { flagged: 0, pending: 1, approved: 2, removed: 3 };
-          return (rank[a.status] || 9) - (rank[b.status] || 9);
+          return (a.status in rank ? rank[a.status] : 9) - (b.status in rank ? rank[b.status] : 9);
         });
         state.items.comments = comments;
         setStat("Flagged Comments", comments.filter(function (c) { return c.status === "flagged"; }).length);
@@ -2150,7 +2509,7 @@
         (num(approval) <= 1 ? Math.round(num(approval) * 100) : Math.round(num(approval))) + "%",
         pick(stats, ["passedPetitions"]) !== undefined ?
           fmtNum(stats.passedPetitions) + " of " + fmtNum(pick(stats, ["totalPetitions", "petitions"], 0)) + " petitions passed" : "");
-      if (attendance !== undefined) setStat("Meeting Attendance",
+      if (attendance !== undefined && attendance !== null) setStat("Meeting Attendance",
         (num(attendance) <= 1 ? Math.round(num(attendance) * 100) : Math.round(num(attendance))) + "%",
         "Share of RSVPs going");
       else setStat("Meeting Attendance", "—", "Not tracked yet");
@@ -2175,10 +2534,35 @@
         }
         updateChart("chart-reports-activity", months, [created, resolved]);
       }
-      var byStatus = chartSeries(pick(data, ["projectsByStatus", "projectStatus", "byStatus"]) ||
-        pick(stats, ["projectsByStatus"]));
-      if (byStatus) updateChart("chart-reports-doughnut",
-        byStatus.labels.map(function (l) { return PROJECT_LABEL[slug(l)] || titleCase(l); }), [byStatus.values]);
+      if (data.charts && data.charts.doughnut) {
+        wireDoughnut("chart-reports-doughnut-metric", "chart-reports-doughnut",
+          "chart-reports-doughnut-title", "chart-reports-doughnut-subtitle", data.charts);
+        var actSel = document.getElementById("chart-reports-activity-metric");
+        var act = data.charts.activity6;
+        var applyActivity = function () {
+          var key = actSel ? actSel.value : "petitions";
+          if (!act) return;
+          if (key === "votes") updateChart("chart-reports-activity", act.labels,
+            [act.votes, act.labels.map(function () { return 0; })],
+            { datasetLabels: ["Votes", ""] });
+          else if (key === "members") updateChart("chart-reports-activity", act.labels,
+            [act.members, act.labels.map(function () { return 0; })],
+            { datasetLabels: ["New members", ""] });
+          else updateChart("chart-reports-activity", act.labels,
+            [act.created, act.resolved], { datasetLabels: ["Created", "Resolved"] });
+        };
+        if (actSel && !actSel.getAttribute("data-wired")) {
+          actSel.setAttribute("data-wired", "1");
+          actSel.addEventListener("change", applyActivity);
+        }
+        applyActivity();
+      } else {
+        var byStatus = chartSeries(pick(data, ["projectsByStatus", "projectStatus", "byStatus"]) ||
+          pick(stats, ["projectsByStatus"]));
+        if (byStatus) updateChart("chart-reports-doughnut",
+          byStatus.labels.map(function (l) { return PROJECT_LABEL[slug(l)] || titleCase(l); }),
+          [byStatus.values], { totalLabel: "projects" });
+      }
       var top = listFrom(data, ["topPetitions", "petitions"]);
       var list = $$("main ol")[0];
       if (list && top.length) {
@@ -2193,9 +2577,14 @@
         });
       }
     }).catch(function () {
-      /* Keep the authored stat cards and sample charts visible rather
-         than blanking the section when the reports API is unreachable. */
-      toast("Live report data could not be loaded — showing sample figures");
+      /* Honest empty state when the reports API is unreachable —
+         never leave authored sample figures looking like real data. */
+      ["Votes This Month", "New Members", "Petition Approval Rate",
+       "Meeting Attendance"].forEach(function (label) {
+        setStat(label, "—", "Live data could not be loaded");
+      });
+      updateChart("chart-reports-doughnut", [], [[]], { totalLabel: "projects" });
+      toast("Live report data could not be loaded");
     });
   }
 
@@ -2360,6 +2749,7 @@
       var fields = [
         ["site-name", ["site_name", "siteName", "name"]],
         ["site-tagline", ["tagline", "siteTagline"]],
+        ["site-github-url", ["github_url", "githubUrl"]],
         ["votes-required", ["votes_required_to_pass", "votesRequired", "votes_required"]],
         ["petition-window", ["petition_voting_window_days", "petitionWindowDays", "petitionWindow"]],
         ["blog-posts-per-page", ["blog_posts_per_page", "blogPostsPerPage"]]
@@ -2370,8 +2760,6 @@
         if (el && v !== undefined) el.value = v;
       });
     }
-    var blogPerPage = document.getElementById("blog-posts-per-page");
-    if (blogPerPage) out.blog_posts_per_page = Math.min(50, Math.max(1, num(blogPerPage.value) || 5));
     var timeout = document.getElementById("session-timeout") || $("[data-session-timeout]");
     var tv = settings._get(["session_timeout_minutes", "sessionTimeout", "session_timeout"]);
     if (timeout && tv !== undefined) {
@@ -2393,6 +2781,10 @@
     if (name) out.site_name = name.value.trim();
     var tagline = document.getElementById("site-tagline");
     if (tagline) out.tagline = tagline.value.trim();
+    // Blank hides the public top-bar GitHub link (both themes);
+    // a saved URL is shown there exactly as entered.
+    var githubUrl = document.getElementById("site-github-url");
+    if (githubUrl) out.github_url = githubUrl.value.trim();
     var votes = document.getElementById("votes-required");
     if (votes) out.votes_required_to_pass = num(votes.value);
     var windowDays = document.getElementById("petition-window");
@@ -2412,10 +2804,21 @@
     return Promise.all([
       api("GET", bp("/api/admin/settings")),
       api("GET", bp("/api/admin/zoom-settings")).catch(function () { return null; }),
-      loadStyles()
+      loadStyles(),
+      api("GET", bp("/api/admin/policies")).catch(function () { return null; })
     ]).then(function (res) {
       applySettings(normalizeSettings(res[0]), "settings");
       if (res[1]) applyZoomSettings(res[1].zoom || res[1]);
+      // Policy mini-list dates come from the database, not the template.
+      var policies = res[3] ? listFrom(res[3], ["policies"]) : [];
+      $$("[data-policy-updated]").forEach(function (el) {
+        var policy = policies.filter(function (x) {
+          return x.slug === el.getAttribute("data-policy-updated");
+        })[0];
+        if (policy) el.textContent = "Last updated " +
+          fmtDate(policy.updatedAt || policy.createdAt) +
+          (policy.published ? "" : " · Draft (hidden from members)");
+      });
     });
   }
   function zoomStatusMsg(message, ok) {
@@ -2481,7 +2884,7 @@
     });
   }
 
-  /* ---------------- Styles (logos + colour scheme) ---------------- */
+  /* ------------- Logo + Styles (logos, colour scheme, font) ------------- */
   function styleStatusMsg(message, ok) {
     var el = document.getElementById("style-status-msg");
     if (!el) { if (message) toast(message); return; }
@@ -2493,59 +2896,64 @@
   function applyStylesLive(data) {
     if (!data || !data.styles) return;
     var s = data.styles;
-    // Recolour this page immediately with the same CSS the server injects.
-    var tag = document.getElementById("th-styles");
-    if (data.css) {
-      if (!tag) { tag = document.createElement("style"); tag.id = "th-styles"; document.head.appendChild(tag); }
-      tag.textContent = data.css;
-    } else if (tag) tag.remove();
-    // Site font stylesheet (server injects the same link on page load).
-    var fontLink = document.getElementById("th-font-css");
-    if (data.fontCssUrl) {
-      if (!fontLink) {
-        fontLink = document.createElement("link");
-        fontLink.id = "th-font-css"; fontLink.rel = "stylesheet";
-        document.head.appendChild(fontLink);
-      }
-      if (fontLink.getAttribute("href") !== data.fontCssUrl) fontLink.href = data.fontCssUrl;
-    } else if (fontLink) fontLink.remove();
+    // The admin panel is permanent: Styles colours/fonts/logos apply
+    // to the public site only and must never restyle this page
+    // (original blue sidebar, hover == active, promo logo).
     renderStyleFonts(data);
-    // Primary logo: preview + admin sidebar (public header/footer get it
-    // server-side; the footer uses it only without a footer logo).
-    var logoSrc = s.logoUrl || "../images/uploaded/logo.svg";
+    // Primary logo preview only. The admin sidebar logo is
+    // permanently the promotional townhall.software logo and is
+    // never rewritten here; an upload changes the public header
+    // (and footer, without a separate footer logo) server-side.
+    var customLogo = /^\/uploads\/logo\//.test(s.logoUrl || "") ? s.logoUrl : null;
+    var customFooter = /^\/uploads\/logo\//.test(s.footerLogoUrl || "") ? s.footerLogoUrl : null;
     var preview = document.getElementById("style-logo-preview");
-    if (preview) preview.src = logoSrc;
-    $$("#admin-sidebar img").forEach(function (img) { img.src = logoSrc; });
+    if (preview) preview.src = customLogo ? bp(customLogo) : "../images/app-logo.svg";
     var status = document.getElementById("style-logo-status");
-    if (status) status.textContent = s.logoUrl
-      ? "Custom primary logo in use — shown in the site header and admin sidebar" +
-        (s.footerLogoUrl ? "." : ", and in the footer (no separate footer logo).")
-      : "Using the default primary logo" +
-        (s.footerLogoUrl ? "." : " — also shown in the footer.");
-    // Footer logo: preview falls back to the primary, then the authored
-    // footer logo, exactly like the server-side rewrite.
+    if (status) status.textContent = customLogo
+      ? "Custom primary logo in use — shown in the site header" +
+        (customFooter ? "." : ", and in the footer (no separate footer logo).") +
+        " The admin panel logo stays the TownHall logo."
+      : "Using the default TownHall logo (from townhall.software)" +
+        (customFooter ? "." : " — the footer uses its matching default logo.");
+    // Footer logo: preview falls back to a custom primary, then the
+    // promo footer logo, exactly like the server-side rewrite.
     var footerPreview = document.getElementById("style-footer-logo-preview");
-    if (footerPreview) footerPreview.src = s.footerLogoUrl || s.logoUrl ||
-      "../images/uploaded/Header-Footer/logo-footer.svg";
+    if (footerPreview) footerPreview.src = customFooter ? bp(customFooter)
+      : customLogo ? bp(customLogo) : "../images/app-logo-footer.svg";
     var footerStatus = document.getElementById("style-footer-logo-status");
-    if (footerStatus) footerStatus.textContent = s.footerLogoUrl
+    if (footerStatus) footerStatus.textContent = customFooter
       ? "Custom footer logo in use — shown in the site footer only."
       : "No separate footer logo — the footer uses the " +
-        (s.logoUrl ? "custom primary logo." : "default logo.");
-    // Colour inputs + active preset highlight.
-    [["style-primary", "style-primary-hex", s.primary],
-     ["style-accent", "style-accent-hex", s.accent]].forEach(function (row) {
+        (customLogo ? "custom primary logo." : "default TownHall footer logo.");
+    // Colour inputs + active preset highlight reflect the colours the
+    // public template actually shows (the API's effective colours):
+    // an explicitly saved scheme wins until the next theme switch,
+    // which resets colours server-side to the new theme's default
+    // scheme (TownHall Blue #2e7cc0/#f59e0b for Default, Civil
+    // #1b5e43/#b9975b for Civil) without touching logo or font.
+    var eff = (data && data.effective) || s;
+    [["style-primary", "style-primary-hex", eff.primary],
+     ["style-accent", "style-accent-hex", eff.accent]].forEach(function (row) {
       var picker = document.getElementById(row[0]);
       var hex = document.getElementById(row[1]);
       if (picker) picker.value = row[2];
       if (hex) hex.value = row[2];
     });
     $$("[data-style-preset]").forEach(function (btn) {
-      var active = btn.getAttribute("data-style-preset") === s.preset;
+      var active = btn.getAttribute("data-style-preset") === eff.preset;
       btn.classList.toggle("border-brand", active);
       btn.classList.toggle("border-slate-300", !active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
+    var themeNote = document.getElementById("style-theme-note");
+    if (themeNote) {
+      var civilTheme = data && data.verticalTheme === "civil-government";
+      themeNote.textContent = eff.explicit
+        ? "Your saved colour scheme is shown above and applies in the current theme. Switching theme (Template > Theme) applies that theme's default colour scheme instead; your logo and site font are kept."
+        : civilTheme
+          ? "Civil & Local Government theme is active, so the public site uses its default colour scheme highlighted above: Civil & Local Government, Primary #1b5e43 · Accent #b9975b. Picking a scheme or applying custom colours here applies until the next theme switch."
+          : "Current / Default theme is active, so the public site uses its default colour scheme highlighted above: TownHall Blue, Primary #2e7cc0 · Accent #f59e0b. Picking a scheme or applying custom colours here applies until the next theme switch.";
+    }
   }
   function fontStackOf(f) {
     return '"' + f.family + '", ' + (f.generic === "serif"
@@ -2585,7 +2993,7 @@
       applyStylesLive(data);
       var cur = (data.fonts || []).filter(function (f) { return f.id === data.styles.font; })[0];
       styleStatusMsg("Site font saved — " + (cur ? cur.name.replace(" (default)", "") : font) +
-        " applied across the site and admin.", true);
+        " applied across the public site.", true);
       toast("Site font saved");
     }).catch(function (err) {
       styleStatusMsg(err.message || "Could not save site font", false);
@@ -2593,7 +3001,12 @@
     });
   }
   function loadStyles() {
-    if (!document.getElementById("styles-section")) return Promise.resolve();
+    // Shared by Template > Logo (logo.html, logo previews/status only)
+    // and Settings > Styles (colours/font); every element lookup in
+    // applyStylesLive/renderStyleFonts is null-guarded, so each page
+    // only paints the controls it actually has.
+    if (!document.getElementById("styles-section") &&
+        !document.getElementById("logo-section")) return Promise.resolve();
     // Keep colour picker and hex box in sync.
     [["style-primary", "style-primary-hex"], ["style-accent", "style-accent-hex"]]
       .forEach(function (pair) {
@@ -2612,7 +3025,7 @@
   function saveStylePreset(preset) {
     return api("PATCH", bp("/api/admin/styles"), { preset: preset }).then(function (data) {
       applyStylesLive(data);
-      styleStatusMsg("Colour scheme saved — applied across the site and admin.", true);
+      styleStatusMsg("Colour scheme saved — applied across the public site. This admin panel keeps its original blue.", true);
       toast("Colour scheme saved");
     }).catch(function (err) {
       styleStatusMsg(err.message || "Could not save colour scheme", false);
@@ -2629,7 +3042,7 @@
     return api("PATCH", bp("/api/admin/styles"), { primary: primary, accent: accent })
       .then(function (data) {
         applyStylesLive(data);
-        styleStatusMsg("Custom colours saved — applied across the site and admin.", true);
+        styleStatusMsg("Custom colours saved — applied across the public site. This admin panel keeps its original blue.", true);
         toast("Custom colours saved");
       }).catch(function (err) {
         styleStatusMsg(err.message || "Could not save custom colours", false);
@@ -2669,8 +3082,8 @@
       if (input) input.value = "";
       styleStatusMsg(target === "footer"
         ? "Footer logo uploaded — now used in the site footer."
-        : "Primary logo uploaded — now used in the site header and admin" +
-          (data && data.styles && data.styles.footerLogoUrl
+        : "Primary logo uploaded — now used in the site header" +
+          (data && data.styles && /^\/uploads\/logo\//.test(data.styles.footerLogoUrl || "")
             ? "." : ", and in the footer."), true);
       toast(target === "footer" ? "Footer logo updated" : "Primary logo updated");
     }).catch(function (err) {
@@ -2685,12 +3098,12 @@
       applyStylesLive(data);
       if (target === "footer") {
         styleStatusMsg("Footer logo removed — the footer uses the " +
-          (data && data.styles && data.styles.logoUrl
-            ? "custom primary logo again." : "default logo again."), true);
+          (data && data.styles && /^\/uploads\/logo\//.test(data.styles.logoUrl || "")
+            ? "custom primary logo again." : "default TownHall footer logo again."), true);
         toast("Footer logo removed");
       } else {
         styleStatusMsg("Custom primary logo removed — back to the default logo" +
-          (data && data.styles && data.styles.footerLogoUrl
+          (data && data.styles && /^\/uploads\/logo\//.test(data.styles.footerLogoUrl || "")
             ? " (footer logo kept)." : "."), true);
         toast("Default primary logo restored");
       }
@@ -2848,17 +3261,21 @@
       });
       var companyInput = document.getElementById("company-name-input");
       var companyPreview = document.getElementById("company-name-preview");
-      var companyName = layout.companyName || "WebHosting.coop";
+      var companyName = layout.companyName || "TownHall";
       if (companyInput && document.activeElement !== companyInput) {
         companyInput.value = companyName;
       }
-      if (companyPreview) companyPreview.textContent = "Copyright © 2026 " + companyName;
+      if (companyPreview) companyPreview.textContent = "Preview: Copyright © 2026 " + companyName;
+      var companyNote = document.getElementById("company-name-note");
+      if (companyNote) companyNote.textContent = layout.companyNameExplicit
+        ? "Saved copyright name: shown in both themes (Default and Civil & Local Government). Reset to Default restores TownHall / City of Riverton."
+        : "Not saved yet: the footer shows TownHall in the Default theme and City of Riverton in the Civil & Local Government theme. Save a copyright name to use it in both themes.";
       var status = document.getElementById("hf-status");
       if (status) status.textContent =
         "Current layout — Header: " + (LABELS.header[layout.header] || layout.header) +
         " · Navigation: " + (LABELS.navigation[layout.navigation] || layout.navigation) +
         " · Footer: " + (LABELS.footer[layout.footer] || layout.footer) +
-        " · Company: " + companyName +
+        " · Copyright: " + companyName +
         (data.custom ? ". Saved and shown to every visitor." : " (defaults).");
     }
     var root = document.querySelector("main");
@@ -2868,8 +3285,8 @@
         if (e.target && e.target.id === "company-name-input") {
           var preview = document.getElementById("company-name-preview");
           if (preview) {
-            preview.textContent = "Copyright © 2026 " +
-              (e.target.value.trim() || "WebHosting.coop");
+            preview.textContent = "Preview: Copyright © 2026 " +
+              (e.target.value.trim() || "TownHall");
           }
           error("");
         }
@@ -2879,16 +3296,16 @@
           var input = document.getElementById("company-name-input");
           var name = input ? input.value.trim() : "";
           if (!name || name.length > 80 || /[<>]/.test(name)) {
-            error("Enter a company name (up to 80 characters, no markup).");
+            error("Enter a copyright name (up to 80 characters, no markup).");
             if (input) input.focus();
             return;
           }
           error("");
           api("PATCH", bp("/api/admin/header-footer"), { companyName: name }).then(function (data) {
             applyData(data);
-            toast("Company name saved — copyright updated site-wide");
+            toast("Copyright name saved — footer copyright updated site-wide, in both themes");
           }).catch(function (err) {
-            error(err.message || "Could not save company name");
+            error(err.message || "Could not save copyright name");
           });
           return;
         }
@@ -2907,11 +3324,11 @@
           return;
         }
         if (e.target.closest && e.target.closest("#hf-reset-btn")) {
-          if (!window.confirm("Reset header, navigation and footer layouts and company name to the defaults?")) return;
+          if (!window.confirm("Reset header, navigation and footer layouts and copyright name to the defaults?")) return;
           error("");
           api("DELETE", bp("/api/admin/header-footer")).then(function (data) {
             applyData(data);
-            toast("Header & footer layouts and company name reset to default");
+            toast("Header & footer layouts and copyright name reset to default");
           }).catch(function (err) {
             error(err.message || "Could not reset layouts");
           });
@@ -2945,7 +3362,7 @@
     function isHex(v) { return /^#[0-9a-fA-F]{6}$/.test(v || ""); }
     function previewStyle(area, cfg) {
       if (cfg.mode === "image" && cfg.image) {
-        return "background-image:url(\"" + cfg.image + "\");background-size:cover;" +
+        return "background-image:url(\"" + bp(cfg.image) + "\");background-size:cover;" +
                "background-position:center;background-color:#0d1b2e";
       }
       if (cfg.mode === "solid") return "background-image:none;background-color:" + cfg.color;
@@ -2977,7 +3394,7 @@
       $("[data-theme-none-note]", root).classList.toggle("hidden", cfg.mode !== "none");
       var thumb = $("[data-theme-thumb]", root);
       var remove = $("[data-theme-remove-image]", root);
-      if (cfg.image) { thumb.src = cfg.image; thumb.classList.remove("hidden"); remove.classList.remove("hidden"); }
+      if (cfg.image) { thumb.src = bp(cfg.image); thumb.classList.remove("hidden"); remove.classList.remove("hidden"); }
       else { thumb.removeAttribute("src"); thumb.classList.add("hidden"); remove.classList.add("hidden"); }
       $("[data-theme-color]", root).value = cfg.color;
       $("[data-theme-color-hex]", root).value = cfg.color;
@@ -3112,6 +3529,204 @@
         });
       });
     }
+    /* ---- Login / Register right-side image ---- */
+    (function loadLoginImage() {
+      var preview = document.getElementById("login-image-preview");
+      var fileInput = document.getElementById("login-image-file");
+      var resetBtn = document.getElementById("login-image-reset");
+      var status = document.getElementById("login-image-status");
+      if (!preview || !fileInput || preview._loginImageBound) return;
+      preview._loginImageBound = true;
+      function render(data) {
+        if (!data) return;
+        preview.src = data.custom && data.image ? bp(data.image) : "../images/login-hero.png";
+        if (status) status.textContent = data.custom
+          ? "Your uploaded image is in use on the Login, Register, Forgot Password and Reset Password pages."
+          : "The default Login / Register image is in use.";
+        if (resetBtn) resetBtn.disabled = !data.custom;
+      }
+      fileInput.addEventListener("change", function () {
+        var file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        error("");
+        var form = new FormData();
+        form.append("file", file);
+        if (status) status.textContent = "Uploading…";
+        fetch(bp("/api/admin/login-image/upload"), { method: "POST", credentials: "same-origin", body: form })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (body) {
+              if (!res.ok) throw new Error(body.error || ("Image upload failed (" + res.status + ")"));
+              return body;
+            });
+          })
+          .then(function (data) {
+            render(data);
+            toast("Login / Register image uploaded and applied");
+          })
+          .catch(function (err) {
+            error(err.message || "Could not upload the Login / Register image");
+            api("GET", bp("/api/admin/login-image")).then(render).catch(function () {});
+          })
+          .then(function () { fileInput.value = ""; });
+      });
+      if (resetBtn) resetBtn.addEventListener("click", function () {
+        if (!window.confirm("Reset the Login / Register image to the default image?")) return;
+        error("");
+        api("DELETE", bp("/api/admin/login-image")).then(function (data) {
+          render(data);
+          toast("Login / Register image reset to default");
+        }).catch(function (err) {
+          error(err.message || "Could not reset the Login / Register image");
+        });
+      });
+      api("GET", bp("/api/admin/login-image")).then(render).catch(function () {});
+    })();
+
+    /* Per-Page Faded Backgrounds: one row per public page with an
+       on/off toggle, upload (switches the page on) and reset.
+       Persisted server-side via /api/admin/page-backgrounds. */
+    (function loadPageBackgrounds() {
+      var root = document.getElementById("page-bg-fields");
+      if (!root || root._pageBgBound) return;
+      root._pageBgBound = true;
+      var state = null;
+      function error(msg) {
+        var el = document.getElementById("page-bg-error");
+        if (!el) { if (msg) toast(msg); return; }
+        el.textContent = msg || "";
+        el.classList.toggle("hidden", !msg);
+      }
+      function render() {
+        if (!state) return;
+        var on = state.pages.filter(function (p) {
+          return state.backgrounds[p.file] && state.backgrounds[p.file].enabled;
+        }).length;
+        var status = document.getElementById("page-bg-status");
+        if (status) status.textContent = on
+          ? on + " page" + (on === 1 ? " has" : "s have") +
+            " a custom faded background switched on."
+          : "No per-page faded backgrounds are switched on; every page uses the site-wide backgrounds above.";
+        root.innerHTML = state.pages.map(function (p) {
+          var entry = state.backgrounds[p.file] || { enabled: false, image: null };
+          var preview = entry.image
+            ? '<div class="about-image-preview" style="background-image:linear-gradient(rgba(13,27,46,0.84),rgba(21,82,130,0.8)),url(\'' +
+              esc(bp(entry.image)) + '\');background-size:cover;background-position:center">' +
+              '<span class="rounded bg-black/45 px-2 py-1 text-xs font-semibold text-white">Faded preview</span></div>'
+            : '<div class="about-image-preview"><span class="px-2 text-center text-xs text-slate-500">Site-wide background</span></div>';
+          return '<div class="about-image-row" data-page-bg-row="' + esc(p.file) +
+            '" data-page-bg-label="' + esc((p.label + " " + p.file).toLowerCase()) + '">' +
+            preview +
+            '<div class="min-w-0"><p class="text-sm font-medium text-slate-700">' +
+            esc(p.label) + ' <span class="font-normal text-slate-400">' + esc(p.file) + "</span></p>" +
+            '<label class="about-toggle mt-1"><input type="checkbox" data-page-bg-toggle="' +
+            esc(p.file) + '"' + (entry.enabled ? " checked" : "") +
+            (entry.image ? "" : " disabled") + "> Show faded background</label>" +
+            '<p class="mt-1 text-xs text-slate-500">' + (entry.image
+              ? (entry.enabled ? "Uploaded image is showing, faded, on this page in both themes."
+                 : "Uploaded image is stored but switched off for this page.")
+              : "Upload an image to give this page its own faded background.") + "</p>" +
+            '<label class="about-field"><span>Background image file</span>' +
+            '<input type="file" id="page-bg-file-' + esc(p.file) +
+            '" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" class="mt-1 block w-full text-sm text-slate-600"></label>' +
+            '<div class="mt-2 flex flex-wrap gap-2">' +
+            '<button type="button" class="about-btn about-btn-primary" data-page-bg-upload="' + esc(p.file) + '">Upload &amp; Switch On</button>' +
+            '<button type="button" class="about-btn about-btn-plain" data-page-bg-reset="' + esc(p.file) + '"' +
+            (entry.image ? "" : " disabled") + ">Reset page</button>" +
+            '<a class="about-btn about-btn-plain" href="../' + esc(p.file) +
+            '" target="_blank" rel="noreferrer">View page</a></div></div></div>';
+        }).join("");
+        applyFilter();
+      }
+      function applyFilter() {
+        var q = (document.getElementById("page-bg-search") || {}).value || "";
+        q = q.trim().toLowerCase();
+        $$("[data-page-bg-row]", root).forEach(function (row) {
+          row.style.display = !q ||
+            row.getAttribute("data-page-bg-label").indexOf(q) !== -1 ? "" : "none";
+        });
+      }
+      function applyData(data) { state = data; render(); }
+      root.addEventListener("change", function (e) {
+        var file = e.target.getAttribute && e.target.getAttribute("data-page-bg-toggle");
+        if (!file) return;
+        error("");
+        var pages = {};
+        pages[file] = { enabled: e.target.checked };
+        api("PATCH", bp("/api/admin/page-backgrounds"), { pages: pages })
+          .then(function (data) {
+            applyData(data);
+            toast(e.target.checked
+              ? "Faded background switched on for " + file
+              : "Faded background switched off for " + file);
+          })
+          .catch(function (err) {
+            error(err.message || "Could not save the page background toggle");
+            render();
+          });
+      });
+      root.addEventListener("click", function (e) {
+        var up = e.target.closest ? e.target.closest("[data-page-bg-upload]") : null;
+        var reset = e.target.closest ? e.target.closest("[data-page-bg-reset]") : null;
+        if (up) {
+          var file = up.getAttribute("data-page-bg-upload");
+          var input = document.getElementById("page-bg-file-" + file);
+          var chosen = input && input.files && input.files[0];
+          if (!chosen) {
+            error("Choose a background image file for " + file + " first.");
+            if (input) input.focus();
+            return;
+          }
+          error("");
+          var form = new FormData();
+          form.append("file", chosen);
+          form.append("page", file);
+          fetch(bp("/api/admin/page-backgrounds/upload"), {
+            method: "POST", credentials: "same-origin", body: form
+          }).then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (body) {
+              if (!res.ok) throw new Error(body.error || "Upload failed (" + res.status + ")");
+              return body;
+            });
+          }).then(function (data) {
+            applyData(data);
+            toast("Faded background uploaded and switched on for " + file);
+          }).catch(function (err) {
+            error(err.message || "Could not upload the page background");
+          });
+        } else if (reset) {
+          var page = reset.getAttribute("data-page-bg-reset");
+          if (!window.confirm("Reset the faded background for " + page + "? The uploaded image will be removed.")) return;
+          error("");
+          var pages = {};
+          pages[page] = { enabled: false, image: null };
+          api("PATCH", bp("/api/admin/page-backgrounds"), { pages: pages })
+            .then(function (data) {
+              applyData(data);
+              toast("Page background reset for " + page);
+            })
+            .catch(function (err) {
+              error(err.message || "Could not reset the page background");
+            });
+        }
+      });
+      var search = document.getElementById("page-bg-search");
+      if (search) search.addEventListener("input", applyFilter);
+      var resetAll = document.getElementById("page-bg-reset-all");
+      if (resetAll) resetAll.addEventListener("click", function () {
+        if (!window.confirm("Reset every per-page faded background? All uploaded page background images will be removed.")) return;
+        error("");
+        api("DELETE", bp("/api/admin/page-backgrounds")).then(function (data) {
+          applyData(data);
+          toast("All per-page faded backgrounds reset");
+        }).catch(function (err) {
+          error(err.message || "Could not reset page backgrounds");
+        });
+      });
+      api("GET", bp("/api/admin/page-backgrounds")).then(applyData)
+        .catch(function (err) {
+          error(err.message || "Could not load per-page backgrounds");
+        });
+    })();
     return api("GET", bp("/api/admin/theme")).then(applyData);
   }
 
@@ -3224,6 +3839,58 @@
     el.textContent = message || "";
     el.classList.toggle("hidden", !message);
   }
+  /* TinyMCE rich-text editor for the New/Edit thread body — the same
+     self-hosted full-options editor + allowlist sanitizer as the
+     public Add Thread modal and the admin blog post body
+     (public/js/tinymce-blog-editor.js + public/js/blog-html.js,
+     loaded by templates/admin/forums.html). sync() writes sanitized
+     HTML into the hidden #forum-thread-body-html field the submit
+     reads; the server re-sanitizes on create/update
+     (lib/sanitize-html.ts). Created lazily and only ensured once the
+     form is shown (a hidden container sizes TinyMCE to zero); legacy
+     plain-text bodies load as paragraphs via toHtml() and save back
+     as HTML. If TinyMCE fails to load the textarea stays as a
+     plain-text fallback and its value is sanitized the same way. */
+  var forumThreadEditor = null;
+  function ensureForumThreadEditor() {
+    if (forumThreadEditor) return forumThreadEditor;
+    var target = document.getElementById("forum-thread-body");
+    var field = document.getElementById("forum-thread-body-html");
+    if (!target || !field || !window.TownHallTinyMceBlogEditor) return null;
+    var BH = window.TownHallBlogHtml;
+    forumThreadEditor = window.TownHallTinyMceBlogEditor.create({
+      target: target, field: field, baseUrl: "../js/vendor/tinymce",
+      placeholder: "Write the thread…",
+      /* Phone width: the wrapped full toolbar would leave a
+         zero-height edit area, so scroll it in one row instead.
+         Desktop keeps the public modal's wrapped toolbar. */
+      toolbarMode: window.innerWidth < 640 ? "scrolling" : "wrap",
+      sanitize: function (h) { return BH ? BH.sanitize(h) : h; },
+      toHtml: function (body) { return BH ? BH.toHtml(body) : (body || ""); },
+      textOf: function (h) { return BH ? BH.textOf(h) : h; },
+      onEscape: function () {
+        var f = document.getElementById("forum-thread-form");
+        if (f) { f.classList.add("hidden"); f.classList.remove("grid"); }
+      }
+    });
+    return forumThreadEditor;
+  }
+  /* Call after the thread form is shown, with "" for New or the
+     stored body for Edit. */
+  function openForumThreadEditor(body) {
+    var ed = ensureForumThreadEditor();
+    if (ed) { ed.setValue(body || ""); ed.ensure(); return; }
+    var target = document.getElementById("forum-thread-body");
+    if (target) target.value = body || "";
+  }
+  function forumThreadBodyHtml() {
+    var ed = ensureForumThreadEditor();
+    if (ed) return ed.sync();
+    var target = document.getElementById("forum-thread-body");
+    var raw = target ? target.value : "";
+    return window.TownHallBlogHtml
+      ? window.TownHallBlogHtml.sanitize(raw) : raw;
+  }
   function bindForums() {
     if (forumAdmin.bound) return;
     forumAdmin.bound = true;
@@ -3248,6 +3915,7 @@
         document.getElementById("forum-thread-form").reset();
         forumError("forum-thread-error", "");
         showForm("forum-thread-form", true);
+        openForumThreadEditor("");
         document.getElementById("forum-thread-title").focus();
         return;
       }
@@ -3280,12 +3948,12 @@
         document.getElementById("forum-thread-id").value = thread.id;
         document.getElementById("forum-thread-title").value = thread.title || "";
         document.getElementById("forum-thread-category").value = thread.categoryId;
-        document.getElementById("forum-thread-body").value = thread.body || "";
         document.getElementById("forum-thread-pinned").checked = !!thread.pinned;
         document.getElementById("forum-thread-locked").checked = !!thread.locked;
         document.getElementById("forum-thread-hidden").checked = !!thread.hidden;
         forumError("forum-thread-error", "");
         showForm("forum-thread-form", true);
+        openForumThreadEditor(thread.body || "");
       } else if (action === "thread-pin" && thread) {
         run(api("PATCH", bp("/api/admin/forums/threads/") + id, { pinned: !thread.pinned }),
           thread.pinned ? "Thread unpinned" : "Thread pinned");
@@ -3336,11 +4004,23 @@
     if (threadForm) threadForm.addEventListener("submit", function (e) {
       e.preventDefault();
       var id = document.getElementById("forum-thread-id").value;
+      /* Editor syncs sanitized HTML into the hidden field; a body of
+         empty markup (<p><br></p>) counts as missing, as on the
+         public Add Thread modal. The server re-sanitizes. */
+      var bodyHtml = forumThreadBodyHtml();
+      var bodyText = window.TownHallBlogHtml
+        ? window.TownHallBlogHtml.textOf(bodyHtml) : bodyHtml;
+      var title = document.getElementById("forum-thread-title").value.trim();
+      if (!title || !bodyText) {
+        forumError("forum-thread-error", "Thread title and body are required");
+        return;
+      }
+      forumError("forum-thread-error", "");
       var payload = {
         kind: "thread",
-        title: document.getElementById("forum-thread-title").value.trim(),
+        title: title,
         categoryId: Number(document.getElementById("forum-thread-category").value),
-        body: document.getElementById("forum-thread-body").value.trim(),
+        body: bodyHtml,
         pinned: document.getElementById("forum-thread-pinned").checked,
         locked: document.getElementById("forum-thread-locked").checked,
         hidden: document.getElementById("forum-thread-hidden").checked
@@ -3364,6 +4044,365 @@
     return api("GET", bp("/api/admin/forums")).then(forumApply);
   }
 
+  /* ---------------- Content > About Us ----------------
+     Whole public About page editor (admin/about-us.html). Fields are
+     built from GET /api/admin/about-page {content, defaults,
+     defaultImages, custom}; Save PATCHes the complete validated
+     document, image/video uploads POST one slot at a time (unsaved
+     edits are saved first), per-image/logo Reset persists that slot
+     back to its shipped default, Reset section restores defaults in
+     the form, and Reset Whole Page DELETEs back to the shipped page.
+     Saved content applies server-side in both themes; fields left at
+     the default keep each theme's wording/imagery. */
+  function loadAboutUs() {
+    var root = document.getElementById("about-fields");
+    if (!root) return Promise.resolve();
+    var data = null;   /* last server payload */
+    var draft = null;  /* working copy (image/video URLs live here) */
+    var dirty = false;
+    var SECTIONS = [
+      ["cooperative", "Cooperative Web Hosting Section"],
+      ["voting", "Member Voting Section"],
+      ["transparency", "Complete Transparency Section"],
+      ["meetings", "Monthly Member Meetings Section"],
+      ["redundancy", "Server Redundancy Section"]
+    ];
+
+    function clone(v) { return JSON.parse(JSON.stringify(v)); }
+    function getPath(obj, path) {
+      return path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, obj);
+    }
+    function setPath(obj, path, value) {
+      var parts = path.split("."), last = parts.pop();
+      var target = parts.reduce(function (o, k) { return o[k]; }, obj);
+      target[last] = value;
+    }
+    function error(msg) {
+      var el = document.getElementById("about-error");
+      if (!el) { if (msg) toast(msg); return; }
+      el.textContent = msg || "";
+      el.classList.toggle("hidden", !msg);
+      if (msg) el.scrollIntoView({ block: "nearest" });
+    }
+    function status() {
+      var el = document.getElementById("about-status");
+      if (!el || !data) return;
+      el.textContent = (data.custom
+        ? "Custom About page content is saved and shown to every visitor in both themes."
+        : "The shipped default About page is in use.") +
+        (dirty ? " You have unsaved edits — press Save About Page to apply them." : "");
+    }
+    function field(path, label, max, help) {
+      return '<label class="about-field"><span>' + esc(label) + "</span>" +
+        '<input type="text" class="about-input" data-about-path="' + path +
+        '" maxlength="' + max + '" value="' + esc(getPath(draft, path)) + '">' +
+        (help ? "<small>" + esc(help) + "</small>" : "") + "</label>";
+    }
+    function area(path, label, rows, help) {
+      return '<label class="about-field"><span>' + esc(label) + "</span>" +
+        '<textarea class="about-input" data-about-path="' + path + '" rows="' +
+        rows + '" maxlength="4000">' + esc(getPath(draft, path)) + "</textarea>" +
+        (help ? "<small>" + esc(help) + "</small>" : "") + "</label>";
+    }
+    function toggle(path, label) {
+      return '<label class="about-toggle"><input type="checkbox" data-about-path="' +
+        path + '"' + (getPath(draft, path) ? " checked" : "") + "> " +
+        esc(label) + "</label>";
+    }
+    function card(key, title, inner, withToggle) {
+      return '<section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" data-about-card="' + key + '">' +
+        '<div class="flex flex-wrap items-center gap-3"><h2 class="text-base font-semibold text-navy">' +
+        esc(title) + '</h2><div class="flex-1"></div>' +
+        (withToggle ? toggle(key + ".enabled", "Show section") : "") +
+        '<button type="button" class="about-btn about-btn-plain" data-about-action="reset-section" data-section="' +
+        key + '">Reset section</button></div>' + inner + "</section>";
+    }
+    function headingFields(key) {
+      return '<div class="about-grid">' +
+        field(key + ".heading", "Heading", 200, "First part of the heading (light).") +
+        field(key + ".headingBold", "Heading — bold part", 200, "Second part, shown bold. Leave either part blank to use only the other.") +
+        "</div>";
+    }
+    function imageBlock(slot, label, altPath, help, isLogo) {
+      var url = slot === "share" ? draft.meta.shareImage
+        : slot === "features" ? draft.features.image
+        : slot.indexOf("logo-") === 0 ? draft.logos.items[Number(slot.slice(5))].image
+        : draft[slot].image;
+      var src = url ? bp(url) : "../" + data.defaultImages[slot];
+      var noun = isLogo ? "logo" : "image";
+      return '<div class="about-image-row">' +
+        '<div class="about-image-preview' + (isLogo ? " about-logo-preview" : "") +
+        '"><img src="' + esc(src) + '" alt="' + esc(label) + ' preview"></div>' +
+        '<div class="min-w-0"><p class="text-sm font-medium text-slate-700">' + esc(label) + "</p>" +
+        '<p class="mt-0.5 text-sm text-slate-500">' + esc(help) + "</p>" +
+        '<p class="mt-1 text-xs text-slate-500">' + (url
+          ? "Using your uploaded " + noun + " (shown in both themes)."
+          : "Using the shipped default " + noun + ".") + "</p>" +
+        '<label class="about-field"><span>Replace ' + noun + ' file</span>' +
+        '<input type="file" id="about-file-' + slot + '" accept="image/jpeg,image/png,image/gif,image/webp,image/avif,image/svg+xml" class="mt-1 block w-full text-sm text-slate-600"></label>' +
+        '<div class="mt-2 flex flex-wrap gap-2">' +
+        '<button type="button" class="about-btn about-btn-primary" data-about-action="upload" data-slot="' + slot + '">Upload ' + (isLogo ? "Logo" : "Image") + "</button>" +
+        '<button type="button" class="about-btn about-btn-plain" data-about-action="reset-image" data-slot="' + slot + '"' +
+        (url ? "" : " disabled") + ">Reset " + noun + " to default</button></div></div></div>" +
+        (altPath ? field(altPath, label + " alt text", 300,
+          "Describes the image for screen readers and search engines.") : "");
+    }
+    function bullets(key) {
+      var out = '<h3 class="mt-4 text-sm font-semibold text-slate-700">Bullet points</h3>';
+      for (var i = 0; i < 3; i++) {
+        out += '<div class="about-grid">' +
+          field(key + ".bullets." + i + ".label", "Bullet " + (i + 1) + " label", 120) +
+          field(key + ".bullets." + i + ".text", "Bullet " + (i + 1) + " text", 600) +
+          "</div>";
+      }
+      return out;
+    }
+    function youtubeId(url) {
+      var m = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{6,20})/.exec(url || "");
+      return m ? m[1] : null;
+    }
+    function videoPreview() {
+      var v = draft.intro;
+      if (v.videoType === "youtube" && youtubeId(v.youtubeUrl))
+        return '<div class="about-video-preview"><iframe src="https://www.youtube-nocookie.com/embed/' +
+          youtubeId(v.youtubeUrl) + '" title="About video preview" allowfullscreen loading="lazy"></iframe></div>';
+      if (v.videoType === "upload" && v.videoUpload)
+        return '<div class="about-video-preview"><video controls preload="metadata" src="' +
+          esc(bp(v.videoUpload)) + '"></video></div>';
+      return '<p class="mt-2 text-sm text-slate-500">No video will be shown.</p>';
+    }
+
+    function render() {
+      var html = "";
+      html += card("meta", "Page Title & Sharing",
+        '<div class="about-grid">' +
+        field("meta.title", "Browser / search title", 200) +
+        field("meta.description", "Meta description", 500, "Used by search engines and social shares.") +
+        "</div>" +
+        imageBlock("share", "Share image (Open Graph / Twitter)", null,
+          "Shown when the About page is shared. Recommended 1200 × 630 pixels. JPG, PNG, GIF, WebP, AVIF or SVG, 5 MB or smaller."),
+        false);
+      html += card("hero", "Hero Banner",
+        '<div class="about-grid">' +
+        field("hero.heading", "Hero heading", 200, "Also used as the breadcrumb's current-page label.") +
+        field("hero.subheading", "Hero subheading", 300) + "</div>", true);
+      html += card("breadcrumb", "Breadcrumb",
+        '<p class="mt-2 text-sm text-slate-500">The Home &raquo; Blog &raquo; About Us trail under the hero. Its last label follows the hero heading above.</p>',
+        true);
+      html += card("intro", "Intro & Video",
+        '<div class="about-grid">' +
+        field("intro.heading", "Intro heading", 200) +
+        field("intro.subheading", "Intro subheading", 300) + "</div>" +
+        '<label class="about-field"><span>Video source</span>' +
+        '<select class="about-input" id="about-video-type" data-about-path="intro.videoType">' +
+        [["youtube", "YouTube URL"], ["upload", "Uploaded video file"], ["none", "No video"]]
+          .map(function (o) {
+            return '<option value="' + o[0] + '"' +
+              (draft.intro.videoType === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
+          }).join("") + "</select></label>" +
+        field("intro.youtubeUrl", "YouTube URL", 500,
+          "Any YouTube link works — watch, youtu.be, Shorts or embed. Shown via the privacy-enhanced youtube-nocookie player.") +
+        '<div class="about-image-row"><div class="min-w-0">' +
+        '<p class="text-sm font-medium text-slate-700">Uploaded video</p>' +
+        '<p class="mt-0.5 text-sm text-slate-500">MP4, WebM or MOV, 50 MB or smaller; 16:9 works best. Uploading switches the video source to the uploaded file.</p>' +
+        '<p class="mt-1 text-xs text-slate-500">' + (draft.intro.videoUpload
+          ? "A video file is uploaded." : "No video file uploaded yet.") + "</p>" +
+        '<label class="about-field"><span>Video file</span>' +
+        '<input type="file" id="about-file-video" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" class="mt-1 block w-full text-sm text-slate-600"></label>' +
+        '<div class="mt-2 flex flex-wrap gap-2">' +
+        '<button type="button" class="about-btn about-btn-primary" data-about-action="upload" data-slot="video">Upload Video</button>' +
+        '<button type="button" class="about-btn about-btn-plain" data-about-action="reset-image" data-slot="video"' +
+        (draft.intro.videoUpload ? "" : " disabled") + ">Remove uploaded video</button></div></div></div>" +
+        field("intro.videoTitle", "Video title", 200, "Accessible title for the player.") +
+        '<div id="about-video-preview">' + videoPreview() + "</div>", true);
+      var logos = '<p class="mt-2 text-sm text-slate-500">Five logos scroll across the page in a seamless marquee (pausing on hover), each in the same size box. Replace any logo with your own upload (transparent PNG or SVG, about 720 × 224 pixels, 5 MB or smaller) or reset it to the shipped logo; replacements are saved immediately and shown in both themes.</p>';
+      for (var i = 0; i < 5; i++)
+        logos += imageBlock("logo-" + i, "Slider logo " + (i + 1),
+          "logos.items." + i + ".alt",
+          "Logo " + (i + 1) + " of 5 in the marquee.", true);
+      html += card("logos", "Press Logo Slider", logos, true);
+      SECTIONS.forEach(function (pair) {
+        var key = pair[0];
+        html += card(key, pair[1],
+          headingFields(key) +
+          area(key + ".body", "Body text", 5, "Plain text. Leave a blank line between paragraphs.") +
+          bullets(key) +
+          imageBlock(key, pair[1].replace(/ Section$/, "") + " image",
+            key + ".imageAlt",
+            "Recommended about 1000 × 750 pixels. JPG, PNG, GIF, WebP, AVIF or SVG, 5 MB or smaller."),
+          true);
+        if (key === "cooperative") {
+          var feats = headingFields("features") +
+            '<h3 class="mt-4 text-sm font-semibold text-slate-700">Feature items</h3>';
+          for (var j = 0; j < 6; j++)
+            feats += '<div class="about-grid">' +
+              field("features.items." + j + ".title", "Item " + (j + 1) + " title", 120) +
+              field("features.items." + j + ".text", "Item " + (j + 1) + " text", 600) +
+              "</div>";
+          feats += imageBlock("features", "Features image", "features.imageAlt",
+            "Recommended about 900 × 900 pixels. JPG, PNG, GIF, WebP, AVIF or SVG, 5 MB or smaller.");
+          html += card("features", "Innovative Features Section", feats, true);
+        }
+      });
+      html += card("closing", "Closing Panel & Button",
+        headingFields("closing") +
+        area("closing.body", "Body text", 5, "Plain text. Leave a blank line between paragraphs.") +
+        '<div class="mt-3">' + toggle("closing.ctaEnabled", "Show button") + "</div>" +
+        '<div class="about-grid">' +
+        field("closing.ctaLabel", "Button label", 80) +
+        field("closing.ctaUrl", "Button link", 500,
+          "A page on this site (e.g. register.html), a full https:// address, a mailto: address, or an anchor like #signup.") +
+        "</div>", true);
+      root.innerHTML = html;
+      status();
+    }
+
+    function collect() {
+      var next = clone(draft);
+      $$("[data-about-path]", root).forEach(function (el) {
+        var path = el.getAttribute("data-about-path");
+        setPath(next, path, el.type === "checkbox" ? el.checked : el.value);
+      });
+      return next;
+    }
+    function applyData(payload) {
+      data = payload;
+      draft = clone(payload.content);
+      dirty = false;
+      render();
+    }
+    function save(content) {
+      return api("PATCH", bp("/api/admin/about-page"), { content: content })
+        .then(function (payload) { applyData(payload); return payload; });
+    }
+    function busy(on) {
+      $$("#about-save-btn,#about-save-btn-bottom,#about-reset-btn,#about-reset-btn-bottom")
+        .forEach(function (b) { b.disabled = on; });
+      $$("[data-about-action]", root).forEach(function (b) {
+        if (on) { b.dataset.wasDisabled = b.disabled ? "1" : ""; b.disabled = true; }
+        else b.disabled = b.dataset.wasDisabled === "1";
+      });
+    }
+    function doSave() {
+      error(""); busy(true);
+      return save(collect()).then(function () {
+        toast("About page saved — shown to every visitor in both themes");
+      }).catch(function (err) {
+        error(err.message || "Could not save the About page");
+      }).then(function () { busy(false); });
+    }
+    function doResetAll() {
+      if (!window.confirm("Reset the whole About page to the shipped default? Custom text, section toggles, uploaded images, slider logos and video will be removed.")) return;
+      error(""); busy(true);
+      api("DELETE", bp("/api/admin/about-page")).then(function (payload) {
+        applyData(payload);
+        toast("About page reset to the shipped default");
+      }).catch(function (err) {
+        error(err.message || "Could not reset the About page");
+      }).then(function () { busy(false); });
+    }
+    function setSlot(next, slot, url) {
+      if (slot === "share") next.meta.shareImage = url;
+      else if (slot === "features") next.features.image = url;
+      else if (slot === "video") {
+        next.intro.videoUpload = url;
+        if (!url && next.intro.videoType === "upload")
+          next.intro.videoType = next.intro.youtubeUrl ? "youtube" : "none";
+      } else if (slot.indexOf("logo-") === 0)
+        next.logos.items[Number(slot.slice(5))].image = url;
+      else next[slot].image = url;
+    }
+    function doUpload(slot) {
+      var input = document.getElementById("about-file-" + slot);
+      var file = input && input.files && input.files[0];
+      if (!file) {
+        error(slot === "video" ? "Choose a video file to upload first."
+          : "Choose an image file to upload first.");
+        if (input) input.focus();
+        return;
+      }
+      error(""); busy(true);
+      var next = collect();
+      /* Pre-save unsaved edits; an upload-type video with no file yet
+         would fail validation, so park it until the upload lands. */
+      if (next.intro.videoType === "upload" && !next.intro.videoUpload)
+        next.intro.videoType = next.intro.youtubeUrl ? "youtube" : "none";
+      save(next).then(function () {
+        var form = new FormData();
+        form.append("file", file);
+        form.append("slot", slot);
+        return fetch(bp("/api/admin/about-page/upload"), {
+          method: "POST", credentials: "same-origin", body: form
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (body) {
+            if (!res.ok) throw new Error(body.error || "Upload failed (" + res.status + ")");
+            return body;
+          });
+        });
+      }).then(function (payload) {
+        applyData(payload);
+        toast(slot === "video" ? "About video uploaded and applied"
+          : slot.indexOf("logo-") === 0 ? "Slider logo replaced and saved"
+          : "About image uploaded and applied");
+      }).catch(function (err) {
+        error(err.message || "Could not upload the file");
+        render();
+      }).then(function () { busy(false); });
+    }
+    function doResetImage(slot) {
+      error(""); busy(true);
+      var next = collect();
+      setSlot(next, slot, null);
+      save(next).then(function () {
+        toast(slot === "video" ? "Uploaded video removed"
+          : slot.indexOf("logo-") === 0 ? "Slider logo reset to the shipped logo"
+          : "Image reset to the shipped default");
+      }).catch(function (err) {
+        error(err.message || "Could not reset the image");
+      }).then(function () { busy(false); });
+    }
+
+    if (!root._aboutBound) {
+      root._aboutBound = true;
+      root.addEventListener("input", function () {
+        if (!dirty) { dirty = true; status(); }
+      });
+      root.addEventListener("change", function (e) {
+        if (e.target && e.target.id === "about-video-type") {
+          draft = collect(); render();
+        } else if (e.target && e.target.getAttribute("data-about-path") === "intro.youtubeUrl") {
+          draft = collect();
+          var prev = document.getElementById("about-video-preview");
+          if (prev) prev.innerHTML = videoPreview();
+        }
+      });
+      root.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest("[data-about-action]") : null;
+        if (!btn || btn.disabled) return;
+        var action = btn.getAttribute("data-about-action");
+        if (action === "upload") doUpload(btn.getAttribute("data-slot"));
+        else if (action === "reset-image") doResetImage(btn.getAttribute("data-slot"));
+        else if (action === "reset-section") {
+          var key = btn.getAttribute("data-section");
+          draft = collect();
+          draft[key] = clone(data.defaults[key]);
+          dirty = true;
+          render();
+          toast("Section restored to its shipped default in the form — press Save About Page to apply");
+        }
+      });
+      ["about-save-btn", "about-save-btn-bottom"].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) b.addEventListener("click", doSave);
+      });
+      ["about-reset-btn", "about-reset-btn-bottom"].forEach(function (id) {
+        var b = document.getElementById(id);
+        if (b) b.addEventListener("click", doResetAll);
+      });
+    }
+    return api("GET", bp("/api/admin/about-page")).then(applyData);
+  }
+
   /* ---------------- page dispatch ---------------- */
   var LOADERS = {
     "index.html": loadOverview,
@@ -3372,6 +4411,7 @@
     "roadmap.html": loadRoadmap,
     "meetings.html": loadMeetings,
     "blog.html": loadBlog,
+    "about-us.html": loadAboutUs,
     "policies.html": loadPolicies,
     "notifications.html": loadNotifications,
     "members.html": loadMembers,
@@ -3384,6 +4424,7 @@
     "reports.html": loadReports,
     "security.html": loadSecurity,
     "settings.html": loadSettings,
+    "logo.html": loadStyles,
     "navigation.html": loadNavigation,
     "header-footer.html": loadHeaderFooter,
     "theme.html": loadTheme
@@ -3702,10 +4743,10 @@
           action === "approve" ? "Approved" : "Denied"));
     }
     if (page === "settings.html" && action === "style-custom-save") return saveStyleCustom();
-    if (page === "settings.html" && action === "style-logo-upload") return uploadStyleLogo("primary");
-    if (page === "settings.html" && action === "style-logo-remove") return removeStyleLogo("primary");
-    if (page === "settings.html" && action === "style-footer-logo-upload") return uploadStyleLogo("footer");
-    if (page === "settings.html" && action === "style-footer-logo-remove") return removeStyleLogo("footer");
+    if (page === "logo.html" && action === "style-logo-upload") return uploadStyleLogo("primary");
+    if (page === "logo.html" && action === "style-logo-remove") return removeStyleLogo("primary");
+    if (page === "logo.html" && action === "style-footer-logo-upload") return uploadStyleLogo("footer");
+    if (page === "logo.html" && action === "style-footer-logo-remove") return removeStyleLogo("footer");
     if (page === "settings.html" && action === "style-reset") return resetStyles();
     if (page === "settings.html" && action === "zoom-save") return saveZoomSettings();
     if (page === "settings.html" && action === "zoom-test") return testZoomSettings();
@@ -3754,9 +4795,9 @@
     var on = !toggleOn(btn);
     var id = rowId(btn);
     var label = btn.getAttribute("data-toggle-label") || btn.getAttribute("aria-label") || "Setting";
-    function optimistic(promise, message) {
+    function optimistic(promise, message, toastOptions) {
       setToggle(btn, on);
-      return promise.then(function () { if (message) toast(message); })
+      return promise.then(function () { if (message) toast(message, toastOptions); })
         .catch(function (err) { setToggle(btn, !on); throw err; });
     }
     if (page === "categories.html") {
@@ -3794,7 +4835,11 @@
       var key = SETTING_TOGGLES[slug(btn.getAttribute("aria-label") || label)];
       if (key) {
         var extra = {}; extra[key] = on;
-        return optimistic(saveSettings(extra), label + " turned " + (on ? "on" : "off"));
+        /* Turning the two-factor requirement off: confirm with a
+           notification centred at the top of the screen. */
+        var toastOptions = key === "two_factor_required_for_admins" && !on
+          ? { position: "top-center" } : undefined;
+        return optimistic(saveSettings(extra), label + " turned " + (on ? "on" : "off"), toastOptions);
       }
     }
     return null;
@@ -4144,7 +5189,8 @@
       textOf: function (h) { return BH ? BH.textOf(h) : h; },
       onInput: function () {
         if (field.value.trim()) showError("post-body-error", "");
-      }
+      },
+      onEscape: function () { closeModal("post-form-modal"); }
     });
     window.__thBlogEditor = tinyBlogEditor; /* full-screen toggle hook */
     return tinyBlogEditor;
@@ -4406,6 +5452,22 @@
             backgroundReload(); return;
           });
       },
+      "notification-email-form": function () {
+        var fromEmail = val("notification-from-email").trim().toLowerCase();
+        var fromName = val("notification-from-name").trim() || "TownHall";
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fromEmail)) {
+          notificationEmailStatus("Enter a valid From email address, e.g. notifications@yourdomain.com — on the same domain as this site.", true);
+          return null;
+        }
+        return api("PATCH", bp("/api/admin/notifications/email"),
+          { fromEmail: fromEmail, fromName: fromName }).then(function (data) {
+          notificationEmailStatus((data && data.warning) ||
+            "From email saved. Notification email will be sent from " + fromEmail + ".",
+            !!(data && data.warning));
+          toast("From email saved");
+          return;
+        });
+      },
       "broadcast-form": function () {
         var audience = val("broadcast-audience");
         var subject = val("broadcast-subject");
@@ -4426,11 +5488,35 @@
           var sent = pick(entityFrom(data, ["broadcast"]), ["sentCount", "sent", "recipients"]);
           if (sent === undefined && data) sent = pick(data, ["sentCount", "sent", "recipients"]);
           document.getElementById("broadcast-form").reset();
+          var emailSent = data && data.emailSent;
           toast(sent !== undefined ?
-            "Broadcast sent to " + fmtNum(sent) + " member" + (num(sent) === 1 ? "" : "s") :
+            "Broadcast sent to " + fmtNum(sent) + " member" + (num(sent) === 1 ? "" : "s") +
+              (emailSent ? " (" + fmtNum(emailSent) + " by email)" : "") :
             "Broadcast sent to " + audience);
+          if (data && data.warning) toast(data.warning, true);
           backgroundReload(); return;
         });
+      },
+      "backlog-form": function () {
+        var title = val("backlog-title");
+        if (!title) {
+          showError("backlog-error", "A backlog title is required.");
+          return null;
+        }
+        showError("backlog-error", "");
+        var body = {
+          title: title,
+          description: val("backlog-description") || null,
+          priority: Number(val("backlog-priority")) || 2,
+          points: Number(val("backlog-points")) || 3,
+          status: "QUEUED", type: "backlog"
+        };
+        return api("POST", bp("/api/admin/pms"), body)
+          .then(function () {
+            document.getElementById("backlog-form").reset();
+            toast("Backlog item " + title + " created");
+            backgroundReload(); return;
+          });
       },
       "sprint-form": function () {
         var name = val("sprint-name"), goal = val("sprint-goal");
@@ -4644,7 +5730,11 @@
     makeTopbarMenu(button, panel).onOpen = loadBell;
   }
   function initUserMenu(header) {
-    var avatar = header.querySelector('img[src*="avatar"]');
+    /* Server-painted viewer photo (uploaded, else faded default);
+       find it by its marker — an https photo URL may not contain
+       "avatar" at all. */
+    var avatar = header.querySelector("img[data-profile-photo-viewer]") ||
+      header.querySelector('img[src*="avatar"]');
     if (!avatar || document.getElementById("admin-user-btn")) return;
     var holder = avatar.parentNode;
     var nameSpan = holder.querySelector("span");
@@ -4712,8 +5802,16 @@
         return /font-semibold/.test(s.className) && s.textContent.trim() === "Brian";
       })[0];
       if (nameEl) nameEl.textContent = user.name.split(" ")[0];
-      var avatar = $("header img");
-      if (avatar) { avatar.alt = user.name; if (user.avatar) avatar.src = user.avatar; }
+      var avatar = $("header img[data-profile-photo-viewer]") || $("header img");
+      if (avatar) {
+        avatar.alt = user.name;
+        /* Server already painted this photo at first paint; only
+           assign on an actual change so it cannot flash. */
+        var photo = (user.avatar && !/avatar-default\.svg/.test(user.avatar))
+          ? bp(user.avatar) : bp("/images/avatar-default.svg");
+        if (avatar.src !== new URL(photo, document.baseURI).href)
+          avatar.src = photo;
+      }
       $$("main p").forEach(function (p) {
         if (/^Welcome back,/.test(p.textContent.trim()))
           p.textContent = "Welcome back, " + user.name.split(" ")[0] +
@@ -4721,6 +5819,34 @@
       });
     }
     initTopbarMenus();
+    /* Sprints / Backlogs / Releases sub-items under Projects: the
+       active one follows the pms.html section hash (default Sprints). */
+    if (page === "pms.html") {
+      var pmsLinks = $$("#admin-sidebar .admin-nav-subitem");
+      var markPms = function () {
+        var hash = (location.hash || "#sprints-section").slice(1);
+        var found = pmsLinks.some(function (a) {
+          return (a.getAttribute("href") || "").split("#")[1] === hash;
+        });
+        if (!found) hash = "sprints-section";
+        pmsLinks.forEach(function (a) {
+          var on = (a.getAttribute("href") || "").split("#")[1] === hash;
+          a.classList.toggle("bg-brand", on);
+          a.classList.toggle("text-white", on);
+          if (on) a.setAttribute("aria-current", "page");
+          else a.removeAttribute("aria-current");
+        });
+        /* Section-scoped PMS: only the selected section shows, so a
+           sprint can only be created in Sprints, a backlog item only
+           in Backlogs, and a release only in Releases. */
+        var current = hash.replace(/-section$/, "");
+        $$("[data-pms-panel]").forEach(function (panel) {
+          panel.hidden = panel.getAttribute("data-pms-panel") !== current;
+        });
+      };
+      markPms();
+      window.addEventListener("hashchange", markPms);
+    }
     /* no demo wording should survive in injected/hydrated UI */
     $$("main, header").forEach(function (root) {
       var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

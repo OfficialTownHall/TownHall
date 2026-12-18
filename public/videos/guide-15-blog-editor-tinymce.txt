@@ -1,0 +1,11 @@
+The Blog Editor (TinyMCE)
+
+In Admin, Blog Posts, choose New Post or Edit. The Body field is the TinyMCE rich-text editor: click in the Body area and start typing.
+
+The toolbar formats headings, bold and italic text, colours, alignment, and lists, and inserts links, images, tables, and media.
+
+The menubar adds File, Edit, View, Insert, Format, Tools, Table, and Help, and quickbars appear when you select text.
+
+Drag the corner to resize the editor, or use full screen for a taller writing area. The word count updates in the status bar.
+
+When you save, unsafe scripts and links are removed automatically. If the editor ever fails to load, a plain-text fallback still lets you write and save.

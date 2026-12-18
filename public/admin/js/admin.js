@@ -8,20 +8,39 @@
   /* Toasts                                                              */
   /* ------------------------------------------------------------------ */
 
-  function toastContainer() {
-    var box = document.getElementById("admin-toasts");
+  function toastContainer(position) {
+    var top = position === "top-center";
+    var id = top ? "admin-toasts-top" : "admin-toasts";
+    var box = document.getElementById(id);
     if (!box) {
       box = document.createElement("div");
-      box.id = "admin-toasts";
-      box.className =
-        "pointer-events-none fixed bottom-4 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2";
+      box.id = id;
+      box.className = top
+        ? "pointer-events-none fixed z-50 flex flex-col gap-2"
+        : "pointer-events-none fixed bottom-4 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2";
+      if (top) {
+        /* Inline: the compiled admin stylesheet may not carry the
+           centring utilities. */
+        box.style.cssText =
+          "left:50%;top:16px;transform:translateX(-50%);" +
+          "width:min(calc(100vw - 2rem),24rem)";
+      }
       box.setAttribute("aria-live", "polite");
       document.body.appendChild(box);
     }
     return box;
   }
 
-  window.adminToast = function (message) {
+  /* Admin update notifications auto-close after exactly 1 minute
+     (Brian, 2026-12-18). Exposed for verification. */
+  var ADMIN_TOAST_AUTO_CLOSE_MS = 60000;
+  var ADMIN_TOAST_LEAVE_MS = 260;
+  window.adminToastAutoCloseMs = ADMIN_TOAST_AUTO_CLOSE_MS;
+
+  /* options.position "top-center" centres the notification at the
+     top of the screen instead of the usual bottom-right stack
+     (used for the two-factor requirement turned-off confirmation). */
+  window.adminToast = function (message, options) {
     var toast = document.createElement("div");
     toast.className =
       "admin-toast pointer-events-auto flex items-start gap-2.5 rounded-xl bg-navy px-4 py-3 text-sm font-medium text-white shadow-lg";
@@ -32,18 +51,48 @@
     dot.setAttribute("aria-hidden", "true");
 
     var text = document.createElement("span");
+    text.style.cssText = "min-width:0;flex:1";
     text.textContent = message;
+
+    /* Manual close: a 1-minute toast must be dismissible right away. */
+    var close = document.createElement("button");
+    close.type = "button";
+    close.className = "admin-toast-close";
+    close.setAttribute("aria-label", "Dismiss notification");
+    close.style.cssText =
+      "flex-shrink:0;margin:-0.25rem -0.5rem -0.25rem 0;padding:0.25rem 0.5rem;" +
+      "border:0;border-radius:0.375rem;background:transparent;" +
+      "color:rgba(255,255,255,0.75);font-size:1rem;line-height:1;cursor:pointer";
+    close.textContent = "\u00d7";
 
     toast.appendChild(dot);
     toast.appendChild(text);
-    toastContainer().appendChild(toast);
+    toast.appendChild(close);
+    toastContainer(options && options.position).appendChild(toast);
 
-    window.setTimeout(function () {
+    /* Each stacked toast owns its timers, so a newer notification never
+       inherits (or is cut short by) an older toast's timer: every toast
+       auto-closes exactly ADMIN_TOAST_AUTO_CLOSE_MS after it appears.
+       The fade-out starts ADMIN_TOAST_LEAVE_MS before the minute is up
+       so removal lands at exactly 60 seconds. */
+    var leaveTimer = null;
+    var removeTimer = null;
+    var closed = false;
+    function dismiss(immediate) {
+      if (closed) return;
+      closed = true;
+      window.clearTimeout(leaveTimer);
+      window.clearTimeout(removeTimer);
+      if (immediate) { toast.remove(); return; }
       toast.classList.add("is-leaving");
-      window.setTimeout(function () {
+      removeTimer = window.setTimeout(function () {
         toast.remove();
-      }, 260);
-    }, 3400);
+      }, ADMIN_TOAST_LEAVE_MS);
+    }
+    close.addEventListener("click", function () { dismiss(true); });
+    leaveTimer = window.setTimeout(function () {
+      dismiss(false);
+    }, ADMIN_TOAST_AUTO_CLOSE_MS - ADMIN_TOAST_LEAVE_MS);
   };
 
   /* ------------------------------------------------------------------ */
@@ -80,8 +129,88 @@
   }
 
   document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && sidebarIsOpen()) setSidebar(false);
+    if (event.key === "Escape" && sidebarIsOpen() &&
+        !document.querySelector(".tox-dialog-wrap, .tox-menu, .tox-pop")) setSidebar(false);
   });
+
+
+  /* ------------------------------------------------------------------ */
+  /* Sidebar collapse to icons (hamburger right of the logo)            */
+  /* Desktop (lg+) only — CSS scopes the icon rail to min-width:1024px, */
+  /* so the mobile drawer always shows full labels. The choice         */
+  /* persists in localStorage; an inline head script applies it to     */
+  /* <html> before first paint. In the rail, hovering or focusing a    */
+  /* nav icon shows a tooltip with its label.                           */
+  /* ------------------------------------------------------------------ */
+
+  var COLLAPSE_KEY = "townhall.adminSidebarCollapsed.v1";
+  var collapseBtn = document.querySelector("[data-admin-collapse-btn]");
+  var sidebarTooltip = null;
+
+  function sidebarCollapsed() {
+    return document.documentElement.classList.contains("admin-sidebar-collapsed");
+  }
+  function hideSidebarTooltip() {
+    if (sidebarTooltip) sidebarTooltip.hidden = true;
+  }
+  function showSidebarTooltip(el, text) {
+    if (!sidebarCollapsed() || window.innerWidth < 1024 || !text) return;
+    if (!sidebarTooltip) {
+      sidebarTooltip = document.createElement("div");
+      sidebarTooltip.className = "admin-sidebar-tooltip";
+      sidebarTooltip.setAttribute("role", "tooltip");
+      document.body.appendChild(sidebarTooltip);
+    }
+    var rect = el.getBoundingClientRect();
+    sidebarTooltip.textContent = text;
+    sidebarTooltip.style.left = (rect.right + 12) + "px";
+    sidebarTooltip.style.top = (rect.top + rect.height / 2) + "px";
+    sidebarTooltip.hidden = false;
+  }
+  function paintCollapseBtn() {
+    if (!collapseBtn) return;
+    var collapsed = sidebarCollapsed();
+    var label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+    collapseBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    collapseBtn.setAttribute("aria-label", label);
+    collapseBtn.title = label;
+  }
+  if (collapseBtn) {
+    paintCollapseBtn();
+    collapseBtn.addEventListener("click", function () {
+      var collapsed = !sidebarCollapsed();
+      document.documentElement.classList.toggle("admin-sidebar-collapsed", collapsed);
+      try {
+        if (collapsed) localStorage.setItem(COLLAPSE_KEY, "1");
+        else localStorage.removeItem(COLLAPSE_KEY);
+      } catch (e) { /* storage unavailable: collapse simply will not persist */ }
+      hideSidebarTooltip();
+      paintCollapseBtn();
+    });
+    collapseBtn.addEventListener("mouseenter", function () {
+      showSidebarTooltip(collapseBtn, "Expand sidebar");
+    });
+    collapseBtn.addEventListener("mouseleave", hideSidebarTooltip);
+    collapseBtn.addEventListener("focus", function () {
+      showSidebarTooltip(collapseBtn, "Expand sidebar");
+    });
+    collapseBtn.addEventListener("blur", hideSidebarTooltip);
+  }
+  document.querySelectorAll("#admin-sidebar .admin-nav-link").forEach(function (link) {
+    var span = link.querySelector("span");
+    var label = span ? span.textContent.trim() : "";
+    /* The label span is display:none in the icon rail, so give the
+       link an accessible name that survives collapsing. */
+    if (label && !link.getAttribute("aria-label")) link.setAttribute("aria-label", label);
+    link.addEventListener("mouseenter", function () { showSidebarTooltip(link, label); });
+    link.addEventListener("mouseleave", hideSidebarTooltip);
+    link.addEventListener("focus", function () { showSidebarTooltip(link, label); });
+    link.addEventListener("blur", hideSidebarTooltip);
+    link.addEventListener("click", hideSidebarTooltip);
+  });
+  var sidebarNav = sidebar ? sidebar.querySelector("nav") : null;
+  if (sidebarNav) sidebarNav.addEventListener("scroll", hideSidebarTooltip);
+  window.addEventListener("resize", hideSidebarTooltip);
 
   /* ------------------------------------------------------------------ */
   /* Table search + status filter (they compose)                         */
@@ -546,6 +675,117 @@
       labels: { boxWidth: 10, boxHeight: 10, padding: 14, usePointStyle: true }
     };
   }
+  /* Doughnut legend labels carry the count and share, so the legend
+     always sums to the centre/subtitle total (Brian 2026-12-18). */
+  function doughnutLegend() {
+    return {
+      position: "bottom",
+      labels: {
+        /* Compact so 6+ groups fit the fixed-height card without
+           the last legend row clipping (Brian 2026-12-18). */
+        boxWidth: 8, boxHeight: 8, padding: 6, usePointStyle: true,
+        font: { size: 11 },
+        generateLabels: function (chart) {
+          var data = chart.data.datasets[0].data || [];
+          var total = data.reduce(function (a, b) { return a + (Number(b) || 0); }, 0);
+          return chart.data.labels.map(function (label, i) {
+            var v = Number(data[i]) || 0;
+            if (chart.$empty) { v = 0; }
+            var pct = total && !chart.$empty ? Math.round(v / total * 100) : 0;
+            var ds = chart.data.datasets[0];
+            var color = Array.isArray(ds.backgroundColor)
+              ? ds.backgroundColor[i % ds.backgroundColor.length] : ds.backgroundColor;
+            return { text: label + " — " + v + " (" + pct + "%)",
+              fillStyle: color, strokeStyle: color, pointStyle: "circle",
+              hidden: !chart.getDataVisibility(i), index: i };
+          });
+        }
+      }
+    };
+  }
+  var centerTotalPlugin = {
+    id: "thCenterTotal",
+    afterDraw: function (chart) {
+      if (chart.config.type !== "doughnut") return;
+      var data = chart.data.datasets[0].data || [];
+      var total = chart.$empty ? 0 : data.reduce(function (a, b) { return a + (Number(b) || 0); }, 0);
+      var area = chart.chartArea;
+      if (!area) return;
+      var ctx = chart.ctx;
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.fillStyle = NAVY;
+      ctx.font = "700 26px Poppins, sans-serif";
+      ctx.fillText(String(total), (area.left + area.right) / 2,
+        (area.top + area.bottom) / 2 + 2);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "600 11px Poppins, sans-serif";
+      ctx.fillText(chart.$totalLabel || "total", (area.left + area.right) / 2,
+        (area.top + area.bottom) / 2 + 20);
+      ctx.restore();
+    }
+  };
+  /* Shared setter used by the data wirings (static live store /
+     Next admin wiring): replaces labels+series, keeps a zero state
+     honest (single grey "No data yet" slice), redraws. */
+  window.TownHallAdminCharts = {
+    set: function (id, labels, series, opts) {
+      opts = opts || {};
+      var canvas = document.getElementById(id);
+      if (!canvas || !window.Chart || !Chart.getChart) return false;
+      var chart = Chart.getChart(canvas);
+      if (!chart) return false;
+      var isDoughnut = chart.config.type === "doughnut";
+      var values = (series && series[0]) || [];
+      var total = values.reduce(function (a, b) { return a + (Number(b) || 0); }, 0);
+      if (isDoughnut && !total) {
+        chart.data.labels = ["No data yet"];
+        chart.data.datasets = [{ data: [1], backgroundColor: ["#e2e8f0"],
+          borderColor: "#ffffff", borderWidth: 2 }];
+        chart.$totalLabel = opts.totalLabel || "total";
+        chart.$empty = true;
+      } else {
+        chart.data.labels = labels || [];
+        chart.data.datasets = (series || []).map(function (data, i) {
+          var prev = chart.data.datasets[i] || {};
+          var ds = Object.assign({}, prev, { data: data || [] });
+          if (opts.datasetLabels && opts.datasetLabels[i])
+            ds.label = opts.datasetLabels[i];
+          if (isDoughnut) {
+            ds.backgroundColor = PALETTE;
+            ds.borderColor = "#ffffff"; ds.borderWidth = 2;
+          }
+          return ds;
+        });
+        chart.$totalLabel = opts.totalLabel || "total";
+        chart.$empty = false;
+      }
+      if (!isDoughnut && chart.options.scales && chart.options.scales.y) {
+        /* Counts are whole records: never a fractional axis
+           (0.1/0.2/... ticks, Brian 2026-12-18). Small series get
+           headroom so a single record is not pinned to the top. */
+        var maxValue = 0;
+        (series || []).forEach(function (data) {
+          (data || []).forEach(function (v) {
+            maxValue = Math.max(maxValue, Number(v) || 0);
+          });
+        });
+        var y = chart.options.scales.y;
+        y.beginAtZero = true;
+        y.suggestedMax = maxValue <= 1 ? 2 : undefined;
+        y.ticks = Object.assign({}, y.ticks,
+          { precision: 0, maxTicksLimit: 6 });
+        if (chart.config.type === "line") {
+          chart.data.datasets.forEach(function (ds) {
+            ds.pointRadius = (labels || []).length > 14 ? 2 : 3;
+            ds.pointHoverRadius = 5;
+          });
+        }
+      }
+      chart.update();
+      return true;
+    }
+  };
 
   var votesCanvas = document.getElementById("chart-votes");
   if (votesCanvas) {
@@ -555,14 +795,14 @@
         labels: MONTHS,
         datasets: [
           {
-            label: "Votes cast",
-            data: [412, 468, 521, 497, 563, 612, 588, 645, 701, 664, 728, 794],
+            label: "Votes Cast",
+            data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             borderColor: BRAND,
             backgroundColor: "rgba(46, 124, 192, 0.12)",
             borderWidth: 2.5,
             pointBackgroundColor: BRAND,
             pointRadius: 3,
-            tension: 0.35,
+            tension: 0.2,
             fill: true
           }
         ]
@@ -572,8 +812,9 @@
         maintainAspectRatio: false,
         plugins: { legend: { display: false } },
         scales: {
-          x: { grid: { display: false } },
-          y: { beginAtZero: true, grid: { color: "rgba(148, 163, 184, 0.2)" } }
+          x: { grid: { display: false },
+               ticks: { autoSkip: true, maxTicksLimit: 10, maxRotation: 45 } },
+          y: { beginAtZero: true, suggestedMax: 2, ticks: { precision: 0, maxTicksLimit: 6 }, grid: { color: "rgba(148, 163, 184, 0.2)" } }
         }
       }
     });
@@ -584,19 +825,10 @@
     new Chart(petitionsCanvas, {
       type: "doughnut",
       data: {
-        labels: [
-          "Featured",
-          "Web Hosting",
-          "Cyber Security",
-          "Development",
-          "AI",
-          "Networking",
-          "Coop",
-          "Innovation"
-        ],
+        labels: ["Yes", "No"],
         datasets: [
           {
-            data: [9, 14, 7, 11, 6, 5, 8, 4],
+            data: [0, 0],
             backgroundColor: PALETTE,
             borderColor: "#ffffff",
             borderWidth: 2
@@ -607,8 +839,9 @@
         responsive: true,
         maintainAspectRatio: false,
         cutout: "62%",
-        plugins: { legend: legendBottom() }
-      }
+        plugins: { legend: doughnutLegend() }
+      },
+      plugins: [centerTotalPlugin]
     });
   }
 
@@ -621,7 +854,7 @@
         datasets: [
           {
             label: "New members",
-            data: [38, 44, 51, 47, 59, 66, 61, 72, 78, 69, 84, 91],
+            data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             backgroundColor: BRAND,
             hoverBackgroundColor: BRAND_DARK,
             borderRadius: 6,
@@ -635,7 +868,7 @@
         plugins: { legend: { display: false } },
         scales: {
           x: { grid: { display: false } },
-          y: { beginAtZero: true, grid: { color: "rgba(148, 163, 184, 0.2)" } }
+          y: { beginAtZero: true, suggestedMax: 2, ticks: { precision: 0, maxTicksLimit: 6 }, grid: { color: "rgba(148, 163, 184, 0.2)" } }
         }
       }
     });
@@ -650,14 +883,14 @@
         datasets: [
           {
             label: "Created",
-            data: [18, 22, 19, 25, 21, 27, 24, 29, 26, 31, 28, 33],
+            data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             backgroundColor: BRAND,
             borderRadius: 6,
             maxBarThickness: 22
           },
           {
             label: "Resolved",
-            data: [15, 19, 20, 22, 20, 24, 23, 26, 25, 28, 27, 30],
+            data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             backgroundColor: ACCENT,
             borderRadius: 6,
             maxBarThickness: 22
@@ -670,7 +903,7 @@
         plugins: { legend: legendBottom() },
         scales: {
           x: { grid: { display: false } },
-          y: { beginAtZero: true, grid: { color: "rgba(148, 163, 184, 0.2)" } }
+          y: { beginAtZero: true, suggestedMax: 2, ticks: { precision: 0, maxTicksLimit: 6 }, grid: { color: "rgba(148, 163, 184, 0.2)" } }
         }
       }
     });
@@ -684,7 +917,7 @@
         labels: ["In Progress", "Completed", "Pending Review", "On Hold"],
         datasets: [
           {
-            data: [14, 11, 5, 3],
+            data: [0, 0, 0, 0],
             backgroundColor: [BRAND, "#10b981", ACCENT, "#94a3b8"],
             borderColor: "#ffffff",
             borderWidth: 2
@@ -695,8 +928,9 @@
         responsive: true,
         maintainAspectRatio: false,
         cutout: "62%",
-        plugins: { legend: legendBottom() }
-      }
+        plugins: { legend: doughnutLegend() }
+      },
+      plugins: [centerTotalPlugin]
     });
   }
 })();

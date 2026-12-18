@@ -71,11 +71,25 @@ tr[hidden] {
    Markup convention (all admin pages):
    <button type="button" role="switch" aria-checked="false" data-toggle
            aria-label="..." class="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition-colors">
-     <span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform"></span>
+     <span class="absolute left-0 top-0 h-6 w-6 rounded-full bg-white shadow transition-transform"></span>
    </button>
    admin.js flips aria-checked; the rules below drive the visual state. */
 
 button[data-toggle] {
+  /* Track height EQUALS knob height (24px): zero padding/border/line-height
+     so no space shows below/above the circle (Brian, 2026-12-18). */
+  box-sizing: border-box;
+  display: inline-block;
+  vertical-align: middle;
+  width: 2.75rem;
+  height: 1.5rem;
+  min-height: 1.5rem;
+  max-height: 1.5rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  font-size: 0;
+  line-height: 0;
   background-color: #cbd5e1;
 }
 
@@ -84,6 +98,15 @@ button[data-toggle][aria-checked="true"] {
 }
 
 button[data-toggle] > span {
+  /* Flush knob: fills the 24px track height with zero inset/padding,
+     matching the left-0/top-0/h-6/w-6 utility classes in markup.
+     On-state travel stays 1.25rem, landing flush at the right edge. */
+  left: 0;
+  top: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  margin: 0;
   /* aria-checked (below) is the ONLY knob offset. Tailwind v4's
      translate-x-* utilities use the separate CSS `translate` property,
      which STACKS with `transform` — a knob carrying translate-x-5 was
@@ -164,20 +187,27 @@ button[data-toggle]:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.125rem;
-  height: 1.125rem;
+  position: relative;
+  width: 1rem;
+  height: 1rem;
   padding: 0;
   border: 0;
   border-radius: 9999px;
   background-color: #6798c5;
   color: #fff;
-  font-size: 0.6875rem;
+  /* Glyph nearly fills the circle: minimal blue padding.
+     Smaller 16px circle (Brian 2026-12-18) with an invisible
+     28px tap target via ::after below. */
+  font-size: 0.875rem;
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
   flex-shrink: 0;
 }
 
+.tip-btn::after { content: ""; position: absolute; inset: -6px; border-radius: 9999px; }
+.tip-btn:has(> img) { padding: 0; background-color: transparent; }
+.tip-btn > img { width: 100%; height: 100%; display: block; clip-path: circle(32.3% at 50% 50%); transform: scale(1.55) translate(-2%, -6%); }
 .tip-btn:hover {
   background-color: var(--color-brand);
 }
@@ -224,4 +254,235 @@ main, main * { min-width: 0; }
   table td::before { content: attr(data-label); flex: 0 0 38%; max-width: 38%; font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: rgb(100 116 139); overflow-wrap: anywhere; }
   table td:not([data-label])::before, table td[data-label=""]::before { content: none; }
   table td > * { min-width: 0; max-width: 100%; }
+}
+
+/* ---------- Admin panel: permanent (2026-12-18, Brian) ----------
+   The admin theme never changes with the app (vertical) theme or
+   Styles colours: original blue sidebar (#0d1b2e), promo logo, and
+   menu hover state identical to the active state — the pre-civil
+   active colours (bg-brand #2e7cc0, white text). */
+#admin-sidebar {
+  background-color: #0d1b2e !important;
+  --color-brand: #2e7cc0;
+  --color-brand-dark: #155282;
+  --color-brand-light: #6798c5;
+  --color-navy: #0d1b2e;
+}
+#admin-sidebar .admin-nav-link:hover,
+#admin-sidebar .admin-nav-link[aria-current="page"],
+#admin-sidebar .admin-nav-link.bg-brand {
+  background-color: #2e7cc0 !important;
+  color: #ffffff !important;
+}
+#admin-sidebar .admin-nav-link svg {
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Whole admin portal: original blue theme permanently — app theme
+   (civil green/gold) and Styles colour presets/font never recolor
+   admin. Pin the theme variables the compiled utilities read. */
+:root {
+  --color-brand: #2e7cc0 !important;
+  --color-brand-dark: #155282 !important;
+  --color-brand-darker: #0e3a5c !important;
+  --color-brand-light: #6798c5 !important;
+  --color-navy: #0d1b2e !important;
+  --color-accent: #f59e0b !important;
+  --color-button-hover: #206fa5 !important;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+/* Sprints / Backlogs / Releases: sub-items under Projects. */
+#admin-sidebar .admin-nav-subitem { padding-left: 2.75rem; }
+#sprints-section, #backlogs-section, #releases-section { scroll-margin-top: 6rem; }
+/* Hard-coded brand hex utilities stay original blue in admin,
+   even if a Styles/civil stylesheet were ever injected. */
+[class~="bg-[#155282]"]{background-color:#155282 !important}
+[class~="text-[#155282]"]{color:#155282 !important}
+[class~="border-[#155282]"],[class~="border-b-[#155282]"]{border-color:#155282 !important}
+[class~="hover:bg-[#155282]"]:hover{background-color:#155282 !important}
+[class~="bg-[#2e7cc0]"]{background-color:#2e7cc0 !important}
+[class~="text-[#2e7cc0]"]{color:#2e7cc0 !important}
+[class~="border-[#2e7cc0]"],[class~="border-b-[#2e7cc0]"]{border-color:#2e7cc0 !important}
+[class~="hover:bg-[#2e7cc0]"]:hover{background-color:#2e7cc0 !important}
+[class~="bg-[#6798c5]"]{background-color:#6798c5 !important}
+[class~="text-[#6798c5]"]{color:#6798c5 !important}
+[class~="border-[#6798c5]"],[class~="border-b-[#6798c5]"]{border-color:#6798c5 !important}
+[class~="hover:bg-[#6798c5]"]:hover{background-color:#6798c5 !important}
+[class~="bg-[#80b0dc]"]{background-color:#80b0dc !important}
+[class~="text-[#80b0dc]"]{color:#80b0dc !important}
+[class~="border-[#80b0dc]"],[class~="border-b-[#80b0dc]"]{border-color:#80b0dc !important}
+[class~="hover:bg-[#80b0dc]"]:hover{background-color:#80b0dc !important}
+[class~="bg-[#7fb3d9]"]{background-color:#7fb3d9 !important}
+[class~="text-[#7fb3d9]"]{color:#7fb3d9 !important}
+[class~="border-[#7fb3d9]"],[class~="border-b-[#7fb3d9]"]{border-color:#7fb3d9 !important}
+[class~="hover:bg-[#7fb3d9]"]:hover{background-color:#7fb3d9 !important}
+[class~="bg-[#7fa8cf]"]{background-color:#7fa8cf !important}
+[class~="text-[#7fa8cf]"]{color:#7fa8cf !important}
+[class~="border-[#7fa8cf]"],[class~="border-b-[#7fa8cf]"]{border-color:#7fa8cf !important}
+[class~="hover:bg-[#7fa8cf]"]:hover{background-color:#7fa8cf !important}
+[class~="bg-[#35648c]"]{background-color:#35648c !important}
+[class~="text-[#35648c]"]{color:#35648c !important}
+[class~="border-[#35648c]"],[class~="border-b-[#35648c]"]{border-color:#35648c !important}
+[class~="hover:bg-[#35648c]"]:hover{background-color:#35648c !important}
+[class~="bg-[#4a86c8]"]{background-color:#4a86c8 !important}
+[class~="text-[#4a86c8]"]{color:#4a86c8 !important}
+[class~="border-[#4a86c8]"],[class~="border-b-[#4a86c8]"]{border-color:#4a86c8 !important}
+[class~="hover:bg-[#4a86c8]"]:hover{background-color:#4a86c8 !important}
+[class~="bg-[#1d8bd1]"]{background-color:#1d8bd1 !important}
+[class~="text-[#1d8bd1]"]{color:#1d8bd1 !important}
+[class~="border-[#1d8bd1]"],[class~="border-b-[#1d8bd1]"]{border-color:#1d8bd1 !important}
+[class~="hover:bg-[#1d8bd1]"]:hover{background-color:#1d8bd1 !important}
+[class~="bg-[#dbe9f3]"]{background-color:#dbe9f3 !important}
+[class~="text-[#dbe9f3]"]{color:#dbe9f3 !important}
+[class~="border-[#dbe9f3]"],[class~="border-b-[#dbe9f3]"]{border-color:#dbe9f3 !important}
+[class~="hover:bg-[#dbe9f3]"]:hover{background-color:#dbe9f3 !important}
+.tip-btn{background-color:#6798c5 !important}.tip-btn:hover{background-color:#2e7cc0 !important}
+
+/* Moderation queue actions: one aligned row, equal-width buttons
+   (Brian 2026-12-18). The Reports column was removed — comments have
+   no report count in the database/API, so it only ever showed 0/1. */
+#moderation-table td { vertical-align: top; }
+#moderation-table .moderation-actions {
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 0.5rem;
+  white-space: nowrap;
+}
+#moderation-table .moderation-actions > button {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 5.5rem; height: 1.875rem; flex: none; text-align: center;
+}
+
+/* CONTENT > About Us editor (admin/about-us.html; fields are built
+   by public/js/admin-wiring.js from /api/admin/about-page). */
+.about-field { display: block; margin-top: 0.75rem; }
+.about-field > span {
+  display: block; font-size: 0.875rem; font-weight: 500; color: #334155;
+}
+.about-field > small {
+  display: block; margin-top: 0.125rem; font-size: 0.75rem; color: #64748b;
+}
+.about-input {
+  margin-top: 0.25rem; width: 100%; border-radius: 0.5rem;
+  border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem;
+  font-size: 0.875rem; color: #0f172a; background: #fff;
+}
+.about-input:focus {
+  border-color: #2e7cc0; outline: none;
+  box-shadow: 0 0 0 2px rgb(46 124 192 / 0.3);
+}
+.about-grid {
+  display: grid; gap: 0 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+.about-toggle {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 0.875rem; font-weight: 600; color: #155282; cursor: pointer;
+}
+.about-toggle input { width: 1.125rem; height: 1.125rem; accent-color: #2e7cc0; }
+.about-image-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;
+  margin-top: 0.75rem;
+}
+.about-image-preview {
+  display: flex; align-items: center; justify-content: center;
+  width: 10rem; height: 6rem; border-radius: 0.5rem;
+  border: 1px solid #e2e8f0; background: #f8fafc; overflow: hidden;
+}
+.about-image-preview img {
+  width: 100%; height: 100%; object-fit: contain;
+}
+.about-logo-preview { width: 10rem; height: 5rem; }
+.about-btn {
+  border-radius: 0.5rem; padding: 0.5rem 1rem; font-size: 0.875rem;
+  font-weight: 600; cursor: pointer;
+}
+.about-btn-primary { background: #2e7cc0; color: #fff; border: 1px solid #2e7cc0; }
+.about-btn-primary:hover { background: #155282; }
+.about-btn-plain {
+  background: #fff; color: #475569; border: 1px solid #cbd5e1;
+}
+.about-btn-plain:hover { background: #f8fafc; }
+.about-btn:disabled { opacity: 0.55; cursor: wait; }
+.about-video-preview {
+  width: 100%; max-width: 32rem; aspect-ratio: 16 / 9;
+  border-radius: 0.5rem; background: #000; margin-top: 0.75rem;
+}
+.about-video-preview iframe, .about-video-preview video {
+  width: 100%; height: 100%; border: 0; border-radius: 0.5rem;
+}
+
+/* ---------- Admin sidebar collapse to icons (Brian 2026-12-18) ----------
+   Hamburger right of the logo in the sidebar header collapses the
+   sidebar to an icon rail (desktop lg+ only; the mobile drawer keeps
+   full labels). State persists in localStorage and is applied to
+   <html> by an inline head script, so first paint is already
+   collapsed. Hovering/focusing a nav icon in the rail shows a
+   tooltip with its label (js/admin.js, fixed-position so the
+   scrolling nav cannot clip it). */
+.admin-sidebar-logo-row { display: flex; width: 100%; align-items: center; gap: 0.5rem; }
+.admin-collapse-btn { display: none; }
+.admin-sidebar-tooltip {
+  position: fixed; z-index: 80; pointer-events: none; white-space: nowrap;
+  transform: translateY(-50%); border-radius: 0.5rem; padding: 0.375rem 0.625rem;
+  background: #0d1b2e; color: #fff; font-size: 0.8125rem; font-weight: 600;
+  line-height: 1.25; box-shadow: 0 8px 24px rgba(13, 27, 46, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+@media (min-width: 1024px) {
+  .admin-collapse-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-left: auto; flex-shrink: 0; width: 2.25rem; height: 2.25rem;
+    border-radius: 0.5rem; border: 1px solid rgba(255, 255, 255, 0.22);
+    background: transparent; color: #e2e8f0; cursor: pointer;
+  }
+  .admin-collapse-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+  .admin-collapse-btn:focus-visible { outline: 2px solid var(--color-accent, #f59e0b); outline-offset: 2px; }
+  #admin-sidebar { transition: width 0.25s ease, transform 0.3s ease; }
+  #admin-sidebar + div { transition: padding-left 0.25s ease; }
+  html.admin-sidebar-collapsed #admin-sidebar { width: 4.75rem; }
+  html.admin-sidebar-collapsed #admin-sidebar + div { padding-left: 4.75rem; }
+  html.admin-sidebar-collapsed .admin-sidebar-head {
+    align-items: center; padding-left: 0.75rem; padding-right: 0.75rem;
+  }
+  html.admin-sidebar-collapsed .admin-sidebar-logo-row { justify-content: center; }
+  /* Logo (and its white box) disappears completely when collapsed:
+     no leftover white rectangle, padding or background in the rail. */
+  html.admin-sidebar-collapsed .admin-sidebar-logo,
+  html.admin-sidebar-collapsed .admin-sidebar-title {
+    display: none !important; background: transparent !important;
+    padding: 0 !important; margin: 0 !important; border: 0 !important;
+    box-shadow: none !important;
+  }
+  html.admin-sidebar-collapsed .admin-sidebar-head {
+    background: transparent; padding-top: 1rem; padding-bottom: 0.75rem;
+  }
+  html.admin-sidebar-collapsed .admin-collapse-btn { margin-left: 0; }
+  html.admin-sidebar-collapsed #admin-sidebar nav {
+    padding-left: 0.75rem; padding-right: 0.75rem; overflow-x: hidden;
+  }
+  html.admin-sidebar-collapsed #admin-sidebar nav > p { display: none; }
+  html.admin-sidebar-collapsed #admin-sidebar .admin-nav-link {
+    justify-content: center; gap: 0; padding-left: 0; padding-right: 0;
+  }
+  html.admin-sidebar-collapsed #admin-sidebar .admin-nav-link > span { display: none; }
+  html.admin-sidebar-collapsed #admin-sidebar .admin-nav-subitem { padding-left: 0; }
+}
+
+/* Admin Overview chart empty state (Brian 2026-12-18): a readable
+   badge over the chart, only shown when the window truly has no
+   records; pointer-events none so tooltips still work. */
+#chart-votes-empty, #chart-petitions-empty {
+  pointer-events: none;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 92%;
+  padding: 0.5rem 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  font-weight: 600;
 }

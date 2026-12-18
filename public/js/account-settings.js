@@ -1,13 +1,13 @@
 /**
  * TownHall — Account Settings page behaviour (front-end demo only).
  *
- *  - Subject expert tags: a vanilla-JS tag input. No tag library is
- *    vendored for this site, so this is plain JavaScript consistent with
- *    the site's other page scripts. Type a tag and press Enter (or a
- *    comma) to add it as a removable pill; click a pill's × to remove
- *    it. The text field starts empty; the member's existing tags are
- *    rendered as pills in the HTML. Duplicates (case-insensitive) are
- *    ignored. Nothing is submitted or stored anywhere.
+ *  - Skills: a vanilla-JS pill input (the same skills list as
+ *    profile Add Skill and the Experience list; in the app
+ *    js/app-wiring.js loads/saves it via /api/me/profile). Type a
+ *    skill and press Enter (or a comma) to add it as a removable
+ *    pill; click a pill's × to remove it. The text field starts
+ *    empty; the member's existing skills are rendered as pills in
+ *    the HTML. Duplicates (case-insensitive) are ignored.
  *  - Validation: on blur of each field and when Save is clicked, the
  *    fields listed in RULES are checked and an inline error message is
  *    shown under any invalid field (required fields left empty, bad
@@ -20,7 +20,7 @@
  *    only: the image is never uploaded or saved anywhere.
  */
 document.addEventListener("DOMContentLoaded", () => {
-  /* ---------- Subject expert tags ---------- */
+  /* ---------- Skills ---------- */
   var tagBox = document.getElementById("expert-tags");
   var tagInput = document.getElementById("expert-tag-input");
 
@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
       remove.type = "button";
       remove.className =
         "expert-tag-remove cursor-pointer text-xl font-bold leading-none text-gray-500 hover:text-red-700";
-      remove.setAttribute("aria-label", "Remove tag " + tag);
+      remove.setAttribute("aria-label", "Remove skill " + tag);
       remove.innerHTML = "&times;";
       pill.appendChild(remove);
       return pill;

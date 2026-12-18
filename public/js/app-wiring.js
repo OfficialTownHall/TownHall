@@ -40,6 +40,18 @@
     "index.html";
   var params = new URLSearchParams(window.location.search);
 
+  /* A member's profile address is a real route: /<profileUrl>,
+     else /<username> (lib/profile-url.ts). Members with neither
+     saved keep the ?id= profile page. */
+  function profileHrefFor(member) {
+    var slug = member && (member.profileUrl || member.username);
+    if (slug && /^[A-Za-z0-9][A-Za-z0-9._-]{2,39}$/.test(slug))
+      return bp("/" + encodeURIComponent(slug));
+    return bp("/member-profile.html") +
+      (member && member.id != null
+        ? "?id=" + encodeURIComponent(member.id) : "");
+  }
+
   /* ---------------- helpers ---------------- */
   function $(sel, root) {
     return (root || document).querySelector(sel);
@@ -53,6 +65,21 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+  /* Profile photo everywhere: uploaded photo, else the faded
+     default (images/avatar-default.svg). The server already
+     paints the final photo at first paint (lib/profile-photo.ts),
+     so assigning the same URL again is a no-op — re-assigning
+     src, even to the same image, can flash/reload it. */
+  function setPhotoSrc(img, url) {
+    if (!img || !url) return;
+    var next = url;
+    try { next = new URL(url, document.baseURI).href; } catch (e) { /* keep */ }
+    if (img.src !== next) img.src = url;
+  }
+  function profilePhotoUrl(avatar) {
+    return avatar && !/avatar-default\.svg/.test(avatar)
+      ? bp(avatar) : bp("/images/avatar-default.svg");
   }
   function api(path, opts) {
     opts = opts || {};
@@ -144,9 +171,11 @@
      author’s actual data. Missing avatar/about/socials/expert status
      are cleared or hidden — never left as Brian's — and a post with
      no author hides the card instead of showing the placeholder. */
-  /* Same word matching as the demo: a Subject Matter Expert tag
-     matches when one of its words (4+ letters, lightly stemmed)
-     appears in the post/petition title or content. */
+  /* Same word matching as the demo: a profile skill matches when
+     one of its words (4+ letters, lightly stemmed) appears in the
+     post/petition title or content. The level/years suffix an
+     Add Skill entry may carry ("Figma — Advanced · 5 years") is
+     not matched, and the plain skill name is what is named. */
   function matchingExpertTag(tags, matchText) {
     function words(text) {
       var set = {};
@@ -157,8 +186,9 @@
     }
     var pageWords = words(matchText);
     for (var i = 0; i < tags.length; i++) {
-      var tagWords = words(tags[i]);
-      for (var w in tagWords) if (pageWords[w]) return tags[i];
+      var skill = String(tags[i] || "").split(/\s+—\s+/)[0].trim();
+      var tagWords = words(skill);
+      for (var w in tagWords) if (pageWords[w]) return skill;
     }
     return null;
   }
@@ -174,15 +204,15 @@
       if (!img) return;
       img.onerror = function () {
         img.onerror = null;
-        img.src = bp("/images/avatar-default.svg");
+        setPhotoSrc(img, bp("/images/avatar-default.svg"));
       };
-      img.src = src || bp("/images/avatar-default.svg");
+      setPhotoSrc(img, profilePhotoUrl(src));
       img.alt = alt || name;
     }
     setAvatar(author.avatar, name);
     $$("a", section).forEach(function (a) {
       if (/member-profile\.html/.test(a.getAttribute("href") || ""))
-        a.href = "/member-profile.html?id=" + encodeURIComponent(author.id);
+        a.href = profileHrefFor(author);
     });
     var nameLink = $("h3 a", section);
     if (nameLink) nameLink.textContent = name;
@@ -191,7 +221,7 @@
     })[0];
     if (about)
       about.textContent =
-        name + " is a member of the WebHosting.coop cooperative.";
+        name + " is a member of the TownHall cooperative.";
     var socialLinks = {};
     $$("a", section).forEach(function (a) {
       var m = / on (LinkedIn|Facebook|X|Reddit)$/.exec(
@@ -230,12 +260,12 @@
         if (about)
           about.textContent =
             m.experienceParagraph || m.bio || m.experience ||
-            displayName + " is a member of the WebHosting.coop cooperative.";
+            displayName + " is a member of the TownHall cooperative.";
         [["LinkedIn", m.linkedinUrl], ["Facebook", m.facebookUrl],
          ["X", m.xUrl], ["Reddit", m.redditUrl]].forEach(function (pair) {
           var link = socialLinks[pair[0]];
           if (!link) return;
-          if (pair[1]) {
+          if (pair[1] && /^https?:\/\//i.test(pair[1])) {
             link.href = pair[1];
             link.target = "_blank";
             link.rel = "noopener noreferrer";
@@ -251,7 +281,7 @@
           : typeof m.expertTags === "string" && m.expertTags.trim()
             ? m.expertTags.split(",").filter(function (t) { return t.trim(); })
             : [];
-        /* No matching profile tag word in the title/content: the
+        /* No matching profile skill word in the title/content: the
            shield and Subject Expert link are removed entirely
            (same rule as the demo). A match names the tag. */
         var matchingTag = matchingExpertTag(tags, matchText);
@@ -263,7 +293,7 @@
           if (expertLink) {
             expertLink.style.display = "";
             expertLink.textContent = "(Subject Expert: " + matchingTag + ")";
-            expertLink.href = "/member-profile.html?id=" + encodeURIComponent(author.id);
+            expertLink.href = profileHrefFor(author);
             expertLink.setAttribute("aria-label",
               displayName + ", subject expert in " + matchingTag + " \u2014 view profile");
             expertLink.title =
@@ -286,7 +316,10 @@
   }
 
   var toastTimer = null;
-  function toast(msg, isError) {
+  /* position "top" centres the notification at the top of the
+     screen instead of the usual bottom-centre (used for the
+     two-factor turned-off confirmation). */
+  function toast(msg, isError, position) {
     var el = document.getElementById("th-toast");
     if (!el) {
       el = document.createElement("div");
@@ -295,10 +328,12 @@
       el.className =
         "rounded-lg px-6 py-3 text-lg font-semibold text-white shadow-xl";
       el.style.cssText =
-        "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);" +
+        "position:fixed;left:50%;transform:translateX(-50%);" +
         "z-index:200;max-width:min(92vw,560px);text-align:center";
       document.body.appendChild(el);
     }
+    el.style.top = position === "top" ? "24px" : "auto";
+    el.style.bottom = position === "top" ? "auto" : "24px";
     el.style.backgroundColor = isError ? "#a11d21" : "#155282";
     el.textContent = msg;
     el.style.display = "block";
@@ -764,19 +799,24 @@
   }
 
   /* ---------------- header / account state ---------------- */
-  /* Header account button avatar: the template draws a generic
-   * person icon; swap in the member's saved profile photo when set. */
+  /* Header account button avatar: the server paints the member's
+   * saved profile photo (else the faded default) at first paint;
+   * this only repaints on an actual change (fresh upload). */
   function paintHeaderAvatar(url) {
     var btn = document.getElementById("brian-menu-btn");
     if (!btn || !url) return;
     var holder = $("span", btn);
     if (!holder) return;
-    holder.innerHTML = "";
-    var img = document.createElement("img");
-    img.src = url;
-    img.alt = "";
-    img.className = "h-9 w-9 rounded-full object-cover";
-    holder.appendChild(img);
+    var img = $("img", holder);
+    if (!img) {
+      holder.innerHTML = "";
+      img = document.createElement("img");
+      img.alt = "";
+      img.className = "h-9 w-9 rounded-full object-cover";
+      img.setAttribute("data-profile-photo-viewer", "saved");
+      holder.appendChild(img);
+    }
+    setPhotoSrc(img, bp(url));
   }
   document.addEventListener("townhall:profile-photo", function (e) {
     var photo = e.detail && e.detail.photo;
@@ -785,18 +825,20 @@
     paintHeaderAvatar(photo);
     document.querySelectorAll(
       '#profile-main-photo, [data-profile-photo], img[alt="Brian Modansky"]'
-    ).forEach(function (img) { img.src = photo; });
+    ).forEach(function (img) { setPhotoSrc(img, bp(photo)); });
     if (user) document.querySelectorAll(
       'img[data-author-id="' + user.id + '"]'
-    ).forEach(function (img) { img.src = photo; });
+    ).forEach(function (img) { setPhotoSrc(img, bp(photo)); });
   });
   function wireHeader() {
     var btn = document.getElementById("brian-menu-btn");
-    if (user && user.avatar) paintHeaderAvatar(user.avatar);
+    if (user) paintHeaderAvatar(profilePhotoUrl(user.avatar));
     var menu = document.getElementById("brian-menu");
     // "My Profile" utility link
     $$('a[href="member-profile.html"]').forEach(function (a) {
-      if (a.textContent.trim() === "My Profile" && !user) {
+      if (a.textContent.trim() === "My Profile" && user) {
+        a.href = profileHrefFor(user);
+      } else if (a.textContent.trim() === "My Profile" && !user) {
         a.href = bp("/login.html?next=") + encodeURIComponent("/member-profile.html");
       }
     });
@@ -825,7 +867,7 @@
         return a;
       }
       if (user) {
-        addMenuLink("My Profile", "/member-profile.html", logout);
+        addMenuLink("My Profile", profileHrefFor(user), logout);
         var notif = addMenuLink("Notifications", "/notifications.html", logout);
         addMenuLink("Vote History", "/vote-history.html", logout);
         if (["ADMIN", "BOARD", "MODERATOR"].indexOf(user.role) !== -1) {
@@ -897,7 +939,7 @@
         return a;
       }
       if (user) {
-        addMobile("My Profile", "/member-profile.html");
+        addMobile("My Profile", profileHrefFor(user));
         addMobile("Notifications", "/notifications.html");
         var out = addMobile("Log Out", bp("/login.html"));
         out.addEventListener("click", function (e) {
@@ -1153,7 +1195,10 @@
     select.dataset.thWired = "1";
     loadForumCategories()
       .then(function (cats) {
-        if (!cats.length || !document.body.contains(select)) return;
+        if (!cats.length || !document.body.contains(select)) {
+          delete select.dataset.thWired;
+          return;
+        }
         var current = select.value;
         select.innerHTML = "";
         cats.forEach(function (c) {
@@ -1167,19 +1212,187 @@
         }
       })
       .catch(function () {
-        /* keep the template options if the API is unavailable */
+        /* keep the template options if the API is unavailable;
+           clear the guard so the next open retries */
+        delete select.dataset.thWired;
       });
   }
+  /* Write a New Thread editor -- persistent modal, one editor
+     instance (Brian 2026-12-18: thread text "disappears after
+     seconds" entering text on the app side; admin Add Thread
+     works). Admin works because its textarea is persistent page
+     DOM and its editor is created once, never destroyed. The app
+     modal instead injected fresh DOM on every open, started
+     TinyMCE init at that moment (so typing raced the iframe swap
+     on a slow host), and destroyed the editor on every close.
+     Different approach, mirroring admin: build the modal ONCE at
+     page load from the modals.js template, adopt its node into a
+     holder that stays in the document, init TinyMCE once while
+     hidden, and from then on only show/hide it. Nothing is
+     re-created, re-initialised or destroyed while the user types,
+     closing keeps the draft (title/category/body) for the next
+     open, and the draft is cleared only after a successful
+     submit. If the template/editor scripts are missing the old
+     injected-modal path still runs with a plain textarea. */
+  var forumThreadEditor = null;
+  var threadModal = null;      /* persistent holder element */
+  var threadModalOpen = false;
+  var threadReturnFocus = null;
+  function visibleToxLayer() {
+    var layers = document.querySelectorAll(
+      ".tox-dialog-wrap, .tox-menu, .tox-tinymce.tox-fullscreen");
+    for (var i = 0; i < layers.length; i++) {
+      var cs = window.getComputedStyle(layers[i]);
+      var r = layers[i].getBoundingClientRect();
+      if (cs.display !== "none" && cs.visibility !== "hidden" &&
+          r.width > 0 && r.height > 0) return true;
+    }
+    return false;
+  }
+  function buildThreadModal() {
+    if (threadModal) return true;
+    if (page !== "forum.html" ||
+        !document.querySelector('[data-modal-open="forum-new-thread"]') ||
+        !window.TownhallModals || !window.TownHallTinyMceBlogEditor)
+      return false;
+    var root = document.getElementById("modal-root");
+    if (!root) return false;
+    /* Inject the template and adopt its node in the same task, so
+       nothing paints and #modal-root is left free for other
+       modals. The holder is transformed off-screen (not
+       display/visibility hidden) so TinyMCE inits at real modal
+       size exactly as in admin; inert + aria-hidden keep the
+       hidden modal out of tab order and assistive tech. */
+    window.TownhallModals.open("forum-new-thread");
+    var node = root.firstElementChild;
+    if (!node) { window.TownhallModals.close(); return false; }
+    threadModal = document.createElement("div");
+    threadModal.id = "forum-thread-modal-root";
+    threadModal.style.cssText = "position:fixed;inset:0;z-index:100;" +
+      "transform:translateX(-200vw);pointer-events:none;";
+    threadModal.appendChild(node);
+    document.body.appendChild(threadModal);
+    window.TownhallModals.close();
+    if (document.activeElement && threadModal.contains(document.activeElement))
+      document.activeElement.blur();
+    threadModal.setAttribute("aria-hidden", "true");
+    if ("inert" in threadModal) threadModal.inert = true;
+    var target = $("#forum-thread-body", threadModal);
+    var field = $("#forum-thread-body-html", threadModal);
+    if (!target || !field) return false;
+    var BH = window.TownHallBlogHtml;
+    forumThreadEditor = window.TownHallTinyMceBlogEditor.create({
+      target: target,
+      field: field,
+      baseUrl: bp("/js/vendor/tinymce"),
+      height: 560,
+      /* Phone width: the wrapped full toolbar (~675px tall at
+         390px) would eat the whole 560px editor and leave a
+         zero-height edit area, so scroll it in one row instead
+         (same as admin Forums). Desktop keeps the wrapped toolbar. */
+      toolbarMode: window.innerWidth < 640 ? "scrolling" : "wrap",
+      placeholder: "Write your thread \u2014 share your idea, ask your question, or start the discussion...",
+      sanitize: BH ? BH.sanitize : undefined,
+      toHtml: BH ? BH.toHtml : undefined,
+      textOf: BH ? BH.textOf : undefined,
+      onEscape: function () { hideThreadModal(); }
+    });
+    forumThreadEditor.ensure();
+    wireForumModal(threadModal);
+    return true;
+  }
+  function showThreadModal(trigger) {
+    if (!buildThreadModal()) return false;
+    threadReturnFocus = trigger || document.activeElement;
+    threadModalOpen = true;
+    threadModal.removeAttribute("aria-hidden");
+    if ("inert" in threadModal) threadModal.inert = false;
+    threadModal.style.transform = "";
+    threadModal.style.pointerEvents = "auto";
+    document.body.classList.add("modal-open");
+    var panel = $(".modal-panel", threadModal);
+    if (panel) {
+      panel.classList.remove("modal-in");
+      void panel.offsetWidth; /* restart the entrance animation */
+      panel.classList.add("modal-in");
+      if (!panel.hasAttribute("tabindex")) panel.setAttribute("tabindex", "-1");
+      panel.focus({ preventScroll: true });
+    }
+    return true;
+  }
+  function hideThreadModal() {
+    if (!threadModal || !threadModalOpen) return;
+    /* Draft (title/category/body) stays in the persistent DOM for
+       the next open; sync so the hidden field matches the editor. */
+    if (forumThreadEditor) forumThreadEditor.sync();
+    threadModalOpen = false;
+    if (document.activeElement && threadModal.contains(document.activeElement))
+      document.activeElement.blur();
+    threadModal.setAttribute("aria-hidden", "true");
+    if ("inert" in threadModal) threadModal.inert = true;
+    threadModal.style.transform = "translateX(-200vw)";
+    threadModal.style.pointerEvents = "none";
+    var root = document.getElementById("modal-root");
+    if (!root || !root.querySelector(".modal-panel"))
+      document.body.classList.remove("modal-open");
+    if (threadReturnFocus && threadReturnFocus.isConnected &&
+        typeof threadReturnFocus.focus === "function")
+      threadReturnFocus.focus({ preventScroll: true });
+    threadReturnFocus = null;
+  }
+  function clearThreadDraft() {
+    if (!threadModal) return;
+    var title = $("#forum-thread-title", threadModal);
+    if (title) title.value = "";
+    var category = $("#forum-thread-category", threadModal);
+    if (category) category.selectedIndex = 0;
+    var error = $("[data-forum-modal-error]", threadModal);
+    if (error) { error.textContent = ""; error.classList.add("hidden"); }
+    if (forumThreadEditor) forumThreadEditor.setHtml("");
+  }
+  /* Capture phase: claim the trigger and every close path (X,
+     Cancel, backdrop, Escape) before site.js/modals.js can inject
+     or wipe modal DOM. Escape with a TinyMCE menu/dialog/fullscreen
+     open closes that layer only, never the modal/draft. */
+  document.addEventListener("click", function (e) {
+    var trigger = e.target.closest &&
+      e.target.closest('[data-modal-open="forum-new-thread"]');
+    if (trigger) {
+      if (showThreadModal(trigger)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      return;
+    }
+    if (!threadModalOpen || !threadModal.contains(e.target)) return;
+    var closer = e.target.closest && e.target.closest("[data-modal-close]");
+    if (closer || e.target.classList.contains("modal-backdrop")) {
+      e.preventDefault();
+      e.stopPropagation();
+      hideThreadModal();
+    }
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !threadModalOpen) return;
+    if (visibleToxLayer()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    hideThreadModal();
+  }, true);
+  buildThreadModal();
   function submitForumThread(panel) {
     if (!requireAuth()) return;
     var title = $("#forum-thread-title", panel);
     var select = $("#forum-thread-category", panel);
     var body = $("#forum-thread-body", panel);
     var t = title ? title.value.trim() : "";
-    var b = body ? body.value.trim() : "";
-    if (!t || !b) {
+    var b = forumThreadEditor ? forumThreadEditor.sync()
+      : body ? body.value.trim() : "";
+    var bText = window.TownHallBlogHtml
+      ? window.TownHallBlogHtml.textOf(b) : b;
+    if (!t || !bText) {
       forumModalError(panel, "Please enter a thread title and write your thread.");
-      (t ? body : title).focus();
+      if (!t && title) title.focus();
       return;
     }
     api(bp("/api/forum/threads"), {
@@ -1187,7 +1400,8 @@
       body: { title: t, body: b, categorySlug: select ? select.value : "" },
     })
       .then(function (r) {
-        if (window.TownhallModals) window.TownhallModals.close();
+        clearThreadDraft();
+        hideThreadModal();
         var catName =
           (r && r.category && r.category.name) ||
           (select && select.options[select.selectedIndex]
@@ -1343,18 +1557,6 @@
     value = Math.floor(value);
     return value + " " + unit + (value === 1 ? "" : "s") + " ago";
   }
-  function avatarSvg() {
-    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 100 100");
-    svg.setAttribute("class", "h-14 w-14 shrink-0 text-[#35648c]");
-    svg.setAttribute("fill", "none");
-    svg.setAttribute("aria-hidden", "true");
-    svg.innerHTML =
-      '<circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="6"/>' +
-      '<circle cx="50" cy="38" r="15" fill="currentColor"/>' +
-      '<path d="M20 84c5-17 16-25 30-25s25 8 30 25c-9 7-19 11-30 11s-21-4-30-11Z" fill="currentColor"/>';
-    return svg;
-  }
   function buildThreadReplyForm(reply) {
     var id = "comment-" + reply.id + "-reply-form";
     var wrap = document.createElement("div");
@@ -1406,13 +1608,11 @@
       : "forum-comment";
     var head = document.createElement("div");
     head.className = "flex flex-wrap items-center gap-x-4 gap-y-2";
-    if (reply.authorAvatar) {
-      var avImg = document.createElement("img");
-      avImg.src = reply.authorAvatar;
-      avImg.alt = reply.authorName || "";
-      avImg.className = "h-14 w-14 shrink-0 rounded-full object-cover";
-      head.appendChild(avImg);
-    } else head.appendChild(avatarSvg());
+    var avImg = document.createElement("img");
+    avImg.src = profilePhotoUrl(reply.authorAvatar);
+    avImg.alt = reply.authorName || "";
+    avImg.className = "h-14 w-14 shrink-0 rounded-full object-cover";
+    head.appendChild(avImg);
     var name = document.createElement("p");
     name.className = "text-xl font-bold text-[#35648c] md:text-2xl";
     name.textContent = reply.authorName;
@@ -1494,7 +1694,7 @@
     var t = detail.thread;
     forumThreadId = t.id;
     forumThreadState = t;
-    document.title = t.title + " — WebHosting.coop Forums";
+    document.title = t.title + " — TownHall Forums";
     var crumbCat = $("[data-breadcrumb-category]");
     if (crumbCat) {
       crumbCat.textContent = t.categoryName;
@@ -1505,12 +1705,12 @@
     var author = $("[data-thread-author]");
     if (author) {
       author.textContent = t.authorName;
-      if (t.authorAvatar && author.parentNode) {
+      if (author.parentNode) {
         var existing = author.parentNode.querySelector("img[data-thread-avatar]");
-        if (existing) existing.src = t.authorAvatar;
+        if (existing) setPhotoSrc(existing, profilePhotoUrl(t.authorAvatar));
         else {
           var av = document.createElement("img");
-          av.src = t.authorAvatar; av.alt = t.authorName || "";
+          av.src = profilePhotoUrl(t.authorAvatar); av.alt = t.authorName || "";
           av.setAttribute("data-thread-avatar", "");
           av.className = "h-14 w-14 shrink-0 rounded-full object-cover";
           var svg = author.parentNode.querySelector("svg");
@@ -1531,12 +1731,18 @@
     }
     var body = $("[data-thread-body]");
     if (body) {
-      body.innerHTML = "";
-      String(t.body || "").split(/\n\s*\n/).forEach(function (para) {
-        var p = document.createElement("p");
-        p.textContent = para.trim();
-        body.appendChild(p);
-      });
+      if (window.TownHallBlogHtml) {
+        /* Rich TinyMCE body: allowlist-sanitized HTML; legacy plain
+           text is escaped into paragraphs by toHtml(). */
+        body.innerHTML = window.TownHallBlogHtml.toHtml(t.body || "");
+      } else {
+        body.innerHTML = "";
+        String(t.body || "").split(/\n\s*\n/).forEach(function (para) {
+          var p = document.createElement("p");
+          p.textContent = para.trim();
+          body.appendChild(p);
+        });
+      }
     }
     renderForumComments(detail.replies || []);
     if (t.locked) {
@@ -1690,6 +1896,11 @@
     });
   }
   function wireForumThreadPage() {
+    /* Comments are shown by default (Brian, 2026-12-18): open the
+       section on load — matching the template's first paint — so the
+       hydrated comments are visible with no click. The toggle still
+       collapses/expands from there. */
+    setCommentsOpen(true);
     loadForumThread();
     var ratingGroup = document.getElementById("star-rating");
     if (ratingGroup) {
@@ -1993,8 +2204,8 @@
          if this payload was fetched before an upload. */
       var fresh = user && c.author && String(c.author.id) === String(user.id)
         ? (window.__thProfilePhoto || user.avatar) : null;
-      if (fresh) avatar.src = fresh;
-      else if (c.author && c.author.avatar) avatar.src = c.author.avatar;
+      setPhotoSrc(avatar,
+        profilePhotoUrl(fresh || (c.author && c.author.avatar)));
     }
     // Author name: heading link, author-line link (blog/petition
     // comments draw the name in a <p>, not an <h3>), or heading's
@@ -2018,7 +2229,7 @@
       if (nameLink) {
         nameLink.textContent = author;
         if (c.author && c.author.id)
-          nameLink.href = "/member-profile.html?id=" + c.author.id;
+          nameLink.href = profileHrefFor(c.author);
       } else {
         var textNode = Array.prototype.slice
           .call(heading.childNodes)
@@ -2311,8 +2522,8 @@
           if (meta) {
             meta.innerHTML =
               '<span class="font-bold text-brand">Author:</span> ' +
-              '<a href="/member-profile.html?id=' +
-              esc(p.author ? p.author.id : "") +
+              '<a href="' +
+              esc(p.author ? profileHrefFor(p.author) : "#") +
               '" class="text-brand hover:underline">' +
               esc(p.author ? p.author.name : "Member") +
               '</a> <span class="mx-2 text-gray-400">|</span> ' +
@@ -2622,7 +2833,23 @@
     posts.forEach(function (post) {
       track.appendChild(fillSlide(slidePattern.cloneNode(true), post));
     });
-    // Dots + thumbnails, regenerated at the featured count.
+    // Dots + thumbnails, regenerated at the featured count. Blog
+    // slider dots become thumbnails when there is no thumb strip.
+    if (!$$(".hero-thumb", slider).length) {
+      $$(".slider-dot", slider).forEach(function (dot) {
+        dot.className = "hero-thumb group cursor-pointer text-left focus:outline-none";
+        dot.innerHTML = '<span class="thumb-frame block overflow-hidden rounded-sm border-2 border-white group-hover:border-brand"><img alt="" class="aspect-[16/9] w-full object-cover" /></span>' +
+          '<span class="thumb-title mt-2 block text-sm line-clamp-3 leading-snug md:text-[15px] text-white/90"></span>';
+      });
+      var dotRow = $(".hero-thumb", slider);
+      if (dotRow && dotRow.parentElement) {
+        // Thumbnails overlay the bottom of the featured image, like
+        // the index hero strip (Brian, 2026-12-18).
+        slider.classList.add("blog-featured-slider");
+        dotRow.parentElement.className = "blog-thumb-overlay";
+        if (track.parentElement) track.parentElement.appendChild(dotRow.parentElement);
+      }
+    }
     var targets = [];
     [[".slider-dot", "Slide "], [".hero-thumb", "Show slide "]].forEach(
       function (spec) {
@@ -2774,14 +3001,20 @@
         var frame = $(".thumb-frame", t);
         if (frame) {
           frame.classList.toggle("border-brand", isActive);
-          frame.classList.toggle("border-white", !isActive);
+          frame.classList.toggle("border-white", !isActive && !$(".thumb-title[data-dark-title]", t));
+          frame.classList.toggle("border-gray-300", !isActive && !!$(".thumb-title[data-dark-title]", t));
           frame.classList.toggle("group-hover:border-brand", !isActive);
         }
         var title = $(".thumb-title", t);
         if (title) {
           title.classList.toggle("font-semibold", isActive);
-          title.classList.toggle("text-white", isActive);
-          title.classList.toggle("text-white/90", !isActive);
+          if (title.dataset.darkTitle) {
+            title.classList.toggle("text-gray-900", isActive);
+            title.classList.toggle("text-gray-600", !isActive);
+          } else {
+            title.classList.toggle("text-white", isActive);
+            title.classList.toggle("text-white/90", !isActive);
+          }
         }
         if (t.classList.contains("slider-dot")) {
           t.classList.toggle("bg-brand", isActive);
@@ -2966,7 +3199,7 @@
           return;
         }
         var post = r.post;
-        document.title = post.title + " — WebHosting.coop Blog";
+        document.title = post.title + " — TownHall Blog";
         var crumb = $('nav[aria-label="Breadcrumb"] [aria-current="page"]');
         if (crumb) {
           crumb.textContent = post.title;
@@ -3130,7 +3363,7 @@
       var joinUrl = m.joinUrl || m.zoomJoinUrl || m.manualZoomJoinUrl;
       if (joinUrl) {
         var launch = document.createElement("a");
-        launch.href = joinUrl;
+        if (/^https:\/\//i.test(joinUrl)) launch.href = joinUrl;
         launch.target = "_blank";
         launch.rel = "noopener noreferrer";
         launch.textContent = "Launch Zoom Meeting";
@@ -3553,8 +3786,12 @@
   function wireMemberProfile() {
     var isProfile = /^member-profile/.test(page);
     if (!isProfile) return;
-    var id = params.get("id");
-    var dataPromise = id
+    /* ?id=, or the profile-address route's resolved owner
+       (/<profileUrl> / /<username> injects profileUserId). */
+    var id = params.get("id") ||
+      (TH.profileUserId != null ? String(TH.profileUserId) : null);
+    var isOwn = !id || (user && String(user.id) === String(id));
+    var dataPromise = !isOwn
       ? api(bp("/api/members/") + encodeURIComponent(id)).then(function (r) {
           return {
             member: r.member,
@@ -3589,10 +3826,10 @@
           avatarImg.setAttribute("data-profile-photo", "");
           /* A photo uploaded while this fetch was in flight wins
              over the (older) avatar in the payload. */
-          var freshPhoto = window.__thProfilePhoto ||
-            (user && String(member.id) === String(user.id) ? user.avatar : null);
-          if (freshPhoto) avatarImg.src = freshPhoto;
-          else if (member.avatar) avatarImg.src = member.avatar;
+          var freshPhoto = user && String(member.id) === String(user.id)
+            ? (window.__thProfilePhoto || user.avatar) : null;
+          setPhotoSrc(avatarImg,
+            profilePhotoUrl(freshPhoto || member.avatar));
         }
         /* Text under the name is owned by js/complete-profile.js
            (#profile-headline: @username, occupation,
@@ -3716,12 +3953,18 @@
             railPara.classList.remove("hidden");
           }
         }
-        // Skills stay empty until the member adds expert tags/skills;
-        // never derive them from the experience paragraph.
+        // Skills stay empty until the member adds a skill (Add
+        // Skill / Account Settings); never derive them from the
+        // experience paragraph. complete-profile.js may already
+        // hold a fresher list (a skill just added) — prefer it.
         var skillList = document.getElementById("experience-skill-list");
         if (skillList) {
           skillList.innerHTML = "";
-          var tags = Array.isArray(member.expertTags) ? member.expertTags : [];
+          var tags = Array.isArray(window.__thSkills)
+            ? window.__thSkills
+            : Array.isArray(member.skills)
+              ? member.skills
+              : Array.isArray(member.expertTags) ? member.expertTags : [];
           if (!tags.length) {
             var ph = document.createElement("li");
             ph.setAttribute("data-skill-placeholder", "");
@@ -3732,7 +3975,8 @@
           tags.forEach(function (t) {
             var li = document.createElement("li");
             var a = document.createElement("a");
-            a.href = "expert-search.html?tag=" + encodeURIComponent(t);
+            a.href = "expert-search.html?tag=" +
+              encodeURIComponent(String(t).split(/\s+—\s+/)[0].trim());
             a.className = "dashed-link";
             a.textContent = t;
             li.appendChild(a);
@@ -3782,7 +4026,7 @@
     btn.setAttribute("aria-checked", String(!!on));
     btn.style.backgroundColor = on ? "#155282" : "#d1d5db";
     var knob = $(".toggle-knob", btn);
-    if (knob) knob.style.left = on ? "2rem" : "0.25rem";
+    if (knob) knob.style.left = on ? "1.75rem" : "0";
   }
   /* settings-toggles re-audit: click handlers attach immediately (not
    * after the profile fetch resolves), so a flip made while settings are
@@ -3871,9 +4115,9 @@
               '" class="shrink-0 rounded-md border border-gray-600 px-6 py-2 text-lg font-semibold text-[#1e40af] hover:border-brand hover:bg-brand hover:text-white">Mark read</button>'
             : "");
         var ps = $$("p", li);
-        if (n.link) {
+        if (n.link && /^\/(?!\/)/.test(n.link)) {
           var a = document.createElement("a");
-          a.href = n.link;
+          a.href = bp(n.link);
           a.className = "dashed-link";
           a.textContent = n.title || "Notification";
           ps[0].appendChild(a);
@@ -3941,7 +4185,7 @@
    * Every field on account-settings.html loads from and saves to
    * /api/me/profile: photo (via the Change Photo modal upload),
    * first/last name, username, about, website/GitHub/social URLs,
-   * expert tags, email, phone, country and language. Cancel reverts
+   * skills, email, phone, country and language. Cancel reverts
    * to the last saved values. Validation mirrors the API (which
    * enforces it and returns 409 for a taken username/email); errors
    * show inline under the field and as a toast. The template's own
@@ -3952,9 +4196,15 @@
   function wireAccountSettings() {
     var save = document.getElementById("account-save");
     if (!save) return;
+    /* The username prefix is this site's actual profile-address
+       base (/<username> is a real route), not the authored
+       example domain. */
+    var usernamePrefix = document.getElementById("username-prefix");
+    if (usernamePrefix)
+      usernamePrefix.textContent =
+        window.location.protocol + "//" + window.location.host + BASE + "/";
     var profile = null;
     var slot = document.getElementById("profile-picture-slot");
-    var slotDefault = slot ? slot.innerHTML : "";
     function el(id) {
       return document.getElementById(id);
     }
@@ -3993,18 +4243,16 @@
       }
       return !message;
     }
-    function renderTags(experience) {
+    function renderTags(skills) {
       var box = el("expert-tags");
       var input = el("expert-tag-input");
       if (!box) return;
-      var tags = String(experience || "")
-        .split(/[,\n;]/)
-        .map(function (t) {
-          return t.trim();
-        })
-        .filter(function (t) {
-          return t && t.length <= 40;
-        });
+      /* The same skills list as profile Add Skill / the Experience
+         list (expertTags field; the API already folds in the
+         legacy Account Settings comma list from `experience`). */
+      var tags = (Array.isArray(skills) ? skills : [])
+        .map(function (t) { return String(t).trim(); })
+        .filter(Boolean);
       var pillPattern = $(".expert-tag", box);
       if (!pillPattern && !tags.length) return;
       var clone = pillPattern
@@ -4022,7 +4270,7 @@
             if (n.nodeType === 3) n.textContent = tag;
           });
           var remove = $(".expert-tag-remove", pill);
-          if (remove) remove.setAttribute("aria-label", "Remove tag " + tag);
+          if (remove) remove.setAttribute("aria-label", "Remove skill " + tag);
         } else {
           pill = document.createElement("span");
           pill.className =
@@ -4034,16 +4282,19 @@
     }
     function renderPhoto() {
       if (!slot) return;
-      if (profile && profile.avatar) {
+      /* Server painted the uploaded photo (else faded default) at
+         first paint; keep that <img> and only swap on a real
+         change, so the fetch answering cannot flash the slot. */
+      var img = $("img", slot);
+      if (!img) {
         slot.innerHTML = "";
-        var img = document.createElement("img");
-        img.src = profile.avatar;
-        img.alt = profile.name || "Profile picture";
+        img = document.createElement("img");
+        img.alt = (profile && profile.name) || "Profile picture";
         img.className = "h-full w-full object-cover";
+        img.setAttribute("data-profile-photo-viewer", "saved");
         slot.appendChild(img);
-      } else {
-        slot.innerHTML = slotDefault;
       }
+      setPhotoSrc(img, profilePhotoUrl(profile && profile.avatar));
     }
     function paint() {
       if (!profile) return;
@@ -4062,7 +4313,7 @@
       setVal("phone-number", profile.phone || "");
       setVal("country", profile.country || "United States of America");
       setVal("language", profile.language || "English");
-      renderTags(profile.experience || "");
+      renderTags(profile.skills || profile.expertTags || []);
       renderPhoto();
       [
         "first-name", "last-name", "username", "website-url", "github-url",
@@ -4139,7 +4390,7 @@
           return;
         }
         var name = (getVal("first-name") + " " + getVal("last-name")).trim();
-        var tags = $$("#expert-tags .expert-tag").map(function (pill) {
+        var skills = $$("#expert-tags .expert-tag").map(function (pill) {
           return pill.textContent.replace(/×/g, "").trim();
         }).filter(Boolean);
         var body = {
@@ -4156,7 +4407,8 @@
           linkedinUrl: getVal("linkedin-url"),
           redditUrl: getVal("reddit-url"),
           bio: (el("about") || {}).value || "",
-          experience: tags.join(", "),
+          skills: skills,
+          expertTags: skills,
         };
         var identityChanged = profile &&
           (body.email.toLowerCase() !== String(profile.email || "").toLowerCase() ||
@@ -4445,7 +4697,7 @@
               var nameLink = $("a", row);
               if (nameLink) {
                 nameLink.textContent = (r.user && r.user.name) || "Member";
-                nameLink.href = "/member-profile.html";
+                nameLink.href = profileHrefFor(r.user || user);
               }
               var ps = $$("p", row);
               if (ps[0]) ps[0].textContent = (r.user && r.user.email) || "";
@@ -5947,9 +6199,7 @@
                 (p.owner && p.owner.name) || p.ownerLabel || "A member";
               if (links[0]) {
                 links[0].textContent = owner.split(" ")[0];
-                links[0].href = p.owner
-                  ? "/member-profile.html?id=" + p.owner.id
-                  : "#";
+                links[0].href = p.owner ? profileHrefFor(p.owner) : "#";
               }
               var verb =
                 p.status === "COMPLETED"
@@ -6145,18 +6395,10 @@
             if (authorCell) {
               var name =
                 (task.assignee && task.assignee.name) || "Unassigned";
-              var initials = name
-                .split(" ")
-                .map(function (w) {
-                  return w[0];
-                })
-                .join("")
-                .slice(0, 2)
-                .toUpperCase();
               authorCell.innerHTML =
-                '<span class="flex items-center gap-3"><span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#6b4fa1] font-bold text-white">' +
-                esc(initials) +
-                "</span>" +
+                '<span class="flex items-center gap-3"><img src="' +
+                esc(profilePhotoUrl(task.assignee && task.assignee.avatar)) +
+                '" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover" />' +
                 esc(name) +
                 "</span>";
             }
@@ -6414,6 +6656,9 @@
             return;
           }
         }
+        if (target.closest('[data-modal-open="forum-new-thread"]')) {
+          return; // persistent thread modal: capture handler owns it
+        }
         // Forum modal submits (forum.html; forum.js only collapses
         // sections when __TH__ is present, the database write is ours).
         var forumThreadBtn = target.closest("[data-forum-thread-submit]");
@@ -6539,12 +6784,15 @@
               if (user && url) user.avatar = url;
               var slot = document.getElementById("profile-picture-slot");
               if (slot && url) {
-                slot.innerHTML = "";
-                var img = document.createElement("img");
-                img.src = url;
-                img.alt = (user && user.name) || "Profile picture";
-                img.className = "h-full w-full object-cover";
-                slot.appendChild(img);
+                var img = $("img", slot);
+                if (!img) {
+                  slot.innerHTML = "";
+                  img = document.createElement("img");
+                  img.alt = (user && user.name) || "Profile picture";
+                  img.className = "h-full w-full object-cover";
+                  slot.appendChild(img);
+                }
+                setPhotoSrc(img, bp(url));
               }
               paintHeaderAvatar(url);
               if (window.TownhallModals) window.TownhallModals.close();
@@ -6872,7 +7120,7 @@
           .then(function () {
             securityData = null;
             paintTwoFactorBadge(false);
-            toast("Two-factor authentication turned off.");
+            toast("Two-factor authentication turned off.", false, "top");
           })
           .catch(function (err) {
             e.target.checked = true;

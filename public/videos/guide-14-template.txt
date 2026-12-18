@@ -1,0 +1,11 @@
+Template: Logo, Theme, Styles, Navigation, Header and Footer, Login and Register
+
+Under Template in the admin sidebar, Logo sets your primary header logo and a separate footer logo, each with its own upload and reset.
+
+Theme chooses a ready-made look, such as Civil and Local Government, and sets background images or colours for the hero, footer, and headers.
+
+Styles controls colour presets or custom colours and the site-wide font. Pick a font card to apply it everywhere at once.
+
+Navigation adds, edits, and reorders the primary and footer links. Header and Footer chooses the layout and your company name, with live previews.
+
+Login and Register sets the side image members see when they sign in or join, with recommended sizes shown on the page.

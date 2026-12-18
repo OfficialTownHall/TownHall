@@ -240,6 +240,39 @@ select:disabled {
 .tip-bubble.tip-open > span {
   display: none;
 }
+/* "?" tooltip buttons: glyph as large as possible, blue circle
+   padding as small as possible while staying a clean circle. The question.svg glyph only fills the
+   middle of its blue disc, so the image is scaled up inside a
+   clipped circular button — the disc edge is cropped away and the
+   glyph nearly touches the circle. Text "?" buttons get a bigger
+   glyph on the same blue disc. */
+/* Smaller overall circle (Brian 2026-12-18): 16px visual on every
+   variant (utility h-5/h-6/h-7 classes no longer size it), glyph
+   still nearly fills the disc, and an invisible ::after keeps a
+   28px tap target. */
+button.tip-btn {
+  position: relative;
+  width: 1rem; height: 1rem;
+  font-size: 0.875rem; line-height: 1; font-weight: 700;
+  border-radius: 9999px; flex-shrink: 0;
+}
+button.tip-btn::after {
+  content: ""; position: absolute; inset: -6px; border-radius: 9999px;
+}
+/* No button background: the scaled disc fills the circle and
+   the glyph cut-out must show the page through it. The disc is
+   cropped with clip-path (not overflow) so the tap area survives. */
+.tip-btn:has(> img) { background-color: transparent; padding: 0; border: 0; cursor: pointer; }
+.tip-btn > img {
+  width: 100%; height: 100%; display: block;
+  clip-path: circle(32.3% at 50% 50%);
+  transform: scale(1.55) translate(-2%, -6%);
+}
+.tip-btn:not(:has(> img)) {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0; border: 0;
+  background-color: #6798c5; color: #fff; cursor: pointer;
+}
 .tip-btn:focus-visible {
   outline: 2px solid var(--color-brand-dark);
   outline-offset: 2px;
@@ -312,6 +345,15 @@ select:disabled {
 /* Lock page scroll while a modal is open */
 body.modal-open {
   overflow: hidden;
+}
+
+/* Modal close (X) stays clickable above TinyMCE's aux layer
+   (menus/dialogs, z-index 1300 in the skin) so an open editor
+   layer can never trap the user in the modal (2026-12-18).
+   The X sits in a sticky wrapper that forms the stacking
+   context, so the wrapper is what gets raised. */
+#modal-root .modal-panel > div.sticky {
+  z-index: 1301;
 }
 
 /* ================================================================
@@ -467,3 +509,357 @@ body.modal-open {
   text-transform: uppercase;
 }
 .forum-comment--nested .forum-comment-chip { background: #d97706; }
+
+/* ================================================================
+   Civil polish round (2026-12-18, Brian):
+   - Promo-site logo in header/footer in BOTH themes. The promo logo
+     (with its tagline) is wider than the old logo, which pushed the
+     main navigation below the logo at lg widths: the header row no
+     longer wraps on desktop, the logo is width-capped, and nav gaps
+     / type scale down before anything can drop to a second line.
+   - Thumbnail titles never exceed 3 lines (clamped with ellipsis).
+   - Civil theme: soft pattern hero-slider background (cleaner than
+     the busy photo), subtle patterned/faded footer, voting sub-nav
+     fits inside its bar with no horizontal scroll on desktop, and
+     sub-page sub-headers get different faded civic images (the
+     per-page image is set by js/vertical-theme.js via
+     --civil-subheader-image).
+   ================================================================ */
+.site-logo img {
+  max-width: min(272px, 62vw);
+  object-fit: contain;
+}
+.site-footer-logo {
+  max-width: min(272px, 70vw);
+  object-fit: contain;
+}
+@media (min-width: 1024px) {
+  .site-header-inner {
+    flex-wrap: nowrap;
+  }
+  .site-header-inner nav[aria-label="Main"] {
+    flex-wrap: nowrap;
+    gap: clamp(0.9rem, 2.2vw, 2.5rem);
+    font-size: clamp(1rem, 1.55vw, 1.25rem);
+    white-space: nowrap;
+  }
+  .site-header-inner nav[aria-label="Main"] button {
+    padding-left: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-right: clamp(0.9rem, 1.6vw, 1.5rem);
+    white-space: nowrap;
+  }
+  .site-logo {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .site-logo img {
+    width: auto;
+    max-width: clamp(190px, 21vw, 272px);
+  }
+}
+
+/* Thumbnail titles: maximum 3 lines, then ellipsis. */
+.thumb-title,
+.thumbnail-title,
+[data-thumb-title],
+.hero-thumb .thumb-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- Civil & Local Government only ---- */
+/* Hero slider: faded civic image only, no pattern overlay. */
+html[data-vertical-theme="civil-government"] .hex-bg[data-slider] {
+  background-color: #0c2b1f;
+  background-image:
+    linear-gradient(135deg, rgba(12, 43, 31, 0.92) 0%, rgba(20, 83, 45, 0.88) 58%, rgba(51, 65, 85, 0.9) 130%),
+    url("../images/civil/civil-audience-meeting.jpg");
+  background-size: auto, cover;
+  background-position: center;
+}
+/* Footer: faded civic image only, no pattern overlay. */
+html[data-vertical-theme="civil-government"] .footer-bg {
+  background-color: #0c2b1f;
+  background-image:
+    linear-gradient(rgba(12, 43, 31, 0.9), rgba(16, 35, 28, 0.94)),
+    url("../images/civil/civil-townhall.jpg");
+  background-size: auto, cover;
+  background-position: center;
+}
+/* Sub-page sub-headers: a different faded civic image per page
+   (image chosen in js/vertical-theme.js), heavily faded under navy
+   so headings stay readable. */
+html[data-vertical-theme="civil-government"] .hex-bg:not([data-slider]),
+html[data-vertical-theme="civil-government"] .subpage-header-bg {
+  background-color: #0c2b1f;
+  background-image:
+    linear-gradient(rgba(12, 43, 31, 0.82), rgba(51, 65, 85, 0.78)),
+    var(--civil-subheader-image, url("../images/civil/civil-townhall.jpg"));
+  background-size: cover;
+  background-position: center;
+}
+/* Voting selector sub-navigation: every link fits inside the bar on
+   desktop/full screen — no horizontal scroll. Links share the bar
+   width and type/padding scale down instead of overflowing. */
+@media (min-width: 768px) {
+  html[data-vertical-theme="civil-government"] #subnav > div {
+    overflow-x: visible;
+    flex-wrap: nowrap;
+    gap: clamp(0.15rem, 0.7vw, 1rem);
+  }
+  html[data-vertical-theme="civil-government"] #subnav .subnav-link {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+    padding-left: clamp(0.3rem, 0.8vw, 1.25rem);
+    padding-right: clamp(0.3rem, 0.8vw, 1.25rem);
+    font-size: clamp(0.92rem, 1.45vw, 1.25rem);
+  }
+}
+/* No sub tagline under the logo, in either theme (Brian 2026-12-18). */
+.site-logo .tagline, .site-logo .logo-tagline, .site-logo small,
+.logo-tagline, .site-tagline { display: none !important; }
+/* Top-bar utility links vertically centred with account links. */
+.site-topbar-inner { align-items: center; }
+.site-topbar-inner nav { align-items: center; align-self: center; }
+.site-topbar-inner nav a { display: inline-flex; align-items: center; line-height: 1.25; }
+/* Civil & Local Government palette: deep civic navy, municipal blue,
+   muted gold, slate. Scoped to the civil theme only. */
+html[data-vertical-theme="civil-government"] {
+  --color-brand: #1b5e43;
+  --color-brand-dark: #123d2c;
+  --color-brand-darker: #0c2b1f;
+  --color-brand-light: #7fae97;
+  --color-navy: #10231c;
+  --color-accent: #b9975b;
+  --color-button-hover: #154c36;
+  --color-subnav: #eef2f5;
+}
+html[data-vertical-theme="civil-government"] .site-header { border-color: #b9975b; }
+html[data-vertical-theme="civil-government"] .site-footer { border-color: #b9975b; }
+html[data-vertical-theme="civil-government"] .nav-link:hover,
+html[data-vertical-theme="civil-government"] #subnav .subnav-link:hover { color: #123d2c; }
+html[data-vertical-theme="civil-government"] #subnav .subnav-link[aria-current="true"] {
+  color: #123d2c; border-color: #b9975b;
+}
+html[data-vertical-theme="civil-government"] .bg-\[\#155282\] { background-color: #123d2c !important; }
+html[data-vertical-theme="civil-government"] .text-\[\#155282\] { color: #123d2c !important; }
+html[data-vertical-theme="civil-government"] .border-\[\#155282\] { border-color: #123d2c !important; }
+html[data-vertical-theme="civil-government"] .border-\[\#80b0dc\] { border-color: #b9975b !important; }
+
+html[data-vertical-theme="civil-government"] .topbar-bg {
+  background-color: #0c2b1f;
+  background-image: linear-gradient(rgba(12,43,31,.90), rgba(16,35,28,.94)), url("../images/civil/civil-townhall.jpg");
+  background-size: auto, cover; background-position: center;
+}
+
+/* Civil (non-default) theme: no first top-bar utility link
+   ("City Services") or its separator. */
+html[data-vertical-theme="civil-government"] nav[aria-label="Utility"] > a:first-of-type,
+html[data-vertical-theme="civil-government"] nav[aria-label="Utility"] > a:first-of-type + span { display: none !important; }
+
+/* Civil primary navigation: size AND padding identical to the
+   initial (default) theme — pinned explicitly so no civil rule can
+   drift it. Generic header (most pages): text-lg/md:text-xl,
+   gap-6/md:gap-10, links pb-1, button px-6 py-3. */
+html[data-vertical-theme="civil-government"] nav[aria-label="Main"] {
+  font-size: 1.125rem; line-height: 1.75rem; gap: 1.5rem;
+}
+@media (min-width: 768px) {
+  html[data-vertical-theme="civil-government"] nav[aria-label="Main"] {
+    font-size: 1.25rem; line-height: 1.75rem; gap: 2.5rem;
+  }
+}
+html[data-vertical-theme="civil-government"] nav[aria-label="Main"] .nav-link {
+  padding-top: 0; padding-bottom: 0.25rem;
+  padding-left: 0; padding-right: 0;
+  font-size: inherit; line-height: inherit;
+}
+html[data-vertical-theme="civil-government"] nav[aria-label="Main"] button {
+  padding: 0.75rem 1.5rem; font-size: inherit; line-height: inherit;
+}
+/* Header row padding identical to default (px-4 py-4). */
+html[data-vertical-theme="civil-government"] .site-header-inner {
+  padding: 1rem;
+}
+/* Support/Documentation header variant: its default desktop scaling
+   (see .site-header-inner rules above) applies unchanged in civil. */
+@media (min-width: 1024px) {
+  html[data-vertical-theme="civil-government"] .site-header-inner nav[aria-label="Main"] {
+    flex-wrap: nowrap;
+    gap: clamp(0.9rem, 2.2vw, 2.5rem);
+    font-size: clamp(1rem, 1.55vw, 1.25rem);
+    line-height: 1.4; /* text-xl ratio, as in the default theme */
+    white-space: nowrap;
+  }
+  html[data-vertical-theme="civil-government"] .site-header-inner nav[aria-label="Main"] button {
+    padding-left: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-right: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-top: 0.75rem; padding-bottom: 0.75rem;
+  }
+}
+
+/* Medium widths (lg up to xl, where the desktop nav shows but no
+   longer fits beside the logo): primary navigation is centered
+   and justified — full container width, items evenly distributed
+   space-between, one line, no logo collision. Both themes;
+   font-size/padding/gap unchanged from the default theme. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  div:has(> nav[aria-label="Main"]) {
+    flex-wrap: wrap;
+  }
+  div:has(> nav[aria-label="Main"]) > nav[aria-label="Main"] {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 100%;
+    margin-inline: auto;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+/* Admin panel: permanent, in both themes and under any Styles
+   colours — original blue sidebar, and menu hover state identical
+   to the active state (pre-civil active: bg-brand #2e7cc0, white). */
+#admin-sidebar {
+  background-color: #0d1b2e !important;
+  --color-brand: #2e7cc0; --color-brand-light: #6798c5;
+  --color-navy: #0d1b2e;
+}
+#admin-sidebar .admin-nav-link:hover,
+#admin-sidebar .admin-nav-link[aria-current="page"],
+#admin-sidebar .admin-nav-link.bg-brand {
+  background-color: #2e7cc0 !important;
+  color: #ffffff !important;
+}
+
+/* Blog featured slider thumbnails overlay the bottom of the featured
+   image (Brian, 2026-12-18), like the index hero thumbnail strip:
+   dark translucent strip, white titles, active frame highlighted.
+   The slide title/meta gradient is padded up so it sits above the
+   strip instead of underneath it. Image heights: h-48 / md:h-96. */
+.blog-thumb-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12rem;
+  transform: translateY(-100%);
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.55);
+  padding: 0.5rem;
+}
+.blog-featured-slider .slider-slide [class*="bg-gradient-to-t"] {
+  padding-bottom: 7.25rem;
+}
+@media (min-width: 768px) {
+  .blog-thumb-overlay {
+    top: 24rem;
+    padding: 0.625rem;
+  }
+  .blog-featured-slider .slider-slide [class*="bg-gradient-to-t"] {
+    padding-bottom: 8.75rem;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Phone: thumbnail images only in the overlay strip so the slide
+     title/meta still fit on the featured image. */
+  .blog-thumb-overlay .thumb-title { display: none; }
+  .blog-featured-slider .slider-slide [class*="bg-gradient-to-t"] {
+    padding-bottom: 4.75rem;
+  }
+}
+
+/* Blog featured chevrons sit on the image above the thumbnail
+   overlay strip, clear of the title/meta row. */
+.blog-featured-slider [data-slider-prev],
+.blog-featured-slider [data-slider-next] { top: 3.25rem; }
+@media (min-width: 768px) {
+  .blog-featured-slider [data-slider-prev],
+  .blog-featured-slider [data-slider-next] { top: 7rem; }
+}
+
+/* Portfolio link on the profile About card (Brian, 2026-12-18):
+   smaller, one line, truncated with ellipsis; full URL in title. */
+.portfolio-link-truncate {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* Account settings nav descriptions wrap inside their container
+   (Brian, 2026-12-18): the text column may shrink below its
+   content width and long words break instead of spilling out. */
+nav[aria-label="Account settings"] > * > span {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+nav[aria-label="Account settings"] > * > span > span:last-child {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+/* Preference toggles (notifications/privacy): blue when active, no
+   excess padding — knob flush with the track edge (Brian 2026-12-18),
+   matching the admin toggle switches. */
+/* Preference toggles: track height EQUALS knob height (36px), zero
+   padding/border/line-height, no space below the circle. */
+.pref-toggle { box-sizing: border-box; display: inline-block; vertical-align: middle; width: 4rem; height: 2.25rem; min-height: 2.25rem; max-height: 2.25rem; padding: 0; margin: 0; border: 0; font-size: 0; line-height: 0; background-color: #d1d5db; }
+.pref-toggle[aria-checked="true"] { background-color: #155282; }
+.pref-toggle .toggle-knob { left: 0; top: 0; width: 2.25rem; height: 2.25rem; padding: 0; margin: 0; }
+.pref-toggle[aria-checked="true"] .toggle-knob { left: 1.75rem; }
+
+/* About press-logo marquee (Brian, 2026-12-18): seamless continuous
+   scroll like the promo index logo marquee — two identical groups on
+   a max-content track animated to translateX(-50%), uniform logo box
+   (180x56, 150x48 small), grayscale until hovered. Hover/focus pauses
+   the track; prefers-reduced-motion stops it. Pure CSS, no JS. */
+.press-logo-marquee { overflow: hidden; }
+.press-logo-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  animation: press-logo-scroll 80s linear infinite;
+  will-change: transform;
+}
+.press-logo-group {
+  display: flex;
+  gap: 72px;
+  padding-right: 72px;
+  align-items: center;
+  flex: none;
+}
+.press-logo-marquee:hover .press-logo-track,
+.press-logo-marquee:focus-within .press-logo-track {
+  animation-play-state: paused;
+}
+.press-logo-img {
+  width: 180px;
+  height: 56px;
+  flex: 0 0 180px;
+  object-fit: contain;
+  object-position: center;
+  filter: grayscale(1);
+  opacity: 0.72;
+}
+.press-logo-img:hover { filter: none; opacity: 1; }
+@keyframes press-logo-scroll {
+  to { transform: translateX(-50%); }
+}
+@media (max-width: 640px) {
+  .press-logo-group { gap: 48px; padding-right: 48px; }
+  .press-logo-img { width: 150px; height: 48px; flex-basis: 150px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .press-logo-track { animation: none; }
+}
