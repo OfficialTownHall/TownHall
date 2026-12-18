@@ -2779,11 +2779,20 @@
         '<span class="font-semibold">Posted:</span> ' +
         esc(fmtDate(post.publishedAt || post.createdAt));
     // Blog featured slider meta: date/author must be this post's,
-    // not the cloned template slide's.
+    // not the cloned template slide's. No text overlays the featured
+    // image (Brian, 2026-12-18); author + publish date sit under the
+    // slide title below the image.
     var meta = $$("p", slide).filter(function (p) {
       return p.textContent.indexOf("Published:") !== -1;
     })[0];
-    if (meta) {
+    if (meta && meta.hasAttribute("data-blog-slide-meta")) {
+      meta.innerHTML =
+        '<span class="text-brand">Author:</span> ' +
+        esc(post.author ? post.author.name : "") +
+        ' <span class="mx-2 font-normal text-gray-400">|</span> ' +
+        '<span class="text-brand">Published:</span> ' +
+        esc(fmtDateTime(post.publishedAt || post.createdAt));
+    } else if (meta) {
       meta.innerHTML =
         '<span class="font-semibold">Published:</span> ' +
         esc(fmtDateTime(post.publishedAt || post.createdAt)) +
@@ -2834,22 +2843,9 @@
       track.appendChild(fillSlide(slidePattern.cloneNode(true), post));
     });
     // Dots + thumbnails, regenerated at the featured count. Blog
-    // slider dots become thumbnails when there is no thumb strip.
-    if (!$$(".hero-thumb", slider).length) {
-      $$(".slider-dot", slider).forEach(function (dot) {
-        dot.className = "hero-thumb group cursor-pointer text-left focus:outline-none";
-        dot.innerHTML = '<span class="thumb-frame block overflow-hidden rounded-sm border-2 border-white group-hover:border-brand"><img alt="" class="aspect-[16/9] w-full object-cover" /></span>' +
-          '<span class="thumb-title mt-2 block text-sm line-clamp-3 leading-snug md:text-[15px] text-white/90"></span>';
-      });
-      var dotRow = $(".hero-thumb", slider);
-      if (dotRow && dotRow.parentElement) {
-        // Thumbnails overlay the bottom of the featured image, like
-        // the index hero strip (Brian, 2026-12-18).
-        slider.classList.add("blog-featured-slider");
-        dotRow.parentElement.className = "blog-thumb-overlay";
-        if (track.parentElement) track.parentElement.appendChild(dotRow.parentElement);
-      }
-    }
+    // slider (no thumbnail strip of its own) keeps small circle
+    // indicators only (Brian, 2026-12-18) — no thumbnail conversion.
+    var isBlogSlider = !$$(".hero-thumb", slider).length;
     var targets = [];
     [[".slider-dot", "Slide "], [".hero-thumb", "Show slide "]].forEach(
       function (spec) {
@@ -2867,7 +2863,7 @@
             "aria-label",
             spec[0] === ".hero-thumb"
               ? "Show slide " + (i + 1) + ": " + post.title
-              : "Slide " + (i + 1)
+              : "Slide " + (i + 1) + (isBlogSlider ? ": " + post.title : "")
           );
           var title = $(".thumb-title", t);
           if (title) title.textContent = post.title;
@@ -3019,8 +3015,12 @@
         if (t.classList.contains("slider-dot")) {
           t.classList.toggle("bg-brand", isActive);
           t.classList.toggle("bg-gray-300", !isActive);
-          t.classList.toggle("w-8", isActive);
-          t.classList.toggle("w-3", !isActive);
+          // Blog page: small circle indicators — active dot stays a
+          // circle (colour change only), never stretches to a pill.
+          t.classList.toggle("w-8", isActive && !isBlogSlider);
+          t.classList.toggle("w-3", !isActive || isBlogSlider);
+          t.classList.toggle("h-3", true);
+          t.classList.toggle("rounded-full", true);
         }
       });
     }

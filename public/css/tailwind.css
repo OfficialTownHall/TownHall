@@ -4005,51 +4005,10 @@ html[data-vertical-theme="civil-government"] .site-header-inner {
   color: #ffffff !important;
 }
 
-/* Blog featured slider thumbnails overlay the bottom of the featured
-   image (Brian, 2026-12-18), like the index hero thumbnail strip:
-   dark translucent strip, white titles, active frame highlighted.
-   The slide title/meta gradient is padded up so it sits above the
-   strip instead of underneath it. Image heights: h-48 / md:h-96. */
-.blog-thumb-overlay {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 12rem;
-  transform: translateY(-100%);
-  z-index: 20;
-  background: rgba(0, 0, 0, 0.55);
-  padding: 0.5rem;
-}
-.blog-featured-slider .slider-slide [class*="bg-gradient-to-t"] {
-  padding-bottom: 7.25rem;
-}
-@media (min-width: 768px) {
-  .blog-thumb-overlay {
-    top: 24rem;
-    padding: 0.625rem;
-  }
-  .blog-featured-slider .slider-slide [class*="bg-gradient-to-t"] {
-    padding-bottom: 8.75rem;
-  }
-}
-
-@media (max-width: 767px) {
-  /* Phone: thumbnail images only in the overlay strip so the slide
-     title/meta still fit on the featured image. */
-  .blog-thumb-overlay .thumb-title { display: none; }
-  .blog-featured-slider .slider-slide [class*="bg-gradient-to-t"] {
-    padding-bottom: 4.75rem;
-  }
-}
-
-/* Blog featured chevrons sit on the image above the thumbnail
-   overlay strip, clear of the title/meta row. */
-.blog-featured-slider [data-slider-prev],
-.blog-featured-slider [data-slider-next] { top: 3.25rem; }
-@media (min-width: 768px) {
-  .blog-featured-slider [data-slider-prev],
-  .blog-featured-slider [data-slider-next] { top: 7rem; }
-}
+/* Blog featured slider: small circle indicators under the slider
+   (Brian, 2026-12-18) — no thumbnail overlay strip. The authored
+   .slider-dot buttons (h-3 w-3 rounded-full) are the indicators;
+   the active circle is brand-coloured, inactive grey. */
 
 /* Portfolio link on the profile About card (Brian, 2026-12-18):
    smaller, one line, truncated with ellipsis; full URL in title. */

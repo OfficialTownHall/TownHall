@@ -309,8 +309,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (t.classList.contains("slider-dot")) {
           t.classList.toggle("bg-brand", isActive);
           t.classList.toggle("bg-gray-300", !isActive);
-          t.classList.toggle("w-8", isActive);
-          t.classList.toggle("w-3", !isActive);
+          const circleOnly = slider.hasAttribute("data-blog-slider");
+          t.classList.toggle("w-8", isActive && !circleOnly);
+          t.classList.toggle("w-3", !isActive || circleOnly);
+          t.classList.toggle("h-3", true);
+          t.classList.toggle("rounded-full", true);
         }
       });
     }
