@@ -17,6 +17,7 @@ public/uploads/avatar/*
 
 # Installer runtime artifacts
 .townhall-installed
+.townhall-installing
 townhall.log
 deploy/
 
@@ -30,3 +31,5 @@ install.lock
 
 public/uploads/about/*
 !public/uploads/about/.gitkeep
+public/uploads/ticket-logo/*
+!public/uploads/ticket-logo/.gitkeep

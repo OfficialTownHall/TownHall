@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Newsletter Settings — TownHall Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+  <link rel="preload" as="image" href="../images/app-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+  <style>.tox-tinymce{border-radius:8px}.ticket-template-preview img{max-width:100%;height:auto}
+/* Admin navigation links/icons white, navigation only (Brian 2026-12-19). */
+#admin-sidebar .admin-nav-link,#admin-sidebar .admin-nav-link:visited,#admin-sidebar .admin-nav-link:focus,#admin-sidebar .admin-nav-link:hover,#admin-sidebar .admin-nav-link:active,#admin-sidebar .admin-nav-link[aria-current="page"],#admin-sidebar .admin-nav-link.bg-brand,#admin-sidebar .admin-nav-link *,#admin-sidebar .admin-nav-link svg{color:#ffffff !important}
+#admin-sidebar .admin-nav-link svg{stroke:currentColor;display:block !important;width:1.25rem !important;height:1.25rem !important;min-width:1.25rem;opacity:1 !important;visibility:visible !important;flex:0 0 1.25rem}
+
+/* Blue admin button text/icons white (Brian 2026-12-19). */
+button[class~="bg-brand"],
+button[class~="bg-brand-dark"],
+button[class~="bg-brand-darker"],
+button[class~="bg-blue-500"],
+button[class~="bg-blue-600"],
+button[class~="bg-blue-700"],
+button[class~="bg-blue-800"],
+button[class~="bg-[#2e7cc0]"],
+button[class~="bg-[#155282]"],
+button[class~="bg-[#0e3a5c]"],
+button[class~="bg-[#206fa5]"],
+button[class~="bg-[#4a86c8]"],
+button[class~="btn-primary"],
+a[class~="bg-brand"],
+a[class~="bg-brand-dark"],
+a[class~="bg-brand-darker"],
+a[class~="bg-blue-500"],
+a[class~="bg-blue-600"],
+a[class~="bg-blue-700"],
+a[class~="bg-blue-800"],
+a[class~="bg-[#2e7cc0]"],
+a[class~="bg-[#155282]"],
+a[class~="bg-[#0e3a5c]"],
+a[class~="bg-[#206fa5]"],
+a[class~="bg-[#4a86c8]"],
+a[class~="btn-primary"],
+input[type="button"][class~="bg-brand"],
+input[type="button"][class~="bg-brand-dark"],
+input[type="button"][class~="bg-brand-darker"],
+input[type="button"][class~="bg-blue-500"],
+input[type="button"][class~="bg-blue-600"],
+input[type="button"][class~="bg-blue-700"],
+input[type="button"][class~="bg-blue-800"],
+input[type="button"][class~="bg-[#2e7cc0]"],
+input[type="button"][class~="bg-[#155282]"],
+input[type="button"][class~="bg-[#0e3a5c]"],
+input[type="button"][class~="bg-[#206fa5]"],
+input[type="button"][class~="bg-[#4a86c8]"],
+input[type="button"][class~="btn-primary"],
+input[type="submit"][class~="bg-brand"],
+input[type="submit"][class~="bg-brand-dark"],
+input[type="submit"][class~="bg-brand-darker"],
+input[type="submit"][class~="bg-blue-500"],
+input[type="submit"][class~="bg-blue-600"],
+input[type="submit"][class~="bg-blue-700"],
+input[type="submit"][class~="bg-blue-800"],
+input[type="submit"][class~="bg-[#2e7cc0]"],
+input[type="submit"][class~="bg-[#155282]"],
+input[type="submit"][class~="bg-[#0e3a5c]"],
+input[type="submit"][class~="bg-[#206fa5]"],
+input[type="submit"][class~="bg-[#4a86c8]"],
+input[type="submit"][class~="btn-primary"],
+input[type="reset"][class~="bg-brand"],
+input[type="reset"][class~="bg-brand-dark"],
+input[type="reset"][class~="bg-brand-darker"],
+input[type="reset"][class~="bg-blue-500"],
+input[type="reset"][class~="bg-blue-600"],
+input[type="reset"][class~="bg-blue-700"],
+input[type="reset"][class~="bg-blue-800"],
+input[type="reset"][class~="bg-[#2e7cc0]"],
+input[type="reset"][class~="bg-[#155282]"],
+input[type="reset"][class~="bg-[#0e3a5c]"],
+input[type="reset"][class~="bg-[#206fa5]"],
+input[type="reset"][class~="bg-[#4a86c8]"],
+input[type="reset"][class~="btn-primary"],
+[role="button"][class~="bg-brand"],
+[role="button"][class~="bg-brand-dark"],
+[role="button"][class~="bg-brand-darker"],
+[role="button"][class~="bg-blue-500"],
+[role="button"][class~="bg-blue-600"],
+[role="button"][class~="bg-blue-700"],
+[role="button"][class~="bg-blue-800"],
+[role="button"][class~="bg-[#2e7cc0]"],
+[role="button"][class~="bg-[#155282]"],
+[role="button"][class~="bg-[#0e3a5c]"],
+[role="button"][class~="bg-[#206fa5]"],
+[role="button"][class~="bg-[#4a86c8]"],
+[role="button"][class~="btn-primary"],
+.tox .tox-button:not(.tox-button--secondary):not(.tox-button--naked),
+.tox .tox-button--primary,
+button[aria-current="page"][class~="bg-brand"],
+button[class~="bg-brand"] *,
+button[class~="bg-brand-dark"] *,
+button[class~="bg-brand-darker"] *,
+button[class~="bg-blue-500"] *,
+button[class~="bg-blue-600"] *,
+button[class~="bg-blue-700"] *,
+button[class~="bg-blue-800"] *,
+button[class~="bg-[#2e7cc0]"] *,
+button[class~="bg-[#155282]"] *,
+button[class~="bg-[#0e3a5c]"] *,
+button[class~="bg-[#206fa5]"] *,
+button[class~="bg-[#4a86c8]"] *,
+button[class~="btn-primary"] *,
+a[class~="bg-brand"] *,
+a[class~="bg-brand-dark"] *,
+a[class~="bg-brand-darker"] *,
+a[class~="bg-blue-500"] *,
+a[class~="bg-blue-600"] *,
+a[class~="bg-blue-700"] *,
+a[class~="bg-blue-800"] *,
+a[class~="bg-[#2e7cc0]"] *,
+a[class~="bg-[#155282]"] *,
+a[class~="bg-[#0e3a5c]"] *,
+a[class~="bg-[#206fa5]"] *,
+a[class~="bg-[#4a86c8]"] *,
+a[class~="btn-primary"] *,
+input[type="button"][class~="bg-brand"] *,
+input[type="button"][class~="bg-brand-dark"] *,
+input[type="button"][class~="bg-brand-darker"] *,
+input[type="button"][class~="bg-blue-500"] *,
+input[type="button"][class~="bg-blue-600"] *,
+input[type="button"][class~="bg-blue-700"] *,
+input[type="button"][class~="bg-blue-800"] *,
+input[type="button"][class~="bg-[#2e7cc0]"] *,
+input[type="button"][class~="bg-[#155282]"] *,
+input[type="button"][class~="bg-[#0e3a5c]"] *,
+input[type="button"][class~="bg-[#206fa5]"] *,
+input[type="button"][class~="bg-[#4a86c8]"] *,
+input[type="button"][class~="btn-primary"] *,
+input[type="submit"][class~="bg-brand"] *,
+input[type="submit"][class~="bg-brand-dark"] *,
+input[type="submit"][class~="bg-brand-darker"] *,
+input[type="submit"][class~="bg-blue-500"] *,
+input[type="submit"][class~="bg-blue-600"] *,
+input[type="submit"][class~="bg-blue-700"] *,
+input[type="submit"][class~="bg-blue-800"] *,
+input[type="submit"][class~="bg-[#2e7cc0]"] *,
+input[type="submit"][class~="bg-[#155282]"] *,
+input[type="submit"][class~="bg-[#0e3a5c]"] *,
+input[type="submit"][class~="bg-[#206fa5]"] *,
+input[type="submit"][class~="bg-[#4a86c8]"] *,
+input[type="submit"][class~="btn-primary"] *,
+input[type="reset"][class~="bg-brand"] *,
+input[type="reset"][class~="bg-brand-dark"] *,
+input[type="reset"][class~="bg-brand-darker"] *,
+input[type="reset"][class~="bg-blue-500"] *,
+input[type="reset"][class~="bg-blue-600"] *,
+input[type="reset"][class~="bg-blue-700"] *,
+input[type="reset"][class~="bg-blue-800"] *,
+input[type="reset"][class~="bg-[#2e7cc0]"] *,
+input[type="reset"][class~="bg-[#155282]"] *,
+input[type="reset"][class~="bg-[#0e3a5c]"] *,
+input[type="reset"][class~="bg-[#206fa5]"] *,
+input[type="reset"][class~="bg-[#4a86c8]"] *,
+input[type="reset"][class~="btn-primary"] *,
+[role="button"][class~="bg-brand"] *,
+[role="button"][class~="bg-brand-dark"] *,
+[role="button"][class~="bg-brand-darker"] *,
+[role="button"][class~="bg-blue-500"] *,
+[role="button"][class~="bg-blue-600"] *,
+[role="button"][class~="bg-blue-700"] *,
+[role="button"][class~="bg-blue-800"] *,
+[role="button"][class~="bg-[#2e7cc0]"] *,
+[role="button"][class~="bg-[#155282]"] *,
+[role="button"][class~="bg-[#0e3a5c]"] *,
+[role="button"][class~="bg-[#206fa5]"] *,
+[role="button"][class~="bg-[#4a86c8]"] *,
+[role="button"][class~="btn-primary"] *,
+.tox .tox-button:not(.tox-button--secondary):not(.tox-button--naked) *,
+.tox .tox-button--primary *,
+button[aria-current="page"][class~="bg-brand"] * {
+  color: #ffffff !important;
+}
+button[class~="bg-brand"],
+button[class~="bg-brand-dark"],
+button[class~="bg-brand-darker"],
+button[class~="bg-blue-500"],
+button[class~="bg-blue-600"],
+button[class~="bg-blue-700"],
+button[class~="bg-blue-800"],
+button[class~="bg-[#2e7cc0]"],
+button[class~="bg-[#155282]"],
+button[class~="bg-[#0e3a5c]"],
+button[class~="bg-[#206fa5]"],
+button[class~="bg-[#4a86c8]"],
+button[class~="btn-primary"],
+a[class~="bg-brand"],
+a[class~="bg-brand-dark"],
+a[class~="bg-brand-darker"],
+a[class~="bg-blue-500"],
+a[class~="bg-blue-600"],
+a[class~="bg-blue-700"],
+a[class~="bg-blue-800"],
+a[class~="bg-[#2e7cc0]"],
+a[class~="bg-[#155282]"],
+a[class~="bg-[#0e3a5c]"],
+a[class~="bg-[#206fa5]"],
+a[class~="bg-[#4a86c8]"],
+a[class~="btn-primary"],
+input[type="button"][class~="bg-brand"],
+input[type="button"][class~="bg-brand-dark"],
+input[type="button"][class~="bg-brand-darker"],
+input[type="button"][class~="bg-blue-500"],
+input[type="button"][class~="bg-blue-600"],
+input[type="button"][class~="bg-blue-700"],
+input[type="button"][class~="bg-blue-800"],
+input[type="button"][class~="bg-[#2e7cc0]"],
+input[type="button"][class~="bg-[#155282]"],
+input[type="button"][class~="bg-[#0e3a5c]"],
+input[type="button"][class~="bg-[#206fa5]"],
+input[type="button"][class~="bg-[#4a86c8]"],
+input[type="button"][class~="btn-primary"],
+input[type="submit"][class~="bg-brand"],
+input[type="submit"][class~="bg-brand-dark"],
+input[type="submit"][class~="bg-brand-darker"],
+input[type="submit"][class~="bg-blue-500"],
+input[type="submit"][class~="bg-blue-600"],
+input[type="submit"][class~="bg-blue-700"],
+input[type="submit"][class~="bg-blue-800"],
+input[type="submit"][class~="bg-[#2e7cc0]"],
+input[type="submit"][class~="bg-[#155282]"],
+input[type="submit"][class~="bg-[#0e3a5c]"],
+input[type="submit"][class~="bg-[#206fa5]"],
+input[type="submit"][class~="bg-[#4a86c8]"],
+input[type="submit"][class~="btn-primary"],
+input[type="reset"][class~="bg-brand"],
+input[type="reset"][class~="bg-brand-dark"],
+input[type="reset"][class~="bg-brand-darker"],
+input[type="reset"][class~="bg-blue-500"],
+input[type="reset"][class~="bg-blue-600"],
+input[type="reset"][class~="bg-blue-700"],
+input[type="reset"][class~="bg-blue-800"],
+input[type="reset"][class~="bg-[#2e7cc0]"],
+input[type="reset"][class~="bg-[#155282]"],
+input[type="reset"][class~="bg-[#0e3a5c]"],
+input[type="reset"][class~="bg-[#206fa5]"],
+input[type="reset"][class~="bg-[#4a86c8]"],
+input[type="reset"][class~="btn-primary"],
+[role="button"][class~="bg-brand"],
+[role="button"][class~="bg-brand-dark"],
+[role="button"][class~="bg-brand-darker"],
+[role="button"][class~="bg-blue-500"],
+[role="button"][class~="bg-blue-600"],
+[role="button"][class~="bg-blue-700"],
+[role="button"][class~="bg-blue-800"],
+[role="button"][class~="bg-[#2e7cc0]"],
+[role="button"][class~="bg-[#155282]"],
+[role="button"][class~="bg-[#0e3a5c]"],
+[role="button"][class~="bg-[#206fa5]"],
+[role="button"][class~="bg-[#4a86c8]"],
+[role="button"][class~="btn-primary"],
+.tox .tox-button:not(.tox-button--secondary):not(.tox-button--naked),
+.tox .tox-button--primary,
+button[aria-current="page"][class~="bg-brand"] {
+  --tw-text-opacity: 1;
+}
+button[class~="bg-brand"] svg, a[class~="bg-brand"] svg,
+button[class~="bg-brand-dark"] svg, a[class~="bg-brand-dark"] svg,
+.tox .tox-button:not(.tox-button--secondary):not(.tox-button--naked) svg {
+  color: #ffffff !important;
+  stroke: currentColor;
+  fill: currentColor;
+}
+input[type="file"][class*="file:bg-brand"]::file-selector-button {
+  color: #ffffff !important;
+}
+</style>
+<script>try{if(localStorage.getItem("townhall.adminSidebarCollapsed.v1")==="1")document.documentElement.classList.add("admin-sidebar-collapsed")}catch(e){}</script>
+<style id="th-admin-hand-cursor">
+/* Every button shows a hand cursor on hover (Brian 2026-12-18).
+   !important + children + inline copy in each admin page so a cached
+   stylesheet or an inner icon/label can never defeat it.
+   Disabled controls keep the not-allowed cursor instead. */
+button:not(:disabled):not([aria-disabled="true"]),
+button:not(:disabled):not([aria-disabled="true"]) *,
+a[href]:not([aria-disabled="true"]),
+a[href]:not([aria-disabled="true"]) *,
+[role="button"]:not(:disabled):not([aria-disabled="true"]),
+[role="button"]:not(:disabled):not([aria-disabled="true"]) *,
+[role="switch"]:not(:disabled):not([aria-disabled="true"]),
+[role="switch"]:not(:disabled):not([aria-disabled="true"]) *,
+[role="tab"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]) *,
+[role="menuitem"]:not([aria-disabled="true"]),
+[role="menuitem"]:not([aria-disabled="true"]) *,
+[role="checkbox"]:not([aria-disabled="true"]),
+[role="checkbox"]:not([aria-disabled="true"]) *,
+[role="radio"]:not([aria-disabled="true"]),
+[role="radio"]:not([aria-disabled="true"]) *,
+input[type="button"]:not(:disabled),
+input[type="submit"]:not(:disabled),
+input[type="reset"]:not(:disabled),
+input[type="image"]:not(:disabled),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+input[type="file"]:not(:disabled),
+input[type="color"]:not(:disabled),
+input[type="range"]:not(:disabled),
+select:not(:disabled),
+label[for]:not([aria-disabled="true"]),
+label[for]:not([aria-disabled="true"]) *,
+summary:not([aria-disabled="true"]),
+summary:not([aria-disabled="true"]) *,
+[onclick]:not(:disabled):not([aria-disabled="true"]),
+[onclick]:not(:disabled):not([aria-disabled="true"]) *,
+.tox button:not(:disabled):not([aria-disabled="true"]),
+.tox button:not(:disabled):not([aria-disabled="true"]) *,
+.tox .tox-tbtn:not([aria-disabled="true"]),
+.tox .tox-tbtn:not([aria-disabled="true"]) * {
+  cursor: pointer !important;
+}
+button:disabled, button:disabled *,
+input[type="button"]:disabled,
+input[type="submit"]:disabled,
+input[type="reset"]:disabled,
+input[type="image"]:disabled,
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled,
+input[type="file"]:disabled,
+input[type="color"]:disabled,
+input[type="range"]:disabled,
+select:disabled,
+[aria-disabled="true"], [aria-disabled="true"] * {
+  cursor: not-allowed !important;
+}
+
+/* Blue links that should be white (Brian 2026-12-19): any text link on a
+   dark/blue background renders white, first paint. Intentional blue
+   links on light backgrounds, black unbold subnav, dark account
+   dropdown and dark links in the light-blue newsletter block preserved
+   by the exceptions below. */
+.bg-navy a,.bg-brand a,.bg-brand-dark a,.bg-brand-darker a,
+.bg-slate-800 a,.bg-slate-900 a,.bg-gray-800 a,.bg-gray-900 a,.bg-black a,
+a.bg-navy,a.bg-brand,a.bg-brand-dark,a.bg-brand-darker,
+a.bg-slate-800,a.bg-slate-900,a.bg-gray-800,a.bg-gray-900,a.bg-black,
+[class^="bg-[#155282]"] a,[class*=" bg-[#155282]"] a,a[class^="bg-[#155282]"],a[class*=" bg-[#155282]"],
+[class^="bg-[#0d1b2e]"] a,[class*=" bg-[#0d1b2e]"] a,
+[class^="bg-[#1f639e]"] a,[class*=" bg-[#1f639e]"] a,a[class*=" bg-[#1f639e]"],
+[class^="bg-[#4a86c8]"] a,[class*=" bg-[#4a86c8]"] a,a[class*=" bg-[#4a86c8]"],
+[class^="bg-[#123d2c]"] a,[class*=" bg-[#123d2c]"] a,
+[class^="bg-[#0c2b1f]"] a,[class*=" bg-[#0c2b1f]"] a,
+[class^="bg-[#555555]"] a,[class*=" bg-[#555555]"] a,
+.tip-bubble a,video a,#admin-sidebar a,
+.bg-navy a *,.bg-brand a *,.bg-brand-dark a *,.bg-brand-darker a *,
+.tip-bubble a *,video a *,#admin-sidebar a *,
+a.bg-navy *,a.bg-brand *,a.bg-brand-dark *,a.bg-brand-darker *{color:#ffffff !important}
+.bg-navy a svg,.bg-brand a svg,.tip-bubble a svg,#admin-sidebar a svg{color:#ffffff !important;fill:currentColor}
+/* Exceptions: light surfaces keep dark/blue links */
+#brian-menu a,#brian-menu a *{color:#155282 !important}
+#brian-menu a:hover,#brian-menu a:hover *{color:#0e3a5c !important}
+#subnav a,#subnav a *,.subnav-link,.subnav-link *{color:#000000 !important;font-weight:400 !important}
+footer [data-newsletter-block] a,footer [data-newsletter-block] a *,[data-newsletter-block] a,[data-newsletter-block] a *{color:#155282 !important}
+[data-newsletter-block] button,[data-newsletter-block] button *{color:#ffffff !important}
+</style>
+</head>
+<body class="bg-[#f3f4f5] font-sans text-slate-800 antialiased">
+  <div id="admin-overlay" class="fixed inset-0 z-30 hidden bg-navy/60 lg:hidden"></div>
+  <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-navy text-white transition-transform duration-300 lg:translate-x-0">
+    <div class="admin-sidebar-head flex flex-col items-start gap-2 px-5 py-5">
+      <div class="admin-sidebar-logo-row">
+        <div class="admin-sidebar-logo flex items-center justify-center rounded-lg bg-white px-2 py-1.5"><img src="../images/app-logo.svg" alt="TownHall logo" class="h-10 w-auto"></div>
+        <button type="button" data-admin-collapse-btn class="admin-collapse-btn" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      </div>
+      <div class="admin-sidebar-title min-w-0">
+        <p class="truncate text-base font-bold leading-tight">TownHall</p>
+        <p class="truncate text-xs text-brand-light">Admin Dashboard</p>
+      </div>
+    </div>
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3 pb-4" aria-label="Admin">
+          <a href="index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Overview</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Governance</p>
+          <a href="petitions.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12h6M9 16h6"/><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Petitions &amp; Voting</span></a>
+          <a href="categories.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Voting Categories</span></a>
+          <a href="roadmap.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M5 16.5v-4a2 2 0 0 1 2-2h7a2 2 0 0 0 2-2V7.5"/></svg><span>Roadmap &amp; Priorities</span></a>
+          <a href="meetings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Board Meetings</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Content</p>
+          <a href="blog.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Blog Posts</span></a>
+          <a href="about-us.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span>About Us</span></a>
+          <a href="policies.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7l7-4 7 4"/><path d="M3 13l2-6 2 6a3.5 3.5 0 0 1-4 0ZM17 13l2-6 2 6a3.5 3.5 0 0 1-4 0Z"/><path d="M8 21h8"/></svg><span>Policy Pages</span></a>
+          <a href="forums.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10h8M8 13.5h5"/><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg><span>Forums</span></a>
+          <a href="comments.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg><span>Comments</span></a>
+          <a href="moderation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6Z"/><path d="M9 12l2 2 4-4"/></svg><span>Moderation</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Community</p>
+          <a href="members.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.5a3.5 3.5 0 0 1 0 6M18.5 15.3c1.6.7 2.7 2.2 3 4.7"/></svg><span>Members</span></a>
+          <a href="roles.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/><path d="M12 12v3"/></svg><span>Roles &amp; Permissions</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Projects</p>
+          <a href="projects.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg><span>Projects</span></a>
+
+          <a href="pms.html#sprints-section" class="admin-nav-link admin-nav-subitem flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg><span>Sprints</span></a>
+          <a href="pms.html#backlogs-section" class="admin-nav-link admin-nav-subitem flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="1.6"/></svg><span>Backlogs</span></a>
+          <a href="pms.html#releases-section" class="admin-nav-link admin-nav-subitem flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2"/><path d="M14 4c3-2 7-2 7-2s0 4-2 7l-7 7H7v-5l7-7Z"/><circle cx="15" cy="9" r="2"/></svg><span>Releases</span></a>
+          <a href="reports.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reports &amp; Analytics</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Template</p>
+          <a href="logo.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 4.3L19 8l-3.5 3.4.8 4.8L12 14l-4.3 2.2.8-4.8L5 8l4.9-.7Z"/></svg><span>Logo</span></a>
+          <a href="theme.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-4.5-4.5L9 19"/></svg><span>Theme</span></a>
+          <a href="settings.html#styles-section" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/><path d="M12 21c-1 0-1.5-.8-1.5-1.7 0-1.2 1-1.8 2.3-1.8H15a6 6 0 0 0 6-6"/></svg><span>Styles</span></a>
+          <a href="navigation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg><span>Navigation</span></a>
+          <a href="header-footer.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 15h18"/></svg><span>Header &amp; Footer</span></a>
+          <a href="theme.html#login-register-section" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg><span>Login / Register</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Support</p>
+          <a href="create-ticket.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Create Ticket</span></a>
+          <a href="tickets.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M13 6v2M13 11v2M13 16v2"/></svg><span>List Tickets</span></a>
+          <a href="ticket-settings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Ticket System Settings</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Newsletter</p>
+          <a href="newsletter.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>View Email List</span></a>
+          <a href="newsletter-settings.html" aria-current="page" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white bg-brand text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Newsletter Settings</span></a>
+<p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">System</p>
+          <a href="notifications.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span>Notifications</span></a>
+          <a href="security.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg><span>Security &amp; Audit</span></a>
+          <a href="settings.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg><span>General Settings</span></a>
+          <a href="documentation.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg><span>Documentation</span></a>
+          <div class="my-3 border-t border-white/10"></div>
+          <a href="../index.html" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg><span>View Site</span></a>
+    </nav>
+  </aside>
+  <div class="lg:pl-64">
+    <header class="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+      <button type="button" data-admin-menu-btn class="rounded-lg border border-slate-300 p-2 text-slate-600 hover:bg-slate-50 lg:hidden" aria-label="Open admin menu"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <h1 class="min-w-0 truncate text-lg font-semibold sm:text-xl">Newsletter Settings</h1>
+      <div class="flex-1"></div>
+      <a href="../notifications.html" class="relative rounded-full border border-slate-300 p-2 text-slate-600 hover:bg-slate-50" aria-label="Notifications"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-accent"></span></a>
+      <div class="flex items-center gap-2">
+        <img src="../images/avatar-default.svg" alt="Brian" class="h-9 w-9 rounded-full object-cover">
+        <span class="hidden text-sm font-medium sm:block">Brian</span>
+      </div>
+    </header>
+    <main class="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
+
+      <p class="text-sm text-slate-500">Control the newsletter form at the bottom of the website and the reply email sent when someone fills it out. Signups are stored in <a class="font-semibold text-brand hover:text-brand-dark" href="newsletter.html">View Email List</a>, open a support ticket, and notify the admin email from Ticket System Settings.</p>
+      <p id="newsletter-settings-error" class="hidden rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert"></p>
+      <p id="newsletter-settings-success" class="hidden rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800" role="status"></p>
+      <form id="newsletter-settings-form" class="space-y-6" novalidate>
+        <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-navy">Newsletter Form</h2>
+          <div class="mt-2 divide-y divide-slate-100">
+            <div class="flex items-start justify-between gap-4 py-3"><div class="min-w-0"><p class="text-sm font-medium text-slate-700">Newsletter Signups Enabled</p><p class="mt-1 text-xs text-slate-500">Off: the footer form refuses new signups. The existing email list stays viewable and exportable.</p></div><button type="button" role="switch" aria-checked="true" aria-label="Newsletter Signups Enabled" data-newsletter-switch="enabled" class="relative h-6 w-11 shrink-0 rounded-full bg-brand transition-colors"><span class="absolute left-0 top-0 h-6 w-6 rounded-full bg-white shadow transition-transform"></span></button></div>
+            <div class="flex items-start justify-between gap-4 py-3"><div class="min-w-0"><p class="text-sm font-medium text-slate-700">Send Reply Email to New Subscribers</p><p class="mt-1 text-xs text-slate-500">On: each new subscriber is emailed the reply below. Off: signups are still stored, ticketed and notified to the admin, but no reply is sent.</p></div><button type="button" role="switch" aria-checked="true" aria-label="Send Reply Email to New Subscribers" data-newsletter-switch="replyEnabled" class="relative h-6 w-11 shrink-0 rounded-full bg-brand transition-colors"><span class="absolute left-0 top-0 h-6 w-6 rounded-full bg-white shadow transition-transform"></span></button></div>
+          </div>
+        </section>
+        <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-navy">Reply Email</h2>
+          <p class="mt-1 text-sm text-slate-500">This is the email sent to someone when they fill out the newsletter form. Edit the subject and body (rich text); a plain-text version is sent automatically alongside the formatted one.</p>
+          <p class="mt-2 text-sm text-slate-500">Variables you can use in the subject and body: <code>{email}</code> (the address they entered), <code>{site_name}</code> and <code>{unsubscribe_url}</code> (their personal unsubscribe link). If you remove <code>{unsubscribe_url}</code>, an unsubscribe link is added to the end automatically so subscribers can always leave the list.</p>
+          <p id="ns-draft-note" class="mt-2 hidden rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-800" role="status"></p>
+          <div class="mt-4"><label for="ns-reply-subject" class="mb-1 block text-sm font-medium text-slate-700">Subject</label><input id="ns-reply-subject" type="text" maxlength="200" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"></div>
+          <div class="mt-4">
+            <label id="ns-reply-body-label" for="ns-reply-body" class="mb-1 block text-sm font-medium text-slate-700">Reply Email Body</label>
+            <textarea id="ns-reply-body" rows="9" aria-labelledby="ns-reply-body-label" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"></textarea>
+            <textarea id="ns-reply-body-html" class="hidden" aria-hidden="true" tabindex="-1"></textarea>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" id="ns-preview" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Preview</button>
+            <button type="button" id="ns-reset-template" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Reset Reply Email</button>
+          </div>
+          <div id="ns-preview-panel" class="mt-3 hidden rounded-lg border border-slate-200 bg-slate-50 p-4" aria-live="polite"></div>
+          <div class="mt-5 border-t border-slate-100 pt-4">
+            <label for="ns-test-to" class="mb-1 block text-sm font-medium text-slate-700">Send a Test Reply Email</label>
+            <div class="flex flex-wrap gap-2"><input id="ns-test-to" type="email" autocomplete="email" placeholder="you@yourdomain.com" class="min-w-0 flex-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"><button type="button" id="ns-test-email" class="shrink-0 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Send Test Email</button></div>
+            <p class="mt-1 text-xs text-slate-500">Saves this page first, then sends the reply above with sample data (the unsubscribe link in a test does not unsubscribe anyone). Leave the address blank to send it to the admin notification email.</p>
+          </div>
+        </section>
+        <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 class="text-base font-semibold text-navy">Sending Details</h2>
+          <p class="mt-1 text-sm text-slate-500">By default the reply is delivered from the <strong>system email</strong> (Admin &gt; Notifications), like all TownHall email. It reuses the Ticket System Settings From address when one is defined there, plus the same email logo and signature as ticket emails, so there is one place to configure them:</p>
+          <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-600">
+            <li><strong>From:</strong> <span id="ns-from-effective">Loading…</span> Change it in <a class="font-semibold text-brand hover:text-brand-dark" href="ticket-settings.html">Ticket System Settings</a> (specific override) or <a class="font-semibold text-brand hover:text-brand-dark" href="notifications.html">Admin &gt; Notifications</a> (system email, the default for all email).</li>
+            <li><strong>Logo:</strong> <span id="ns-logo-effective">Loading…</span></li>
+            <li><strong>Signature:</strong> appended to the reply from Ticket System Settings. <span id="ns-signature-effective"></span></li>
+            <li><strong>Admin notification:</strong> <span id="ns-admin-effective">Loading…</span> Each signup opens a ticket and emails this address the form data (Admin New Ticket template).</li>
+          </ul>
+        </section>
+        <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" id="mailchimp-section">
+          <h2 class="text-base font-semibold text-navy">Mailchimp</h2>
+          <p class="mt-1 text-sm text-slate-500">Optionally sync every newsletter signup to a Mailchimp audience as well. Your TownHall email list, ticket and reply email keep working exactly as above whether Mailchimp is on, off, or unreachable — a Mailchimp error is recorded on the subscriber and shown here, never losing a signup.</p>
+          <div class="mt-2 divide-y divide-slate-100">
+            <div class="flex items-start justify-between gap-4 py-3"><div class="min-w-0"><p class="text-sm font-medium text-slate-700">Sync Signups to Mailchimp</p><p class="mt-1 text-xs text-slate-500">On: new signups (and unsubscribes) are also sent to the Mailchimp audience below. Requires an API key and Audience ID.</p></div><button type="button" role="switch" aria-checked="false" aria-label="Sync Signups to Mailchimp" data-mailchimp-switch="enabled" class="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition-colors"><span class="absolute left-0 top-0 h-6 w-6 rounded-full bg-white shadow transition-transform"></span></button></div>
+            <div class="flex items-start justify-between gap-4 py-3"><div class="min-w-0"><p class="text-sm font-medium text-slate-700">Mailchimp Double Opt-In</p><p class="mt-1 text-xs text-slate-500">On: Mailchimp emails the subscriber a confirmation link and only adds them once they click it (status: pending). Off: they are subscribed in Mailchimp straight away. Your TownHall reply email above is sent either way.</p></div><button type="button" role="switch" aria-checked="false" aria-label="Mailchimp Double Opt-In" data-mailchimp-switch="doubleOptIn" class="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition-colors"><span class="absolute left-0 top-0 h-6 w-6 rounded-full bg-white shadow transition-transform"></span></button></div>
+          </div>
+          <div class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <h3 class="text-sm font-semibold text-slate-800">How to connect Mailchimp, step by step</h3>
+            <ol class="mt-2 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-600">
+              <li>Sign in at <strong>mailchimp.com</strong> (create a free account first if you do not have one).</li>
+              <li>Find your <strong>Audience ID</strong>: in Mailchimp go to <strong>Audience &gt; All contacts</strong>, then <strong>Settings &gt; Audience name and defaults</strong>. Copy the <strong>Audience ID</strong> shown there and paste it below.</li>
+              <li>Create an <strong>API key</strong>: click your profile icon, then <strong>Account &amp; billing &gt; Extras &gt; API keys</strong>, choose <strong>Create A Key</strong>, name it (for example "TownHall website") and copy the key. It ends with a suffix like <code>-us21</code> — copy the whole thing.</li>
+              <li>Paste the API key below. For security it is stored encrypted and <strong>never shown again</strong> — the field only shows that a key is saved. To change it later, paste a new key; to remove it, use <strong>Remove API Key</strong>.</li>
+              <li>Leave <strong>Server Prefix</strong> blank — it is taken from the end of your API key (for example <code>us21</code>). Only fill it in if Mailchimp support tells you your account uses a different one.</li>
+              <li>Optionally add <strong>Tags</strong> (comma-separated) to label everyone who signs up through this website, and choose <strong>Double Opt-In</strong> above if you want Mailchimp to confirm each address first.</li>
+              <li>Switch on <strong>Sync Signups to Mailchimp</strong> and press <strong>Save Newsletter Settings</strong> at the bottom of this page.</li>
+              <li>Press <strong>Test Connection</strong> below — it should confirm your audience name and member count without changing anything.</li>
+              <li>Press <strong>Sync Existing Subscribers</strong> once to send everyone already on your TownHall list to Mailchimp. New footer signups sync automatically from then on, and unsubscribes here unsubscribe them in Mailchimp too.</li>
+            </ol>
+          </div>
+          <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div><label for="mc-api-key" class="mb-1 block text-sm font-medium text-slate-700">Mailchimp API Key</label><input id="mc-api-key" type="password" autocomplete="off" placeholder="Paste your Mailchimp API key" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"><p class="mt-1 text-xs text-slate-500" id="mc-api-key-status">No API key saved yet.</p><div class="mt-2"><button type="button" id="mc-clear-key" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Remove API Key</button></div></div>
+            <div><label for="mc-audience-id" class="mb-1 block text-sm font-medium text-slate-700">Audience ID</label><input id="mc-audience-id" type="text" autocomplete="off" placeholder="e.g. a1b2c3d4e5" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"><p class="mt-1 text-xs text-slate-500">From Mailchimp Audience &gt; Settings &gt; Audience name and defaults.</p></div>
+            <div><label for="mc-server-prefix" class="mb-1 block text-sm font-medium text-slate-700">Server Prefix (optional)</label><input id="mc-server-prefix" type="text" autocomplete="off" placeholder="Leave blank to use your API key suffix" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"><p class="mt-1 text-xs text-slate-500" id="mc-server-prefix-status"></p></div>
+            <div><label for="mc-tags" class="mb-1 block text-sm font-medium text-slate-700">Tags (comma-separated)</label><input id="mc-tags" type="text" autocomplete="off" placeholder="website, newsletter" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"><p class="mt-1 text-xs text-slate-500">Applied to every member synced from this website.</p></div>
+          </div>
+          <p id="mc-status" class="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600" role="status">Loading Mailchimp status…</p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button type="button" id="mc-test" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Test Connection</button>
+            <button type="button" id="mc-sync" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Sync Existing Subscribers</button>
+          </div>
+          <p class="mt-2 text-xs text-slate-500">Both buttons save this page first. Test Connection only reads your audience details. Sync Existing Subscribers sends everyone currently subscribed on the TownHall list (up to 500 at a time); people who unsubscribed inside Mailchimp are not re-subscribed by a sync.</p>
+        </section>
+        <div class="flex flex-wrap justify-between gap-2">
+          <button type="button" id="ns-reset" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Reset to Defaults</button>
+          <button type="submit" id="ns-save" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Save Newsletter Settings</button>
+        </div>
+        <p class="text-xs text-slate-500">Reset to Defaults restores the form toggles and reply email wording. It does not remove your Mailchimp connection or API key.</p>
+      </form>
+
+    </main>
+  </div>
+  <script src="../js/blog-html.js"></script>
+  <script src="../js/vendor/tinymce/tinymce.min.js"></script>
+  <script src="../js/tinymce-blog-editor.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

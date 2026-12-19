@@ -38,7 +38,16 @@ export function rateLimit(
   const now = Date.now();
   if (buckets.size > MAX_BUCKETS) {
     for (const [k, v] of buckets) if (v.resetAt <= now) buckets.delete(k);
-    if (buckets.size > MAX_BUCKETS) buckets.clear();
+    // Never clear() everything: flooding unique keys must not reset
+    // every live counter (e.g. sign-in throttles) at once. Evict
+    // only the oldest tenth (Map order = insertion order).
+    if (buckets.size > MAX_BUCKETS) {
+      let evict = Math.ceil(buckets.size / 10);
+      for (const k of buckets.keys()) {
+        if (evict-- <= 0) break;
+        buckets.delete(k);
+      }
+    }
   }
   const bucket = buckets.get(key);
   if (!bucket || bucket.resetAt <= now) {

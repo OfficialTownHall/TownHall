@@ -78,9 +78,9 @@ code{background:#eef4fa;padding:1px 5px;border-radius:5px}.hidden{display:none!i
 <div><label>Administrator email</label><input id="adminEmail" type="email" placeholder="you@example.org"></div>
 <div><label>Administrator password <span>(8+ characters)</span></label><input id="adminPass" type="password" autocomplete="new-password"></div>
 <div><label>Member / demo password <span>(optional, 8+)</span></label><input id="memberPass" type="password" autocomplete="new-password" placeholder="Leave blank to generate"></div>
-<div><label>Notification From email <span>(optional)</span></label><input id="notificationFromEmail" type="email" placeholder="notifications@yourdomain.com"></div>
-<div><label>Notification From name <span>(optional)</span></label><input id="notificationFromName" placeholder="TownHall" maxlength="80"></div>
-<p class="full" style="color:var(--muted);margin:0;line-height:1.55">Notification and password-reset emails are sent <strong>from</strong> this address. Use an address on your <strong>own domain</strong> (for example <code>notifications@yourdomain.com</code>): mail sent from another domain is likely to be rejected or filed as spam by SPF/DKIM/DMARC checks, and many hosts refuse it outright. You can set or change it later, and send a test email, in <strong>Admin → Notifications</strong>. Leave it blank to set it up after installation — no notification email is sent until it is set.</p>
+<div><label>System email address <span>(optional)</span></label><input id="notificationFromEmail" type="email" placeholder="notifications@yourdomain.com"></div>
+<div><label>System email name <span>(optional)</span></label><input id="notificationFromName" placeholder="TownHall" maxlength="80"></div>
+<p class="full" style="color:var(--muted);margin:0;line-height:1.55"><strong>By default, all TownHall email is delivered from this system email address</strong> — notifications, broadcasts, password resets and test emails always, and ticket/form emails and the newsletter reply too, unless Ticket System Settings defines its own From address. Use an address on your <strong>own domain</strong> (for example <code>notifications@yourdomain.com</code>): mail sent from another domain is likely to be rejected or filed as spam by SPF/DKIM/DMARC checks, and many hosts refuse it outright. You can set or change it later, and send a test email, in <strong>Admin → Notifications</strong>. Leave it blank and the administrator email above becomes the system email until you set an own-domain address there.</p>
 <div class="msg full" id="panelWarn"></div>
 </div></section>
 
@@ -108,8 +108,8 @@ code{background:#eef4fa;padding:1px 5px;border-radius:5px}.hidden{display:none!i
 <section data-step="5" class="hidden"><h2>Options</h2><p class="sub">Optional settings. You can change all of these later.</p>
 <div class="grid">
 <div class="full"><label>Install demo data?</label><div class="choice">
-<label><input type="radio" name="demoData" value="yes"> Yes, install demo data<small>Sample content so you can explore right away: 10 members with filled profiles, petitions, 23 blog posts with featured images, meetings, 6 forum categories with 48 threads, projects, sprints, backlog and roadmap. Replace it with your real content before launch.</small></label>
-<label><input type="radio" name="demoData" value="no"> No, start empty<small>No sample content — just your administrator account and an empty site ready for real content.</small></label>
+<label><input type="radio" name="demoData" value="yes"> Yes, install demo data<small>Sample content so you can explore right away: 10 members with filled profiles, 15 petitions, 23 blog posts with featured images, 6 meetings, 6 forum categories with 48 threads, 16 projects, sprints, backlog, roadmap, 10 support tickets and 12 newsletter subscribers. Replace it with your real content before launch.</small></label>
+<label><input type="radio" name="demoData" value="no"> No, start empty<small>No sample content — just your administrator account, the default settings (including ticket/newsletter settings and role permissions) and an empty site ready for real content.</small></label>
 </div></div>
 <div class="full hidden" id="demoWipeWrap"><label class="check"><input type="checkbox" id="confirmDemoWipe"> I understand demo data replaces existing TownHall data in this database</label></div>
 <p class="full" style="color:var(--muted);margin:0;line-height:1.55"><strong>Production build:</strong> the installer always runs <code>npm run build</code> at the end so the site can start with <code>npm start</code>. This step is required and cannot be skipped.</p>
@@ -183,8 +183,8 @@ if(!(Number.isInteger(c.database.port)&&c.database.port>=1&&c.database.port<=655
 if(step===2){if(!c.site.siteName||!c.site.companyName)return 'Enter the site name and company name.';
 if(c.site.companyName.length>80||/[<>]/.test(c.site.companyName))return 'Company / copyright name must be 80 characters or fewer and contain no < or >.';
 if(c.site.domain&&!(c.site.domain.length<=253&&c.site.domain.split('.').length>=2&&c.site.domain.split('.').every(l=>/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(l))&&/^[A-Za-z]{2,63}$/.test(c.site.domain.split('.').pop())))return 'Enter a valid domain name (for example yourdomain.com), or leave it blank.';
-if(c.site.notificationFromEmail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.site.notificationFromEmail))return 'Enter a valid notification From email, or leave it blank.';
-if(c.site.notificationFromName&&(c.site.notificationFromName.length>80||/[<>"]/.test(c.site.notificationFromName)))return 'Notification From name must be 80 characters or fewer and contain no <, > or quotes.';
+if(c.site.notificationFromEmail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.site.notificationFromEmail))return 'Enter a valid system email address, or leave it blank to use the administrator email.';
+if(c.site.notificationFromName&&(c.site.notificationFromName.length>80||/[<>"]/.test(c.site.notificationFromName)))return 'System email name must be 80 characters or fewer and contain no <, > or quotes.';
 if(!c.site.adminName)return 'Enter the administrator name.';
 if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.site.adminEmail))return 'Enter a valid administrator email.';
 if(c.site.adminPassword.length<8)return 'Administrator password must be at least 8 characters.';
@@ -204,7 +204,7 @@ return ''}
 function review(){const c=collect();const rows=[
 ['Database',`MySQL at ${c.database.host}:${c.database.port}, database “${c.database.name}”, user “${c.database.user}”`],
 ['Site',`${c.site.siteName} — ${c.site.companyName}`],['Domain / path / port',`${c.site.domain||'(none yet)'}${c.site.basePath||''} / ${c.site.port}`],
-['Administrator',`${c.site.adminName} <${c.site.adminEmail}>`],['Notification From',c.site.notificationFromEmail?`${c.site.notificationFromName||c.site.siteName} <${c.site.notificationFromEmail}>`:'Not set — set and test it in Admin → Notifications after installation'],['Logo',c.logo.mode==='upload'?'Uploaded logo':'TownHall logo (change later in Admin → Template → Logo)'],
+['Administrator',`${c.site.adminName} <${c.site.adminEmail}>`],['System email',c.site.notificationFromEmail?`${c.site.notificationFromName||c.site.siteName} <${c.site.notificationFromEmail}>`:`Administrator email fallback <${c.site.adminEmail}> — set an own-domain system email in Admin → Notifications after installation`],['Logo',c.logo.mode==='upload'?'Uploaded logo':'TownHall logo (change later in Admin → Template → Logo)'],
 ['Header layout',{'logo-left':'Logo Left + Nav Right','centered-logo':'Centered Logo','stacked':'Stacked','logo-right':'Logo Right + Nav Left'}[c.layout.header]],
 ['Footer layout',{'standard':'Standard','columns':'Columns','centered':'Centered','minimal':'Minimal'}[c.layout.footer]],
 ['Demo data',c.options.seed?'Yes — confirmed: demo data replaces existing TownHall data in this database':'No'],['Production build','Yes (required)'],
@@ -233,7 +233,7 @@ $('finish').classList.remove('hidden');$('finish').innerHTML=`<div class="msg sh
 <p>Open your TownHall site at <a href="https://${esc(d.domain||'yourdomain.com')}${esc(d.basePath||'')}"><strong>https://${esc(d.domain||'yourdomain.com')}${esc(d.basePath||'')}</strong></a> and sign in. Administrator panel: <a href="https://${esc(d.domain||'yourdomain.com')}${esc(d.basePath||'')}/admin">https://${esc(d.domain||'yourdomain.com')}${esc(d.basePath||'')}/admin</a>.</p>
 <p>Restart the Node.js app in your hosting panel once so it picks up the finished installation. If your domain does not open yet, ask your host to enable the Node.js app and HTTPS for your domain.</p>
 ${(d.warnings||[]).map(w=>`<div class="msg show info"><strong>Please fix:</strong> ${esc(w)}</div>`).join('')}
-<p><strong>Notification email:</strong> ${collect().site.notificationFromEmail?`emails will be sent from <strong>${esc(collect().site.notificationFromEmail)}</strong>. Send yourself a test email in <strong>Admin → Notifications</strong> to confirm delivery.`:'no notification From address was set, so notification and password-reset email will not be sent yet. Set it (an address on your own domain) and send a test email in <strong>Admin → Notifications</strong>.'}</p>
+<p><strong>System email:</strong> ${collect().site.notificationFromEmail?`all TownHall email will be delivered from <strong>${esc(collect().site.notificationFromEmail)}</strong> by default, unless a settings page defines its own From. Send yourself a test email in <strong>Admin → Notifications</strong> to confirm delivery.`:`no system email address was set, so all TownHall email will be delivered from the administrator email <strong>${esc(collect().site.adminEmail)}</strong> until you set an own-domain system email and send a test email in <strong>Admin → Notifications</strong>.`}</p>
 <p><strong>Logo:</strong> you can change the public-site logo any time in <strong>Admin → Template → Logo</strong>.</p>`}
 else{$('installTitle').textContent='Installation failed';showMsg(d.error||'See the log above, fix the problem, and try again.');showInstallRetry()}}
 catch(e){// Transient network/server hiccups while polling should not

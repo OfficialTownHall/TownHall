@@ -62,6 +62,7 @@ export const RESERVED_PROFILE_SLUGS = new Set([
   "inverted-project-management-system-releases",
   "inverted-project-management-system-reports",
   "member-profile-experience", "member-profile-voting-history",
+  "my-tickets", "my-ticket",
   "notifications", "privacy-public", "privacy-settings",
   "project-management-individual-page", "roadmap-and-priorities",
   "security", "terms-of-service-public", "vote-history",

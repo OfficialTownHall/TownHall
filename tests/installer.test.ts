@@ -161,18 +161,40 @@ test("parseInstallEnv: mode, admin, company, Zoom contract", () => {
 test("DEFAULT_SETTINGS matches the prisma/seed.ts settings block", () => {
   const seed = read("prisma/seed.ts");
   const block = seed.slice(seed.indexOf("const settings"), seed.indexOf("for (const [key, value] of Object.entries(settings))"));
-  // Keys before style_settings (several share a line in seed.ts),
-  // plus style_settings itself; its nested JSON keys are not settings.
+  // Keys before the nested-JSON settings (ticket_system_settings /
+  // style_settings; several share a line in seed.ts), plus those two
+  // themselves; their nested JSON keys are not settings.
+  const nestedAt = Math.min(
+    ...["ticket_system_settings:", "newsletter_settings:", "style_settings:"]
+      .map((k) => block.indexOf(k)).filter((i) => i !== -1));
   const seedKeys = [
-    ...[...block.slice(0, block.indexOf("style_settings:"))
+    ...[...block.slice(0, nestedAt)
       .split("\n").slice(1) // drop the `const settings ... = {` line
       .filter((l) => !l.trim().startsWith("//"))
       .join("\n").matchAll(/([a-z_]+):/g)].map((m) => m[1]),
+    "ticket_system_settings",
+    "newsletter_settings",
     "style_settings",
   ];
-  assert.deepEqual(Object.keys(apply.DEFAULT_SETTINGS).sort(), [...new Set(seedKeys)].sort());
+  // notification_from_email is seeded for the demo but is an
+  // explicit installer setting (wizard/CLI From answer, else the
+  // administrator-email fallback), never a baked-in default. The
+  // display name IS a create-only default ("TownHall", as seeded).
+  const comparable = [...new Set(seedKeys)]
+    .filter((k) => k !== "notification_from_email");
+  assert.deepEqual(Object.keys(apply.DEFAULT_SETTINGS).sort(), comparable.sort());
   assert.equal(apply.DEFAULT_SETTINGS.site_name, "TownHall");
   assert.equal(apply.DEFAULT_SETTINGS.blog_posts_per_page, "5");
+  const ticket = JSON.parse(apply.DEFAULT_SETTINGS.ticket_system_settings);
+  assert.equal(ticket.enabled, true);
+  assert.equal(ticket.clientFormIntegration, true,
+    "client forms create tickets by default (six switches on)");
+  assert.equal(ticket.fromEmail, "", "ticket From blank = system email");
+  const newsletter = JSON.parse(apply.DEFAULT_SETTINGS.newsletter_settings);
+  assert.equal(newsletter.enabled, true);
+  assert.equal(newsletter.replyEnabled, true);
+  assert.match(newsletter.replyBody, /\{unsubscribe_url\}/);
+  assert.equal(apply.DEFAULT_SETTINGS.notification_from_name, "TownHall");
   const styles = JSON.parse(apply.DEFAULT_SETTINGS.style_settings);
   assert.equal(styles.logoUrl, "/images/app-logo.svg");
   assert.equal(styles.footerLogoUrl, "/images/app-logo-footer.svg");
@@ -185,6 +207,10 @@ function fakePrisma() {
   const users: any[] = [];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const zoom: { row: any } = { row: null };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const rolePermissions: any[] = [];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const notificationTemplates: any[] = [];
   let nextId = 1;
   const prisma = {
     siteSetting: {
@@ -225,6 +251,26 @@ function fakePrisma() {
         return user;
       },
     },
+    rolePermission: {
+      findUnique: async ({ where }: never) => {
+        const w = (where as { role_permission: { role: string; permission: string } }).role_permission;
+        return rolePermissions.find((r) =>
+          r.role === w.role && r.permission === w.permission) || null;
+      },
+      create: async ({ data }: never) => {
+        rolePermissions.push({ ...(data as object) });
+        return data;
+      },
+    },
+    notificationTemplate: {
+      findUnique: async ({ where }: never) =>
+        notificationTemplates.find((t) =>
+          t.key === (where as { key: string }).key) || null,
+      create: async ({ data }: never) => {
+        notificationTemplates.push({ ...(data as object) });
+        return data;
+      },
+    },
     zoomConfig: {
       upsert: async ({ create, update }: never) => {
         zoom.row = zoom.row ? { ...zoom.row, ...(update as object) } : { ...(create as object) };
@@ -232,14 +278,14 @@ function fakePrisma() {
       },
     },
   };
-  return { prisma, settings, users, zoom };
+  return { prisma, settings, users, zoom, rolePermissions, notificationTemplates };
 }
 
 const fakeBcrypt = { hash: async (pw: string) => `hash:${pw}` };
 const quiet = () => {};
 
 test("apply: no-seed install gets full defaults + explicit choices + admin", async () => {
-  const { prisma, settings, users, zoom } = fakePrisma();
+  const { prisma, settings, users, zoom, rolePermissions, notificationTemplates } = fakePrisma();
   const cfg = apply.parseInstallEnv({
     INSTALL_ADMIN_NAME: "Jane Admin", INSTALL_ADMIN_EMAIL: "jane@example.org",
     INSTALL_ADMIN_PASSWORD: "admin-password",
@@ -277,13 +323,47 @@ test("apply: no-seed install gets full defaults + explicit choices + admin", asy
   assert.equal(users[0].username, "jane");
   assert.equal(users[0].passwordHash, "hash:admin-password");
 
+  // No-demo defaults: full role matrix (Board gets ticket +
+  // newsletter, Moderator tickets only) + notification templates,
+  // so permission-gated admin sections and notification email work
+  // without demo data.
+  assert.equal(rolePermissions.length, 56, "4 roles x 14 permissions");
+  const allowed = (role: string, permission: string) =>
+    rolePermissions.find((r) => r.role === role && r.permission === permission)?.allowed;
+  assert.equal(allowed("BOARD", "manage_tickets"), true);
+  assert.equal(allowed("BOARD", "manage_newsletter"), true);
+  assert.equal(allowed("BOARD", "manage_roles"), false);
+  assert.equal(allowed("MODERATOR", "manage_tickets"), true);
+  assert.equal(allowed("MODERATOR", "manage_newsletter"), false);
+  assert.equal(allowed("MEMBER", "manage_tickets"), false);
+  assert.equal(notificationTemplates.length, 10);
+  assert.ok(notificationTemplates.every((t) => t.enabled));
   assert.equal(zoom.row.accountId, "acct");
   assert.match(zoom.row.clientSecretEncrypted, /^v1:/);
   assert.ok(!zoom.row.clientSecretEncrypted.includes("zoom-secret-value"));
 });
 
-test("apply: defaults are create-only; existing settings win", async () => {
+test("apply: blank installer system email defaults to the administrator email", async () => {
   const { prisma, settings } = fakePrisma();
+  const cfg = apply.parseInstallEnv({
+    INSTALL_ADMIN_NAME: "Jane Admin", INSTALL_ADMIN_EMAIL: "jane@example.org",
+    INSTALL_ADMIN_PASSWORD: "admin-password",
+  });
+  await apply.applyInstallSettings(cfg, prisma, fakeBcrypt, quiet);
+  assert.equal(settings.get("notification_from_email"), "jane@example.org",
+    "system email falls back to the installer/administrator email");
+  // An existing saved system email is never overwritten on upgrade.
+  const again = fakePrisma();
+  again.settings.set("notification_from_email", "system@example.org");
+  await apply.applyInstallSettings(cfg, again.prisma, fakeBcrypt, quiet);
+  assert.equal(again.settings.get("notification_from_email"),
+    "system@example.org");
+});
+
+test("apply: defaults are create-only; existing settings win", async () => {
+  const { prisma, settings, rolePermissions, notificationTemplates } = fakePrisma();
+  rolePermissions.push({ role: "BOARD", permission: "manage_newsletter", allowed: false });
+  notificationTemplates.push({ key: "new_petitions", enabled: false });
   settings.set("site_name", "Admin Chose This");
   settings.set("maintenance_mode", "true");
   const cfg = apply.parseInstallEnv({});
@@ -291,6 +371,13 @@ test("apply: defaults are create-only; existing settings win", async () => {
   assert.equal(settings.get("site_name"), "Admin Chose This");
   assert.equal(settings.get("maintenance_mode"), "true");
   assert.equal(settings.get("blog_posts_per_page"), "5", "missing defaults still created");
+  assert.equal(rolePermissions.length, 56, "only missing permission rows added");
+  assert.equal(rolePermissions.find((r) =>
+    r.role === "BOARD" && r.permission === "manage_newsletter").allowed, false,
+    "customised permission row never overwritten");
+  assert.equal(notificationTemplates.length, 10);
+  assert.equal(notificationTemplates[0].enabled, false,
+    "customised template never overwritten");
 });
 
 test("apply: upgrade never resets an existing admin; creates a missing one", async () => {
@@ -428,6 +515,12 @@ test("apply: DATABASE_URL parsed from .env text, last wins, quotes stripped", ()
       "DATABASE_URL=mysql://u:p@old:3306/a\n# comment\nexport DATABASE_URL='mysql://u:p@new:3306/b'\n"),
     "mysql://u:p@new:3306/b");
   assert.equal(apply.parseDatabaseUrl("PORT=3000\n"), "");
+  assert.equal(
+    apply.parseDatabaseUrl("DATABASE_URL=`mysql://u:p\\$x@127.0.0.1:3306/townhall`\n"),
+    "mysql://u:p$x@127.0.0.1:3306/townhall", "backtick quoting + \\$ unescape");
+  assert.equal(
+    apply.parseDatabaseUrl("DATABASE_URL='mysql://u:p\\$x@127.0.0.1:3306/townhall'\n"),
+    "mysql://u:p$x@127.0.0.1:3306/townhall", "single quoting + \\$ unescape");
   const src = read("scripts/apply-install-settings.mjs");
   assert.match(src, /parseDatabaseUrl\(\s*fs\.readFileSync/);
 });
@@ -456,6 +549,13 @@ test("validate: demo email, wipe confirmation, port shape", () => {
   assert.equal(server.validate(p), "");
   p.database.port = "3306.5";
   assert.match(server.validate(p), /database port/);
+  p.database.port = 3306;
+  p.site.adminPassword = 12345678;
+  assert.match(server.validate(p), /text fields must be text/,
+    "non-string password rejected by validation, not a throw");
+  p.site.adminPassword = "admin-password";
+  p.database.user = "u".repeat(129);
+  assert.match(server.validate(p), /128 characters/);
 });
 
 // Regression (audit): envQuote must round-trip through @next/env

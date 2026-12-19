@@ -37,6 +37,41 @@
 (function () {
   "use strict";
 
+  /* ONE shared TinyMCE option set for EVERY editor in the app
+     (Brian 2026-12-19: "make all pages through the app use the
+     same tinymce options shown as in the reply email - body text
+     area"). This is exactly the Newsletter Settings Reply Email
+     Body set: no menubar, 7 plugins, one 24-button toolbar row,
+     the same quickbars. Blog, forum Write a New Thread, admin
+     Forums thread, ticket email templates, email signature and
+     the newsletter reply body all use it — callers must not pass
+     per-editor toolbar/plugin/menubar options (the old full set
+     and the compact/profile variants are gone). Only height,
+     placeholder, sanitizer and callbacks stay per-editor.
+     Toolbar mode is part of the shared set too: scrolling in one
+     row under 640px so it stays visible/clickable at phone width
+     without eating the edit area, wrap on desktop (the Reply
+     Email Body behaviour). */
+  var SHARED_OPTIONS = {
+    menubar: false,
+    branding: false,
+    promotion: false,
+    statusbar: true,
+    plugins: "advlist autolink charmap link lists preview quickbars",
+    toolbar: [
+      "undo redo | blocks fontfamily fontsize | bold italic underline " +
+      "strikethrough | forecolor backcolor | alignleft aligncenter " +
+      "alignright | bullist numlist outdent indent | blockquote hr | " +
+      "link unlink | removeformat preview"
+    ],
+    quickbars_selection_toolbar:
+      "bold italic underline | quicklink h2 h3 blockquote",
+    quickbars_insert_toolbar: "hr"
+  };
+  function sharedToolbarMode() {
+    return window.innerWidth < 640 ? "scrolling" : "wrap";
+  }
+
   function create(opts) {
     var target = opts.target;          /* <textarea id="post-body-editor"> */
     var field = opts.field;            /* hidden sanitized-HTML field */
@@ -299,35 +334,19 @@
         placeholder: opts.placeholder || "",
         min_height: 220,
         resize: true, /* drag handle in the status bar corner */
-        /* All free/open-source (GPL) TinyMCE options that are safe
-           here. Premium plugins (export, powerpaste, spellchecker,
-           mentions, ai, etc.) and save/autosave/autoresize/importcss
-           (form-submit / draft-restore / height conflicts) are the
-           only ones left out. */
-        menubar: "file edit view insert format tools table help",
-        branding: false,
-        promotion: false,
-        statusbar: true,
-        plugins: "accordion advlist anchor autolink charmap code codesample " +
-          "directionality emoticons fullscreen help image insertdatetime " +
-          "link lists media nonbreaking pagebreak preview quickbars " +
-          "searchreplace table visualblocks visualchars wordcount",
-        toolbar: [
-          "undo redo | blocks fontfamily fontsize | bold italic underline " +
-          "strikethrough subscript superscript | forecolor backcolor | " +
-          "alignleft aligncenter alignright alignjustify | lineheight",
-          "bullist numlist outdent indent | blockquote hr pagebreak nonbreaking | " +
-          "link unlink anchor image media table accordion | charmap emoticons " +
-          "insertdatetime | ltr rtl | removeformat | searchreplace preview " +
-          "visualblocks visualchars code codesample fullscreen help"
-        ],
-        /* Callers may pass toolbarMode:"scrolling" for narrow
-           containers: the wrapped full toolbar + menubar is ~675px
-           tall at phone width and would eat the whole editor,
-           leaving a zero-height edit area (Chrome-verified 390px). */
-        toolbar_mode: opts.toolbarMode || "wrap",
-        quickbars_selection_toolbar: "bold italic underline | quicklink h2 h3 blockquote",
-        quickbars_insert_toolbar: "quickimage quicktable hr pagebreak",
+        /* Shared Reply Email Body option set (see SHARED_OPTIONS
+           above) — identical for every editor, no per-editor
+           toolbar/plugins/menubar. */
+        menubar: SHARED_OPTIONS.menubar,
+        branding: SHARED_OPTIONS.branding,
+        promotion: SHARED_OPTIONS.promotion,
+        statusbar: SHARED_OPTIONS.statusbar,
+        plugins: SHARED_OPTIONS.plugins,
+        toolbar: SHARED_OPTIONS.toolbar,
+        toolbar_mode: sharedToolbarMode(),
+        quickbars_selection_toolbar:
+          SHARED_OPTIONS.quickbars_selection_toolbar,
+        quickbars_insert_toolbar: SHARED_OPTIONS.quickbars_insert_toolbar,
         block_formats: "Paragraph=p; Heading 1=h1; Heading 2=h2; Heading 3=h3; " +
           "Heading 4=h4; Heading 5=h5; Heading 6=h6; Quote=blockquote; Code=pre",
         font_family_formats: "Poppins=Poppins,Arial,sans-serif;" +
@@ -335,29 +354,6 @@
           "Times New Roman='Times New Roman',Times,serif;" +
           "Courier New='Courier New',Courier,monospace;Verdana=Verdana,sans-serif",
         font_size_formats: "10px 12px 14px 16px 18px 20px 24px 28px 32px 36px",
-        line_height_formats: "1 1.2 1.4 1.6 1.8 2",
-        image_caption: true,
-        image_title: true,
-        image_advtab: true,
-        media_live_embeds: false,
-        table_advtab: true,
-        table_cell_advtab: true,
-        table_row_advtab: true,
-        table_responsive_width: true,
-        insertdatetime_formats: ["%B %d, %Y", "%Y-%m-%d", "%I:%M %p"],
-        codesample_languages: [
-          { text: "HTML/XML", value: "markup" },
-          { text: "JavaScript", value: "javascript" },
-          { text: "CSS", value: "css" },
-          { text: "PHP", value: "php" },
-          { text: "Python", value: "python" },
-          { text: "Java", value: "java" },
-          { text: "C", value: "c" },
-          { text: "C#", value: "csharp" },
-          { text: "C++", value: "cpp" },
-          { text: "SQL", value: "sql" },
-          { text: "Bash", value: "bash" }
-        ],
         /* Only markup the TownHall sanitizer keeps (expanded safely:
            filtered style props, safe img/media URLs, strict embeds). */
         valid_elements: "p[style|dir],br,strong/b,em/i,u,s/strike,sub,sup,small," +
@@ -495,5 +491,6 @@
              isReady: function () { return ready && !!editor && !failed; } };
   }
 
-  window.TownHallTinyMceBlogEditor = { create: create };
+  window.TownHallTinyMceBlogEditor = { create: create,
+    options: SHARED_OPTIONS };
 })();

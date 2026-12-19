@@ -6,13 +6,26 @@ import { prisma } from "@/lib/prisma";
 import { getStyleSettings } from "@/lib/styles";
 
 /**
- * Notification email (Admin > Notifications > Notification Email).
+ * System email (Admin > Notifications > System Email) — Brian
+ * 2026-12-19: by default ALL email TownHall sends is delivered from
+ * the system email address, unless a more specific settings page
+ * defines its own From (today only Ticket System Settings does, for
+ * ticket/form mail; the newsletter reply reuses that same precedence).
+ * Notifications, broadcasts, password resets and test emails always
+ * use the system email. A blank or invalid specific From falls back
+ * to the system email — a From header is never blank or invalid.
  *
- * The From address is stored in SiteSetting (notification_from_email /
- * notification_from_name) and edited in the admin panel, with a
- * same-domain disclosure: mail should be sent from an address on the
- * site's own domain, or SPF/DKIM/DMARC will make receivers reject it
- * or file it as spam, and many hosts refuse it outright.
+ * System-email precedence: the Admin > Notifications setting
+ * (SiteSetting notification_from_email / notification_from_name),
+ * then the server-level MAIL_FROM / MAIL_FROM_NAME, then the
+ * installer/administrator email (the earliest active ADMIN account,
+ * created by the installer) so a fresh install can send mail before
+ * the system email is configured. Same-domain disclosure: mail
+ * should be sent from an address on the site's own domain, or
+ * SPF/DKIM/DMARC will make receivers reject it or file it as spam,
+ * and many hosts refuse it outright — the admin fallback in
+ * particular may be off-domain, so set the system email to an
+ * own-domain address and send a test email.
  *
  * Transport, in order:
  *  1. SMTP when SMTP_HOST is set (SMTP_PORT, SMTP_USER, SMTP_PASS,
@@ -21,8 +34,9 @@ import { getStyleSettings } from "@/lib/styles";
  *     /usr/lib/sendmail, override with TOWNHALL_SENDMAIL_PATH) — the
  *     usual cPanel/shared-hosting path, no credentials needed.
  *  3. SMTP on localhost:25 as a last resort.
- * No From address configured = nothing is sent (callers report it);
- * in-app notifications are unaffected.
+ * Only when no system address AND no active admin account exist is
+ * nothing sent (callers report it); in-app notifications are
+ * unaffected either way.
  */
 
 export const FROM_EMAIL_KEY = "notification_from_email";
@@ -54,29 +68,79 @@ export function sameDomainAsHost(email: string, host: string): boolean {
   return registrableDomain(emailDomain(email)) === registrableDomain(h);
 }
 
+export type FromSource =
+  | "system-setting"   // Admin > Notifications system email
+  | "mail-from-env"    // server-level MAIL_FROM
+  | "admin-fallback"   // installer/administrator account email
+  | "ticket-settings"; // specific override (ticket/form + newsletter)
+
 export interface NotificationFrom {
   email: string;
   name: string;
+  source?: FromSource;
 }
 
-export async function getNotificationFrom(): Promise<NotificationFrom | null> {
+function cleanFromName(value: unknown): string {
+  return String(value ?? "").replace(/[\r\n<>"]/g, "").trim().slice(0, 80);
+}
+
+/** Normalise a caller-supplied From; null when blank/invalid. */
+export function validFrom(
+  from: NotificationFrom | null | undefined,
+): NotificationFrom | null {
+  if (!from || !isValidEmail(String(from.email || "").trim())) return null;
+  return {
+    email: String(from.email).trim().toLowerCase(),
+    name: cleanFromName(from.name) || "TownHall",
+    ...(from.source ? { source: from.source } : {}),
+  };
+}
+
+/**
+ * The system email every TownHall email is delivered from by
+ * default. Blank/invalid values fall through the chain (see the
+ * file header); null only when there is no usable address at all.
+ */
+export async function getSystemFrom(): Promise<NotificationFrom | null> {
   const rows = await prisma.siteSetting
     .findMany({ where: { key: { in: [FROM_EMAIL_KEY, FROM_NAME_KEY] } } })
     .catch(() => []);
   const map = new Map(rows.map((r) => [r.key, r.value]));
-  const email = (map.get(FROM_EMAIL_KEY) || process.env.MAIL_FROM || "").trim();
-  if (!isValidEmail(email)) return null;
-  const name = (map.get(FROM_NAME_KEY) || process.env.MAIL_FROM_NAME || "TownHall")
-    .replace(/[\r\n<>"]/g, "").trim().slice(0, 80) || "TownHall";
-  return { email: email.toLowerCase(), name };
+  const name = cleanFromName(map.get(FROM_NAME_KEY)) ||
+    cleanFromName(process.env.MAIL_FROM_NAME) || "TownHall";
+  const setting = (map.get(FROM_EMAIL_KEY) || "").trim();
+  if (isValidEmail(setting)) {
+    return { email: setting.toLowerCase(), name, source: "system-setting" };
+  }
+  const env = (process.env.MAIL_FROM || "").trim();
+  if (isValidEmail(env)) {
+    return { email: env.toLowerCase(), name, source: "mail-from-env" };
+  }
+  // Installer/administrator fallback: the account the installer
+  // created is the earliest active ADMIN.
+  const admin = await prisma.user.findFirst({
+    where: { role: "ADMIN", status: "ACTIVE" },
+    orderBy: { id: "asc" },
+    select: { email: true },
+  }).catch(() => null);
+  if (admin && isValidEmail((admin.email || "").trim())) {
+    return {
+      email: admin.email.trim().toLowerCase(), name,
+      source: "admin-fallback",
+    };
+  }
+  return null;
 }
+
+/** Back-compat alias: the notification From IS the system email. */
+export const getNotificationFrom = getSystemFrom;
 
 export async function saveNotificationFrom(
   email: string,
   name: string,
 ): Promise<NotificationFrom> {
   const cleanEmail = email.trim().toLowerCase();
-  const cleanName = name.replace(/[\r\n<>"]/g, "").trim().slice(0, 80) || "TownHall";
+  const cleanName = cleanFromName(name) || "TownHall";
   await prisma.$transaction([
     prisma.siteSetting.upsert({
       where: { key: FROM_EMAIL_KEY },
@@ -89,7 +153,7 @@ export async function saveNotificationFrom(
       update: { value: cleanName },
     }),
   ]);
-  return { email: cleanEmail, name: cleanName };
+  return { email: cleanEmail, name: cleanName, source: "system-setting" };
 }
 
 function headerValue(value: string): string {
@@ -136,6 +200,14 @@ export function buildHtmlEmail(opts: {
   text: string;
   linkUrl?: string | null;
   linkLabel?: string;
+  /** Footer line; defaults to the account-notification wording.
+   *  Ticket emails pass their own (the submitter may not have an
+   *  account, so "manage them in Account Settings" would be wrong). */
+  footerText?: string;
+  /** Pre-sanitized HTML body (ticket email templates). Variable
+   *  values inside it are escaped by the caller; inserted as-is
+   *  instead of the escaped text paragraphs. */
+  bodyHtml?: string | null;
 }): string {
   const paragraphs = opts.text.split(/\n{2,}/).map((para) =>
     `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#1e293b;">${
@@ -162,11 +234,12 @@ export function buildHtmlEmail(opts: {
       `<img src="${escapeHtml(opts.logoUrl)}" alt="${escapeHtml(opts.siteName)}" ` +
       `width="220" style="display:block;margin:0 auto;max-width:220px;width:220px;height:auto;border:0;"></td></tr>`,
     `<tr><td><h1 style="margin:0 0 16px;font-size:24px;line-height:1.3;color:#0d1b2e;text-align:center;">${escapeHtml(opts.title)}</h1>`,
-    paragraphs,
+    opts.bodyHtml ? `<div style="font-size:16px;line-height:1.6;color:#1e293b;">${opts.bodyHtml}</div>` : paragraphs,
     button,
     `<p style="margin:28px 0 0;font-size:13px;line-height:1.5;color:#64748b;text-align:center;">` +
-      `You are receiving this because notifications are on for your ${escapeHtml(opts.siteName)} account. ` +
-      `Manage them in Account Settings &gt; Notifications.</p>`,
+      escapeHtml(opts.footerText ??
+        `You are receiving this because notifications are on for your ${opts.siteName} account. ` +
+        `Manage them in Account Settings > Notifications.`) + `</p>`,
     "</td></tr></table>",
     "</td></tr></table>",
     "</body></html>",
@@ -179,6 +252,9 @@ export function buildMessage(opts: {
   subject: string;
   text: string;
   html?: string | null;
+  /** Reply-To address (validated; anything else is dropped so a
+   *  crafted value can never inject extra headers). */
+  replyTo?: string | null;
 }): string {
   const domain = emailDomain(opts.from.email) || "localhost";
   const messageId = `<${Date.now()}.${Math.random().toString(36).slice(2, 10)}@${domain}>`;
@@ -186,6 +262,8 @@ export function buildMessage(opts: {
   const headers = [
     `From: ${encodeSubject(opts.from.name)} <${opts.from.email}>`,
     `To: <${headerValue(opts.to)}>`,
+    ...(opts.replyTo && isValidEmail(opts.replyTo.trim())
+      ? [`Reply-To: <${opts.replyTo.trim().toLowerCase()}>`] : []),
     `Subject: ${encodeSubject(opts.subject)}`,
     `Date: ${new Date().toUTCString()}`,
     `Message-ID: ${messageId}`,
@@ -386,13 +464,23 @@ export async function sendMail(opts: {
   origin?: string | null;
   linkUrl?: string | null;
   linkLabel?: string;
+  replyTo?: string | null;
+  footerText?: string;
+  bodyHtml?: string | null;
+  /** Absolute logo URL override (ticket email custom logo). When
+   *  omitted, the site logo from Template > Logo is used. */
+  logoUrl?: string | null;
 }): Promise<SendResult> {
   const recipients = [...new Set(opts.to.map((t) => t.trim().toLowerCase()))]
     .filter((t) => isValidEmail(t));
-  const from = opts.from !== undefined ? opts.from : await getNotificationFrom();
+  // A specific From (e.g. Ticket System Settings) wins only when it
+  // is a valid address; blank/invalid/null falls back to the system
+  // email, so the From header is never blank or invalid.
+  const from = validFrom(opts.from) || await getSystemFrom();
   if (!from) {
     return { sent: 0, failed: 0, transport: null,
-      skipped: "No From email is set in Admin > Notifications, so no email was sent.",
+      skipped: "No system email is set in Admin > Notifications and no " +
+        "administrator account email is available, so no email was sent.",
       errors: [] };
   }
   if (!recipients.length) {
@@ -403,7 +491,7 @@ export async function sendMail(opts: {
   if (html === undefined) {
     const origin = opts.origin || process.env.APP_URL || process.env.SITE_URL ||
       `https://${emailDomain(from.email)}`;
-    const logoUrl = await notificationLogoUrl(origin).catch(() => "");
+    const logoUrl = opts.logoUrl || await notificationLogoUrl(origin).catch(() => "");
     html = buildHtmlEmail({
       logoUrl,
       siteName: from.name || "TownHall",
@@ -411,12 +499,14 @@ export async function sendMail(opts: {
       text: opts.text,
       linkUrl: opts.linkUrl || null,
       linkLabel: opts.linkLabel,
+      footerText: opts.footerText,
+      bodyHtml: opts.bodyHtml,
     });
   }
   let sent = 0;
   const errors: string[] = [];
   for (const to of recipients) {
-    const message = buildMessage({ from, to, subject: opts.subject, text: opts.text, html });
+    const message = buildMessage({ from, to, subject: opts.subject, text: opts.text, html, replyTo: opts.replyTo });
     try {
       if (process.env.SMTP_HOST) {
         await sendViaSmtp({

@@ -92,10 +92,7 @@ Open the full private link in your browser and follow the wizard:
    email and password, an optional member/demo password (in the
    wizard, blank = generated, not shown and not recoverable — enter
    one to sign in as `emily.chen`, otherwise reset it later in
-   Admin → Members), and an optional notification **From** address
-   (use an address on the same domain as the site; in the wizard,
-   leaving it blank stores nothing, so no email is sent until you
-   set a From address in Admin → Notifications).
+   Admin → Members), and an optional **system email** address — the default From for all TownHall email (use an address on the same domain as the site; in the wizard, leaving it blank makes the administrator email the system email until you set an own-domain address in Admin → Notifications).
 4. **Logo** — upload your logo (PNG/JPG/SVG/WebP/GIF, up to 5 MB, with
    preview) or keep the **default TownHall logo** and change it later
    in Admin → Template → **Logo** (Styles holds only Colour Scheme
@@ -110,7 +107,9 @@ Open the full private link in your browser and follow the wizard:
    a confirmation checkbox acknowledging that installing demo data
    wipes/replaces existing content in the database (yes: 10 users with filled profiles, 15 petitions with 0 votes,
    23 blog posts with featured images, 6 meetings, 6 forum categories
-   with 48 threads, 16 projects, 13 sprints, backlog and roadmap;
+   with 48 threads, 16 projects, 13 sprints, backlog, roadmap,
+   10 support tickets and 12 newsletter subscribers (10 subscribed,
+   2 unsubscribed);
    no: start empty — your administrator account is still created),
    plus optional Zoom keys. The production build always runs in the
    graphical installer (it is not optional). Demo data can be removed
@@ -121,8 +120,8 @@ Open the full private link in your browser and follow the wizard:
    deleted.
 7. **Review and install** — passwords are never shown. The installer
    then writes `.env` (mode `600`), saves the logo, connects to the
-   database, runs `npm ci`, the 20 Prisma migrations (`00_init`
-   through `19_company_name_townhall`), the demo-data seed if you
+   database, runs `npm ci`, the 23 Prisma migrations (`00_init`
+   through `22_newsletter_contact_name_tags`), the demo-data seed if you
    said yes, applies the site/company/logo/layout choices, creates
    your administrator account (with or without demo data), writes
    `APP_URL` from your domain, runs the production build (mandatory),
@@ -201,7 +200,11 @@ If PowerShell refuses to run the script, allow it for this session:
    requested it non-interactively with `--demo-data yes`;
    re-seeding later is
    destructive and needs `--seed` plus a typed confirmation),
-   applies the header/footer layout, and `npm run build`.
+   applies the header/footer layout plus the default settings
+   (ticket/newsletter settings, role permissions and notification
+   templates are created if missing — also on a no-demo-data
+   install and on upgrades, without overwriting saved values),
+   and `npm run build`.
 6. Writes `deploy/` snippets — the CLI names are
    `deploy/townhall.service` (systemd unit),
    `deploy/nginx-townhall.conf` and `deploy/Caddyfile.example`
@@ -307,11 +310,11 @@ internet — only the app server needs to reach it.
 4. Restart the service (`sudo systemctl restart townhall`) and
    spot-check home, login and `/admin`.
 
-Migrations are 20 in total, `00_init` through
-`19_company_name_townhall`; the newest are `17_employment_history`
+Migrations are 23 in total, `00_init` through
+`22_newsletter_contact_name_tags`; the newest are `17_employment_history`
 (Complete Profile employment history), `18_promo_logo_default`
-(default TownHall logo) and `19_company_name_townhall` (company name
-TownHall). Existing databases must run `npx prisma migrate deploy`
+(default TownHall logo) `19_company_name_townhall` (company name TownHall) and
+`20_support_tickets` (support ticket system), `21_newsletter` (newsletter email list, settings and Mailchimp sync) and `22_newsletter_contact_name_tags` (contact name/tags). Existing databases must run `npx prisma migrate deploy`
 and restart. The installers first run the legacy-migration rename shim
 (`scripts/rename-legacy-migrations.mjs`), which renames any legacy
 unpadded migration records in `_prisma_migrations` to the current
@@ -331,7 +334,7 @@ backup.
 | `APP_URL`, `SITE_URL` | Public site URL; the installers write `APP_URL` from your domain (used in email links). `SITE_URL` is accepted as a fallback. |
 | `NODE_ENV` | `production` on a deployed site (the panel Production mode / `npm start` sets this). |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Optional SMTP server for outgoing email. When unset, sending falls back to the host's sendmail, then a local mail server. |
-| `MAIL_FROM`, `MAIL_FROM_NAME` | Optional server-level notification From address/name. The Admin → Notifications From setting is what the site uses day to day; if no From address is set anywhere, no email is sent. |
+| `MAIL_FROM`, `MAIL_FROM_NAME` | Optional server-level system email address/name, used when no system email is saved in Admin → Notifications; if neither is set, the administrator email from installation is the fallback, so the From address is never blank. |
 | `TOWNHALL_SENDMAIL_PATH` | Optional path to the host's `sendmail` binary when it is not on the default path. |
 | `TOWNHALL_BASE_PATH` | Subpath installs only, e.g. `/townhall/demo`; must match the hosting-panel Application URL path. Blank = domain root. |
 | `TOTP_ENCRYPTION_KEY` | Encrypts two-factor secrets; installers generate it as its own key, separate from the Zoom key. Falls back to `ZOOM_CONFIG_ENCRYPTION_KEY` only if unset. |
@@ -343,18 +346,7 @@ Restart the app after changing `.env`. Never commit or share it.
 
 ## Email
 
-Email **is** wired: notification, broadcast and password-reset emails
-are sent as HTML with the Template → Logo logo at the top. Sending
-uses the `SMTP_*` environment settings when set, otherwise the host's
-sendmail (`TOWNHALL_SENDMAIL_PATH` if it lives elsewhere), otherwise
-a local mail server. The From name/address is set in Admin →
-Notifications (the CLI installer defaults it to
-`notifications@<your domain>` when left blank; the graphical wizard
-stores nothing when it is left blank, so no email is sent until you
-set it in Admin → Notifications); use an address on the **same
-domain** as the site or mail is likely to be rejected/spam-flagged
-(SPF/DKIM/DMARC), save, then **Send test email**. If the From address
-is blank, nothing is sent.
+Email **is** wired: **by default, all TownHall email is delivered from the system email** set in Admin → Notifications — notifications, broadcasts, password resets and test emails always, and ticket/form emails and the newsletter reply too, unless Ticket System Settings defines its own From address (blank or invalid there falls back to the system email). Emails are sent as HTML with the Template → Logo logo at the top. Sending uses the `SMTP_*` environment settings when set, otherwise the host's sendmail (`TOWNHALL_SENDMAIL_PATH` if it lives elsewhere), otherwise a local mail server. The CLI installer defaults a blank system email to `notifications@<your domain>`; the graphical wizard makes the administrator email the system email when it is left blank. Use an address on the **same domain** as the site or mail is likely to be rejected/spam-flagged (SPF/DKIM/DMARC), save, then **Send test email**. If the system email is blank, mail falls back to the server `MAIL_FROM`, then the administrator email — the From address is never blank or invalid.
 
 ## After installing — first-run checklist
 
@@ -383,13 +375,7 @@ is blank, nothing is sent.
    **Copyright Name** shown in the footer.
 6. **Content → About Us:** replace the sample About page content,
    images and video with your own.
-7. **Admin → Notifications:** confirm the notification **From** name
-   and address (the CLI installer defaults a blank From to
-   `notifications@yourdomain.com`; the graphical wizard stores
-   nothing when it is left blank — use an address on the same domain
-   as the site), save, then **Send test email**. If the From
-   address is blank, no notification, broadcast or password-reset email
-   is sent.
+7. **Admin → Notifications:** confirm the **system email** name and address — by default all TownHall email is delivered from it (the CLI installer defaults a blank system email to `notifications@yourdomain.com`; the graphical wizard makes the administrator email the system email when it is left blank — use an address on the same domain as the site), save, then **Send test email**.
 8. **Overview:** check the dashboard — use the **Statistic** and
    **Timeframe** dropdowns above the graph, and **Download XLS** /
    **Print** to export the selected statistic.
@@ -417,7 +403,7 @@ is blank, nothing is sent.
 - **Prisma P1001 (can't reach database)** — MySQL is not running or
   `DATABASE_URL` host/port/credentials are wrong; check the firewall
   allows the app server (and only it) to reach MySQL.
-- **Email never arrives** — check the From address in Admin → Notifications is set, on the same domain as the site, and use **Send test email**; check spam and the host's SPF/DKIM/DMARC. A blank From address means nothing is sent.
+- **Email never arrives** — check the system email in Admin → Notifications is set to an address on the same domain as the site (a blank system email falls back to the administrator email, which may be off-domain and spam-flagged), and use **Send test email**; check spam and the host's SPF/DKIM/DMARC.
 - **Seed refuses to run** — `SEED_ADMIN_PASSWORD` /
   `SEED_MEMBER_PASSWORD` are unset or under 8 characters. There are
   no default seed passwords to fall back on.

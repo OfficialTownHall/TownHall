@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { handle, json, readBody, idParam, ApiError } from "@/lib/api";
+import { rateLimitIp } from "@/lib/rate-limit";
 import {
   requireAdmin, audit, hashPassword, verifyPassword, cookieToken, hashToken,
 } from "@/lib/auth";
@@ -23,6 +24,7 @@ import {
  */
 export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const me = await requireAdmin(req, "manage_members");
+  rateLimitIp(req, "admin-member-password", 20, 60 * 60_000, String(me.id));
   const id = idParam((await ctx.params).id);
   const body = await readBody(req);
   // Do not trim passwords (spaces may be intentional), only type-check.

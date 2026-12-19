@@ -13,9 +13,15 @@ import {
 import { siteOrigin, siteUrl } from "@/lib/site-origin";
 
 /**
- * Admin > Notifications > Notification Email: the From name/address
- * notification email is sent from, plus a send-a-test action.
- * Same-domain disclosure: the From address should be on the site's
+ * Admin > Notifications > System Email (Brian 2026-12-19): the
+ * system email address ALL TownHall email is delivered from by
+ * default — notifications, broadcasts, password resets and test
+ * emails always; ticket/form mail and the newsletter reply too,
+ * unless Ticket System Settings defines its own From. Plus a
+ * send-a-test action. Clearing the field falls back to MAIL_FROM,
+ * then the installer/administrator email (lib/mail.ts
+ * getSystemFrom), so the From header is never blank/invalid.
+ * Same-domain disclosure: the system email should be on the site's
  * own domain (SPF/DKIM/DMARC); a mismatch is saved with a warning
  * rather than blocked, so staging hosts can still be configured.
  */
@@ -32,8 +38,12 @@ async function payload(req: Request) {
   const from = await getNotificationFrom();
   const host = siteHost(req);
   return {
+    // Effective system email + where it came from. configuredEmail
+    // is only what is saved in this setting (blank = fallback).
     fromEmail: from?.email || "",
     fromName: from?.name || "TownHall",
+    source: from?.source || null,
+    configuredEmail: from?.source === "system-setting" ? from.email : "",
     siteHost: host,
     sameDomain: from ? sameDomainAsHost(from.email, host) : null,
     transport: mailTransportConfigured(),
@@ -51,20 +61,30 @@ export const PATCH = handle(async (req: Request) => {
   const body = await readBody(req);
   const email = str(body.fromEmail).trim().toLowerCase();
   const name = str(body.fromName).trim() || "TownHall";
-  if (!isValidEmail(email)) {
-    throw new ApiError(400, "Enter a valid From email address, e.g. notifications@yourdomain.com.");
+  // Blank clears the setting: mail then falls back to MAIL_FROM /
+  // the installer/administrator email, never a blank From.
+  if (email && !isValidEmail(email)) {
+    throw new ApiError(400, "Enter a valid system email address, e.g. notifications@yourdomain.com, or leave it blank to use the administrator email fallback.");
   }
   const saved = await saveNotificationFrom(email, name);
+  const effective = await getNotificationFrom();
   await audit(me.id, "admin.notifications.email_from", "notification_from_email",
     { fromEmail: saved.email, fromName: saved.name }, req);
   const host = siteHost(req);
-  const sameDomain = sameDomainAsHost(saved.email, host);
+  const shown = effective || saved;
+  const sameDomain = shown.email ? sameDomainAsHost(shown.email, host) : false;
   return json({
     ...(await payload(req)),
-    warning: sameDomain
-      ? null
-      : `Saved. Note: ${saved.email} is not on the same domain as this site (${host}). ` +
-        "Use an address on your site's own domain or receivers may reject the mail or mark it as spam.",
+    warning: !shown.email
+      ? "Saved. No system email or administrator email is available yet, " +
+        "so email cannot be sent until one is set."
+      : sameDomain
+        ? (email ? null
+          : `Saved. System email cleared — mail will be delivered from ` +
+            `${shown.email} (administrator fallback) until you set an ` +
+            "address on your site's own domain here.")
+        : `Saved. Note: ${shown.email} is not on the same domain as this site (${host}). ` +
+          "Use an address on your site's own domain or receivers may reject the mail or mark it as spam.",
   });
 });
 
@@ -78,7 +98,7 @@ export const POST = handle(async (req: Request) => {
   const from = await getNotificationFrom();
   if (!from) {
     throw new ApiError(400,
-      "Set the From email address first (use an address on the same domain as this site), then send a test.");
+      "Set the system email address first (use an address on the same domain as this site), then send a test.");
   }
   const origin = siteOrigin(req);
   const result = await sendMail({
@@ -87,7 +107,9 @@ export const POST = handle(async (req: Request) => {
     text:
       "This is a test of your TownHall notification email.\n\n" +
       `It was sent from ${from.name} <${from.email}>. If you received it, ` +
-      "notification and broadcast email will be delivered from this address.",
+      "all TownHall email will be delivered from this system email " +
+      "address by default, unless a settings page (Ticket System " +
+      "Settings) defines its own From address.",
     from,
     origin,
     linkUrl: siteUrl(req, "/notifications.html"),
@@ -98,8 +120,8 @@ export const POST = handle(async (req: Request) => {
   if (!result.sent) {
     throw new ApiError(502,
       `The test email could not be sent (${result.errors[0] || result.skipped || "mail transport unavailable"}). ` +
-      "Check that the From address is on the same domain as this site and that the host allows outgoing mail.");
+      "Check that the system email address is on the same domain as this site and that the host allows outgoing mail.");
   }
   return json({ ok: true, to, sent: result.sent, transport: result.transport,
-    fromEmail: from.email });
+    fromEmail: from.email, source: from.source || null });
 });

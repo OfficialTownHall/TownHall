@@ -36,6 +36,35 @@ const HOST = process.env.INSTALLER_HOST || "0.0.0.0";
 const PORT = Number(process.env.INSTALLER_PORT || process.env.PORT || 3000);
 const LOCK = path.join(ROOT, "install.lock");
 const CLI_LOCK = path.join(ROOT, ".townhall-installed");
+// Cross-process install lock, shared with install.sh/install.ps1:
+// the in-process job flag cannot stop a second installer process
+// (panel app + standalone wizard, or a CLI run) installing over
+// this one. Created exclusively, removed when the install ends;
+// a lock older than 2 hours is treated as stale (crashed install)
+// and replaced. Not an install marker: it never locks the wizard
+// by itself once removed.
+const INSTALLING_LOCK = path.join(ROOT, ".townhall-installing");
+export function acquireInstallLock() {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const fd = fs.openSync(INSTALLING_LOCK, "wx");
+      fs.writeSync(fd, `${process.pid} ${new Date().toISOString()}\n`);
+      fs.closeSync(fd);
+      return true;
+    } catch (e) {
+      if (e.code !== "EEXIST") throw e;
+      let stale = false;
+      try { stale = Date.now() - fs.statSync(INSTALLING_LOCK).mtimeMs > 2 * 60 * 60 * 1000; }
+      catch { stale = true; }
+      if (!stale) return false;
+      try { fs.unlinkSync(INSTALLING_LOCK); } catch { return false; }
+    }
+  }
+  return false;
+}
+export function releaseInstallLock() {
+  try { fs.unlinkSync(INSTALLING_LOCK); } catch { /* already gone */ }
+}
 /** Installed = either marker exists (graphical install.lock or the
  *  CLI installers' .townhall-installed). */
 export function isInstalled() {
@@ -199,6 +228,21 @@ export async function testDatabase(db) {
 export function validate(c) {
   if (!c || typeof c !== "object") return "Invalid request.";
   const { database: db, site, logo } = c;
+  // Every text field must actually be a string: a JSON number/object
+  // would otherwise slip past length checks (undefined < 8 is false)
+  // and throw deep inside install() instead of failing validation.
+  const textFields = [
+    db?.host, db?.name, db?.user, db?.password,
+    site?.siteName, site?.companyName, site?.domain, site?.basePath,
+    site?.adminName, site?.adminEmail, site?.adminPassword,
+    site?.memberPassword, site?.notificationFromEmail,
+    site?.notificationFromName, logo?.mode, logo?.dataUrl,
+  ];
+  if (textFields.some((v) => v !== undefined && v !== null &&
+      typeof v !== "string"))
+    return "Invalid request: text fields must be text.";
+  if (db?.user && db.user.length > 128)
+    return "Database username must be 128 characters or fewer.";
   if (!db || !ident(db.name)) return "Database name may contain only letters, numbers and underscores.";
   if (!db.host || !db.user || !db.password) return "Enter the database host, username and password.";
   if (!hostOk(db.host)) return "Database host may contain only letters, numbers, dots, hyphens and underscores.";
@@ -377,6 +421,12 @@ function readExistingEnv() {
 const PRESERVED_ENV_KEYS = [
   "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_SECURE",
   "MAIL_FROM", "MAIL_FROM_NAME", "SITE_URL",
+  // APP_URL is only written by the wizard when a domain was
+  // entered (buildEnvLines), so a preserved APP_URL fills the gap
+  // on a no-domain reinstall instead of being silently dropped;
+  // HOSTNAME / sendmail path are operator settings the wizard
+  // never asks about.
+  "APP_URL", "HOSTNAME", "TOWNHALL_SENDMAIL_PATH",
 ];
 
 /** .env lines for a graphical install. APP_URL (the trusted origin
@@ -428,6 +478,9 @@ function scrubSeedPasswords() {
 }
 
 async function install(c) {
+  if (!acquireInstallLock())
+    throw new Error("Another TownHall installation is already running on this server (.townhall-installing exists). Wait for it to finish; if it crashed more than 2 hours ago the lock is treated as stale, or delete .townhall-installing on the server and try again.");
+  try {
   const { database: db, site, logo, options } = c;
   const memberPassword = site.memberPassword || rand(12);
   // Read any existing .env BEFORE overwriting it: encryption keys
@@ -446,7 +499,7 @@ async function install(c) {
   const dbUrl = `mysql://${encodeURIComponent(db.user)}:${encodeURIComponent(db.password)}@${db.host}:${Number(db.port) || 3306}/${db.name}`;
   secrets.push(site.adminPassword, memberPassword, db.password, options.zoomClientSecret, zoomKey, totpKey, dbUrl,
     existingEnv.get("SMTP_PASS")?.value);
-  job.warnings = site.domain ? [] : [
+  job.warnings = (site.domain || existingEnv.get("APP_URL")?.value) ? [] : [
     "No domain was entered, so APP_URL was not written to .env. " +
     "Until you set APP_URL=https://yourdomain.com (plus your application path, if any) in .env and restart, " +
     "links in notification and password-reset emails are built from the incoming request's Host header, " +
@@ -518,6 +571,9 @@ async function install(c) {
   } finally {
     scrubSeedPasswords();
   }
+  } finally {
+    releaseInstallLock();
+  }
 }
 
 // Runs after npm ci + migrations, using the app's own Prisma client
@@ -577,7 +633,7 @@ ExecStart=${npmPath} start
 Environment=NODE_ENV=production
 Environment=PORT=${port}
 ${basePath ? `Environment=TOWNHALL_BASE_PATH=${basePath}\n` : ""}Restart=on-failure
-User=${process.env.USER || "www-data"}
+User=${/^[A-Za-z0-9._-]+$/.test(process.env.USER || "") ? process.env.USER : "www-data"}
 
 [Install]
 WantedBy=multi-user.target
@@ -674,6 +730,13 @@ export async function installerHandler(req, res) {
   if (authAttempts.size > 1000) {
     const now = Date.now();
     for (const [ip, rec] of authAttempts) if (rec.resetAt <= now) authAttempts.delete(ip);
+    // Still oversized (many distinct IPs inside the window): evict
+    // the oldest entries so the map itself cannot grow unbounded.
+    while (authAttempts.size > 1000) {
+      const oldest = authAttempts.keys().next().value;
+      if (oldest === undefined) break;
+      authAttempts.delete(oldest);
+    }
   }
   if (!authed && (url.pathname.startsWith("/install") || url.pathname.startsWith("/api/"))) {
     const ip = req.socket?.remoteAddress || "unknown";

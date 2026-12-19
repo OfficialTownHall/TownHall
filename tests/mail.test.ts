@@ -13,13 +13,16 @@ import { prisma } from "../lib/prisma";
 import {
   buildHtmlEmail,
   buildMessage,
+  getSystemFrom,
   isValidEmail,
   notificationLogoUrl,
   sameDomainAsHost,
   sendMail,
+  validFrom,
 } from "../lib/mail";
 
 const settings = new Map<string, string>();
+let adminRow: { email: string } | null = null;
 const tmp = mkdtempSync(join(tmpdir(), "th-mail-"));
 const sendmailCapture = join(tmp, "sendmail-capture.txt");
 const sendmailArgs = join(tmp, "sendmail-args.txt");
@@ -40,6 +43,9 @@ before(() => {
       settings.set(w.key, value);
       return { key: w.key, value };
     },
+  };
+  (prisma as never as Record<string, unknown>).user = {
+    findFirst: async () => adminRow,
   };
   // Fake sendmail: records argv + stdin, exits 0.
   const fake = join(tmp, "sendmail");
@@ -101,12 +107,69 @@ test("buildMessage: multipart alternative, header injection stripped, dot-stuffe
   assert.match(msg, /\r\n\.\.html dot/);
 });
 
-test("sendMail with no From configured sends nothing and says why", async () => {
+test("system email precedence: setting > MAIL_FROM > administrator fallback", async () => {
   settings.clear();
+  adminRow = { email: "Admin@Example.org" };
+  delete process.env.MAIL_FROM;
+  // Blank system email -> installer/administrator fallback, never blank.
+  assert.deepEqual(await getSystemFrom(),
+    { email: "admin@example.org", name: "TownHall", source: "admin-fallback" });
+  // Invalid saved system email falls through, never used as a header.
+  settings.set("notification_from_email", "not-an-email");
+  assert.equal((await getSystemFrom())?.source, "admin-fallback");
+  // Server MAIL_FROM beats the administrator fallback...
+  process.env.MAIL_FROM = "env@example.org";
+  assert.deepEqual(await getSystemFrom(),
+    { email: "env@example.org", name: "TownHall", source: "mail-from-env" });
+  // ...and the saved system email beats both.
+  settings.set("notification_from_email", "System@Example.org");
+  settings.set("notification_from_name", "Example TownHall");
+  assert.deepEqual(await getSystemFrom(),
+    { email: "system@example.org", name: "Example TownHall",
+      source: "system-setting" });
+  delete process.env.MAIL_FROM;
+  settings.clear();
+  adminRow = null;
+  assert.equal(await getSystemFrom(), null);
+});
+
+test("sendMail: blank/invalid specific From falls back to the system email", async () => {
+  settings.clear();
+  settings.set("notification_from_email", "system@example.org");
+  settings.set("notification_from_name", "TownHall");
+  adminRow = { email: "admin@example.org" };
+  for (const from of [null, undefined,
+    { email: "", name: "X" }, { email: "not-an-email", name: "X" }]) {
+    const result = await sendMail({
+      to: ["member@example.com"], subject: "Fallback", text: "Body",
+      from: from as never, origin: "https://example.org",
+    });
+    assert.equal(result.sent, 1, JSON.stringify(result));
+    assert.match(readFileSync(sendmailCapture, "utf8"),
+      /From: TownHall <system@example\.org>/);
+  }
+  // A valid specific From (Ticket System Settings) still wins.
+  const override = await sendMail({
+    to: ["member@example.com"], subject: "Override", text: "Body",
+    from: { email: "Tickets@Example.org", name: "TownHall Support",
+      source: "ticket-settings" },
+    origin: "https://example.org",
+  });
+  assert.equal(override.sent, 1);
+  assert.match(readFileSync(sendmailCapture, "utf8"),
+    /From: TownHall Support <tickets@example\.org>/);
+  assert.equal(validFrom({ email: "bad", name: "X" }), null);
+  settings.clear();
+  adminRow = null;
+});
+
+test("sendMail with no system email and no administrator sends nothing", async () => {
+  settings.clear();
+  adminRow = null;
+  delete process.env.MAIL_FROM;
   const result = await sendMail({ to: ["member@example.com"], subject: "Hi", text: "Body" });
   assert.equal(result.sent, 0);
-  assert.match(result.skipped || "", /No From email is set in Admin > Notifications/);
-  assert.equal(existsSync(sendmailCapture), false);
+  assert.match(result.skipped || "", /No system email is set in Admin > Notifications/);
 });
 
 test("sendMail via sendmail: From, recipient, HTML logo from settings", async () => {

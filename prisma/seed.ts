@@ -2,6 +2,9 @@
  * TownHall seed. Content (petition / blog / category / member / project /
  * meeting titles) mined from templates/ in this rebuild only.
  * Idempotent-ish: wipes app tables and recreates the sample dataset.
+ * Support tickets are the exception (see the ticket block below):
+ * the 10 demo tickets are upserted by reference and tickets people
+ * created themselves are never wiped by re-seeding.
  * Run: npm run db:seed
  * Seeded account passwords come from SEED_ADMIN_PASSWORD /
  * SEED_MEMBER_PASSWORD (set by install.sh / install.ps1, or export them
@@ -9,6 +12,7 @@
  */
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { createHash, randomBytes } from "crypto";
 
 const prisma = new PrismaClient();
 const slug = (s: string) =>
@@ -34,6 +38,12 @@ async function main() {
   }
   const adminEmail = (process.env.SEED_ADMIN_EMAIL || "admin@townhall.local").toLowerCase();
   // Clean (child tables first).
+  await prisma.newsletterSubscriber.deleteMany();
+  await prisma.mailchimpConfig.deleteMany();
+  // Support tickets are NOT wiped here: re-seeding upserts the 10
+  // demo tickets by reference and preserves user-created tickets
+  // (their requester/assignee links null out with the wiped users,
+  // but name/email/subject/messages survive). See ticket block.
   await prisma.forumReport.deleteMany();
   await prisma.forumHelpfulVote.deleteMany();
   await prisma.forumThreadRating.deleteMany();
@@ -502,12 +512,12 @@ async function main() {
   const permissions = [
     "vote", "submit_petitions", "comment", "approve_petitions", "moderate_comments",
     "manage_members", "publish_blog_posts", "manage_meetings", "manage_projects",
-    "view_reports", "manage_settings", "manage_roles",
+    "view_reports", "manage_tickets", "manage_newsletter", "manage_settings", "manage_roles",
   ];
   const roleAllowed: Record<string, string[]> = {
     ADMIN: permissions,
     BOARD: permissions.filter((p) => p !== "manage_roles"),
-    MODERATOR: ["vote", "submit_petitions", "comment", "approve_petitions", "moderate_comments", "view_reports"],
+    MODERATOR: ["vote", "submit_petitions", "comment", "approve_petitions", "moderate_comments", "view_reports", "manage_tickets"],
     MEMBER: ["vote", "submit_petitions", "comment"],
   };
   for (const role of Object.keys(roleAllowed)) {
@@ -519,7 +529,11 @@ async function main() {
   }
 
   const settings: Record<string, string> = {
-    site_name: "TownHall", blog_posts_per_page: "5", tagline: "Your Voice, Your Vote — Shape TownHall Together.",
+    site_name: "TownHall", blog_posts_per_page: "5",
+    // Demo From address so ticket/notification email works out of
+    // the box in a seeded demo (change in Admin > Notifications or
+    // Ticket System Settings). Real installs set their own domain.
+    notification_from_email: adminEmail, notification_from_name: "TownHall", tagline: "Your Voice, Your Vote — Shape TownHall Together.",
     // No GitHub URL by default: the public top-bar GitHub link is
     // hidden until an admin saves one in Admin > Settings.
     github_url: "",
@@ -528,6 +542,83 @@ async function main() {
     weekly_email_digest: "true", new_petition_alerts: "true", moderation_alerts: "true",
     two_factor_required_for_admins: "false", session_timeout_minutes: "480",
     login_alerts: "true", trusted_devices: "false", account_recovery: "true",
+    // Support ticket system (Admin > SUPPORT): admin notification
+    // email defaults to the seeded admin; editable in Ticket
+    // System Settings. Keep in step with lib/tickets.ts defaults.
+    ticket_system_settings: JSON.stringify({
+          "enabled": true,
+          "clientFormIntegration": true,
+          adminNotificationEmail: adminEmail,
+          "fromEmail": "",
+          "fromName": "",
+          "emailLogoMode": "default",
+          "emailLogoUrl": "",
+          "signature": "<p>Thank you,<br>{site_name} Support</p>",
+          "notifyAdminOnCreate": true,
+          "notifyRequesterOnCreate": true,
+          "notifyRequesterOnReply": true,
+          "autoReplyEnabled": true,
+          "allowPublicSubmissions": true,
+          "referencePrefix": "TH-",
+          "departments": [
+                "General Support",
+                "Account Help",
+                "Technical Support",
+                "Billing",
+                "Moderation"
+          ],
+          "defaultDepartment": "General Support",
+          "defaultPriority": "NORMAL",
+          "defaultStatus": "OPEN",
+          "slaFirstResponseHours": 24,
+          "slaResolutionHours": 72,
+          "autoReplySubject": "We received your request [{ticket_reference}]",
+          "autoReplyBody": "Hello {requester_name},\n\nThank you for contacting us. Your support ticket {ticket_reference} has been created and our team will reply as soon as possible. Please keep your reference number for your records.\n\nSubject: {subject}\nDepartment: {department}\nPriority: {priority}",
+          "adminNotificationSubject": "New support ticket [{ticket_reference}] {subject}",
+          "requesterConfirmationSubject": "Your support ticket [{ticket_reference}] {subject}",
+          "replyNotificationSubject": "Reply to your support ticket [{ticket_reference}] {subject}",
+          "emailTemplates": {
+                "adminNewTicket": {
+                      "enabled": true,
+                      "subject": "New support ticket [{ticket_reference}] {subject}",
+                      "body": "<p>A new support ticket was submitted through <strong>{form_name}</strong> on {site_name}.</p><p>{form_data}</p><p><a href=\"{ticket_url}\">Open this ticket in List Tickets</a></p><p>Replying to this email replies to {requester_name} &lt;{requester_email}&gt;.</p>"
+                },
+                "requesterConfirmation": {
+                      "enabled": true,
+                      "subject": "We received your request [{ticket_reference}]",
+                      "body": "<p>Hello {requester_name},</p><p>Thank you for contacting {site_name}. Your support ticket <strong>{ticket_reference}</strong> has been created and our team will reply as soon as possible. Please keep your reference number for your records.</p><p>{form_data}</p>"
+                },
+                "requesterReply": {
+                      "enabled": true,
+                      "subject": "Reply to your support ticket [{ticket_reference}] {subject}",
+                      "body": "<p>Hello {requester_name},</p><p>There is a reply to your support ticket <strong>{ticket_reference}</strong> ({subject}). Its status is now <strong>{status}</strong>.</p><blockquote>{message}</blockquote><p>To reply, use the reply form on the support page with your reference number and email address, or reply to this email.</p>"
+                },
+                "statusChange": {
+                      "enabled": true,
+                      "subject": "Your support ticket [{ticket_reference}] is now {status}",
+                      "body": "<p>Hello {requester_name},</p><p>The status of your support ticket <strong>{ticket_reference}</strong> ({subject}) changed from <strong>{previous_status}</strong> to <strong>{status}</strong>.</p><p>{form_data}</p>"
+                },
+                "adminRequesterReply": {
+                      "enabled": true,
+                      "subject": "Member reply on ticket [{ticket_reference}] {subject}",
+                      "body": "<p>{requester_name} &lt;{requester_email}&gt; replied to support ticket <strong>{ticket_reference}</strong> ({subject}), now <strong>{status}</strong>.</p><blockquote>{message}</blockquote><p><a href=\"{ticket_url}\">Open this ticket in List Tickets</a></p>"
+                },
+                "adminAssignment": {
+                      "enabled": true,
+                      "subject": "Ticket assigned to you [{ticket_reference}] {subject}",
+                      "body": "<p>Hello {assignee},</p><p>{assigned_by} assigned support ticket <strong>{ticket_reference}</strong> ({subject}) to you on {site_name}.</p><p><strong>Member:</strong> {requester_name} &lt;{requester_email}&gt;<br><strong>Department:</strong> {department} &middot; <strong>Category:</strong> {category}<br><strong>Priority:</strong> {priority} &middot; <strong>Status:</strong> {status}</p><p><a href=\"{ticket_url}\">Open this ticket in List Tickets</a></p>"
+                }
+          }
+    }),
+    // Newsletter (Admin > NEWSLETTER): reply email defaults.
+    // Keep in step with lib/newsletter.ts defaults. Mailchimp is
+    // seeded disabled with no API key (MailchimpConfig below).
+    newsletter_settings: JSON.stringify({
+      enabled: true,
+      replyEnabled: true,
+      replySubject: "You're subscribed to the {site_name} newsletter",
+      replyBody: "<p>Hello,</p><p>Thank you for subscribing to the <strong>{site_name}</strong> newsletter. We have added <strong>{email}</strong> to our email list, and you will now receive our latest news, announcements and updates by email.</p><p>You can unsubscribe at any time using the link below — no account or password is needed:</p><p><a href=\"{unsubscribe_url}\">Unsubscribe from the {site_name} newsletter</a></p><p>If you did not sign up for this newsletter, you can ignore this email or use the unsubscribe link above and we will remove your address.</p>",
+    }),
     // Default logos = promotional townhall.software logos, both themes
     // (admin panel logo is permanently this logo). A Styles upload
     // replaces these URLs with /uploads/logo/<file> for the public site.
@@ -553,7 +644,7 @@ async function main() {
   await prisma.broadcast.create({
     data: { title: "TownHall voting is live", body: "Members can now submit petitions and vote in TownHall.", sentCount: activeUsers.length, createdById: U("Brian Modansky") },
   });
-  await prisma.deactivationRequest.create({
+  const deactivationRequest = await prisma.deactivationRequest.create({
     data: { userId: U("Tom Becker"), reason: "Requested account closure while suspended.", status: "PENDING", createdAt: d("2026-12-15") },
   });
   await prisma.auditLog.createMany({
@@ -563,6 +654,196 @@ async function main() {
       { userId: U("Brian Modansky"), action: "admin.broadcast.send", target: "broadcast:1", details: JSON.stringify({ title: "TownHall voting is live" }) },
     ],
   });
+
+  // Support tickets (Admin > SUPPORT > List Tickets): exactly 10
+  // demo tickets (Brian, 2026-12-19) filling the list at the
+  // default 10 per page — open / in-progress / waiting-on-member
+  // (answered, pending the member) / resolved / closed, every
+  // priority and department, member + visitor submitters, assigned
+  // + unassigned, and the real form sources (support page, Report
+  // Abuse, account deactivation, admin panel, newsletter signup),
+  // each with its original message plus public replies and/or
+  // internal notes where the status implies them. The demo member
+  // (Emily Chen) owns three of them — open, in progress (with an
+  // employee reply + internal note) and resolved — so signing in
+  // as her shows a populated client-side My Tickets list/detail.
+  // Idempotent + non-destructive: demo tickets are upserted by
+  // reference (TH-0001..TH-0010), so re-seeding refreshes them in
+  // place instead of duplicating, and tickets people created
+  // themselves are preserved — a reference already taken by a
+  // non-demo ticket is left untouched (that demo ticket is skipped
+  // with a warning). The two extra demo tickets from the earlier
+  // 12-ticket seed (TH-0011/TH-0012, matched by reference AND
+  // subject) are removed so a re-seeded database also shows 10.
+  type TicketDef = {
+    subject: string; description: string; status: string;
+    priority: string; department: string; category: string;
+    source: string; requester: string; email?: string;
+    phone?: string; assignee: string | null; createdBy?: string;
+    createdAt: string; pageUrl: string | null;
+    formData?: Record<string, string>;
+    // [kind, author, body, hours after creation]
+    replies: [string, string, string, number][];
+  };
+  const ticketDefs: TicketDef[] = [
+    { subject: "Report Abuse: Dedicated Hosting forum thread", description: "This thread contains repeated personal attacks against another member, including name-calling in the last three replies. Please review it before the discussion gets worse.", status: "OPEN", priority: "URGENT", department: "Moderation", category: "Abuse Report", source: "report-abuse", requester: "Nora Fitzgerald", assignee: "Marcus Webb", createdAt: "2026-12-18T15:20:00Z", pageUrl: "/forum-thread.html", formData: { "Forum thread": "Dedicated Hosting forum thread" }, replies: [["INTERNAL_NOTE", "Marcus Webb", "Reviewing the thread today; the two worst replies are hidden pending a decision on the posters.", 2]] },
+    { subject: "Cannot sign in after changing my password", description: "I changed my password yesterday and now the login page says my details are incorrect, even with the new password. I can still open the password-reset email, but the reset link says it has expired. Can you check my account before tonight's vote closes?", status: "OPEN", priority: "HIGH", department: "Account Help", category: "Account Help", source: "support-page", requester: "Emily Chen", phone: "+1 (555) 010-0105", assignee: null, createdAt: "2026-12-17T14:05:00Z", pageUrl: "/support.html", formData: { "Preferred contact": "Phone" }, replies: [] },
+    { subject: "Email forwarding stopped working", description: "Mail to my info@ address stopped forwarding to my inbox on Monday. Nothing changed at my end, and messages sent directly to my mailbox still arrive. Two members told me their emails bounced.", status: "IN_PROGRESS", priority: "NORMAL", department: "Technical Support", category: "Bug Report", source: "support-page", requester: "Aisha Rahman", assignee: "Marcus Webb", createdAt: "2026-12-16T10:40:00Z", pageUrl: "/support.html", replies: [["PUBLIC_REPLY", "Marcus Webb", "Thanks Aisha — we found the forwarder pointing at your old mailbox and are correcting it now. We will confirm here once a test message gets through.", 4], ["INTERNAL_NOTE", "Marcus Webb", "Forwarder target was stale after her mailbox move; DNS/MX records check out.", 5]] },
+    { subject: "Website is slow in the evenings", description: "My site takes 8-10 seconds to load most evenings, especially around 8pm when members are voting. It is fine in the morning. Is something running on the server at night?", status: "IN_PROGRESS", priority: "NORMAL", department: "Technical Support", category: "Bug Report", source: "support-page", requester: "Emily Chen", phone: "+1 (555) 010-0105", assignee: "Brian Modansky", createdAt: "2026-12-15T21:15:00Z", pageUrl: "/support.html", replies: [["PUBLIC_REPLY", "Brian Modansky", "Thanks Emily — we are checking the evening load on your server, including the backup window, and will update you here.", 3], ["INTERNAL_NOTE", "Brian Modansky", "Evening backups overlap peak traffic; checking whether the backup window can move later.", 4], ["REQUESTER_MESSAGE", "Emily Chen", "Still slow at 8pm tonight — the homepage took about nine seconds. Mornings are still fine.", 24]] },
+    { subject: "Account deactivation requested", description: "Requested account closure while suspended.", status: "WAITING_ON_REQUESTER", priority: "HIGH", department: "Account Help", category: "Account Deactivation", source: "account-deactivation", requester: "Tom Becker", assignee: "Sarah Lindqvist", createdAt: "2026-12-15T12:00:00Z", pageUrl: "/account-deactivation.html", replies: [["PUBLIC_REPLY", "Sarah Lindqvist", "Hello Tom — before we deactivate the account, please confirm you want it closed rather than paused, and that you have saved anything you need from it.", 5], ["INTERNAL_NOTE", "Sarah Lindqvist", "Matches the pending deactivation request in Admin > Security; verify identity before acting on a suspended account.", 6]] },
+    { subject: "Question about my renewal invoice", description: "My renewal invoice is higher than last year. Can you explain what changed before I pay it? I do not want the site or email to lapse while we sort it out.", status: "WAITING_ON_REQUESTER", priority: "NORMAL", department: "Billing", category: "Billing Question", source: "support-page", requester: "Jordan Ellis", email: "jordan.ellis@example.com", phone: "+1 (555) 014-2201", assignee: "Sarah Lindqvist", createdAt: "2026-12-13T16:30:00Z", pageUrl: "/support.html", formData: { Invoice: "Renewal invoice (December)", "Preferred contact": "Email" }, replies: [["PUBLIC_REPLY", "Sarah Lindqvist", "Hello Jordan — the difference is the added email hosting. Could you confirm the invoice number so we can itemise it for you? Your site stays online while we do.", 6]] },
+    { subject: "Newsletter signup", description: "maria.garcia@example.com subscribed to the newsletter using the form at the bottom of the website.", status: "RESOLVED", priority: "NORMAL", department: "General Support", category: "Newsletter Signup", source: "newsletter", requester: "Maria Garcia", email: "maria.garcia@example.com", assignee: "Sarah Lindqvist", createdAt: "2026-12-11T12:00:00Z", pageUrl: "/index.html", formData: { Form: "Newsletter signup (website footer)", Email: "maria.garcia@example.com" }, replies: [["INTERNAL_NOTE", "Sarah Lindqvist", "Welcome email sent and the address is on the email list (Admin > Newsletter); no further action needed.", 2]] },
+    { subject: "How do I add a second domain?", description: "I would like to host a second domain on my account for a small project site. Where do I add it, does it cost extra, and will it get its own SSL certificate and backups?", status: "RESOLVED", priority: "LOW", department: "General Support", category: "General Question", source: "support-page", requester: "Emily Chen", assignee: "Brian Modansky", createdAt: "2026-12-10T11:10:00Z", pageUrl: "/support.html", replies: [["PUBLIC_REPLY", "Brian Modansky", "You can add it from your hosting control panel under Domains — there is no extra charge on your plan, and the SSL certificate and daily backups are set up automatically.", 6]] },
+    { subject: "Two-factor codes arrive late", description: "Ken reported by phone that his two-factor codes arrive about five minutes late, so they have expired by the time he enters them. He can still sign in with a recovery code.", status: "OPEN", priority: "HIGH", department: "Account Help", category: "Account Help", source: "admin", requester: "Ken Watanabe", phone: "+1 (555) 010-0109", assignee: "Marcus Webb", createdBy: "Brian Modansky", createdAt: "2026-12-09T17:45:00Z", pageUrl: null, replies: [["INTERNAL_NOTE", "Brian Modansky", "Created from Ken's phone call. SMS gateway delays were reported by two other members this week; check provider status before asking him to re-enrol.", 1]] },
+    { subject: "Where do I download my invoices?", description: "I need last year's invoices for my records and taxes. Where can I download them, and are they available as PDFs?", status: "CLOSED", priority: "LOW", department: "Billing", category: "General Question", source: "support-page", requester: "Sam Okafor", email: "sam.okafor@example.com", phone: "+1 (555) 014-2202", assignee: "Brian Modansky", createdAt: "2026-12-05T13:25:00Z", pageUrl: "/support.html", formData: { "Preferred contact": "Email" }, replies: [["PUBLIC_REPLY", "Brian Modansky", "Invoices are under Billing in your control panel — each one has a PDF download, including last year's.", 4], ["REQUESTER_MESSAGE", "Sam Okafor", "Found them, thank you — closing this out.", 9]] },
+  ];
+  // Subjects of the earlier 12-ticket demo seed, so re-seeding a
+  // database from that seed recognises (and refreshes) its demo
+  // tickets instead of mistaking them for user-created ones.
+  const legacyDemoTicketSubjects = new Set([
+    "Cannot sign in after changing my password",
+    "Website is slow in the evenings",
+    "Question about my renewal invoice",
+    "How do I add a second domain?",
+    "Report Abuse: Dedicated Hosting forum thread",
+    "Email forwarding stopped working",
+    "Can I pay annually instead of monthly?",
+    "Profile photo will not upload",
+    "Request: dark mode for the member area",
+    "Two-factor codes arrive late",
+    "Where do I download my invoices?",
+    "Meeting link did not work on my phone",
+  ]);
+  const demoTicketIds: Record<string, number> = {};
+  let ticketCount = 0;
+  for (const [index, t] of ticketDefs.entries()) {
+    const reference = `TH-${String(index + 1).padStart(4, "0")}`;
+    const existing = await prisma.supportTicket.findUnique({
+      where: { reference }, select: { id: true, subject: true },
+    });
+    if (existing && existing.subject !== t.subject &&
+        !legacyDemoTicketSubjects.has(existing.subject)) {
+      console.warn(
+        `Seed: ${reference} already belongs to a user-created ticket ` +
+        `("${existing.subject}"); preserving it and skipping that demo ticket.`);
+      continue;
+    }
+    const requesterUser = userDefs.find((u) => u.name === t.requester);
+    const requesterEmail = t.email ?? requesterUser!.email;
+    const createdAt = d(t.createdAt);
+    const at = (hours: number) =>
+      new Date(createdAt.getTime() + hours * 60 * 60 * 1000);
+    const messages = [
+      { kind: "REQUESTER_MESSAGE" as never,
+        authorId: requesterUser ? U(t.requester) : null,
+        authorName: t.requester, authorEmail: requesterEmail,
+        body: t.description, emailedToRequester: null, createdAt },
+      ...t.replies.map(([kind, author, body, hours]) => ({
+        kind: kind as never,
+        authorId: users[author] ? U(author) : null,
+        authorName: author,
+        authorEmail: userDefs.find((u) => u.name === author)?.email ??
+          (author === t.requester ? requesterEmail : null),
+        body,
+        emailedToRequester: kind === "PUBLIC_REPLY" ? true : null,
+        createdAt: at(hours),
+      })),
+    ];
+    const firstPublicReply = t.replies.find(([kind]) => kind === "PUBLIC_REPLY");
+    const lastMessageAt = messages[messages.length - 1].createdAt;
+    const data = {
+      reference, subject: t.subject, description: t.description,
+      status: t.status as never, priority: t.priority as never,
+      department: t.department, category: t.category, source: t.source,
+      requesterName: t.requester, requesterEmail,
+      requesterPhone: t.phone ?? null,
+      requesterUserId: requesterUser ? U(t.requester) : null,
+      assigneeId: t.assignee ? U(t.assignee) : null,
+      createdById: t.createdBy ? U(t.createdBy) : null,
+      formData: (t.source === "account-deactivation"
+        ? { "Deactivation request": `#${deactivationRequest.id}` }
+        : t.formData ?? null) as never,
+      pageUrl: t.pageUrl, ipAddress: null,
+      // First response = first public reply (internal notes do not
+      // count, matching the reply route); resolved/closed stamp the
+      // last message so the timeline reads coherently.
+      firstResponseAt: firstPublicReply ? at(firstPublicReply[3]) : null,
+      resolvedAt: t.status === "RESOLVED" ? lastMessageAt : null,
+      closedAt: t.status === "CLOSED" ? lastMessageAt : null,
+      lastReplyAt: lastMessageAt,
+      createdAt, updatedAt: lastMessageAt,
+    };
+    let ticket: { id: number };
+    if (existing) {
+      // Refresh the demo ticket in place: replace its demo messages
+      // rather than appending a second copy on every re-seed.
+      await prisma.ticketMessage.deleteMany({
+        where: { ticketId: existing.id },
+      });
+      ticket = await prisma.supportTicket.update({
+        where: { id: existing.id },
+        data: { ...data, messages: { create: messages } },
+      });
+    } else {
+      ticket = await prisma.supportTicket.create({
+        data: { ...data, messages: { create: messages } },
+      });
+    }
+    demoTicketIds[reference] = ticket.id;
+    ticketCount++;
+  }
+  // Earlier seeds created 12 demo tickets; remove only the two
+  // surplus demo rows (reference + subject must both match), never
+  // anything a person created.
+  await prisma.supportTicket.deleteMany({
+    where: {
+      OR: [
+        { reference: "TH-0011", subject: "Where do I download my invoices?" },
+        { reference: "TH-0012", subject: "Meeting link did not work on my phone" },
+      ],
+    },
+  });
+
+  // Newsletter subscribers (Admin > NEWSLETTER > View Email List):
+  // 12 demo addresses (10 subscribed, 2 unsubscribed) so the list,
+  // search, pagination, CSV export and print have data. Mailchimp
+  // starts disabled with no API key — connect it in Newsletter
+  // Settings. Unsubscribe tokens are random; only hashes are stored.
+  await prisma.mailchimpConfig.create({
+    data: { id: 1, enabled: false, doubleOptIn: false },
+  });
+  const newsletterDefs: [string, string, string][] = [
+    ["emily@townhall.local", "SUBSCRIBED", "2026-12-18"],
+    ["priya.nair@example.com", "SUBSCRIBED", "2026-12-17"],
+    ["diego.alvarez@example.com", "SUBSCRIBED", "2026-12-16"],
+    ["aisha.rahman@example.com", "SUBSCRIBED", "2026-12-15"],
+    ["ken.watanabe@example.com", "SUBSCRIBED", "2026-12-14"],
+    ["nora.fitzgerald@example.com", "SUBSCRIBED", "2026-12-13"],
+    ["jordan.ellis@example.com", "SUBSCRIBED", "2026-12-12"],
+    ["maria.garcia@example.com", "SUBSCRIBED", "2026-12-11"],
+    ["sam.okafor@example.com", "SUBSCRIBED", "2026-12-10"],
+    ["lena.fischer@example.com", "SUBSCRIBED", "2026-12-09"],
+    ["old.subscriber@example.com", "UNSUBSCRIBED", "2026-12-08"],
+    ["former.member@example.com", "UNSUBSCRIBED", "2026-12-07"],
+  ];
+  for (const [email, status, when] of newsletterDefs) {
+    const member = userDefs.find((u) => u.email === email);
+    await prisma.newsletterSubscriber.create({
+      data: {
+        email, status: status as never, source: "footer",
+        pageUrl: "/index.html",
+        userId: member ? U(member.name) : null,
+        // Maria's footer signup is demo ticket TH-0007 above.
+        ticketId: email === "maria.garcia@example.com"
+          ? demoTicketIds["TH-0007"] ?? null : null,
+        unsubscribeTokenHash: createHash("sha256")
+          .update(randomBytes(32).toString("hex")).digest("hex"),
+        subscribedAt: d(when), lastSignupAt: d(when),
+        unsubscribedAt: status === "UNSUBSCRIBED" ? d("2026-12-18") : null,
+        createdAt: d(when),
+      },
+    });
+  }
 
   // Forum categories (forum.html, from Brian's forum.pdf): two sections,
   // mockup counts 417 threads / 423 posts, last post by Brian Modansky
@@ -716,7 +997,7 @@ async function main() {
   console.log(
     `Seeded: ${userDefs.length} users, ${categoryDefs.length} categories, ` +
     `${petitionDefs.length} petitions, ${voteTotal} votes, ${blogDefs.length} blog posts, ` +
-    `${meetingDefs.length} meetings, ${sprints.length} sprints, ${projectDefs.length} projects, ${forumCategoryDefs.length} forum categories, ${forumThreadCount} forum threads.`,
+    `${meetingDefs.length} meetings, ${sprints.length} sprints, ${projectDefs.length} projects, ${forumCategoryDefs.length} forum categories, ${forumThreadCount} forum threads, ${ticketCount} support tickets, ${newsletterDefs.length} newsletter subscribers.`,
   );
   console.log(`Logins: ${adminEmail} (ADMIN, SEED_ADMIN_PASSWORD), emily@townhall.local (MEMBER, SEED_MEMBER_PASSWORD)`);
 }
