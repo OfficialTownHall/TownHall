@@ -14,7 +14,7 @@ import { siteUrl } from "@/lib/site-origin";
  *   invalidates every earlier unused token for that account, and repeat
  *   requests inside a minute do not mint another token.
  *
- * Email is sent by lib/mail.ts from the From address configured in
+ * Email is sent by lib/mail.ts from the system email configured in
  * Admin > Notifications. The forgot-password API never returns the
  * token in its response, in any environment, by default.
  *
@@ -74,7 +74,8 @@ export async function deliverPasswordResetEmail(
   email: string,
   resetUrl: string,
 ): Promise<void> {
-  // Sent from the From address configured in Admin > Notifications
+  // Sent from the system email configured in Admin > Notifications
+  // (administrator fallback when blank — never a blank From)
   // (HTML email, settings logo top-centred). The reset URL carries
   // the raw token and is never logged.
   let origin: string | null = null;

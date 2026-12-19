@@ -64,8 +64,10 @@ function parseDatabaseUrl(envText) {
     if (v.length >= 2 && v.startsWith('"') && v.endsWith('"')) {
       v = v.slice(1, -1).replace(/\\(.)/g,
         (s, c) => c === "n" ? "\n" : c === "r" ? "\r" : c === "$" ? "$" : s);
-    } else if (v.length >= 2 && v.startsWith("'") && v.endsWith("'")) {
-      v = v.slice(1, -1);
+    } else if (v.length >= 2 &&
+        ((v.startsWith("'") && v.endsWith("'")) ||
+         (v.startsWith("`") && v.endsWith("`")))) {
+      v = v.slice(1, -1).replace(/\\\$/g, "$");
     } else {
       v = v.replace(/\\\$/g, "$");
     }

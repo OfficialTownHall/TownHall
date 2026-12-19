@@ -52,13 +52,19 @@
  *                                    stacked | logo-right
  *   INSTALL_FOOTER_LAYOUT            standard | columns | centered |
  *                                    minimal
- *   INSTALL_NOTIFICATION_FROM_EMAIL  Notification From address, stored
- *                                    as SiteSetting
+ *   INSTALL_NOTIFICATION_FROM_EMAIL  System email address — the
+ *                                    default From for ALL TownHall
+ *                                    email — stored as SiteSetting
  *                                    notification_from_email. Should be
  *                                    on the site's own domain
  *                                    (SPF/DKIM/DMARC); editable later
- *                                    in Admin > Notifications.
- *   INSTALL_NOTIFICATION_FROM_NAME   Notification From display name
+ *                                    in Admin > Notifications. When
+ *                                    blank, the administrator email
+ *                                    becomes the system email (an
+ *                                    existing saved system email is
+ *                                    never overwritten), so mail is
+ *                                    never sent from a blank From.
+ *   INSTALL_NOTIFICATION_FROM_NAME   System email display name
  *                                    (<=80 chars, no < > or quotes),
  *                                    stored as notification_from_name.
  *   INSTALL_ZOOM_ACCOUNT_ID          Optional Zoom Server-to-Server
@@ -116,6 +122,92 @@ export const DEFAULT_SETTINGS = {
   login_alerts: "true",
   trusted_devices: "false",
   account_recovery: "true",
+  // Support ticket system (Admin > SUPPORT > Ticket System
+  // Settings). adminNotificationEmail starts blank: ticket mail
+  // falls back to the earliest ADMIN account until an address is
+  // saved there. Keep in step with lib/tickets.ts / prisma/seed.ts.
+  ticket_system_settings: JSON.stringify({
+      "enabled": true,
+      "clientFormIntegration": true,
+      "adminNotificationEmail": "",
+      "fromEmail": "",
+      "fromName": "",
+      "emailLogoMode": "default",
+      "emailLogoUrl": "",
+      "signature": "<p>Thank you,<br>{site_name} Support</p>",
+      "notifyAdminOnCreate": true,
+      "notifyRequesterOnCreate": true,
+      "notifyRequesterOnReply": true,
+      "autoReplyEnabled": true,
+      "allowPublicSubmissions": true,
+      "referencePrefix": "TH-",
+      "departments": [
+          "General Support",
+          "Account Help",
+          "Technical Support",
+          "Billing",
+          "Moderation"
+      ],
+      "defaultDepartment": "General Support",
+      "defaultPriority": "NORMAL",
+      "defaultStatus": "OPEN",
+      "slaFirstResponseHours": 24,
+      "slaResolutionHours": 72,
+      "autoReplySubject": "We received your request [{ticket_reference}]",
+      "autoReplyBody": "Hello {requester_name},\n\nThank you for contacting us. Your support ticket {ticket_reference} has been created and our team will reply as soon as possible. Please keep your reference number for your records.\n\nSubject: {subject}\nDepartment: {department}\nPriority: {priority}",
+      "adminNotificationSubject": "New support ticket [{ticket_reference}] {subject}",
+      "requesterConfirmationSubject": "Your support ticket [{ticket_reference}] {subject}",
+      "replyNotificationSubject": "Reply to your support ticket [{ticket_reference}] {subject}",
+      "emailTemplates": {
+          "adminNewTicket": {
+              "enabled": true,
+              "subject": "New support ticket [{ticket_reference}] {subject}",
+              "body": "<p>A new support ticket was submitted through <strong>{form_name}</strong> on {site_name}.</p><p>{form_data}</p><p><a href=\"{ticket_url}\">Open this ticket in List Tickets</a></p><p>Replying to this email replies to {requester_name} &lt;{requester_email}&gt;.</p>"
+          },
+          "requesterConfirmation": {
+              "enabled": true,
+              "subject": "We received your request [{ticket_reference}]",
+              "body": "<p>Hello {requester_name},</p><p>Thank you for contacting {site_name}. Your support ticket <strong>{ticket_reference}</strong> has been created and our team will reply as soon as possible. Please keep your reference number for your records.</p><p>{form_data}</p>"
+          },
+          "requesterReply": {
+              "enabled": true,
+              "subject": "Reply to your support ticket [{ticket_reference}] {subject}",
+              "body": "<p>Hello {requester_name},</p><p>There is a reply to your support ticket <strong>{ticket_reference}</strong> ({subject}). Its status is now <strong>{status}</strong>.</p><blockquote>{message}</blockquote><p>To reply, use the reply form on the support page with your reference number and email address, or reply to this email.</p>"
+          },
+          "statusChange": {
+              "enabled": true,
+              "subject": "Your support ticket [{ticket_reference}] is now {status}",
+              "body": "<p>Hello {requester_name},</p><p>The status of your support ticket <strong>{ticket_reference}</strong> ({subject}) changed from <strong>{previous_status}</strong> to <strong>{status}</strong>.</p><p>{form_data}</p>"
+          },
+          "adminRequesterReply": {
+              "enabled": true,
+              "subject": "Member reply on ticket [{ticket_reference}] {subject}",
+              "body": "<p>{requester_name} &lt;{requester_email}&gt; replied to support ticket <strong>{ticket_reference}</strong> ({subject}), now <strong>{status}</strong>.</p><blockquote>{message}</blockquote><p><a href=\"{ticket_url}\">Open this ticket in List Tickets</a></p>"
+          },
+          "adminAssignment": {
+                "enabled": true,
+                "subject": "Ticket assigned to you [{ticket_reference}] {subject}",
+                "body": "<p>Hello {assignee},</p><p>{assigned_by} assigned support ticket <strong>{ticket_reference}</strong> ({subject}) to you on {site_name}.</p><p><strong>Member:</strong> {requester_name} &lt;{requester_email}&gt;<br><strong>Department:</strong> {department} &middot; <strong>Category:</strong> {category}<br><strong>Priority:</strong> {priority} &middot; <strong>Status:</strong> {status}</p><p><a href=\"{ticket_url}\">Open this ticket in List Tickets</a></p>"
+          }
+      }
+  }),
+  // Newsletter (Admin > NEWSLETTER > Newsletter Settings): reply
+  // email defaults. Keep in step with lib/newsletter.ts
+  // DEFAULT_NEWSLETTER_SETTINGS / prisma/seed.ts. Mailchimp itself
+  // starts unconfigured (no MailchimpConfig row = disabled) until
+  // an admin connects it in Newsletter Settings.
+  newsletter_settings: JSON.stringify({
+    enabled: true,
+    replyEnabled: true,
+    replySubject: "You're subscribed to the {site_name} newsletter",
+    replyBody: "<p>Hello,</p><p>Thank you for subscribing to the <strong>{site_name}</strong> newsletter. We have added <strong>{email}</strong> to our email list, and you will now receive our latest news, announcements and updates by email.</p><p>You can unsubscribe at any time using the link below — no account or password is needed:</p><p><a href=\"{unsubscribe_url}\">Unsubscribe from the {site_name} newsletter</a></p><p>If you did not sign up for this newsletter, you can ignore this email or use the unsubscribe link above and we will remove your address.</p>",
+  }),
+  // System email display name default (seed value). The address
+  // itself is an explicit installer choice / administrator-email
+  // fallback below, never a baked-in default. Create-only, so an
+  // admin's saved name is never overwritten; an explicit installer
+  // name overwrites it in step 2.
+  notification_from_name: "TownHall",
   style_settings: JSON.stringify({
     preset: "townhall-blue",
     primary: "#2e7cc0",
@@ -131,6 +223,55 @@ export const DEFAULT_FOOTER_LOGO_URL = "/images/app-logo-footer.svg";
 export const HEADER_LAYOUTS = ["logo-left", "centered-logo", "stacked", "logo-right"];
 export const FOOTER_LAYOUTS = ["standard", "columns", "centered", "minimal"];
 export const ZOOM_LIMITS = { accountId: 128, clientId: 128, clientSecret: 512 };
+
+/* Default role-permission matrix — keep in step with prisma/seed.ts.
+ * Created row-by-row, create-only: a no-demo-data install otherwise
+ * has NO RolePermission rows, so BOARD/MODERATOR accounts would be
+ * denied every permission-gated admin section (incl. the ticket and
+ * newsletter permissions added with migrations 20-22) and the Roles
+ * page would be empty; an upgrade likewise gains only the rows it
+ * is missing. Existing (customised) rows are never overwritten. */
+export const DEFAULT_ROLE_PERMISSIONS = (() => {
+  const permissions = [
+    "vote", "submit_petitions", "comment", "approve_petitions",
+    "moderate_comments", "manage_members", "publish_blog_posts",
+    "manage_meetings", "manage_projects", "view_reports",
+    "manage_tickets", "manage_newsletter", "manage_settings",
+    "manage_roles",
+  ];
+  const allowed = {
+    ADMIN: permissions,
+    BOARD: permissions.filter((p) => p !== "manage_roles"),
+    MODERATOR: ["vote", "submit_petitions", "comment",
+      "approve_petitions", "moderate_comments", "view_reports",
+      "manage_tickets"],
+    MEMBER: ["vote", "submit_petitions", "comment"],
+  };
+  return Object.entries(allowed).flatMap(([role, yes]) =>
+    permissions.map((permission) => ({
+      role, permission, allowed: yes.includes(permission) })));
+})();
+
+/* Default notification templates — keep in step with prisma/seed.ts.
+ * Create-only for the same reason: without these rows a
+ * no-demo-data install sends no notification email at all (the
+ * mail gate requires an enabled template whose channel includes
+ * Email) and Admin > Notifications lists no templates. */
+export const DEFAULT_NOTIFICATION_TEMPLATES = [
+  ["new_petitions", "New Petitions", "Email + in-app", "Petition submitted"],
+  ["petition_comments", "Petition Comments", "Email + in-app", "Comment posted on followed petition"],
+  ["comment_replies", "Replies to My Comments", "Email + in-app", "Reply posted"],
+  ["new_votes", "New Votes", "In-app", "Vote cast"],
+  ["voting_deadlines", "Voting Deadlines", "Email", "24 hours before deadline"],
+  ["board_decisions", "Board Decisions", "Email + in-app", "Decision recorded"],
+  ["meeting_announcements", "Meeting Announcements", "Email + in-app", "Meeting scheduled"],
+  ["roadmap_changes", "Roadmap Changes", "Email + in-app", "Roadmap priority changed"],
+  ["project_updates", "Project Updates", "Email + in-app", "Project status changed"],
+  ["member_mentions", "Member Mentions", "Email + in-app", "Member mentioned you"],
+].map(([key, name, channel, trigger]) => ({
+  key, name, channel, trigger, enabled: true, subject: name,
+  body: `TownHall notification: ${name.toLowerCase()}.`,
+}));
 
 const emailOk = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v || "");
 const clean = (v) => String(v ?? "").trim();
@@ -369,10 +510,46 @@ export async function applyInstallSettings(cfg, prisma, bcrypt, log = console.lo
   }
   if (created) log(`Created ${created} default site setting(s).`);
 
+  // 1b. Default role permissions + notification templates,
+  //     create-only (see the constants above). Guarded so unit-test
+  //     fakes / older clients without these models still run.
+  if (prisma.rolePermission?.findUnique && prisma.rolePermission?.create) {
+    let added = 0;
+    for (const row of DEFAULT_ROLE_PERMISSIONS) {
+      const existing = await prisma.rolePermission.findUnique({
+        where: { role_permission: {
+          role: row.role, permission: row.permission } } });
+      if (!existing) { await prisma.rolePermission.create({ data: row }); added++; }
+    }
+    if (added) log(`Created ${added} default role permission(s).`);
+  }
+  if (prisma.notificationTemplate?.findUnique &&
+      prisma.notificationTemplate?.create) {
+    let added = 0;
+    for (const row of DEFAULT_NOTIFICATION_TEMPLATES) {
+      const existing = await prisma.notificationTemplate.findUnique({
+        where: { key: row.key } });
+      if (!existing) {
+        await prisma.notificationTemplate.create({ data: row }); added++;
+      }
+    }
+    if (added) log(`Created ${added} default notification template(s).`);
+  }
+
   // 2. Explicit installer choices overwrite.
   if (cfg.siteName) await setExplicit("site_name", cfg.siteName);
   if (cfg.notificationFromEmail)
     await setExplicit("notification_from_email", cfg.notificationFromEmail);
+  else if (cfg.adminEmail) {
+    // System-email default (Brian 2026-12-19): a blank installer
+    // system email falls back to the administrator email, stored
+    // only when no valid system email is saved yet (upgrades keep
+    // the admin's chosen address).
+    const row = await prisma.siteSetting.findUnique({
+      where: { key: "notification_from_email" } });
+    if (!row || !emailOk((row.value || "").trim()))
+      await setExplicit("notification_from_email", cfg.adminEmail);
+  }
   if (cfg.notificationFromName)
     await setExplicit("notification_from_name", cfg.notificationFromName);
 
@@ -481,8 +658,12 @@ export function parseDatabaseUrl(envText) {
     if (v.length >= 2 && v.startsWith('"') && v.endsWith('"')) {
       v = v.slice(1, -1).replace(/\\(.)/g,
         (s, c) => c === "n" ? "\n" : c === "r" ? "\r" : c === "$" ? "$" : s);
-    } else if (v.length >= 2 && v.startsWith("'") && v.endsWith("'")) {
-      v = v.slice(1, -1);
+    } else if (v.length >= 2 &&
+        ((v.startsWith("'") && v.endsWith("'")) ||
+         (v.startsWith("`") && v.endsWith("`")))) {
+      // Single/backtick quotes (envQuote writes them for values
+      // containing double quotes/backslashes): only \$ unescapes.
+      v = v.slice(1, -1).replace(/\\\$/g, "$");
     } else {
       v = v.replace(/\\\$/g, "$");
     }

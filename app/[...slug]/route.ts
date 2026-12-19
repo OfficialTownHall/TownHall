@@ -31,6 +31,7 @@ const MEMBER_ONLY = new Set([
   "privacy-settings.html", "account-deactivation.html",
   "member-profile.html", "member-profile-voting-history.html",
   "member-profile-experience.html", "expert-search.html",
+  "my-tickets.html", "my-ticket.html",
 ]);
 
 const MIME: Record<string, string> = {
@@ -188,6 +189,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
       fileName !== "privacy-public.html" &&
       fileName !== "terms-of-service-public.html" &&
       fileName !== "cookie-policy-public.html" &&
+      fileName !== "newsletter-unsubscribe.html" &&
       !(user && (ADMIN_ROLES as readonly string[]).includes(user.role)) &&
       await siteSettingOn("maintenance_mode", false).catch(() => false)) {
     return new Response("TownHall is temporarily down for maintenance. Please check back soon.",
@@ -258,7 +260,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
     "login.html", "admin-login.html", "register.html",
     "forgot-password.html", "reset-password.html", "what-is-townhall.html",
     "privacy-public.html", "terms-of-service-public.html",
-    "cookie-policy-public.html",
+    "cookie-policy-public.html", "newsletter-unsubscribe.html",
   ]);
   // Copyright Name (Header & Footer) replaces the copyright holder
   // on every public page, including standalone login/legal footers.

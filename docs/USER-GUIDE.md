@@ -294,10 +294,7 @@ The wizard steps are:
    **application path** (blank for a domain-root install, or your
    subpath such as `/townhall/demo`), app port, and the
    administrator's name, email and password, an optional
-   member/demo password, and an optional notification From address
-   (use an address on the same domain as the site; leaving it blank
-   in the wizard stores nothing, so no email is sent until you set a
-   From address in Admin → Notifications). Passwords must be at
+   member/demo password, and an optional **system email** address — the default From address for all TownHall email (use an address on the same domain as the site; leaving it blank makes the administrator email the system email until you set an own-domain address in Admin → Notifications). Passwords must be at
    least 8 characters; use 12+ mixed characters for the
    administrator. If you leave the member password blank in the
    wizard, a generated one is used but never shown and cannot be
@@ -423,16 +420,9 @@ install. Never publish or share `.env`.
    **Copyright Name** shown in the footer.
 6. **Content → About Us:** replace the sample About page content,
    images and video with your own.
-7. **Admin → Notifications:** set or confirm the notification
-   **From** name and address (leaving it blank in the graphical
-   wizard stored nothing, so no email is sent until you set it here;
-   the command-line installers default a blank From to
-   `notifications@yourdomain.com` — use an address on the same domain
-   as the site), save, then **Send test email**. If the From
-   address is blank, no notification, broadcast or password-reset email
-   is sent.
-8. **Overview:** check the dashboard — use the **Statistic** and
-   **Timeframe** dropdowns above the graph, and **Download XLS** /
+7. **Admin → Notifications:** set or confirm the **system email** name and address — by default all TownHall email (notifications, broadcasts, password resets, test emails, and ticket/form mail and the newsletter reply unless Ticket System Settings defines its own From) is delivered from it. Leaving it blank in the graphical wizard makes the administrator email the system email; the command-line installers default a blank system email to `notifications@yourdomain.com`. Use an address on the same domain as the site, save, then **Send test email**.
+8. **Overview:** check the dashboard — use the **Statistic**, **Graph Type** and
+   **Timeframe** dropdowns in the graph section, and **Download XLS** /
    **Print** to export the selected statistic.
 9. **Hamburger:** on desktop, the hamburger at the top of the admin
    sidebar collapses it to an icon rail (hover for labels); click again
@@ -477,7 +467,7 @@ Use the graphical installer above, or follow the advanced
 command-line/manual steps in **INSTALL.md**. Either way you need
 your own MySQL 8 / MariaDB 10.4+ database (the installer creates it
 if it is missing and your database user has permission to;
-otherwise create it in your hosting panel first), the 20 migrations
+otherwise create it in your hosting panel first), the 23 migrations
 applied, and — only if you want sample content — the demo-data
 seed. The wizard requires an explicit demo-data yes/no (yes also
 needs the wipe-confirmation checkbox), and a non-interactive
@@ -500,7 +490,7 @@ or share it — it contains your database password.
 | `APP_URL`, `SITE_URL` | No | Public site URL; the installers write `APP_URL` from your domain (used in email links). `SITE_URL` is a fallback. |
 | `NODE_ENV` | Production | Set to `production` on a deployed site (hosting-panel Production mode). |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | No | Optional SMTP server for outgoing email; when unset, sending falls back to the host's sendmail, then a local mail server. |
-| `MAIL_FROM`, `MAIL_FROM_NAME` | No | Optional server-level notification From address/name. Day to day the From is set in Admin → Notifications; if no From address is set, no email is sent. |
+| `MAIL_FROM`, `MAIL_FROM_NAME` | No | Optional server-level system email address/name, used when no system email is saved in Admin → Notifications; if neither is set, the administrator email from installation is the fallback, so the From address is never blank. |
 | `TOWNHALL_SENDMAIL_PATH` | No | Path to the host's `sendmail` binary if it is not on the default path. |
 | `TOWNHALL_BASE_PATH` | Subpath installs | The subpath TownHall is mounted under, e.g. `/townhall/demo`. Blank/unset = domain root. Must match the hosting-panel Application URL path; restart after changing. |
 | `TOTP_ENCRYPTION_KEY` | Production | Encrypts two-factor (authenticator) secrets at rest. The installers generate it as its own key, separate from the Zoom key; falls back to `ZOOM_CONFIG_ENCRYPTION_KEY` only if unset. Changing it means members must re-enroll two-factor. |
@@ -520,11 +510,13 @@ separate keys for `ZOOM_CONFIG_ENCRYPTION_KEY` and
 
 ### Database: migrations and seeding
 
-- **Migrations** are the 20 versioned schema changes in
-  `prisma/migrations/` (`00_init` through `19_company_name_townhall`).
+- **Migrations** are the 23 versioned schema changes in
+  `prisma/migrations/` (`00_init` through
+  `22_newsletter_contact_name_tags`).
   The newest are `17_employment_history` (Complete Profile
   employment history), `18_promo_logo_default` (default TownHall
-  logo) and `19_company_name_townhall` (company name TownHall) —
+  logo), `19_company_name_townhall` (company name TownHall) and
+  `20_support_tickets` (support ticket system), `21_newsletter` (newsletter email list, settings and Mailchimp sync) and `22_newsletter_contact_name_tags` (contact name/tags) —
   existing databases must apply them (the installers do this; see
   INSTALL.md for the advanced command), then restart. Before
   migrating, the installers run the legacy-migration rename shim
@@ -541,7 +533,9 @@ separate keys for `ZOOM_CONFIG_ENCRYPTION_KEY` and
   petitions with 0 votes, 23 blog posts with featured images, 6
   meetings, 16 projects with tasks/milestones, 13 sprints, backlog items,
   releases, roadmap, comments, 6 forum categories with 48 threads and
-  replies, policies, role permissions and site settings. Statistics
+  replies, 10 support tickets (Admin → Support → List Tickets), 12
+  newsletter subscribers (Admin → Newsletter → View Email List),
+  policies, role permissions and site settings. Statistics
   throughout the site and admin panel are computed from these live
   records, so they stay correct as you edit. Re-seeding forum categories is
   idempotent and keeps member-created categories, but treat the seed as
@@ -619,8 +613,8 @@ account yet, so test with your own Zoom app before relying on it.
 
 Notes:
 
-- New features add migrations (20 so far, `00_init` through
-  `19_company_name_townhall`); the code expects the matching
+- New features add migrations (23 so far, `00_init` through
+  `20_support_tickets`); the code expects the matching
   schema, so skipping the migration step after an update causes
   page/API errors.
 - One existing migration, `10_reset_petition_votes`, intentionally
@@ -648,9 +642,7 @@ Notes:
   two-factor authentication for admins".
 - Email delivery (password reset, notifications, broadcasts) **is**
   wired: HTML logo emails via SMTP env settings, else sendmail,
-  else a local mail server. Confirm the same-domain From address
-  in Admin → Notifications and send a test email — a blank From
-  address means nothing is sent. Two-factor (TOTP) verification at sign-in
+  else a local mail server. Confirm the same-domain system email in Admin → Notifications and send a test email — by default all email is delivered from the system email, with the administrator email as fallback when it is blank. Two-factor (TOTP) verification at sign-in
   **is** wired: enrolled members/admins are challenged for their
   authenticator code, and one-time backup recovery codes are
   accepted once and consumed.
@@ -715,11 +707,7 @@ Click **Forgot Password?** on the login page.
 - **App:** a single-use reset token (hashed, expires after 1 hour) is
   created and all existing sessions are revoked when the password is
   reset. The response is deliberately generic so it never reveals
-  whether an account exists. The reset link is emailed from the From
-  address set in Admin > Notifications > Notification Email (use an
-  address on the same domain as this site; send a test email there
-  first). If no From address is set, no email is sent and an
-  administrator must help members who are locked out.
+  whether an account exists. The reset link is emailed from the system email set in Admin > Notifications > System Email (use an address on the same domain as this site; send a test email there first). If no system email is saved, the administrator email fallback is used, so the From address is never blank.
 - **Static site:** the reset is simulated with an on-screen code.
 - **Demo/static:** an admin-issued/on-screen reset code is used, because those browser-local copies have no mail server. The installed app emails the reset link (above).
 
@@ -1067,7 +1055,8 @@ This section explains every user account setting. Account settings have
 six pages, shown in a sidebar on each: **Account Settings**,
 **Vote History**, **Notifications**, **Security**, **Privacy** and
 **Account Deactivation**. Reach them from your name menu in the header
-(Account Settings, Notifications, Vote History, Log Out). You must be
+(Account Settings, My Tickets, Notifications, Vote History, Log Out).
+You must be
 signed in; signed-out visitors are sent to the login page first.
 
 How saving works differs by page:
@@ -1169,9 +1158,7 @@ Two parts: **Your Notifications** (your in-app notification list —
 unread items are bold with a red dot; **Mark read** per item or
 **Mark all as read**; ten per page) and the **preference switches**.
 Notifications appear in-app, and types whose admin template channel
-includes Email are also emailed (HTML, logo header) from the From
-address in Admin → Notifications — provided a From address is set
-there; a blank From means no email is sent.
+includes Email are also emailed (HTML, logo header) from the system email in Admin → Notifications (the administrator email is the fallback when no system email is saved).
 
 Each switch auto-saves and controls one notification type: **New
 Petitions** (on), **Petition Comments** (on), **Replies to My
@@ -1412,16 +1399,16 @@ link to the full audit log), and your avatar/name menu, whose item is
 
 ### Overview
 
-The landing dashboard. Nine stat cards: Total Members, Active
+The landing dashboard. Twelve stat cards: Total Members, Active
 Petitions, Votes Cast, Open Projects, Blog Posts, Upcoming Meetings,
 Comments in Review (links to the moderation queue), Notifications
-Sent, and Deactivation Requests (links to Security). Below: a
+Sent, Deactivation Requests (links to Security), and Newsletter Subscribers (links to View Email List; currently subscribed, with total list size and unsubscribed count underneath), Open Tickets (links to List Tickets filtered to open tickets; counts tickets whose status is not Resolved or Closed), and Tickets Awaiting Response (links to List Tickets filtered the same way; counts open tickets where the last public reply is from the Member, or with no staff public reply yet — internal notes do not count as a response; both update live). Below: a
 graph with a
-**Statistic** dropdown above its title listing all nine stat cards
+**Statistic** dropdown above its title listing all twelve stat cards
 above (with the current card total in brackets; Votes Cast is
 selected first) and a **Timeframe** dropdown (Hour, Day, Week,
 Month — the default — Last 6 Months, or Past Year), plus a breakdown
-doughnut for the selected statistic. Every statistic graphs
+doughnut for the selected statistic. The **Graph Type** dropdown in the graph section switches the main graph between Line Graph (the default), Bar Graph, Area Graph, Pie Graph and Doughnut Graph; every type shows the same per-period counts for the selected statistic and timeframe (pie and doughnut slices are the periods with records, so they add up to the same in-timeframe total), and your choice is remembered in your browser. Every statistic graphs
 per-period counts: each period shows how many records are dated
 inside it — for Total Members, how many members joined in that
 month — so the period values add up to the count inside the
@@ -1432,7 +1419,11 @@ shown = the stat-card total), and when nothing falls inside the
 timeframe the graph says so plainly. Upcoming Meetings instead
 counts meetings scheduled in each future span. The doughnut always
 breaks down the whole current stat card, so it sums to the card
-total. **Download XLS** and **Print** export the selected statistic
+total. For Open Tickets and Tickets Awaiting Response the graph
+counts those tickets by the date each ticket was created in each
+period, the doughnut breaks them down by status, and the subtitle,
+XLS export, and Print view state the definition above.
+**Download XLS** and **Print** export the selected statistic
 and timeframe with the same per-period meaning and reconciliation.
 Then a Recent
 Activity list from the audit log, **Pending Approvals** (each pending
@@ -1629,7 +1620,7 @@ Stat cards: Sent This Month, Delivery Rate, Unread, Active Templates.
   notifications for audience members who have not opted out.
 - **Recent Broadcasts** list and a **Delivery Stats** panel.
 
-**Notification Email:** set the From name and address at the top of Admin > Notifications. **Use an email address on the same domain as this site** (for example notifications@yourdomain.com) — email from a different domain is likely to be rejected or marked as spam (SPF/DKIM/DMARC). Save, then **Send test email**. Notification and broadcast emails are HTML with the logo from Template > Logo at the top, centred; broadcasts with the Email channel ticked email the chosen audience (members who disabled notifications are skipped), templates whose channel includes Email also email the member, and password-reset email uses the same From address. Sending uses SMTP settings from the server environment when set (`SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`), otherwise the host's sendmail (`TOWNHALL_SENDMAIL_PATH`), otherwise a local mail server. **If the From address is blank, no email is sent.** If you left the From address blank in the graphical installer, nothing was stored, so set it here before expecting any email; the command-line installers default a blank From to `notifications@yourdomain.com`.
+**System Email:** set the system email name and address at the top of Admin > Notifications. **By default, all TownHall email is delivered from this system email address** — notifications, broadcasts, password resets and test emails always, and ticket/form emails and the newsletter reply too, unless Ticket System Settings defines its own From address (a valid address there overrides the system email for ticket/form mail and the newsletter reply only; blank or invalid there falls back to the system email). **Use an email address on the same domain as this site** (for example notifications@yourdomain.com) — email from a different domain is likely to be rejected or marked as spam (SPF/DKIM/DMARC). Save, then **Send test email**. Notification, broadcast, password-reset and test emails are HTML with the logo from Template > Logo at the top, centred; broadcasts with the Email channel ticked email the chosen audience (members who disabled notifications are skipped), templates whose channel includes Email also email the member, and password-reset and test emails always use the system email. Sending uses SMTP settings from the server environment when set (`SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`), otherwise the host's sendmail (`TOWNHALL_SENDMAIL_PATH`), otherwise a local mail server. **If the system email is blank, mail falls back to the server `MAIL_FROM`, then the administrator email from installation — the From address is never blank or invalid.** If you left the system email blank in the graphical installer, the administrator email became the system email, so set an own-domain address here; the command-line installers default a blank system email to `notifications@yourdomain.com`.
 
 ### Members
 
@@ -1780,6 +1771,236 @@ petitions) from the current database, with spreadsheet-formula
 injection neutralized. **Export PDF** downloads a real PDF report;
 **Print** prints the report window. Windows are fixed (this month,
 last 6 months); there is no date-range picker.
+
+### Support tickets (SUPPORT: Create Ticket, List Tickets, Ticket System Settings)
+
+The admin sidebar **SUPPORT** section (between Projects and Template)
+runs the built-in support ticket system. Access is the **Manage
+tickets** permission in Roles & Permissions (Admin, Board and
+Moderator by default; Members never).
+
+- **Create Ticket** — open a ticket for someone: member name,
+  email and phone, subject, department, category, priority, status,
+  assignee, description and an optional internal note (staff only,
+  never emailed). The member and the admin notification email
+  both receive the ticket details by email.
+- **List Tickets** — live search above the table (reference,
+  subject, member, email, message; Clear resets it) combined
+  with filters (status, priority, department, source, assignee)
+  and sorting, counts at the top, and pagination below the table
+  (5/10/20/50 per page, 10 by default, remembered; Previous/Next
+  and page numbers). Searching or filtering returns to page 1.
+  Each row's Assignee cell has an **Assign** button (or **Change
+  Assignment** when someone is already assigned): pick an admin,
+  board member or moderator — or **Unassigned** — and **Save
+  Assignment**; the list and the open ticket update straight away
+  and the new assignee is emailed at their own account address
+  (the **Admin — Ticket Assigned to You** template in Ticket
+  System Settings; unassigning sends no email). Open a ticket to
+  read the original form submission, use the prominent amber
+  **Internal Notes**
+  panel (staff only — existing notes show in that panel; click
+  **Add Internal Ticket Note** to reveal the note textarea, then
+  **Add Internal Note** to save it or **Cancel** to hide it again;
+  notes are never emailed to the member), post a separate **public reply** (emailed to the
+  member), close/reopen
+  or delete it. Tickets past their first-response or resolution
+  target show an **Overdue** badge. The list refreshes itself every
+  30 seconds without disturbing a reply you are typing.
+- **Ticket System Settings** — everything that drives the system:
+  - **Admin Notification Email** — where new-ticket and
+    member-reply emails go. Until you save one, the earliest
+    admin account's email is used and the page says so.
+  - **Email From Address / Name** — what address ticket and form
+    emails go out *from*. Leave blank to use the shared From in
+    Admin → Notifications; an address saved here overrides it for
+    ticket mail only. Use an address on your own domain, or SPF,
+    DKIM and DMARC may cause rejection/spam filing. **Send Test
+    Email** saves the page and sends a sample to the admin address.
+  - **Email Logo** — use the default logo (Admin → Template → Logo,
+    else the shipped TownHall logo) or upload a custom logo used
+    only in ticket emails, centred at the top. PNG/JPG/WebP/GIF/SVG
+    up to 2 MB, about 440 × 120 pixels recommended; PNG or JPG work
+    best because many email programs block SVG. Removing the custom
+    logo returns to the default.
+  - **Email Signature** — rich-text signature appended to every
+    ticket/form email, formatted and plain-text alike. Variables
+    such as `{site_name}` work in it; leave empty for none.
+  - **Email Templates** — form the content of each type of email:
+    Admin New Ticket/Form Notification, Member Auto-Reply/
+    Confirmation, Staff Reply/Update to Member, Status Change,
+    Admin Member-Reply Notification, and Admin Ticket Assigned
+    to You (sent to the admin a ticket is assigned to). Each has its own
+    on/off switch, subject and rich-text body (a reduced,
+    email-focused toolbar), a **Preview** with sample data
+    (including the plain-text version sent alongside), and
+    **Reset This Template**; **Reset All Email Templates** resets
+    them all. Variables: `{ticket_reference}`, `{requester_name}`,
+    `{requester_email}`, `{subject}`, `{form_name}`, `{form_data}`,
+    `{status}`, `{priority}`, `{ticket_url}`, `{site_name}` (plus
+    `{department}`, `{category}`, `{message}`, `{previous_status}`,
+    `{assignee}`, `{assigned_by}`).
+    Submitted form values are always escaped, so a form entry can
+    never inject markup into an email. Unsaved template/signature
+    edits are kept as a draft in your browser and restored if you
+    leave and come back; saving clears the draft.
+  - Departments, default department/priority/status, reference
+    prefix (for example `TH-0001`), first-response and resolution
+    SLA targets, the **Ticket System Enabled**, **Client Form Integration**,
+    **Email the member**, **Email the admin address**,
+    **Email on Reply** and **Email on Status Change** switches —
+    **all checked by default** on a fresh install and after Reset
+    to Defaults — and whether visitors who are not signed in may
+    use the website support form. Ticket System Enabled off
+    refuses every new ticket (existing tickets stay readable);
+    Client Form Integration off stops client-side website forms
+    creating tickets or ticket emails while the forms still do
+    their own job and Admin → Create Ticket still works; the four
+    email switches are the same switches as each matching email
+    template's on/off switch, so the two always agree.
+  - **Reset to Defaults** restores every ticket setting, including
+    templates, signature and logo choice.
+
+**My Tickets (client side).** Signed-in members open **My Tickets**
+from their name menu in the top bar (also in the phone menu). It lists
+only that member's own tickets — tickets linked to their account or
+submitted with their account email — with counts, search, a status
+filter, sorting and pagination (5/10/20/50 per page). Clicking a
+ticket title opens the ticket page: status, priority, department,
+category, member and assignee details, dates, and the conversation
+(the member's messages and staff public replies, each with the
+author's profile picture left of their name and an **Employee** label
+under staff names; internal notes are staff-only and never shown).
+The member can reply (the reply is added to the ticket, reopens a
+waiting/resolved/closed ticket, and emails the admin address with
+the Admin Member-Reply template), **Close Ticket**, **Reopen Ticket**
+a resolved/closed ticket, and **Create New Ticket** from the list
+(confirmation to the member and notification to the admin address,
+per Ticket System Settings). Nobody else can open, reply to, close
+or reopen another member's ticket.
+
+**Website forms.** The Support page (and Documentation page)
+**Contact Support** form opens a ticket and emails the confirmation
+(with reference number and a copy of the form data) to the person
+who submitted it and the full form data to the admin notification
+email; replying to either email replies to the other party. The
+**Reply to a Ticket** form on the same pages adds a reply to an
+existing ticket (reference number + the email address used) and
+emails the team. **Report Abuse** and account
+deactivation/deletion requests also create tickets in addition to
+their existing moderation/deactivation records. Sign-in,
+registration, password, profile, voting, petition, forum and other
+transactional forms work as before and do not create tickets.
+Public submissions are rate-limited and protected by a hidden
+honeypot field. A ticket is always saved even if email cannot be
+sent; the failure is shown on screen and logged, so set a From
+address (here or in Notifications) before relying on email.
+
+Updating an existing installation: apply migration
+`20_support_tickets` (`npx prisma migrate deploy`, or re-run the
+installer) and restart — no re-seed is needed; the 10 demo
+tickets only come with the demo-data seed.
+
+### Newsletter (NEWSLETTER: View Email List, Newsletter Settings)
+
+The admin sidebar **NEWSLETTER** section (between Support and
+Template) runs the website newsletter. Access is the **Manage
+newsletter** permission in Roles & Permissions (Admin and Board by
+default; Moderators and Members do not get the email list unless an
+admin grants it). The **Subscribe to Our Newsletter** form sits in
+the footer of the client pages.
+
+- **View Email List** — every email entered in the footer form,
+  with counts (total / subscribed / unsubscribed / showing), live
+  search, a status filter, and pagination (5/10/20/50/100 per page,
+  remembered). Each row shows the status, source page, its support
+  ticket, its Mailchimp sync state, and when it subscribed; rows
+  can be deleted. **Export CSV** downloads the filtered list
+  (spreadsheet-formula-safe), **Print List** opens the print
+  dialog with the full email list — every subscriber, not just
+  the current page and regardless of the current search or
+  status filter — in a clean print-friendly table (name, email,
+  date subscribed, source and status, with the title, print date
+  and subscriber count at the top; the admin navigation,
+  buttons, search and pagination do not print), and **Export to
+  Mailchimp** (below) syncs the filtered list to
+  Mailchimp when connected — otherwise it is disabled with a note
+  explaining how to connect. The list refreshes itself every
+  30 seconds.
+- **Add Email Contact** — the blue button at the top right of View
+  Email List adds someone by hand: name (optional), email
+  (required), status (Subscribed/Unsubscribed), source (prefilled
+  "Added by admin") and optional comma-separated tags. The contact
+  appears in the list, counts, Overview card/graph, CSV and Print
+  exports (including name and tags) and Mailchimp export straight
+  away; a Subscribed contact also syncs to Mailchimp with their
+  tags merged into the global tags. An address already on the list
+  is refused with a message — no duplicate is created and an
+  unsubscribed address is never reactivated silently (delete that
+  row first if they asked to rejoin, then add them again). Unlike
+  footer signups, hand-added contacts get **no reply email and no
+  support ticket by default**; tick **Send the newsletter reply
+  email** and/or **Create a support ticket** in the form if you
+  want those (the reply only goes to Subscribed contacts and
+  follows the Newsletter Settings on/off switch).
+- **Newsletter Settings** — the reply email sent when someone fills
+  out the newsletter form: on/off switches for signups and for the
+  reply, an editable subject and rich-text body (reduced,
+  email-focused toolbar; prefilled with a welcome message),
+  **Preview** with sample data (including the plain-text version),
+  **Reset Reply Email**, and **Send Test Email**. Variables:
+  `{email}`, `{name}`, `{site_name}`, `{unsubscribe_url}`. If you remove
+  `{unsubscribe_url}`, an unsubscribe link is added automatically.
+  Unsaved edits are kept as a browser draft. The From address, email
+  logo and signature follow Ticket System Settings (override) then
+  Admin → Notifications / Template → Logo — the page shows what will
+  actually be used. **Reset to Defaults** restores the toggles and
+  reply wording; it keeps your Mailchimp connection.
+- **How a signup flows.** The email is stored first, then a support
+  ticket is opened (source "Newsletter signup", visible in List
+  Tickets) and the admin notification email from Ticket System
+  Settings is sent the form data, and the subscriber is emailed the
+  Newsletter Settings reply with their personal unsubscribe link
+  (only its hash is stored; the link asks for one confirming click,
+  so mail scanners cannot unsubscribe anyone). Signing up again with
+  an already-subscribed address creates no duplicate row, ticket or
+  email; an unsubscribed address that signs up again is
+  re-subscribed. Signups are rate-limited and honeypot-protected,
+  and the signup is always saved even if email or Mailchimp fails —
+  the failure is shown/logged and recorded on the row.
+
+**Mailchimp (optional).** In Newsletter Settings, follow the
+step-by-step instructions on the page: copy your **Audience ID**
+(Mailchimp Audience → Settings → Audience name and defaults),
+create an **API key** (profile → Account & billing → Extras → API
+keys) and paste it in, optionally set **Tags** and **Double
+Opt-In** (Mailchimp emails a confirmation link; the member is
+"pending" until clicked — your TownHall reply is sent either way),
+switch on **Sync Signups to Mailchimp**, save, then **Test
+Connection** and **Sync Existing Subscribers**. The server prefix
+(for example `us21`) is taken from the end of your API key; the
+override field is only for unusual accounts. The API key is stored
+encrypted (AES-256-GCM, using `MAILCHIMP_CONFIG_ENCRYPTION_KEY` or
+the installer's existing Zoom/TOTP encryption key) and is **never
+shown again** — the page only shows that a key is saved; paste a
+new one to replace it or use **Remove API Key**. Sync uses
+Mailchimp's official member upsert: new signups are subscribed (or
+pending with double opt-in), **Export to Mailchimp** / **Sync
+Existing Subscribers** send everyone currently subscribed in
+batches with progress and a result summary, duplicates are updated
+in place, unsubscribed addresses are not exported and people who
+unsubscribed inside Mailchimp are not re-subscribed by a sync, and
+unsubscribing here unsubscribes in Mailchimp too. Mailchimp errors
+are recorded per subscriber and in the settings status — they never
+lose the local signup, ticket or reply.
+
+Updating an existing installation: apply migrations
+`21_newsletter` and `22_newsletter_contact_name_tags` (contact
+name/tags for Add Email Contact) with `npx prisma migrate deploy`
+(or re-run the installer) and restart — no re-seed is needed;
+demo subscribers only come with the demo-data seed.
+
+
 
 ### Security & Audit
 
@@ -2086,20 +2307,20 @@ Admin → Blog Posts → New Post (or Edit) opens the post modal. The
 **Body** field is the TinyMCE rich-text editor, self-hosted (no API key
 or CDN) in the static/app builds.
 
-- **Menubar:** File, Edit, View, Insert, Format, Tools, Table, Help.
-- **Toolbar:** undo/redo, block formats (headings, quote, code), font
-  family/size, bold/italic/underline/strikethrough, sub/superscript, text
-  and background colour, alignment, line height, lists, indent,
-  blockquote, horizontal rule, page break, non-breaking space,
-  link/unlink, anchor, image, media, table, accordion, special
-  characters, emoticons, insert date/time, LTR/RTL, clear formatting,
-  find/replace, preview, visual blocks/characters, source code, code
-  sample, full screen and help. Quickbars appear on selection/insert.
-- Click in the Body area and type; the word count updates in the status
-  bar. The editor is drag-resizable, taller in full-screen modal mode,
+- **Same options everywhere:** every TinyMCE editor in TownHall
+  (blog post body, forum Write a New Thread, admin thread, ticket
+  email templates and signature, and the newsletter Reply Email
+  Body) uses the identical option set shown in the Reply Email
+  Body text area — no menubar, one toolbar row.
+- **Toolbar:** undo/redo, block formats (headings, quote, code),
+  font family/size, bold/italic/underline/strikethrough, text and
+  background colour, alignment, lists, indent, blockquote,
+  horizontal rule, link/unlink, clear formatting and preview.
+  Quickbars appear on selection/insert.
+- Click in the Body area and type. The editor is drag-resizable, taller in full-screen modal mode,
   and the excerpt field is resizable too.
-- Tables, images, figures, accordions, styled text and YouTube/Vimeo
-  embeds are supported. Content is sanitised on save (client and server):
+- Existing styled content (including tables and images already
+  in a post) is preserved on save. Content is sanitised on save (client and server):
   scripts, event handlers, `javascript:` links and unsafe iframes are
   stripped; only YouTube-nocookie/Vimeo sandboxed embeds survive.
 - Premium TinyMCE plugins (export, powerpaste, spellchecker, mentions,

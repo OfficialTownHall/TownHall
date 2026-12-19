@@ -868,6 +868,14 @@
       }
       if (user) {
         addMenuLink("My Profile", profileHrefFor(user), logout);
+        /* My Tickets (Brian 2026-12-19): authored in the template
+           dropdown on every client page; add it here too for any
+           page whose template predates it, never twice. */
+        var myTickets = links.filter(function (a) {
+          return a.textContent.trim() === "My Tickets";
+        })[0];
+        if (myTickets) myTickets.href = bp("/my-tickets.html");
+        else addMenuLink("My Tickets", bp("/my-tickets.html"), logout);
         var notif = addMenuLink("Notifications", "/notifications.html", logout);
         addMenuLink("Vote History", "/vote-history.html", logout);
         if (["ADMIN", "BOARD", "MODERATOR"].indexOf(user.role) !== -1) {
@@ -940,6 +948,7 @@
       }
       if (user) {
         addMobile("My Profile", profileHrefFor(user));
+        addMobile("My Tickets", bp("/my-tickets.html"));
         addMobile("Notifications", "/notifications.html");
         var out = addMobile("Log Out", bp("/login.html"));
         out.addEventListener("click", function (e) {
@@ -1286,11 +1295,7 @@
       field: field,
       baseUrl: bp("/js/vendor/tinymce"),
       height: 560,
-      /* Phone width: the wrapped full toolbar (~675px tall at
-         390px) would eat the whole 560px editor and leave a
-         zero-height edit area, so scroll it in one row instead
-         (same as admin Forums). Desktop keeps the wrapped toolbar. */
-      toolbarMode: window.innerWidth < 640 ? "scrolling" : "wrap",
+      /* Shared Reply Email Body TinyMCE options (helper-owned). */
       placeholder: "Write your thread \u2014 share your idea, ask your question, or start the discussion...",
       sanitize: BH ? BH.sanitize : undefined,
       toHtml: BH ? BH.toHtml : undefined,
@@ -1884,9 +1889,13 @@
     if (forumReportReplyId) body.replyId = forumReportReplyId;
     api(bp("/api/forum/threads/") + forumThreadId + "/report", {
       method: "POST", body: body,
-    }).then(function () {
+    }).then(function (data) {
       if (window.TownhallModals) window.TownhallModals.close();
-      threadStatus("Thank you — your report was submitted for review.");
+      threadStatus("Thank you — your report was submitted for review." +
+        (data && data.ticketReference
+          ? " Your support ticket reference is " + data.ticketReference +
+            " and a confirmation has been emailed to you."
+          : ""));
     }).catch(function (err) {
       if (err && err.status === 401) return loginRedirect();
       if (error) {
@@ -4872,11 +4881,15 @@
         method: "POST",
         body: { reason: "Temporary deactivation requested from account settings" },
       })
-        .then(function () {
+        .then(function (data) {
           var notice = document.getElementById("deactivation-notice");
           if (notice) {
             notice.textContent =
-              "Deactivation requested. The board will review it and your account will be deactivated.";
+              "Deactivation requested. The board will review it and your account will be deactivated." +
+              (data && data.ticketReference
+                ? " Your support ticket reference is " + data.ticketReference +
+                  " and a confirmation has been emailed to you."
+                : "");
             notice.classList.remove("hidden");
           }
           toast("Deactivation requested.");
@@ -4939,6 +4952,697 @@
           deact.checked = !!r.deactivation;
       })
       .catch(function () {});
+  }
+
+
+  /* ---------------- support ticket form (support.html) ----------------
+     The Contact Support form opens a real support ticket
+     (POST /api/tickets): the submitter and the admin email in
+     Ticket System Settings are both emailed the form data with the
+     reference number. Departments/defaults come from the settings. */
+  function wireSupportTicketForm() {
+    var form = document.getElementById("support-ticket-form");
+    if (!form || form._ticketBound) return;
+    form._ticketBound = true;
+    var nameEl = document.getElementById("support-ticket-name");
+    var emailEl = document.getElementById("support-ticket-email");
+    if (user) {
+      if (nameEl && !nameEl.value) nameEl.value = user.name || "";
+      if (emailEl && !emailEl.value) emailEl.value = user.email || "";
+    }
+    api(bp("/api/tickets")).then(function (cfg) {
+      var dept = document.getElementById("support-ticket-department");
+      if (dept && cfg.departments && cfg.departments.length) {
+        dept.innerHTML = cfg.departments.map(function (d) {
+          return '<option value="' + esc(d) + '">' + esc(d) + "</option>";
+        }).join("");
+        dept.value = cfg.defaultDepartment || cfg.departments[0];
+      }
+      var pri = document.getElementById("support-ticket-priority");
+      if (pri && cfg.defaultPriority) pri.value = cfg.defaultPriority;
+      if (cfg.enabled === false) {
+        showTicketFormError("The support ticket system is currently switched off. Please try again later.");
+      } else if (cfg.clientFormIntegration === false) {
+        showTicketFormError("Support tickets from website forms are currently switched off. Please try again later.");
+      } else if (!user && cfg.allowPublicSubmissions === false) {
+        showTicketFormError("Please sign in to submit a support ticket.");
+      }
+    }).catch(function () { /* form still submits with shipped defaults */ });
+    function showTicketFormError(msg) {
+      var el = document.getElementById("support-ticket-error");
+      if (!el) return;
+      el.textContent = msg || "";
+      el.classList.toggle("hidden", !msg);
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      showTicketFormError("");
+      var success = document.getElementById("support-ticket-success");
+      if (success) success.classList.add("hidden");
+      var val = function (id) {
+        var el = document.getElementById(id);
+        return el ? el.value.trim() : "";
+      };
+      var btn = document.getElementById("support-ticket-submit");
+      if (btn) btn.disabled = true;
+      api(bp("/api/tickets"), {
+        method: "POST",
+        body: {
+          requesterName: val("support-ticket-name"),
+          requesterEmail: val("support-ticket-email"),
+          requesterPhone: val("support-ticket-phone"),
+          department: val("support-ticket-department"),
+          category: val("support-ticket-category"),
+          priority: val("support-ticket-priority"),
+          subject: val("support-ticket-subject"),
+          description: val("support-ticket-message"),
+          source: "support-page",
+          pageUrl: window.location.pathname,
+          website: val("support-ticket-website")
+        }
+      }).then(function (data) {
+        if (success) {
+          success.textContent = "Thank you — your message has been received" +
+            (data.reference ? " as support ticket " + data.reference : "") + "." +
+            (data.email && data.email.requesterSent
+              ? " A confirmation with your form details has been emailed to you."
+              : " Please keep your reference number for your records.");
+          success.classList.remove("hidden");
+          success.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        toast("Support ticket submitted" + (data.reference ? " (" + data.reference + ")" : ""));
+        form.reset();
+        if (user) {
+          if (nameEl) nameEl.value = user.name || "";
+          if (emailEl) emailEl.value = user.email || "";
+        }
+      }).catch(function (err) {
+        showTicketFormError((err && err.message) ||
+          "Your message could not be sent. Please check the form and try again.");
+      }).then(function () { if (btn) btn.disabled = false; });
+    });
+  }
+
+  function wireSupportTicketReplyForm() {
+    var form = document.getElementById("support-ticket-reply-form");
+    if (!form || form._ticketBound) return;
+    form._ticketBound = true;
+    var emailEl = document.getElementById("support-reply-email");
+    if (user && emailEl && !emailEl.value) emailEl.value = user.email || "";
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var error = document.getElementById("support-reply-error");
+      var success = document.getElementById("support-reply-success");
+      if (error) error.classList.add("hidden");
+      if (success) success.classList.add("hidden");
+      var val = function (id) {
+        var el = document.getElementById(id);
+        return el ? el.value.trim() : "";
+      };
+      var btn = document.getElementById("support-reply-submit");
+      if (btn) btn.disabled = true;
+      api(bp("/api/tickets/reply"), {
+        method: "POST",
+        body: {
+          reference: val("support-reply-reference"),
+          email: val("support-reply-email"),
+          message: val("support-reply-message"),
+          website: val("support-reply-website")
+        }
+      }).then(function (data) {
+        if (success) {
+          success.textContent = "Thank you — your reply was added to ticket " +
+            (data.reference || "") + " and our team has been notified by email.";
+          success.classList.remove("hidden");
+        }
+        toast("Reply added to your ticket");
+        var msg = document.getElementById("support-reply-message");
+        if (msg) msg.value = "";
+      }).catch(function (err) {
+        if (error) {
+          error.textContent = (err && err.message) ||
+            "Your reply could not be sent. Please check your reference and email.";
+          error.classList.remove("hidden");
+        }
+      }).then(function () { if (btn) btn.disabled = false; });
+    });
+  }
+
+  /* ---------------- My Tickets (client side, Brian 2026-12-19) ----------------
+     Top-bar user dropdown "My Tickets" -> my-tickets.html (own tickets
+     only, title links to the ticket) -> my-ticket.html?id= (details,
+     conversation, reply, close/reopen). API: /api/me/tickets — the
+     server scopes every query to the signed-in member and never
+     returns internal notes. Staff replies carry the "Employee" label
+     under the name, profile picture left of the name. */
+  function myTicketStatusPill(t) {
+    var cls = {
+      OPEN: "th-ticket-pill-open",
+      IN_PROGRESS: "th-ticket-pill-progress",
+      WAITING_ON_REQUESTER: "th-ticket-pill-waiting",
+      RESOLVED: "th-ticket-pill-resolved",
+      CLOSED: "th-ticket-pill-closed"
+    }[t.status] || "th-ticket-pill-open";
+    return '<span class="th-ticket-pill ' + cls + '">' +
+      esc(t.statusLabel || t.status || "") + "</span>";
+  }
+  function myTicketDate(v) {
+    if (!v) return "—";
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return "—";
+    return d.toLocaleDateString(undefined, {
+      year: "numeric", month: "short", day: "numeric"
+    }) + ", " + d.toLocaleTimeString(undefined, {
+      hour: "numeric", minute: "2-digit"
+    });
+  }
+  function myTicketHref(t) {
+    return bp("/my-ticket.html") + "?id=" + encodeURIComponent(t.id);
+  }
+
+  function wireMyTicketsPage() {
+    var list = document.getElementById("my-tickets-list");
+    if (!list || list._myTicketsBound) return;
+    list._myTicketsBound = true;
+    var statusLine = document.getElementById("my-tickets-status-line");
+    var statsBox = document.getElementById("my-tickets-stats");
+    var pageInfo = document.getElementById("my-tickets-page-info");
+    var numbers = document.getElementById("my-tickets-page-numbers");
+    var prevBtn = document.getElementById("my-tickets-page-prev");
+    var nextBtn = document.getElementById("my-tickets-page-next");
+    var searchEl = document.getElementById("my-tickets-search");
+    var statusEl = document.getElementById("my-tickets-status");
+    var sortEl = document.getElementById("my-tickets-sort");
+    var sizeEl = document.getElementById("my-tickets-page-size");
+    var state = { page: 1, pages: 1, total: 0 };
+    try {
+      var savedSize = localStorage.getItem("townhall.myTicketsPageSize");
+      if (savedSize && sizeEl &&
+          ["5", "10", "20", "50"].indexOf(savedSize) !== -1) {
+        sizeEl.value = savedSize;
+      }
+    } catch (e) { /* private mode */ }
+
+    function renderStats(stats) {
+      if (!statsBox || !stats) return;
+      var rows = [
+        ["Total", stats.total], ["Active", stats.active],
+        ["Open", stats.open], ["In Progress", stats.inProgress],
+        ["Waiting on Member", stats.waiting],
+        ["Resolved / Closed", (stats.resolved || 0) + (stats.closed || 0)]
+      ];
+      statsBox.innerHTML = rows.map(function (r) {
+        return '<div class="th-ticket-stat"><b>' + esc(r[1] || 0) +
+          "</b><span>" + esc(r[0]) + "</span></div>";
+      }).join("");
+    }
+    function renderPagination(p) {
+      state.page = p.page; state.pages = p.pages; state.total = p.total;
+      if (pageInfo) {
+        pageInfo.textContent = p.total === 0
+          ? "Showing 0 of 0 tickets"
+          : "Showing " + p.from + "–" + p.to + " of " + p.total + " tickets";
+      }
+      if (prevBtn) prevBtn.disabled = p.page <= 1;
+      if (nextBtn) nextBtn.disabled = p.page >= p.pages;
+      if (numbers) {
+        var html = "";
+        for (var i = 1; i <= p.pages; i++) {
+          if (p.pages > 7 && i > 2 && i < p.pages - 1 &&
+              Math.abs(i - p.page) > 1) {
+            if (html.slice(-1) !== "…") html += '<span aria-hidden="true">…</span>';
+            continue;
+          }
+          html += '<button type="button" class="th-ticket-page-btn" ' +
+            'data-my-ticket-page="' + i + '"' +
+            (i === p.page ? ' aria-current="page"' : "") + ">" + i + "</button>";
+        }
+        numbers.innerHTML = html;
+      }
+    }
+    function renderTickets(tickets) {
+      if (!tickets.length) {
+        list.innerHTML = '<div class="th-ticket-card"><h3 class="text-xl font-bold text-brand">No tickets found</h3>' +
+          '<p class="mt-2 text-gray-600">You have no tickets matching this view. ' +
+          'Use <strong>Create New Ticket</strong> above if you need help, or clear the search and filters.</p></div>';
+        return;
+      }
+      list.innerHTML = tickets.map(function (t) {
+        return '<article class="th-ticket-card">' +
+          '<div class="flex flex-wrap items-start justify-between gap-3">' +
+            '<h3 class="min-w-0 text-xl"><a class="th-ticket-title" href="' +
+              esc(myTicketHref(t)) + '">' + esc(t.subject) + "</a></h3>" +
+            '<span class="flex flex-wrap gap-2">' + myTicketStatusPill(t) +
+              '<span class="th-ticket-pill th-ticket-pill-priority">' +
+              esc(t.priorityLabel || t.priority || "") + " priority</span></span>" +
+          "</div>" +
+          '<p class="th-ticket-meta mt-2">Ticket ' + esc(t.reference) +
+            " · " + esc(t.department || "") +
+            (t.category ? " · " + esc(t.category) : "") +
+            " · " + esc(t.messageCount == null ? "" :
+              t.messageCount + (t.messageCount === 1 ? " message" : " messages")) +
+          "</p>" +
+          '<p class="mt-3 text-gray-700" style="overflow-wrap:anywhere">' +
+            esc(String(t.description || "").slice(0, 240)) +
+            (String(t.description || "").length > 240 ? "…" : "") + "</p>" +
+          '<p class="th-ticket-meta mt-3">Created ' + esc(myTicketDate(t.createdAt)) +
+            " · Last activity " + esc(myTicketDate(t.lastReplyAt || t.updatedAt)) +
+            (t.assigneeName ? " · Assigned to " + esc(t.assigneeName) : "") +
+          "</p>" +
+          '<p class="mt-3"><a class="font-semibold text-brand hover:underline" href="' +
+            esc(myTicketHref(t)) + '">Open ticket &rarr;</a></p>' +
+        "</article>";
+      }).join("");
+    }
+    var loadSeq = 0;
+    function load() {
+      var seq = ++loadSeq;
+      var q = new URLSearchParams();
+      if (searchEl && searchEl.value.trim()) q.set("q", searchEl.value.trim());
+      if (statusEl && statusEl.value) q.set("status", statusEl.value);
+      if (sortEl && sortEl.value) q.set("sort", sortEl.value);
+      q.set("page", String(state.page));
+      q.set("pageSize", sizeEl ? sizeEl.value : "10");
+      if (statusLine) statusLine.textContent = "Loading your tickets…";
+      api(bp("/api/me/tickets") + "?" + q.toString()).then(function (data) {
+        if (seq !== loadSeq) return;
+        renderStats(data.stats);
+        renderTickets(data.tickets || []);
+        renderPagination(data.pagination || { page: 1, pages: 1, total: 0, from: 0, to: 0 });
+        fillNewTicketOptions(data);
+        if (statusLine) {
+          statusLine.textContent = data.pagination && data.pagination.total
+            ? "Showing only your tickets. Click a ticket title to open it."
+            : "";
+        }
+      }).catch(function (err) {
+        if (seq !== loadSeq) return;
+        if (statusLine) {
+          statusLine.textContent = (err && err.message) ||
+            "Your tickets could not be loaded. Please try again.";
+        }
+        list.innerHTML = "";
+      });
+    }
+    var searchTimer = null;
+    if (searchEl) searchEl.addEventListener("input", function () {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () { state.page = 1; load(); }, 300);
+    });
+    [statusEl, sortEl].forEach(function (el) {
+      if (el) el.addEventListener("change", function () {
+        state.page = 1; load();
+      });
+    });
+    if (sizeEl) sizeEl.addEventListener("change", function () {
+      try { localStorage.setItem("townhall.myTicketsPageSize", sizeEl.value); }
+      catch (e) { /* private mode */ }
+      state.page = 1; load();
+    });
+    var clearBtn = document.getElementById("my-tickets-clear");
+    if (clearBtn) clearBtn.addEventListener("click", function () {
+      if (searchEl) searchEl.value = "";
+      if (statusEl) statusEl.value = "";
+      if (sortEl) sortEl.value = "updated";
+      state.page = 1; load();
+    });
+    if (prevBtn) prevBtn.addEventListener("click", function () {
+      if (state.page > 1) { state.page--; load(); }
+    });
+    if (nextBtn) nextBtn.addEventListener("click", function () {
+      if (state.page < state.pages) { state.page++; load(); }
+    });
+    if (numbers) numbers.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-my-ticket-page]");
+      if (!btn) return;
+      state.page = Number(btn.getAttribute("data-my-ticket-page")) || 1;
+      load();
+    });
+
+    /* Create New Ticket form */
+    var toggle = document.getElementById("my-ticket-new-toggle");
+    var form = document.getElementById("my-ticket-new-form");
+    var optionsFilled = false;
+    function fillNewTicketOptions(data) {
+      if (optionsFilled || !data) return;
+      var dept = document.getElementById("my-ticket-new-department");
+      var cat = document.getElementById("my-ticket-new-category");
+      if (dept && data.departments) {
+        dept.innerHTML = data.departments.map(function (d) {
+          return '<option value="' + esc(d) + '"' +
+            (data.settings && d === data.settings.defaultDepartment
+              ? " selected" : "") + ">" + esc(d) + "</option>";
+        }).join("");
+      }
+      if (cat && data.categories) {
+        cat.innerHTML = data.categories.map(function (c) {
+          return '<option value="' + esc(c) + '">' + esc(c) + "</option>";
+        }).join("");
+      }
+      var pri = document.getElementById("my-ticket-new-priority");
+      if (pri && data.settings && data.settings.defaultPriority) {
+        pri.value = data.settings.defaultPriority;
+      }
+      optionsFilled = true;
+    }
+    function setFormOpen(open) {
+      if (!form || !toggle) return;
+      form.classList.toggle("hidden", !open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        var subject = document.getElementById("my-ticket-new-subject");
+        if (subject) subject.focus();
+      }
+    }
+    if (toggle) toggle.addEventListener("click", function () {
+      setFormOpen(form && form.classList.contains("hidden"));
+    });
+    var cancel = document.getElementById("my-ticket-new-cancel");
+    if (cancel) cancel.addEventListener("click", function () {
+      setFormOpen(false);
+      if (toggle) toggle.focus();
+    });
+    if (form) form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var error = document.getElementById("my-ticket-new-error");
+      var success = document.getElementById("my-ticket-new-success");
+      if (error) error.classList.add("hidden");
+      if (success) success.classList.add("hidden");
+      var val = function (id) {
+        var el = document.getElementById(id);
+        return el ? el.value.trim() : "";
+      };
+      if (!val("my-ticket-new-subject") || !val("my-ticket-new-message")) {
+        if (error) {
+          error.textContent = "Please add a subject and describe your request.";
+          error.classList.remove("hidden");
+        }
+        return;
+      }
+      var btn = document.getElementById("my-ticket-new-submit");
+      if (btn) btn.disabled = true;
+      api(bp("/api/me/tickets"), {
+        method: "POST",
+        body: {
+          subject: val("my-ticket-new-subject"),
+          department: val("my-ticket-new-department"),
+          category: val("my-ticket-new-category"),
+          priority: val("my-ticket-new-priority"),
+          description: val("my-ticket-new-message"),
+          website: val("my-ticket-new-website")
+        }
+      }).then(function (data) {
+        if (success) {
+          success.innerHTML = "Thank you — your ticket " +
+            esc(data.reference || "") + " has been created. " +
+            '<a class="font-semibold underline" href="' +
+            esc(myTicketHref(data.ticket || {})) + '">Open your ticket</a>';
+          success.classList.remove("hidden");
+        }
+        toast("Ticket created" + (data.reference ? " (" + data.reference + ")" : ""));
+        form.reset();
+        state.page = 1;
+        load();
+      }).catch(function (err) {
+        if (error) {
+          error.textContent = (err && err.message) ||
+            "Your ticket could not be created. Please try again.";
+          error.classList.remove("hidden");
+        }
+      }).then(function () { if (btn) btn.disabled = false; });
+    });
+    load();
+  }
+
+  function wireMyTicketPage() {
+    var detail = document.getElementById("my-ticket-detail");
+    if (!detail || detail._myTicketBound) return;
+    detail._myTicketBound = true;
+    var statusLine = document.getElementById("my-ticket-status-line");
+    var id = params.get("id") || "";
+    if (!/^\d+$/.test(id)) {
+      if (statusLine) {
+        statusLine.innerHTML = 'We could not find that ticket. ' +
+          '<a class="font-semibold text-brand hover:underline" href="' +
+          esc(bp("/my-tickets.html")) + '">Back to My Tickets</a>';
+      }
+      return;
+    }
+    var current = null;
+    function detailRow(label, valueHtml) {
+      return "<div><dt class=\"th-ticket-meta font-semibold uppercase\" " +
+        'style="letter-spacing:.04em">' + esc(label) + '</dt><dd class="mt-1 text-lg text-gray-800">' +
+        valueHtml + "</dd></div>";
+    }
+    function render(t) {
+      current = t;
+      document.title = t.subject + " (" + t.reference + ") — My Tickets — TownHall";
+      var title = document.getElementById("my-ticket-title");
+      if (title) title.textContent = t.subject;
+      var ref = document.getElementById("my-ticket-reference");
+      if (ref) {
+        ref.innerHTML = "Ticket " + esc(t.reference) + " · " +
+          myTicketStatusPill(t) +
+          ' <span class="th-ticket-pill th-ticket-pill-priority">' +
+          esc(t.priorityLabel || t.priority || "") + " priority</span>";
+      }
+      var details = document.getElementById("my-ticket-details");
+      if (details) {
+        details.innerHTML =
+          detailRow("Status", esc(t.statusLabel || t.status || "")) +
+          detailRow("Priority", esc(t.priorityLabel || t.priority || "")) +
+          detailRow("Department", esc(t.department || "—")) +
+          detailRow("Category", esc(t.category || "—")) +
+          detailRow("Member", esc(t.memberName || "") +
+            (t.memberEmail ? '<br><span class="th-ticket-meta">' +
+              esc(t.memberEmail) + "</span>" : "")) +
+          detailRow("Assigned to", t.assigneeName
+            ? esc(t.assigneeName) + ' <span class="th-ticket-employee-label">Employee</span>'
+            : "Not assigned yet") +
+          detailRow("Created", esc(myTicketDate(t.createdAt))) +
+          detailRow("Last activity", esc(myTicketDate(t.lastReplyAt || t.updatedAt))) +
+          (t.resolvedAt ? detailRow("Resolved", esc(myTicketDate(t.resolvedAt))) : "") +
+          (t.closedAt ? detailRow("Closed", esc(myTicketDate(t.closedAt))) : "");
+      }
+      var messages = document.getElementById("my-ticket-messages");
+      if (messages) {
+        var rows = (t.messages || []).filter(function (m) {
+          return m.kind !== "INTERNAL_NOTE";
+        });
+        messages.innerHTML = rows.length ? rows.map(function (m) {
+          var employee = m.isEmployee || m.kind === "PUBLIC_REPLY";
+          var kindLabel = m.kind === "REQUESTER_MESSAGE" ? "Member"
+            : m.kind === "SYSTEM" ? "Update" : "Reply";
+          return '<article class="th-ticket-reply' +
+            (employee ? " th-ticket-reply-employee" : "") + '">' +
+            '<img class="th-ticket-reply-avatar" src="' +
+              esc(profilePhotoUrl(m.authorAvatar)) + '" alt="" ' +
+              'onerror="this.onerror=null;this.src=\'' +
+              esc(bp("/images/avatar-default.svg")) + '\'" />' +
+            '<div class="min-w-0 flex-1">' +
+              '<p class="font-bold text-gray-900">' + esc(m.authorName || "") + "</p>" +
+              (employee
+                ? '<p><span class="th-ticket-employee-label">Employee</span></p>'
+                : "") +
+              '<p class="th-ticket-meta mt-1">' + esc(kindLabel) + " · " +
+                esc(myTicketDate(m.createdAt)) + "</p>" +
+              '<div class="th-ticket-body mt-3">' + esc(m.body || "") + "</div>" +
+            "</div></article>";
+        }).join("") : '<p class="text-gray-600">No messages yet.</p>';
+      }
+      var closeBtn = document.getElementById("my-ticket-close");
+      var reopenBtn = document.getElementById("my-ticket-reopen");
+      var finished = t.status === "CLOSED" || t.status === "RESOLVED";
+      if (closeBtn) closeBtn.classList.toggle("hidden", t.status === "CLOSED");
+      if (reopenBtn) reopenBtn.classList.toggle("hidden", !finished);
+      var note = document.getElementById("my-ticket-reply-note");
+      if (note) {
+        note.textContent = finished
+          ? "This ticket is " + (t.statusLabel || t.status).toLowerCase() +
+            ". Replying reopens it, or use Reopen Ticket above."
+          : "Your reply is added to this ticket and the team is emailed.";
+      }
+      detail.classList.remove("hidden");
+      if (statusLine) statusLine.textContent = "";
+    }
+    function load() {
+      api(bp("/api/me/tickets/") + encodeURIComponent(id))
+        .then(function (data) { render(data.ticket); })
+        .catch(function (err) {
+          if (statusLine) {
+            statusLine.innerHTML = esc((err && err.message) ||
+              "This ticket could not be loaded.") +
+              ' <a class="font-semibold text-brand hover:underline" href="' +
+              esc(bp("/my-tickets.html")) + '">Back to My Tickets</a>';
+          }
+        });
+    }
+    var form = document.getElementById("my-ticket-reply-form");
+    if (form) form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var bodyEl = document.getElementById("my-ticket-reply-body");
+      var error = document.getElementById("my-ticket-reply-error");
+      var success = document.getElementById("my-ticket-reply-success");
+      if (error) error.classList.add("hidden");
+      if (success) success.classList.add("hidden");
+      var text = bodyEl ? bodyEl.value.trim() : "";
+      if (!text) {
+        if (error) {
+          error.textContent = "Please write your reply first.";
+          error.classList.remove("hidden");
+        }
+        return;
+      }
+      var btn = document.getElementById("my-ticket-reply-submit");
+      if (btn) btn.disabled = true;
+      api(bp("/api/me/tickets/") + encodeURIComponent(id) + "/messages", {
+        method: "POST", body: { body: text }
+      }).then(function (data) {
+        if (bodyEl) bodyEl.value = "";
+        render(data.ticket);
+        if (success) {
+          success.textContent = "Thank you — your reply was added and our team has been notified by email.";
+          success.classList.remove("hidden");
+        }
+        toast("Reply added to your ticket");
+      }).catch(function (err) {
+        if (error) {
+          error.textContent = (err && err.message) ||
+            "Your reply could not be sent. Please try again.";
+          error.classList.remove("hidden");
+        }
+      }).then(function () { if (btn) btn.disabled = false; });
+    });
+    function ticketAction(action, btn) {
+      if (btn) btn.disabled = true;
+      api(bp("/api/me/tickets/") + encodeURIComponent(id), {
+        method: "PATCH", body: { action: action }
+      }).then(function (data) {
+        render(data.ticket);
+        toast(action === "close" ? "Ticket closed" : "Ticket reopened");
+      }).catch(function (err) {
+        fail(err, action === "close"
+          ? "The ticket could not be closed."
+          : "The ticket could not be reopened.");
+      }).then(function () { if (btn) btn.disabled = false; });
+    }
+    var closeBtn = document.getElementById("my-ticket-close");
+    if (closeBtn) closeBtn.addEventListener("click", function () {
+      ticketAction("close", closeBtn);
+    });
+    var reopenBtn = document.getElementById("my-ticket-reopen");
+    if (reopenBtn) reopenBtn.addEventListener("click", function () {
+      ticketAction("reopen", reopenBtn);
+    });
+    load();
+  }
+
+  /* ---------------- newsletter footer form ----------------
+     Stores the email for Admin > Newsletter > View Email List,
+     opens a support ticket and emails the Newsletter Settings
+     reply (POST /api/newsletter). Present in the footer of the
+     client pages; wired on every page that has it. */
+  function wireNewsletterForm() {
+    var form = document.getElementById("newsletter-form");
+    if (!form || form._newsletterBound) return;
+    form._newsletterBound = true;
+    var emailEl = document.getElementById("newsletter-email");
+    if (user && emailEl && !emailEl.value) emailEl.value = user.email || "";
+    function showError(msg) {
+      var el = document.getElementById("newsletter-error");
+      if (!el) return;
+      el.textContent = msg || "";
+      el.classList.toggle("hidden", !msg);
+    }
+    function showSuccess(msg) {
+      var el = document.getElementById("newsletter-success");
+      if (!el) return;
+      el.textContent = msg || "";
+      el.classList.toggle("hidden", !msg);
+    }
+    api(bp("/api/newsletter")).then(function (cfg) {
+      if (cfg && cfg.enabled === false) {
+        var block = form.closest("[data-newsletter-block]");
+        if (block) block.classList.add("hidden");
+      }
+    }).catch(function () { /* form still submits; server validates */ });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      showError("");
+      showSuccess("");
+      var email = emailEl ? emailEl.value.trim() : "";
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showError("Please enter a valid email address.");
+        if (emailEl) emailEl.focus();
+        return;
+      }
+      var honeypot = document.getElementById("newsletter-website");
+      var btn = document.getElementById("newsletter-submit");
+      if (btn) btn.disabled = true;
+      api(bp("/api/newsletter"), {
+        method: "POST",
+        body: {
+          email: email,
+          pageUrl: window.location.pathname,
+          website: honeypot ? honeypot.value.trim() : ""
+        }
+      }).then(function (data) {
+        if (data.alreadySubscribed) {
+          showSuccess("You're already subscribed with " + email +
+            " — no need to sign up again.");
+        } else {
+          showSuccess("Thank you — " + email + " has been added to our " +
+            "newsletter list." +
+            (data.mail && data.mail.replySent
+              ? " A confirmation email is on its way to you."
+              : "") +
+            (data.mailchimp && data.mailchimp.status === "pending"
+              ? " Please also click the confirmation link Mailchimp emails you to finish subscribing there."
+              : ""));
+          toast("Subscribed to the newsletter");
+        }
+        if (emailEl && !user) emailEl.value = "";
+      }).catch(function (err) {
+        showError((err && err.message) ||
+          "Your signup could not be saved. Please check your email address and try again.");
+      }).then(function () { if (btn) btn.disabled = false; });
+    });
+  }
+
+  /* ---------------- newsletter unsubscribe page ----------------
+     The reply email links here with ?token=…; nothing happens
+     until the button is clicked, so mail scanners prefetching the
+     link cannot unsubscribe anyone. */
+  function wireNewsletterUnsubscribe() {
+    var btn = document.getElementById("newsletter-unsubscribe-btn");
+    if (!btn || btn._newsletterBound) return;
+    btn._newsletterBound = true;
+    function show(id, msg) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg || "";
+      el.classList.toggle("hidden", !msg);
+    }
+    btn.addEventListener("click", function () {
+      show("newsletter-unsubscribe-error", "");
+      show("newsletter-unsubscribe-success", "");
+      btn.disabled = true;
+      api(bp("/api/newsletter/unsubscribe"), {
+        method: "POST",
+        body: { token: params.get("token") || "" }
+      }).then(function (data) {
+        show("newsletter-unsubscribe-success",
+          (data.alreadyUnsubscribed
+            ? data.email + " was already unsubscribed from our newsletter."
+            : data.email + " has been unsubscribed from our newsletter.") +
+          " You can subscribe again at any time using the form at the bottom of the website.");
+        btn.classList.add("hidden");
+      }).catch(function (err) {
+        show("newsletter-unsubscribe-error", (err && err.message) ||
+          "This unsubscribe link could not be used. Please use the link from your newsletter email.");
+        btn.disabled = false;
+      });
+    });
   }
 
   /* ---------------- member login ---------------- */
@@ -7059,13 +7763,17 @@
                 : "Delete personal information requested",
             },
           })
-            .then(function () {
+            .then(function (data) {
               if (window.TownhallModals) window.TownhallModals.close();
               var notice = document.getElementById("deactivation-notice");
               if (notice) {
-                notice.textContent = permanent
+                notice.textContent = (permanent
                   ? "Permanent deletion requested. The board will review your request."
-                  : "Personal information deletion requested. The board will review your request.";
+                  : "Personal information deletion requested. The board will review your request.") +
+                  (data && data.ticketReference
+                    ? " Your support ticket reference is " + data.ticketReference +
+                      " and a confirmation has been emailed to you."
+                    : "");
                 notice.classList.remove("hidden");
               }
               var deactToggle = document.getElementById("opt-deactivate");
@@ -7174,6 +7882,8 @@
     }
     safe(wireHeader);
     safe(wireGlobalActions);
+    safe(wireNewsletterForm);
+    safe(wireNewsletterUnsubscribe);
     try {
       if (page === "index.html" || page === "townhall.html") {
         wirePetitionList();
@@ -7201,6 +7911,10 @@
         wireVoteHistoryPage();
       } else if (/^member-profile/.test(page)) {
         wireMemberProfile();
+      } else if (page === "my-tickets.html") {
+        wireMyTicketsPage();
+      } else if (page === "my-ticket.html") {
+        wireMyTicketPage();
       } else if (page === "notifications.html") {
         wireNotificationsPage();
       } else if (page === "account-settings.html") {
@@ -7211,6 +7925,10 @@
         wireSecurityPage();
       } else if (page === "account-deactivation.html") {
         wireDeactivationPage();
+      } else if (page === "support.html" || page === "documentation.html") {
+        wireSupportTicketForm();
+        wireSupportTicketReplyForm();
+        hydrateBlogSidebars();
       } else if (page === "login.html") {
         wireLoginPage();
       } else if (page === "register.html") {

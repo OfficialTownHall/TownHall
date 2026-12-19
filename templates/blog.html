@@ -28,6 +28,88 @@ html>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/tailwind.css" />
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml" />
+<style id="th-client-white-links">
+/* Client top-bar / index hero / footer links white (Brian 2026-12-19):
+   scoped to the dark top bar, dark footer and index hero slider only;
+   body/content links untouched. The account dropdown sits on a white
+   menu inside the top bar, so its links stay dark for contrast. */
+.site-topbar a,.site-topbar a:visited,.site-topbar a:hover,.site-topbar a:focus,.site-topbar a:active,
+.topbar-bg a,.topbar-bg a:visited,.topbar-bg a:hover,.topbar-bg a:focus,.topbar-bg a:active,
+footer.site-footer a,footer.site-footer a:visited,footer.site-footer a:hover,footer.site-footer a:focus,footer.site-footer a:active,
+footer.footer-bg a,footer.footer-bg a:visited,footer.footer-bg a:hover,footer.footer-bg a:focus,footer.footer-bg a:active,
+section.hex-bg[data-slider] a,section.hex-bg[data-slider] a:visited,section.hex-bg[data-slider] a:hover,section.hex-bg[data-slider] a:focus,section.hex-bg[data-slider] a:active,
+.site-topbar a *,.topbar-bg a *,footer.site-footer a *,footer.footer-bg a *,section.hex-bg[data-slider] a *,
+.site-topbar #brian-menu-btn,.topbar-bg #brian-menu-btn,
+section.hex-bg[data-slider] .hero-thumb,section.hex-bg[data-slider] .hero-thumb .thumb-title{color:#ffffff !important}
+.site-topbar a svg,.topbar-bg a svg,footer.site-footer a svg,footer.footer-bg a svg,section.hex-bg[data-slider] a svg{color:#ffffff !important;fill:currentColor}
+#brian-menu a,#brian-menu a:visited,#brian-menu a:focus,#brian-menu a:active,#brian-menu a *{color:#155282 !important}
+#brian-menu a:hover,#brian-menu a:hover *{color:#0e3a5c !important}
+/* Client sub-navigation links unbold + black (Brian 2026-12-19):
+   wins inside the sub-navigation only; active keeps its underline. */
+#subnav a,#subnav a:visited,#subnav a:hover,#subnav a:focus,#subnav a:active,
+.subnav-link,.subnav-link:visited,.subnav-link:hover,.subnav-link:focus,.subnav-link:active,
+nav[aria-label="Project sections"] a,nav[aria-label="Project sections"] a:visited,nav[aria-label="Project sections"] a:hover,nav[aria-label="Project sections"] a:focus,nav[aria-label="Project sections"] a:active,
+#subnav a *,.subnav-link *,nav[aria-label="Project sections"] a *,
+#subnav-select{color:#000000 !important;font-weight:400 !important}
+#subnav a svg,.subnav-link svg,nav[aria-label="Project sections"] a svg{color:#000000 !important}
+html[data-vertical-theme="civil-government"] #subnav .subnav-link:hover,
+html[data-vertical-theme="civil-government"] #subnav .subnav-link[aria-current="true"]{color:#000000 !important;font-weight:400 !important}
+/* No empty space below newsletter/footer (Brian 2026-12-19) */
+html,body{margin:0}
+body{padding-bottom:0 !important}
+footer{margin-bottom:0 !important}
+footer.site-footer .site-footer-inner,footer.footer-bg>div{padding-bottom:1.5rem !important}
+.site-footer-newsletter{margin-bottom:0 !important;padding-bottom:1.5rem !important}
+#modal-root:empty{display:none}
+
+/* Newsletter section light blue (Brian 2026-12-19): light-blue band in
+   the client footer, dark readable text, footer links outside it stay
+   white on the dark footer. Same light blue in Default and Civil. */
+[data-newsletter-block],.site-footer-newsletter{background-color:#dbeafe !important;background-image:none !important;color:#0f2f4a !important;border:1px solid #93c5fd !important;border-radius:1rem !important;padding:1.5rem !important;margin-bottom:0 !important}
+[data-newsletter-block] h2,[data-newsletter-block] h3{color:#0f2f4a !important}
+[data-newsletter-block] p:not(#newsletter-status):not(#newsletter-error):not(#newsletter-success){color:#1e3a5f !important}
+footer [data-newsletter-block] a,footer [data-newsletter-block] a:visited,footer [data-newsletter-block] a:hover,footer [data-newsletter-block] a:focus,footer [data-newsletter-block] a:active,
+[data-newsletter-block] a,[data-newsletter-block] a:visited,[data-newsletter-block] a:hover,[data-newsletter-block] a:focus,[data-newsletter-block] a:active,
+footer [data-newsletter-block] a *,[data-newsletter-block] a *{color:#155282 !important}
+[data-newsletter-block] input[type="text"],[data-newsletter-block] input[type="email"]{background-color:#ffffff !important;color:#0f2f4a !important;border-color:#93c5fd !important}
+[data-newsletter-block] input::placeholder{color:#64748b !important;opacity:1}
+[data-newsletter-block] button,[data-newsletter-block] button *{color:#ffffff !important}
+
+/* Blue links that should be white (Brian 2026-12-19): any text link on a
+   dark/blue background renders white, first paint. Intentional blue
+   links on light backgrounds, black unbold subnav, dark account
+   dropdown and dark links in the light-blue newsletter block preserved
+   by the exceptions below. */
+.bg-navy a,.bg-brand a,.bg-brand-dark a,.bg-brand-darker a,
+.bg-slate-800 a,.bg-slate-900 a,.bg-gray-800 a,.bg-gray-900 a,.bg-black a,
+a.bg-navy,a.bg-brand,a.bg-brand-dark,a.bg-brand-darker,
+a.bg-slate-800,a.bg-slate-900,a.bg-gray-800,a.bg-gray-900,a.bg-black,
+[class^="bg-[#155282]"] a,[class*=" bg-[#155282]"] a,a[class^="bg-[#155282]"],a[class*=" bg-[#155282]"],
+[class^="bg-[#0d1b2e]"] a,[class*=" bg-[#0d1b2e]"] a,
+[class^="bg-[#1f639e]"] a,[class*=" bg-[#1f639e]"] a,a[class*=" bg-[#1f639e]"],
+[class^="bg-[#4a86c8]"] a,[class*=" bg-[#4a86c8]"] a,a[class*=" bg-[#4a86c8]"],
+[class^="bg-[#123d2c]"] a,[class*=" bg-[#123d2c]"] a,
+[class^="bg-[#0c2b1f]"] a,[class*=" bg-[#0c2b1f]"] a,
+[class^="bg-[#555555]"] a,[class*=" bg-[#555555]"] a,
+.tip-bubble a,video a,#admin-sidebar a,
+.bg-navy a *,.bg-brand a *,.bg-brand-dark a *,.bg-brand-darker a *,
+.tip-bubble a *,video a *,#admin-sidebar a *,
+a.bg-navy *,a.bg-brand *,a.bg-brand-dark *,a.bg-brand-darker *{color:#ffffff !important}
+.bg-navy a svg,.bg-brand a svg,.tip-bubble a svg,#admin-sidebar a svg{color:#ffffff !important;fill:currentColor}
+/* Exceptions: light surfaces keep dark/blue links */
+#brian-menu a,#brian-menu a *{color:#155282 !important}
+#brian-menu a:hover,#brian-menu a:hover *{color:#0e3a5c !important}
+#subnav a,#subnav a *,.subnav-link,.subnav-link *{color:#000000 !important;font-weight:400 !important}
+footer [data-newsletter-block] a,footer [data-newsletter-block] a *,[data-newsletter-block] a,[data-newsletter-block] a *{color:#155282 !important}
+[data-newsletter-block] button,[data-newsletter-block] button *{color:#ffffff !important}
+
+/* No empty space below newsletter / above footer (Brian 2026-12-19):
+   light-blue newsletter flush with the footer edge below it. */
+footer.site-footer .site-footer-inner,footer.footer-bg>div{padding-bottom:0 !important}
+[data-newsletter-block],.site-footer-newsletter{margin-bottom:0 !important}
+[data-newsletter-block]:last-child,.site-footer-newsletter:last-child{border-bottom-left-radius:0 !important;border-bottom-right-radius:0 !important}
+[data-newsletter-block]+hr{margin-top:0 !important}
+</style>
 </head>
 <body class="bg-white font-sans antialiased">
 <!-- ============ Top bar ============ -->
@@ -59,6 +141,7 @@ html>
         </button>
         <div id="brian-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
           <a href="account-settings.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
+          <a href="my-tickets.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">My Tickets</a>
           <a href="login.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
         </div>
       </div>
@@ -462,6 +545,24 @@ html>
         <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
         <a href="support.html" class="hover:underline">Support</a>
       </nav>
+    </div>
+    <div class="mt-10 rounded-xl bg-white/10 p-5 sm:p-6" data-newsletter-block>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="min-w-0 max-w-xl text-center md:text-left">
+          <h2 class="text-xl font-semibold">Subscribe to Our Newsletter</h2>
+          <p class="mt-1 text-sm text-white/85">Get the latest TownHall news, announcements and updates by email. No spam — unsubscribe at any time.</p>
+        </div>
+        <form id="newsletter-form" class="w-full max-w-md" novalidate>
+          <label for="newsletter-email" class="sr-only">Email address for the newsletter</label>
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <input id="newsletter-email" name="email" type="email" autocomplete="email" required placeholder="Enter your email address" class="min-w-0 flex-1 rounded-md border border-white/40 bg-white px-4 py-2.5 text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-white">
+            <button type="submit" id="newsletter-submit" class="shrink-0 rounded-md bg-[#155282] px-5 py-2.5 font-semibold text-white transition hover:bg-brand-darker">Subscribe</button>
+          </div>
+          <input id="newsletter-website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
+          <p id="newsletter-error" class="mt-2 hidden rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert"></p>
+          <p id="newsletter-success" class="mt-2 hidden rounded-md bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800" role="status"></p>
+        </form>
+      </div>
     </div>
     <hr class="mt-10 border-white/40" />
     <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">

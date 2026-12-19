@@ -170,6 +170,11 @@ model User {
   forumRatings     ForumThreadRating[]
   forumHelpfulVotes ForumHelpfulVote[]
   forumReports     ForumReport[]         @relation("ForumReportReporter")
+  ticketsRequested SupportTicket[]       @relation("TicketRequester")
+  ticketsAssigned  SupportTicket[]       @relation("TicketAssignee")
+  ticketsCreated   SupportTicket[]       @relation("TicketCreator")
+  ticketMessages   TicketMessage[]
+  newsletterSubscriptions NewsletterSubscriber[]
 
   @@index([role])
   @@index([status])
@@ -774,4 +779,163 @@ model RecoveryCode {
   createdAt DateTime  @default(now())
 
   @@index([userId])
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_ON_REQUESTER
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum TicketMessageKind {
+  REQUESTER_MESSAGE
+  PUBLIC_REPLY
+  INTERNAL_NOTE
+  SYSTEM
+}
+
+/// Support tickets (Admin > Support > Create/List Tickets, and every
+/// request/message form on the public site — see lib/tickets.ts).
+/// The requester may be a signed-in member (requesterUserId) or a
+/// visitor who left a name/email on the support form. Settings
+/// (admin notification email, departments, templates, SLA…) live in
+/// SiteSetting key "ticket_system_settings" (lib/tickets.ts).
+model SupportTicket {
+  id              Int            @id @default(autoincrement())
+  reference       String         @unique
+  subject         String
+  description     String         @db.Text
+  status          TicketStatus   @default(OPEN)
+  priority        TicketPriority @default(NORMAL)
+  department      String         @default("General Support")
+  category        String         @default("General Question")
+  source          String         @default("support-page")
+  requesterName   String
+  requesterEmail  String
+  requesterPhone  String?
+  requesterUserId Int?
+  requesterUser   User?          @relation("TicketRequester", fields: [requesterUserId], references: [id], onDelete: SetNull)
+  assigneeId      Int?
+  assignee        User?          @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdById     Int?
+  createdBy       User?          @relation("TicketCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  // Extra submitted form fields (label -> value), shown in admin and
+  // included in the notification emails.
+  formData        Json?
+  pageUrl         String?        @db.Text
+  ipAddress       String?
+  firstResponseAt DateTime?
+  resolvedAt      DateTime?
+  closedAt        DateTime?
+  lastReplyAt     DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  messages        TicketMessage[]
+  newsletterSubscribers NewsletterSubscriber[]
+
+  @@index([status, createdAt])
+  @@index([priority])
+  @@index([department])
+  @@index([assigneeId])
+  @@index([requesterEmail])
+  @@index([source])
+}
+
+model TicketMessage {
+  id              Int               @id @default(autoincrement())
+  ticketId        Int
+  ticket          SupportTicket     @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId        Int?
+  author          User?             @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName      String
+  authorEmail     String?
+  kind            TicketMessageKind @default(PUBLIC_REPLY)
+  body            String            @db.Text
+  // Public replies: whether the requester email actually went out.
+  emailedToRequester Boolean?
+  createdAt       DateTime          @default(now())
+
+  @@index([ticketId, createdAt])
+  @@index([authorId])
+}
+
+enum NewsletterStatus {
+  SUBSCRIBED
+  UNSUBSCRIBED
+}
+
+/// Newsletter email list (Admin > NEWSLETTER > View Email List,
+/// 2026-12-19). One row per email address entered in the footer
+/// newsletter form. Settings (reply subject/body, toggles) live in
+/// SiteSetting "newsletter_settings" (lib/newsletter.ts). Only the
+/// sha256 of the unsubscribe token is stored; the plaintext token
+/// exists only in the reply email's unsubscribe link.
+model NewsletterSubscriber {
+  id                   Int              @id @default(autoincrement())
+  // Display name (footer form is email-only; set when an admin adds
+  // a contact by hand or the signup matches a member account).
+  name                 String?
+  email                String           @unique
+  // Per-contact tags, ", "-joined (Add Email Contact); merged with
+  // the global Mailchimp tags on sync/export.
+  tags                 String?
+  status               NewsletterStatus @default(SUBSCRIBED)
+  source               String           @default("footer")
+  pageUrl              String?          @db.Text
+  ipAddress            String?
+  userId               Int?
+  user                 User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  ticketId             Int?
+  ticket               SupportTicket?   @relation(fields: [ticketId], references: [id], onDelete: SetNull)
+  unsubscribeTokenHash String?          @unique
+  // Mailchimp sync state (lib/mailchimp*.ts): null = never synced,
+  // "synced" / "pending" (double opt-in sent) / "failed" (see error,
+  // which never contains the API key).
+  mailchimpStatus      String?
+  mailchimpSyncedAt    DateTime?
+  mailchimpError       String?          @db.Text
+  subscribedAt         DateTime         @default(now())
+  unsubscribedAt       DateTime?
+  lastSignupAt         DateTime         @default(now())
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@index([ticketId])
+}
+
+/// Mailchimp integration config (Admin > Newsletter > Newsletter
+/// Settings, singleton row id = 1). Kept out of SiteSetting so the
+/// generic settings API can never return it. The API key is stored
+/// AES-256-GCM encrypted (lib/mailchimp.ts) and is never returned by
+/// any API — only a set/masked status. See lib/mailchimp-db.ts.
+model MailchimpConfig {
+  id                Int       @id @default(1)
+  enabled           Boolean   @default(false)
+  apiKeyEncrypted   String?   @db.Text
+  audienceId        String?
+  // Data-centre prefix override (e.g. "us21"); blank = derive from
+  // the API key suffix. Host is always https://<dc>.api.mailchimp.com.
+  serverPrefix      String?
+  doubleOptIn       Boolean   @default(false)
+  // Comma-separated tag names applied to synced members.
+  tags              String?   @db.Text
+  lastTestAt        DateTime?
+  lastTestStatus    String?
+  lastTestError     String?   @db.Text
+  lastSyncAt        DateTime?
+  lastSyncStatus    String?
+  lastSyncError     String?   @db.Text
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 }

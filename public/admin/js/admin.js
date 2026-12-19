@@ -725,25 +725,274 @@
       ctx.restore();
     }
   };
+
+  /* Overview graph type (Brian 2026-12-19): the Graph Type
+     dropdown in the graph section switches the main Overview
+     graph between Line Graph (the default), Bar Graph, Area
+     Graph, Pie Graph and Doughnut Graph. Every type plots the
+     SAME selected statistic + timeframe per-period counts, so
+     the values always sum to the in-window total reconciled in
+     the subtitle. Pie/Doughnut slices are the periods that
+     actually have records (zero periods have no slice to draw
+     and are named as omitted in the canvas label); their
+     slices still sum to that same in-window total, and the
+     breakdown doughnut beside the graph is unchanged. The
+     choice is remembered in this browser
+     (townhall.overviewGraphType.v1, like the sidebar-collapse
+     preference) and applied at first paint. */
+  var OVERVIEW_GRAPH_TYPES = ["line", "bar", "area", "pie", "doughnut"];
+  var OVERVIEW_GRAPH_TYPE_KEY = "townhall.overviewGraphType.v1";
+  var OVERVIEW_PALETTE = PALETTE.concat(
+    ["#10b981", "#f43f5e", "#8b5cf6", "#14b8a6"]);
+  function normalizeGraphType(value) {
+    return OVERVIEW_GRAPH_TYPES.indexOf(value) >= 0 ? value : "line";
+  }
+  function storedGraphType() {
+    try {
+      return normalizeGraphType(
+        window.localStorage.getItem(OVERVIEW_GRAPH_TYPE_KEY));
+    } catch (e) { return "line"; }
+  }
+  function circularPeriodData(labels, values) {
+    var out = { labels: [], values: [] };
+    (values || []).forEach(function (v, i) {
+      if (Number(v) > 0) {
+        out.labels.push((labels || [])[i] || ("Period " + (i + 1)));
+        out.values.push(Number(v));
+      }
+    });
+    return out;
+  }
+  function overviewScales() {
+    return {
+      x: { grid: { display: false },
+           ticks: { autoSkip: true, maxRotation: 45,
+             font: { size: 11 },
+             /* Fewer period labels on a phone-width graph so
+                they stay readable instead of crowding. */
+             maxTicksLimit: function (ctx) {
+               return ctx.chart.width < 420 ? 5 : 10;
+             } } },
+      /* Counts are whole records: no fractional ticks. */
+      y: { beginAtZero: true, suggestedMax: 2,
+        ticks: { precision: 0, maxTicksLimit: 6 },
+        grid: { color: "rgba(148, 163, 184, 0.2)" } }
+    };
+  }
+  function overviewGraphConfig(graphType, labels, values, datasetLabel) {
+    graphType = normalizeGraphType(graphType);
+    labels = labels || [];
+    values = values || [];
+    datasetLabel = datasetLabel || "Votes Cast";
+    if (graphType === "pie" || graphType === "doughnut") {
+      var circ = circularPeriodData(labels, values);
+      var circTotal = circ.values.reduce(function (a, b) {
+        return a + b; }, 0);
+      return {
+        type: graphType,
+        data: {
+          labels: circTotal ? circ.labels : ["No data yet"],
+          datasets: [{
+            label: datasetLabel,
+            data: circTotal ? circ.values : [1],
+            backgroundColor: circTotal ? OVERVIEW_PALETTE : ["#e2e8f0"],
+            borderColor: "#ffffff",
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: graphType === "doughnut" ? "62%" : undefined,
+          plugins: {
+            /* Compact legend with count + share per period, so
+               the legend sums to the in-window total even with
+               many periods (Month/Day/Hour). */
+            legend: { position: "bottom",
+              labels: { boxWidth: 8, boxHeight: 8, padding: 6,
+                usePointStyle: true, font: { size: 11 },
+                generateLabels: doughnutLegend().labels.generateLabels } },
+            tooltip: { padding: 10,
+              callbacks: { label: function (item) {
+                if (item.chart.$empty)
+                  return "No records in this timeframe";
+                var data = item.dataset.data || [];
+                var t = data.reduce(function (a, b) {
+                  return a + (Number(b) || 0); }, 0);
+                var v = Number(item.parsed) || 0;
+                return item.label + ": " + v + " (" +
+                  (t ? Math.round(v / t * 100) : 0) +
+                  "% of the in-timeframe total)";
+              } } }
+          }
+        },
+        plugins: [centerTotalPlugin]
+      };
+    }
+    if (graphType === "bar") {
+      return {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [{
+            label: datasetLabel,
+            data: values,
+            backgroundColor: BRAND,
+            hoverBackgroundColor: BRAND_DARK,
+            borderRadius: 6,
+            maxBarThickness: 28
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: legendBottom(),
+            tooltip: {
+              mode: "index", intersect: false, padding: 10,
+              displayColors: false,
+              callbacks: {
+                label: function (item) {
+                  return (item.dataset.label || "Count") + ": " +
+                    item.parsed.y;
+                }
+              }
+            }
+          },
+          scales: overviewScales()
+        }
+      };
+    }
+    /* Line Graph (default, unchanged) and Area Graph: the same
+       marked points per period joined by the line; Area fills
+       under the line more strongly. Monotone interpolation:
+       sparse counts (a single 1 among 0s) must not overshoot
+       below zero or invent bumps between buckets. */
+    return {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: datasetLabel,
+          data: values,
+          borderColor: BRAND,
+          backgroundColor: graphType === "area"
+            ? "rgba(46, 124, 192, 0.35)"
+            : "rgba(46, 124, 192, 0.12)",
+          borderWidth: 3,
+          pointStyle: "circle",
+          pointBackgroundColor: BRAND,
+          pointBorderColor: "#ffffff",
+          pointBorderWidth: 1.5,
+          pointRadius: labels.length > 14 ? 2.5 : 3.5,
+          pointHoverRadius: 6,
+          pointHitRadius: 10,
+          cubicInterpolationMode: "monotone",
+          tension: 0.3,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: legendBottom(),
+          tooltip: {
+            mode: "index", intersect: false, padding: 10,
+            displayColors: false,
+            callbacks: {
+              label: function (item) {
+                return (item.dataset.label || "Count") + ": " +
+                  item.parsed.y;
+              }
+            }
+          }
+        },
+        scales: overviewScales()
+      }
+    };
+  }
+  /* Counts are whole records: never a fractional axis. Small
+     series get headroom so a single record is not pinned to
+     the top of the graph. */
+  function overviewAdjustY(chart, series) {
+    if (!chart.options.scales || !chart.options.scales.y) return;
+    var maxValue = 0;
+    (series || []).forEach(function (data) {
+      (data || []).forEach(function (v) {
+        maxValue = Math.max(maxValue, Number(v) || 0);
+      });
+    });
+    var y = chart.options.scales.y;
+    y.beginAtZero = true;
+    y.suggestedMax = maxValue <= 1 ? 2 : undefined;
+    y.ticks = Object.assign({}, y.ticks,
+      { precision: 0, maxTicksLimit: 6 });
+    delete y.ticks.stepSize;
+  }
+
   /* Shared setter used by the data wirings (static live store /
      Next admin wiring): replaces labels+series, keeps a zero state
      honest (single grey "No data yet" slice), redraws. */
   window.TownHallAdminCharts = {
+    graphTypes: OVERVIEW_GRAPH_TYPES,
+    normalizeGraphType: normalizeGraphType,
+    storedGraphType: storedGraphType,
     set: function (id, labels, series, opts) {
       opts = opts || {};
       var canvas = document.getElementById(id);
       if (!canvas || !window.Chart || !Chart.getChart) return false;
       var chart = Chart.getChart(canvas);
       if (!chart) return false;
-      var isDoughnut = chart.config.type === "doughnut";
       var values = (series && series[0]) || [];
       var total = values.reduce(function (a, b) { return a + (Number(b) || 0); }, 0);
-      if (isDoughnut && !total) {
+      if (id === "chart-votes") {
+        /* Switching graph type recreates the chart in the new
+           type with the exact same labels + per-period values
+           (Chart.js cannot morph line<->pie in place); staying
+           on the same type updates in place below. */
+        var graphType = normalizeGraphType(
+          opts.graphType || storedGraphType());
+        var datasetLabel = (opts.datasetLabels && opts.datasetLabels[0]) ||
+          (chart.data.datasets[0] && chart.data.datasets[0].label) ||
+          "Votes Cast";
+        if (chart.$graphType !== graphType) {
+          chart.destroy();
+          var fresh = new Chart(canvas, overviewGraphConfig(
+            graphType, labels, values, datasetLabel));
+          fresh.$graphType = graphType;
+          fresh.$totalLabel = opts.totalLabel || "total";
+          fresh.$empty = !total &&
+            (graphType === "pie" || graphType === "doughnut");
+          overviewAdjustY(fresh, series);
+          fresh.update();
+          return true;
+        }
+      }
+      var isCircular = chart.config.type === "doughnut" ||
+        chart.config.type === "pie";
+      if (isCircular && !total) {
         chart.data.labels = ["No data yet"];
         chart.data.datasets = [{ data: [1], backgroundColor: ["#e2e8f0"],
           borderColor: "#ffffff", borderWidth: 2 }];
-        chart.$totalLabel = opts.totalLabel || "total";
         chart.$empty = true;
+      } else if (id === "chart-votes" && isCircular) {
+        /* Pie/Doughnut main graph: one slice per period with
+           records; zero periods are omitted, slices sum to the
+           in-window total. */
+        var circ = circularPeriodData(labels, values);
+        var prevCirc = chart.data.datasets[0] || {};
+        chart.data.labels = circ.labels;
+        chart.data.datasets = [Object.assign({}, prevCirc, {
+          data: circ.values,
+          backgroundColor: OVERVIEW_PALETTE,
+          borderColor: "#ffffff", borderWidth: 2
+        })];
+        if (opts.datasetLabels && opts.datasetLabels[0])
+          chart.data.datasets[0].label = opts.datasetLabels[0];
+        chart.$empty = false;
       } else {
         chart.data.labels = labels || [];
         chart.data.datasets = (series || []).map(function (data, i) {
@@ -751,34 +1000,24 @@
           var ds = Object.assign({}, prev, { data: data || [] });
           if (opts.datasetLabels && opts.datasetLabels[i])
             ds.label = opts.datasetLabels[i];
-          if (isDoughnut) {
+          if (isCircular) {
             ds.backgroundColor = PALETTE;
             ds.borderColor = "#ffffff"; ds.borderWidth = 2;
           }
           return ds;
         });
-        chart.$totalLabel = opts.totalLabel || "total";
         chart.$empty = false;
       }
-      if (!isDoughnut && chart.options.scales && chart.options.scales.y) {
-        /* Counts are whole records: never a fractional axis
-           (0.1/0.2/... ticks, Brian 2026-12-18). Small series get
-           headroom so a single record is not pinned to the top. */
-        var maxValue = 0;
-        (series || []).forEach(function (data) {
-          (data || []).forEach(function (v) {
-            maxValue = Math.max(maxValue, Number(v) || 0);
-          });
-        });
-        var y = chart.options.scales.y;
-        y.beginAtZero = true;
-        y.suggestedMax = maxValue <= 1 ? 2 : undefined;
-        y.ticks = Object.assign({}, y.ticks,
-          { precision: 0, maxTicksLimit: 6 });
+      chart.$totalLabel = opts.totalLabel || "total";
+      if (!isCircular) {
+        overviewAdjustY(chart, series);
         if (chart.config.type === "line") {
+          /* Markers stay visible on dense timeframes (Month/Day)
+             without swamping the line. */
           chart.data.datasets.forEach(function (ds) {
-            ds.pointRadius = (labels || []).length > 14 ? 2 : 3;
-            ds.pointHoverRadius = 5;
+            ds.pointRadius = (labels || []).length > 14 ? 2.5 : 3.5;
+            ds.pointHoverRadius = 6;
+            ds.pointHitRadius = 10;
           });
         }
       }
@@ -789,35 +1028,24 @@
 
   var votesCanvas = document.getElementById("chart-votes");
   if (votesCanvas) {
-    new Chart(votesCanvas, {
-      type: "line",
-      data: {
-        labels: MONTHS,
-        datasets: [
-          {
-            label: "Votes Cast",
-            data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-            borderColor: BRAND,
-            backgroundColor: "rgba(46, 124, 192, 0.12)",
-            borderWidth: 2.5,
-            pointBackgroundColor: BRAND,
-            pointRadius: 3,
-            tension: 0.2,
-            fill: true
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          x: { grid: { display: false },
-               ticks: { autoSkip: true, maxTicksLimit: 10, maxRotation: 45 } },
-          y: { beginAtZero: true, suggestedMax: 2, ticks: { precision: 0, maxTicksLimit: 6 }, grid: { color: "rgba(148, 163, 184, 0.2)" } }
-        }
-      }
-    });
+    /* Overview graph: the selected statistic (Statistic dropdown
+       above the title, default Votes Cast) over the selected
+       timeframe, in the Graph Type the admin picked (Line Graph
+       by default; remembered in this browser and shown in the
+       dropdown at first paint, no line-then-switch flash). Real
+       data is wired in by the data wiring; per-period counts, so
+       the values sum to the in-window total (not a running
+       total) in every graph type. */
+    var initialGraphType = storedGraphType();
+    var graphTypeSel = document.getElementById("chart-graph-type");
+    if (graphTypeSel) graphTypeSel.value = initialGraphType;
+    var votesChart = new Chart(votesCanvas, overviewGraphConfig(
+      initialGraphType, MONTHS,
+      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "Votes Cast"));
+    votesChart.$graphType = initialGraphType;
+    votesChart.$totalLabel = "total";
+    votesChart.$empty = initialGraphType === "pie" ||
+      initialGraphType === "doughnut";
   }
 
   var petitionsCanvas = document.getElementById("chart-petitions");

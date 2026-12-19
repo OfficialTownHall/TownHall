@@ -293,12 +293,16 @@ validate_password() { # validate_password "Label" "$value"
 # Seeded demo accounts (prisma/seed.ts): the ADMIN email must not collide
 # with one of them, or the seed/apply step would fight over the account.
 DEMO_EMAILS="sarah.lindqvist@example.com marcus.webb@example.com priya.nair@example.com diego.alvarez@example.com emily@townhall.local tom.becker@example.com aisha.rahman@example.com nora.fitzgerald@example.com ken.watanabe@example.com"
-validate_admin_email() {
+validate_admin_email() { # validate_admin_email email [seed] — the demo
+  # collision only exists when demo data will actually be seeded
+  # (the graphical wizard allows a demo email on a no-demo install).
   local lower; lower="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
   valid_email "$lower" || die "Enter a valid ADMIN email address (got '$1')."
-  case " $DEMO_EMAILS " in
-    *" $lower "*) die "ADMIN email '$lower' is one of the seeded demo accounts — choose a different admin email.";;
-  esac
+  if [ "${2:-}" = seed ]; then
+    case " $DEMO_EMAILS " in
+      *" $lower "*) die "ADMIN email '$lower' is one of the seeded demo accounts — choose a different admin email, or install without demo data.";;
+    esac
+  fi
 }
 # Read one key from .env (parsed, not sourced, so passwords with shell
 # metacharacters are safe; last occurrence wins, like dotenv).
@@ -317,10 +321,11 @@ for (const line of fs.readFileSync(".env", "utf8").split(/\r?\n/)) {
   if ((q === "\"" || q === "\x27" || q === "`") && v.endsWith(q)) {
     v = v.slice(1, -1);
     v = q === "\""
-      ? v.replace(/\\(\$|n|r)/g, (s, c) => c === "$" ? "$" : c === "n" ? "\n" : "\r")
+      ? v.replace(/\\(.)/g, (s, c) => c === "$" ? "$" : c === "n" ? "\n" : c === "r" ? "\r" : c === "\"" ? "\"" : s)
       : v.replace(/\\\$/g, "$$");
   } else {
-    v = v.replace(/\\\$/g, "$$");
+    // Unquoted: drop a trailing comment the way dotenv does.
+    v = v.replace(/\s+#.*$/, "").replace(/\\\$/g, "$$");
   }
   out = v;
 }
@@ -394,12 +399,34 @@ scrub_seed_passwords() {
   mv "$tmp" .env
   chmod 600 .env
 }
+INSTALL_LOCK_HELD=0
+acquire_install_lock() {
+  # Cross-process install lock shared with the graphical installer
+  # and install.ps1: two installers must never run over each other.
+  # A lock older than 2 hours is stale (crashed install) and is
+  # replaced. Dry-run changes nothing, so it takes no lock.
+  [ "$DRY_RUN" = 1 ] && return 0
+  if [ -e .townhall-installing ]; then
+    if [ -n "$(find .townhall-installing -mmin +120 2>/dev/null)" ]; then
+      rm -f .townhall-installing
+    else
+      die "Another TownHall installation is already running (.townhall-installing exists). Wait for it to finish; if it crashed, delete .townhall-installing and re-run (a lock older than 2 hours is treated as stale automatically)."
+    fi
+  fi
+  ( set -C; printf '%s %s\n' "$$" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > .townhall-installing ) 2>/dev/null \
+    || die "Another TownHall installation is already running (.townhall-installing exists). Wait for it to finish, then re-run."
+  INSTALL_LOCK_HELD=1
+}
+release_install_lock() {
+  if [ "$INSTALL_LOCK_HELD" = 1 ]; then rm -f .townhall-installing; INSTALL_LOCK_HELD=0; fi
+}
 scrub_seed_passwords_on_exit() {
   # EXIT trap: scrub on failure too, preserving the exit code. A
   # dry-run changes nothing, and a successful install has already
   # scrubbed (SEED_PASSWORDS_SCRUBBED), so both are no-ops here.
   local rc=$?
   if [ "$DRY_RUN" = 0 ]; then scrub_seed_passwords || true; fi
+  release_install_lock
   exit "$rc"
 }
 write_markers() {
@@ -558,7 +585,7 @@ OLD_DOMAIN=""; OLD_BASE_PATH=""; OLD_PORT=""; OLD_APP_URL=""
 OLD_SMTP_HOST=""; OLD_SMTP_PORT=""; OLD_SMTP_USER=""; OLD_SMTP_PASS=""; OLD_SMTP_SECURE=""
 OLD_MAIL_FROM=""; OLD_MAIL_FROM_NAME=""; OLD_ADMIN_EMAIL=""
 OLD_ADMIN_PASSWORD=""; OLD_MEMBER_PASSWORD=""; OLD_ZOOM_KEY=""; OLD_TOTP_KEY=""
-OLD_NODE_ENV=""; OLD_DATABASE_URL=""
+OLD_NODE_ENV=""; OLD_DATABASE_URL=""; OLD_HOSTNAME=""; OLD_SENDMAIL_PATH=""
 if [ "$ENV_EXISTS" = 1 ]; then
   OLD_DOMAIN="$(env_get TOWNHALL_DOMAIN)"
   OLD_BASE_PATH="$(env_get TOWNHALL_BASE_PATH)"
@@ -575,6 +602,8 @@ if [ "$ENV_EXISTS" = 1 ]; then
   OLD_TOTP_KEY="$(env_get TOTP_ENCRYPTION_KEY)"
   OLD_NODE_ENV="$(env_get NODE_ENV)"
   OLD_DATABASE_URL="$(env_get DATABASE_URL)"
+  OLD_HOSTNAME="$(env_get HOSTNAME)"
+  OLD_SENDMAIL_PATH="$(env_get TOWNHALL_SENDMAIL_PATH)"
 fi
 KEEP_ENV=0; [ "$ENV_EXISTS" = 1 ] && [ "$FORCE_ENV" = 0 ] && KEEP_ENV=1
 
@@ -693,7 +722,7 @@ if [ "$NEED_ADMIN_CREDS" = 1 ]; then
   [ -n "$ADMIN_NAME" ] && [ "${#ADMIN_NAME}" -le 120 ] \
     || die "ADMIN name must be 1-120 characters." 
   ADMIN_EMAIL="$(printf '%s' "$ADMIN_EMAIL" | tr '[:upper:]' '[:lower:]')"
-  validate_admin_email "$ADMIN_EMAIL"
+  if [ "$DO_SEED" = 1 ]; then validate_admin_email "$ADMIN_EMAIL" seed; else validate_admin_email "$ADMIN_EMAIL"; fi
   [ -n "$ADMIN_PASSWORD" ] || prompt_secret ADMIN_PASSWORD "ADMIN password (at least 8 characters, 8-72 bytes)"
   ensure_password ADMIN_PASSWORD "ADMIN  $ADMIN_EMAIL"
   validate_password "ADMIN password" "$ADMIN_PASSWORD"
@@ -721,6 +750,9 @@ if [ ! -f "$APPLY_SCRIPT" ]; then
     die "$APPLY_SCRIPT not found. It is part of the TownHall package and creates the admin account + default settings; re-upload the complete project and re-run."
   fi
 fi
+
+# Take the cross-process install lock before anything is written.
+acquire_install_lock
 
 # ------------------------------------------------------------ .env handling
 if [ "$KEEP_ENV" = 1 ]; then
@@ -802,7 +834,8 @@ else
       echo "# Written by install.sh on $(date -u +%Y-%m-%dT%H:%M:%SZ). Never commit this file."
       echo "DATABASE_URL=$(env_quote "$DATABASE_URL_VALUE")"
       echo "PORT=$PORT"
-      echo "# HOSTNAME=0.0.0.0  # optional listen address (default: all interfaces via server.js)"
+      if [ -n "$OLD_HOSTNAME" ]; then echo "HOSTNAME=$(env_quote "$OLD_HOSTNAME")"
+      else echo "# HOSTNAME=0.0.0.0  # optional listen address (default: all interfaces via server.js)"; fi
       echo "TOWNHALL_DOMAIN=$(env_quote "$DOMAIN")"
       echo "TOWNHALL_BASE_PATH=$(env_quote "$BASE_PATH")"
       echo "APP_URL=$(env_quote "$APP_URL")"
@@ -821,7 +854,8 @@ else
       echo "SMTP_SECURE=$(env_quote "$SMTP_SECURE")"
       echo "MAIL_FROM=$(env_quote "$MAIL_FROM")"
       echo "MAIL_FROM_NAME=$(env_quote "$MAIL_FROM_NAME")"
-      echo "# TOWNHALL_SENDMAIL_PATH=/usr/lib/sendmail  # optional sendmail override when SMTP_HOST is blank"
+      if [ -n "$OLD_SENDMAIL_PATH" ]; then echo "TOWNHALL_SENDMAIL_PATH=$(env_quote "$OLD_SENDMAIL_PATH")"
+      else echo "# TOWNHALL_SENDMAIL_PATH=/usr/lib/sendmail  # optional sendmail override when SMTP_HOST is blank"; fi
       echo "ZOOM_CONFIG_ENCRYPTION_KEY=$(env_quote "$ZOOM_KEY")"
       echo "TOTP_ENCRYPTION_KEY=$(env_quote "$TOTP_KEY")"
       echo "NODE_ENV=production"
@@ -962,7 +996,16 @@ server {
     listen 80;
     server_name $SERVER_NAME;
     client_max_body_size 64m;   # profile videos / gallery uploads
-    location / {
+$(if [ -n "$BASE_PATH" ]; then cat <<NGINX_LOC
+    # Subpath install: proxy only the base path (proxy_pass without
+    # a URI part forwards the full path; server.js strips the
+    # prefix itself), and send the bare base path to its slash form.
+    location = $BASE_PATH {
+        return 308 $BASE_PATH/\$is_args\$args;
+    }
+    location $BASE_PATH/ {
+NGINX_LOC
+else echo "    location / {"; fi)
         proxy_pass http://127.0.0.1:$PORT;
         proxy_http_version 1.1;
         proxy_set_header Host \$host;
@@ -975,7 +1018,17 @@ EOF
   cat > deploy/Caddyfile.example <<EOF
 # Caddy reverse proxy (automatic HTTPS). Merge into your Caddyfile:
 $SERVER_NAME {
-    reverse_proxy 127.0.0.1:$PORT
+$(if [ -n "$BASE_PATH" ]; then cat <<CADDY_LOC
+    # Subpath install: handle (not handle_path, which would strip
+    # the prefix server.js expects to see).
+    handle $BASE_PATH {
+        reverse_proxy 127.0.0.1:$PORT
+    }
+    handle $BASE_PATH/* {
+        reverse_proxy 127.0.0.1:$PORT
+    }
+CADDY_LOC
+else echo "    reverse_proxy 127.0.0.1:$PORT"; fi)
     request_body {
         max_size 64MB
     }

@@ -56,6 +56,8 @@ export const PAGE_BACKGROUND_PAGES: { file: string; label: string }[] = [
   { file: "security.html", label: "Security" },
   { file: "privacy-settings.html", label: "Privacy Settings" },
   { file: "notifications.html", label: "Notifications" },
+  { file: "my-tickets.html", label: "My Tickets" },
+  { file: "my-ticket.html", label: "My Ticket" },
   { file: "account-deactivation.html", label: "Account Deactivation" },
   { file: "support.html", label: "Support" },
   { file: "documentation.html", label: "Documentation" },
@@ -69,6 +71,7 @@ export const PAGE_BACKGROUND_PAGES: { file: string; label: string }[] = [
   { file: "privacy-public.html", label: "Privacy Policy (public)" },
   { file: "terms-of-service-public.html", label: "Terms of Service (public)" },
   { file: "cookie-policy-public.html", label: "Cookie Policy (public)" },
+  { file: "newsletter-unsubscribe.html", label: "Newsletter Unsubscribe" },
 ];
 export const PAGE_BACKGROUND_FILES = new Set(
   PAGE_BACKGROUND_PAGES.map((p) => p.file));

@@ -1,4 +1,8 @@
 import { prisma } from "./prisma";
+import {
+  AWAITING_RESPONSE_DEFINITION, OPEN_TICKETS_DEFINITION,
+  openTicketOverviewRecords, ticketStatusLabel,
+} from "./tickets";
 
 /* Real chart datasets for Admin Overview / Reports (Brian 2026-12-18):
    monthly series and doughnut groupings derived from records, never
@@ -108,6 +112,32 @@ export const OVERVIEW_STATISTICS = [
   { key: "deactivation-requests", label: "Deactivation Requests", unit: "requests",
     detail: "pending deactivation requests received", detailSingular: "pending deactivation request received",
     breakdownTitle: "Deactivation Requests by Status" },
+  /* Newsletter (Brian 2026-12-19): the card counts people currently
+     SUBSCRIBED — the same number as "Subscribed" on View Email
+     List — while its sub-line and the graph subtitle/XLS also give
+     the total list size and unsubscribed count, so subscribed vs
+     total is never ambiguous. Per-period bars count currently
+     subscribed people by their (latest) signup date. */
+  { key: "newsletter-subscribers", label: "Newsletter Subscribers", unit: "subscribers",
+    detail: "currently subscribed people who signed up",
+    detailSingular: "currently subscribed person who signed up",
+    breakdownTitle: "Newsletter Subscribers by Source" },
+  /* Ticket stats (Brian 2026-12-19): Open = status is not Resolved
+     or Closed; Awaiting Response = open tickets whose last public
+     reply is from the Member, or with no staff public reply yet
+     (internal notes never count — see lib/tickets.ts). Per-period
+     bars count those currently-open / currently-awaiting tickets by
+     the date the ticket was created, like the other current-status
+     statistics; the doughnut breaks the card down by status. */
+  { key: "open-tickets", label: "Open Tickets", unit: "tickets",
+    detail: "currently open tickets created",
+    detailSingular: "currently open ticket created",
+    breakdownTitle: "Open Tickets by Status" },
+  { key: "tickets-awaiting-response", label: "Tickets Awaiting Response",
+    unit: "tickets",
+    detail: "tickets currently awaiting a response, created",
+    detailSingular: "ticket currently awaiting a response, created",
+    breakdownTitle: "Tickets Awaiting Response by Status" },
 ] as const;
 export type OverviewStatistic = (typeof OVERVIEW_STATISTICS)[number]["key"];
 
@@ -244,7 +274,9 @@ type StatRecord = { date: Date; group: string };
    every scheduled future meeting for the same reason. */
 async function overviewStatRecords(
   statistic: OverviewStatistic, now: Date,
-): Promise<{ records: StatRecord[]; currentTotal: number }> {
+): Promise<{ records: StatRecord[]; currentTotal: number;
+  newsletterTotals?: { subscribed: number; total: number; unsubscribed: number };
+  extraNote?: string }> {
   switch (statistic) {
     case "members": {
       const [rows, currentTotal] = await Promise.all([
@@ -332,6 +364,36 @@ async function overviewStatRecords(
         date: r.createdAt,
         group: r.type.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) || "Notification" })) };
     }
+    case "newsletter-subscribers": {
+      const [rows, subscribed, total, unsubscribed] = await Promise.all([
+        prisma.newsletterSubscriber.findMany({
+          where: { status: "SUBSCRIBED" },
+          select: { subscribedAt: true, source: true },
+        }),
+        prisma.newsletterSubscriber.count({ where: { status: "SUBSCRIBED" } }),
+        prisma.newsletterSubscriber.count(),
+        prisma.newsletterSubscriber.count({ where: { status: "UNSUBSCRIBED" } }),
+      ]);
+      const sourceLabel = (v: string) => v === "footer"
+        ? "Website footer"
+        : v.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) || "Unknown";
+      return { currentTotal: subscribed,
+        newsletterTotals: { subscribed, total, unsubscribed },
+        records: rows.map((r) => ({
+          date: r.subscribedAt, group: sourceLabel(r.source) })) };
+    }
+    case "open-tickets":
+    case "tickets-awaiting-response": {
+      const open = await openTicketOverviewRecords();
+      const rows = statistic === "open-tickets"
+        ? open : open.filter((r) => r.awaitingResponse);
+      return { currentTotal: rows.length,
+        extraNote: statistic === "open-tickets"
+          ? OPEN_TICKETS_DEFINITION
+          : AWAITING_RESPONSE_DEFINITION,
+        records: rows.map((r) => ({
+          date: r.createdAt, group: ticketStatusLabel(r.status) })) };
+    }
     case "deactivation-requests": {
       const [rows, currentTotal] = await Promise.all([
         prisma.deactivationRequest.findMany({
@@ -354,7 +416,8 @@ export async function overviewTimeframeChartData(
   const future = statistic === "upcoming-meetings";
   const now = new Date();
   const buckets = overviewTimeframeBuckets(key, now, future);
-  const { records: queried, currentTotal } =
+  const { records: queried, currentTotal, newsletterTotals,
+    extraNote: recordExtraNote } =
     await overviewStatRecords(statistic, now);
   /* Upcoming Meetings must not count a meeting earlier today that
      has already started (its query already starts at now). Every
@@ -399,6 +462,13 @@ export async function overviewTimeframeChartData(
     perPeriod: true,
     reconciliation,
     currentTotal,
+    /* Newsletter only: subscribed (the card) vs total list size. */
+    newsletterTotals: newsletterTotals ?? null,
+    extraNote: newsletterTotals
+      ? newsletterTotals.total + " total on the email list (" +
+        newsletterTotals.unsubscribed + " unsubscribed) — card counts " +
+        "currently subscribed only"
+      : recordExtraNote ?? null,
     series,
     breakdown,
     /* Back-compat aliases for the previous payload shape. */

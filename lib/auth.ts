@@ -198,18 +198,23 @@ export async function createSession(userId: number, req: Request, remember = tru
   return token;
 }
 
-export function sessionCookieHeader(token: string, req?: Request, remember = true, maxAgeSeconds?: number): string {
-  const maxAge = maxAgeSeconds ?? (remember ? SESSION_DAYS : 1) * 24 * 3600;
-  // Secure only over HTTPS, so local http:// development logins still persist.
+function cookieSecure(req?: Request): string {
+  // A configured https origin (APP_URL/SITE_URL/TOWNHALL_DOMAIN)
+  // always gets Secure, whatever a spoofable x-forwarded-proto says.
+  // Otherwise Secure only over HTTPS, so local http:// development
+  // logins still persist.
+  if (configuredOrigin()?.startsWith("https://")) return "; Secure";
   const proto = (req?.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() ??
     (req ? new URL(req.url).protocol.replace(":", "") : "")).toLowerCase();
-  const secure = proto === "https" ? "; Secure" : "";
+  return proto === "https" ? "; Secure" : "";
+}
+export function sessionCookieHeader(token: string, req?: Request, remember = true, maxAgeSeconds?: number): string {
+  const maxAge = maxAgeSeconds ?? (remember ? SESSION_DAYS : 1) * 24 * 3600;
+  const secure = cookieSecure(req);
   return `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=${BASE_PATH || "/"}; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
 }
 export function clearCookieHeader(req?: Request): string {
-  const proto = (req?.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() ??
-    (req ? new URL(req.url).protocol.replace(":", "") : "")).toLowerCase();
-  const secure = proto === "https" ? "; Secure" : "";
+  const secure = cookieSecure(req);
   return `${SESSION_COOKIE}=; Path=${BASE_PATH || "/"}; HttpOnly; SameSite=Lax; Max-Age=0${secure}`;
 }
 
@@ -329,11 +334,11 @@ export async function notify(userId: number, type: string, title: string, body?:
   if (!(await notificationAllowed(userId, type).catch(() => true))) return;
   await prisma.notification.create({ data: { userId, type, title, body, link } }).catch(() => undefined);
   /* Email channel: when the template for this type includes Email,
-     also send a real email from the From address configured in
-     Admin > Notifications (HTML, settings logo top-centred).
-     Fire-and-forget: a slow/absent mail transport must never block
-     or fail the action that triggered the notification, and with no
-     From address configured sendMail() sends nothing. */
+     also send a real email from the system email configured in
+     Admin > Notifications (administrator fallback when blank; HTML,
+     settings logo top-centred). Fire-and-forget: a slow/absent mail
+     transport must never block or fail the action that triggered
+     the notification. */
   void (async () => {
     const gate = NOTIFY_GATES[type];
     if (!gate) return;

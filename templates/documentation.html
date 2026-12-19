@@ -43,6 +43,88 @@
 .doc-body summary{cursor:pointer;font-weight:700;color:#155282}
 @media(max-width:900px){.doc-wrap{grid-template-columns:minmax(0,1fr)}.doc-toc{position:static;max-height:none}.doc-toc ol{display:flex;flex-wrap:wrap;gap:.25rem}.doc-toc a{background:#eef4fa}}
 .support-card{border:1px solid #dbe9f3;border-radius:1rem;padding:1.1rem;background:#f8fbfe}.support-card h3{margin-top:0}</style>
+<style id="th-client-white-links">
+/* Client top-bar / index hero / footer links white (Brian 2026-12-19):
+   scoped to the dark top bar, dark footer and index hero slider only;
+   body/content links untouched. The account dropdown sits on a white
+   menu inside the top bar, so its links stay dark for contrast. */
+.site-topbar a,.site-topbar a:visited,.site-topbar a:hover,.site-topbar a:focus,.site-topbar a:active,
+.topbar-bg a,.topbar-bg a:visited,.topbar-bg a:hover,.topbar-bg a:focus,.topbar-bg a:active,
+footer.site-footer a,footer.site-footer a:visited,footer.site-footer a:hover,footer.site-footer a:focus,footer.site-footer a:active,
+footer.footer-bg a,footer.footer-bg a:visited,footer.footer-bg a:hover,footer.footer-bg a:focus,footer.footer-bg a:active,
+section.hex-bg[data-slider] a,section.hex-bg[data-slider] a:visited,section.hex-bg[data-slider] a:hover,section.hex-bg[data-slider] a:focus,section.hex-bg[data-slider] a:active,
+.site-topbar a *,.topbar-bg a *,footer.site-footer a *,footer.footer-bg a *,section.hex-bg[data-slider] a *,
+.site-topbar #brian-menu-btn,.topbar-bg #brian-menu-btn,
+section.hex-bg[data-slider] .hero-thumb,section.hex-bg[data-slider] .hero-thumb .thumb-title{color:#ffffff !important}
+.site-topbar a svg,.topbar-bg a svg,footer.site-footer a svg,footer.footer-bg a svg,section.hex-bg[data-slider] a svg{color:#ffffff !important;fill:currentColor}
+#brian-menu a,#brian-menu a:visited,#brian-menu a:focus,#brian-menu a:active,#brian-menu a *{color:#155282 !important}
+#brian-menu a:hover,#brian-menu a:hover *{color:#0e3a5c !important}
+/* Client sub-navigation links unbold + black (Brian 2026-12-19):
+   wins inside the sub-navigation only; active keeps its underline. */
+#subnav a,#subnav a:visited,#subnav a:hover,#subnav a:focus,#subnav a:active,
+.subnav-link,.subnav-link:visited,.subnav-link:hover,.subnav-link:focus,.subnav-link:active,
+nav[aria-label="Project sections"] a,nav[aria-label="Project sections"] a:visited,nav[aria-label="Project sections"] a:hover,nav[aria-label="Project sections"] a:focus,nav[aria-label="Project sections"] a:active,
+#subnav a *,.subnav-link *,nav[aria-label="Project sections"] a *,
+#subnav-select{color:#000000 !important;font-weight:400 !important}
+#subnav a svg,.subnav-link svg,nav[aria-label="Project sections"] a svg{color:#000000 !important}
+html[data-vertical-theme="civil-government"] #subnav .subnav-link:hover,
+html[data-vertical-theme="civil-government"] #subnav .subnav-link[aria-current="true"]{color:#000000 !important;font-weight:400 !important}
+/* No empty space below newsletter/footer (Brian 2026-12-19) */
+html,body{margin:0}
+body{padding-bottom:0 !important}
+footer{margin-bottom:0 !important}
+footer.site-footer .site-footer-inner,footer.footer-bg>div{padding-bottom:1.5rem !important}
+.site-footer-newsletter{margin-bottom:0 !important;padding-bottom:1.5rem !important}
+#modal-root:empty{display:none}
+
+/* Newsletter section light blue (Brian 2026-12-19): light-blue band in
+   the client footer, dark readable text, footer links outside it stay
+   white on the dark footer. Same light blue in Default and Civil. */
+[data-newsletter-block],.site-footer-newsletter{background-color:#dbeafe !important;background-image:none !important;color:#0f2f4a !important;border:1px solid #93c5fd !important;border-radius:1rem !important;padding:1.5rem !important;margin-bottom:0 !important}
+[data-newsletter-block] h2,[data-newsletter-block] h3{color:#0f2f4a !important}
+[data-newsletter-block] p:not(#newsletter-status):not(#newsletter-error):not(#newsletter-success){color:#1e3a5f !important}
+footer [data-newsletter-block] a,footer [data-newsletter-block] a:visited,footer [data-newsletter-block] a:hover,footer [data-newsletter-block] a:focus,footer [data-newsletter-block] a:active,
+[data-newsletter-block] a,[data-newsletter-block] a:visited,[data-newsletter-block] a:hover,[data-newsletter-block] a:focus,[data-newsletter-block] a:active,
+footer [data-newsletter-block] a *,[data-newsletter-block] a *{color:#155282 !important}
+[data-newsletter-block] input[type="text"],[data-newsletter-block] input[type="email"]{background-color:#ffffff !important;color:#0f2f4a !important;border-color:#93c5fd !important}
+[data-newsletter-block] input::placeholder{color:#64748b !important;opacity:1}
+[data-newsletter-block] button,[data-newsletter-block] button *{color:#ffffff !important}
+
+/* Blue links that should be white (Brian 2026-12-19): any text link on a
+   dark/blue background renders white, first paint. Intentional blue
+   links on light backgrounds, black unbold subnav, dark account
+   dropdown and dark links in the light-blue newsletter block preserved
+   by the exceptions below. */
+.bg-navy a,.bg-brand a,.bg-brand-dark a,.bg-brand-darker a,
+.bg-slate-800 a,.bg-slate-900 a,.bg-gray-800 a,.bg-gray-900 a,.bg-black a,
+a.bg-navy,a.bg-brand,a.bg-brand-dark,a.bg-brand-darker,
+a.bg-slate-800,a.bg-slate-900,a.bg-gray-800,a.bg-gray-900,a.bg-black,
+[class^="bg-[#155282]"] a,[class*=" bg-[#155282]"] a,a[class^="bg-[#155282]"],a[class*=" bg-[#155282]"],
+[class^="bg-[#0d1b2e]"] a,[class*=" bg-[#0d1b2e]"] a,
+[class^="bg-[#1f639e]"] a,[class*=" bg-[#1f639e]"] a,a[class*=" bg-[#1f639e]"],
+[class^="bg-[#4a86c8]"] a,[class*=" bg-[#4a86c8]"] a,a[class*=" bg-[#4a86c8]"],
+[class^="bg-[#123d2c]"] a,[class*=" bg-[#123d2c]"] a,
+[class^="bg-[#0c2b1f]"] a,[class*=" bg-[#0c2b1f]"] a,
+[class^="bg-[#555555]"] a,[class*=" bg-[#555555]"] a,
+.tip-bubble a,video a,#admin-sidebar a,
+.bg-navy a *,.bg-brand a *,.bg-brand-dark a *,.bg-brand-darker a *,
+.tip-bubble a *,video a *,#admin-sidebar a *,
+a.bg-navy *,a.bg-brand *,a.bg-brand-dark *,a.bg-brand-darker *{color:#ffffff !important}
+.bg-navy a svg,.bg-brand a svg,.tip-bubble a svg,#admin-sidebar a svg{color:#ffffff !important;fill:currentColor}
+/* Exceptions: light surfaces keep dark/blue links */
+#brian-menu a,#brian-menu a *{color:#155282 !important}
+#brian-menu a:hover,#brian-menu a:hover *{color:#0e3a5c !important}
+#subnav a,#subnav a *,.subnav-link,.subnav-link *{color:#000000 !important;font-weight:400 !important}
+footer [data-newsletter-block] a,footer [data-newsletter-block] a *,[data-newsletter-block] a,[data-newsletter-block] a *{color:#155282 !important}
+[data-newsletter-block] button,[data-newsletter-block] button *{color:#ffffff !important}
+
+/* No empty space below newsletter / above footer (Brian 2026-12-19):
+   light-blue newsletter flush with the footer edge below it. */
+footer.site-footer .site-footer-inner,footer.footer-bg>div{padding-bottom:0 !important}
+[data-newsletter-block],.site-footer-newsletter{margin-bottom:0 !important}
+[data-newsletter-block]:last-child,.site-footer-newsletter:last-child{border-bottom-left-radius:0 !important;border-bottom-right-radius:0 !important}
+[data-newsletter-block]+hr{margin-top:0 !important}
+</style>
 </head>
 <body class="bg-white font-sans antialiased">
 <!-- ============ Top bar ============ -->
@@ -74,6 +156,7 @@
         </button>
         <div id="brian-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
           <a href="account-settings.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
+          <a href="my-tickets.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">My Tickets</a>
           <a href="login.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
         </div>
       </div>
@@ -160,7 +243,7 @@
 <video controls preload="metadata" playsinline poster="videos/01-getting-started-profile.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Getting Started and Your Profile">
 <source src="videos/01-getting-started-profile.mp4" type="video/mp4">
 <track kind="captions" src="videos/01-getting-started-profile.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="videos/01-getting-started-profile.mp4">Download the Getting Started and Your Profile tutorial (MP4)</a>.
+Your browser does not support embedded video. <a style="color:#ffffff" href="videos/01-getting-started-profile.mp4">Download the Getting Started and Your Profile tutorial (MP4)</a>.
 </video>
 <figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Getting Started and Your Profile (0:47). Captions are burned in and available as a caption track. <a href="videos/01-getting-started-profile.txt">Read the transcript</a>.</figcaption>
 <details><summary>Transcript: Getting Started and Your Profile</summary><p>Welcome to TownHall. Sign in with your email or username and password, or choose Join Now to create your member account. The top menu is your map: Home, TownHall for petitions, Blog, Meetings, Forums, and Projects. The home page highlights featured stories and current activity. Open My Profile to see how other members see you. Your photo, occupation, links, skills, gallery, and voting history live here. Use the Complete Profile list to add each item step by step. Every save updates your profile everywhere, and empty sections stay hidden until you fill them in. Small question-mark buttons explain controls where you find them. When you finish on a shared computer, log out from your name menu.</p></details>
@@ -170,13 +253,13 @@ Your browser does not support embedded video. <a href="videos/01-getting-started
 <li><strong>Sign in:</strong> click <strong>Login</strong> and enter your email (or username) and password. Tick <em>Remember me</em> only on your own computer.</li>
 <li><strong>Forgot your password?</strong> Click <em>Forgot Password?</em> on the login page and follow the steps shown.</li>
 <li><strong>Move around:</strong> use the menu at the top — Home, TownHall, Blog, Meetings, Forums and Projects. On a phone, tap the menu button (three lines) first.</li>
-<li><strong>Your account:</strong> click your name or picture at the top for Account Settings and Log Out. Always log out on a shared computer.</li></ol>
+<li><strong>Your account:</strong> click your name or picture at the top for Account Settings, My Tickets (your support tickets and replies from our team) and Log Out. Always log out on a shared computer.</li></ol>
 <p><strong>Tip:</strong> small <strong>?</strong> buttons explain things where you see them. Hover, tap, or press Tab to reach one.</p></section><section id="support-home"><h2>Home page</h2><p><em>Watch first:</em> the <a href="#support-start">Getting Started</a> video above tours the home page and main menu.</p>
 <p>The home page shows the newest featured blog posts in the large slider at the top. Use the arrows or the small pictures underneath to move between stories, and click a story to read it. Below the slider you will find current petitions and other highlights — click any title to open it.</p></section><section id="support-petitions"><h2>Petitions and voting</h2><figure class="tutorial-video" style="margin:1rem 0 1.4rem">
 <video controls preload="metadata" playsinline poster="videos/02-petitions-voting.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Petitions and Voting">
 <source src="videos/02-petitions-voting.mp4" type="video/mp4">
 <track kind="captions" src="videos/02-petitions-voting.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="videos/02-petitions-voting.mp4">Download the Petitions and Voting tutorial (MP4)</a>.
+Your browser does not support embedded video. <a style="color:#ffffff" href="videos/02-petitions-voting.mp4">Download the Petitions and Voting tutorial (MP4)</a>.
 </video>
 <figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Petitions and Voting (0:41). Captions are burned in and available as a caption track. <a href="videos/02-petitions-voting.txt">Read the transcript</a>.</figcaption>
 <details><summary>Transcript: Petitions and Voting</summary><p>Open TownHall to browse petitions. Category tabs and search help you find proposals that matter to you. Click a petition title to read the full proposal, its author, supporting detail, and member discussion before you decide. Sign in, then cast your vote on the petition page. Your personal status changes to COMPLETE once your vote is recorded. You may change or withdraw your vote for one hour after first voting. After that hour, your vote locks as CLOSED, while other members can still vote. To propose something yourself, choose Submit Petition, add a clear title and category, explain the change and why it matters, then submit it for members.</p></details>
@@ -193,7 +276,7 @@ Your browser does not support embedded video. <a href="videos/02-petitions-votin
 <video controls preload="metadata" playsinline poster="videos/03-blog-comments.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Blog and Comments">
 <source src="videos/03-blog-comments.mp4" type="video/mp4">
 <track kind="captions" src="videos/03-blog-comments.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="videos/03-blog-comments.mp4">Download the Blog and Comments tutorial (MP4)</a>.
+Your browser does not support embedded video. <a style="color:#ffffff" href="videos/03-blog-comments.mp4">Download the Blog and Comments tutorial (MP4)</a>.
 </video>
 <figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Blog and Comments (0:43). Captions are burned in and available as a caption track. <a href="videos/03-blog-comments.txt">Read the transcript</a>.</figcaption>
 <details><summary>Transcript: Blog and Comments</summary><p>The Blog lists announcements and articles, five at a time. Use the pagination to move through older posts without losing your place. Every title, picture, and Read Article link opens that post&#x27;s own page, so shared links always land on the right story. On a post page you will find the featured image, the article, related posts, and the Blog Post Author card with the author&#x27;s photo and background. Scroll down to read comments. Sign in to comment or reply, and use the helpful votes to highlight useful contributions. If moderation is on, a new comment may wait for approval before others see it. You will still see your own comment, marked as waiting.</p></details>
@@ -206,7 +289,7 @@ Your browser does not support embedded video. <a href="videos/03-blog-comments.m
 <video controls preload="metadata" playsinline poster="videos/04-meetings-zoom.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Meetings, Zoom, and Roberts Rules">
 <source src="videos/04-meetings-zoom.mp4" type="video/mp4">
 <track kind="captions" src="videos/04-meetings-zoom.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="videos/04-meetings-zoom.mp4">Download the Meetings, Zoom, and Roberts Rules tutorial (MP4)</a>.
+Your browser does not support embedded video. <a style="color:#ffffff" href="videos/04-meetings-zoom.mp4">Download the Meetings, Zoom, and Roberts Rules tutorial (MP4)</a>.
 </video>
 <figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Meetings, Zoom, and Roberts Rules (0:39). Captions are burned in and available as a caption track. <a href="videos/04-meetings-zoom.txt">Read the transcript</a>.</figcaption>
 <details><summary>Transcript: Meetings, Zoom, and Roberts Rules</summary><p>Open Meetings to see upcoming board meetings, dates, agendas, and whether each meeting is in person or online. When a Zoom or join link is available, a Join Meeting button appears. Click it at meeting time and allow camera and microphone access if asked. New to formal meeting procedure? The Roberts Rules assistant explains motions, seconds, debate, and voting in plain steps. Administrators add and edit meetings, publish minutes, and connect Zoom so join buttons appear automatically for members. After a meeting, open Minutes Published to read, download, or print the official record of what was decided.</p></details>
@@ -218,7 +301,7 @@ Your browser does not support embedded video. <a href="videos/04-meetings-zoom.m
 <video controls preload="metadata" playsinline poster="videos/05-forums.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Forums and Discussion Threads">
 <source src="videos/05-forums.mp4" type="video/mp4">
 <track kind="captions" src="videos/05-forums.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="videos/05-forums.mp4">Download the Forums and Discussion Threads tutorial (MP4)</a>.
+Your browser does not support embedded video. <a style="color:#ffffff" href="videos/05-forums.mp4">Download the Forums and Discussion Threads tutorial (MP4)</a>.
 </video>
 <figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Forums and Discussion Threads (0:40). Captions are burned in and available as a caption track. <a href="videos/05-forums.txt">Read the transcript</a>.</figcaption>
 <details><summary>Transcript: Forums and Discussion Threads</summary><p>Forums organise discussion by topic. Click a category to expand it and reveal the threads inside, including the latest activity. Latest Threads gives you a quick view of recent conversations across categories, with reply counts, authors, and dates. Open a thread to read the original post. Rate it with the stars, and mark replies Helpful when they answer your question. Comments start hidden so the main post stays clear. Select the Comments triangle to reveal the discussion and add your reply. Choose Write a New Thread to start a topic, and use Report Abuse if something needs a moderator&#x27;s attention.</p></details>
@@ -232,7 +315,7 @@ Your browser does not support embedded video. <a href="videos/05-forums.mp4">Dow
 <video controls preload="metadata" playsinline poster="videos/06-projects-sprints-backlog.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Projects, Sprints, and Backlog">
 <source src="videos/06-projects-sprints-backlog.mp4" type="video/mp4">
 <track kind="captions" src="videos/06-projects-sprints-backlog.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="videos/06-projects-sprints-backlog.mp4">Download the Projects, Sprints, and Backlog tutorial (MP4)</a>.
+Your browser does not support embedded video. <a style="color:#ffffff" href="videos/06-projects-sprints-backlog.mp4">Download the Projects, Sprints, and Backlog tutorial (MP4)</a>.
 </video>
 <figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Projects, Sprints, and Backlog (0:40). Captions are burned in and available as a caption track. <a href="videos/06-projects-sprints-backlog.txt">Read the transcript</a>.</figcaption>
 <details><summary>Transcript: Projects, Sprints, and Backlog</summary><p>Projects shows what the organisation is building, current sprint progress, and live statistics drawn from the real project data. Active Sprints opens the current sprint, with its projects grouped by status: to do, in progress, code review, and done. Click any project to see its detail page: description, status, tasks, milestones, and updates in one place. The Backlog lists projects waiting to be scheduled. Each backlogged project has its own page, so nothing gets lost. Roadmap and Priorities shows what is planned next, and Releases lists finished work with ticket links to the details.</p></details>
@@ -250,7 +333,7 @@ Your browser does not support embedded video. <a href="videos/06-projects-sprint
 <video controls preload="metadata" playsinline poster="videos/07-notifications-account-security.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Notifications, Account, and Security">
 <source src="videos/07-notifications-account-security.mp4" type="video/mp4">
 <track kind="captions" src="videos/07-notifications-account-security.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="videos/07-notifications-account-security.mp4">Download the Notifications, Account, and Security tutorial (MP4)</a>.
+Your browser does not support embedded video. <a style="color:#ffffff" href="videos/07-notifications-account-security.mp4">Download the Notifications, Account, and Security tutorial (MP4)</a>.
 </video>
 <figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Notifications, Account, and Security (0:40). Captions are burned in and available as a caption track. <a href="videos/07-notifications-account-security.txt">Read the transcript</a>.</figcaption>
 <details><summary>Transcript: Notifications, Account, and Security</summary><p>The bell collects updates meant for you: replies, petition news, and meeting reminders. Click one to jump straight to it. Account Settings controls your profile details, notification choices, and privacy: what other members can see about you. Change your password with your current password, and review active sessions and login history for devices you do not recognise. Turn on two-factor authentication to add an authenticator code at sign-in. Keep your one-time backup recovery codes somewhere safe. Privacy settings let you shape your public profile. Deactivation and deletion live at the bottom of settings, so read those carefully.</p></details>
@@ -267,7 +350,7 @@ Your browser does not support embedded video. <a href="videos/07-notifications-a
 <video controls preload="metadata" playsinline poster="videos/09-template-styles.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Template, Styles, and Branding">
 <source src="videos/09-template-styles.mp4" type="video/mp4">
 <track kind="captions" src="videos/09-template-styles.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="videos/09-template-styles.mp4">Download the Template, Styles, and Branding tutorial (MP4)</a>.
+Your browser does not support embedded video. <a style="color:#ffffff" href="videos/09-template-styles.mp4">Download the Template, Styles, and Branding tutorial (MP4)</a>.
 </video>
 <figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Template, Styles, and Branding (0:40). Captions are burned in and available as a caption track. <a href="videos/09-template-styles.txt">Read the transcript</a>.</figcaption>
 <details><summary>Transcript: Template, Styles, and Branding</summary><p>Under Template, Styles controls your primary and footer logos, colour presets or custom colours, and the site-wide font. Pick a font card to apply it across the whole site, then reset to Poppins at any time if you change your mind. The Navigation editor adds, removes, edits, and reorders primary and footer links, with validation that blocks unsafe addresses. Header and Footer chooses the layout architecture and your copyright name for the footer copyright line, with live previews. Theme sets background images, colours, or gradients for the top bar, hero, footer, and sub-page headers, each with its own reset.</p></details>
@@ -275,7 +358,7 @@ Your browser does not support embedded video. <a href="videos/09-template-styles
 <video controls preload="metadata" playsinline poster="videos/08-admin-panel.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: The Admin Panel">
 <source src="videos/08-admin-panel.mp4" type="video/mp4">
 <track kind="captions" src="videos/08-admin-panel.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="videos/08-admin-panel.mp4">Download the The Admin Panel tutorial (MP4)</a>.
+Your browser does not support embedded video. <a style="color:#ffffff" href="videos/08-admin-panel.mp4">Download the The Admin Panel tutorial (MP4)</a>.
 </video>
 <figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> The Admin Panel (0:48). Captions are burned in and available as a caption track. <a href="videos/08-admin-panel.txt">Read the transcript</a>.</figcaption>
 <details><summary>Transcript: The Admin Panel</summary><p>Administrators, board members, and moderators sign in at the admin login. The sidebar groups governance, content, community, projects, and template tools. Approve, flag, pass, or delete petitions here. Status pills, buttons, and counts update immediately, without refreshing the page. Blog Posts lets you create and edit articles with the full editor, featured images, publishing controls, and the blog listing count. Members and Roles manage accounts and permissions. Only administrators can create admin accounts or change the permission matrix. Admin Forums manages categories and threads, while Reports shows live statistics with print and export options. Documentation is in the sidebar too.</p></details>
@@ -295,7 +378,7 @@ Your browser does not support embedded video. <a href="videos/08-admin-panel.mp4
 <video controls preload="metadata" playsinline poster="videos/10-installation-wizard.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Installing TownHall with the Wizard">
 <source src="videos/10-installation-wizard.mp4" type="video/mp4">
 <track kind="captions" src="videos/10-installation-wizard.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="videos/10-installation-wizard.mp4">Download the Installing TownHall with the Wizard tutorial (MP4)</a>.
+Your browser does not support embedded video. <a style="color:#ffffff" href="videos/10-installation-wizard.mp4">Download the Installing TownHall with the Wizard tutorial (MP4)</a>.
 </video>
 <figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Installing TownHall with the Wizard (0:55). Captions are burned in and available as a caption track. <a href="videos/10-installation-wizard.txt">Read the transcript</a>.</figcaption>
 <details><summary>Transcript: Installing TownHall with the Wizard</summary><p>TownHall installs on your own domain with a graphical wizard. You need Node.js eighteen point eighteen or newer, MySQL eight, and a writable app folder. Upload and unzip the app, start the Node.js application with server.js as the startup file, then open your installation link. No port is needed in the address. The wizard checks server requirements, connects your database, and asks for your site name, domain, application path, and administrator account. Choose a logo or use the temporary one, pick header and footer layouts, and decide whether to install the demo data. Passwords are never shown on the review screen. The wizard builds and seeds TownHall for you. Afterwards, sign in at the admin login, change any temporary details, and use the built-in Documentation guide.</p></details>
@@ -304,7 +387,42 @@ Your browser does not support embedded video. <a href="videos/10-installation-wi
 <li>Refresh the page once. If a button still does nothing, try another browser or turn off browser extensions for this site.</li>
 <li>On a phone, turn it sideways for wide tables, or use the menu button to find pages.</li>
 <li>Forgot your password? Use <em>Forgot Password?</em> on the login page.</li>
-<li>For anything else, contact your organisation's TownHall administrator and tell them the page name and what you clicked.</li></ul></section></article>
+<li>For anything else, use the contact form below — tell us the page name and what you clicked, and it becomes a support ticket.</li></ul>
+<h3 id="support-contact">Contact Support — Open a Ticket</h3>
+<p>Send us a message with this form and it becomes a support ticket straight away. You will get an email confirmation with your ticket reference number, and our team is notified at the same time. Please keep your reference number for your records.</p>
+<form id="support-ticket-form" novalidate class="mt-4 rounded-xl border border-[#dbe9f3] bg-white p-5 shadow-sm">
+  <p id="support-ticket-error" class="mb-4 hidden rounded-md border border-red-300 bg-red-50 px-4 py-3 font-semibold text-[#a11d21]" role="alert"></p>
+  <p id="support-ticket-success" class="mb-4 hidden rounded-md border border-emerald-300 bg-emerald-50 px-4 py-3 font-semibold text-emerald-800" role="status"></p>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div><label for="support-ticket-name" class="mb-1 block text-lg font-bold text-[#333333]">Your Name *</label><input id="support-ticket-name" name="name" type="text" autocomplete="name" class="w-full rounded-md border border-gray-400 px-4 py-3 text-lg focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40"></div>
+    <div><label for="support-ticket-email" class="mb-1 block text-lg font-bold text-[#333333]">Your Email *</label><input id="support-ticket-email" name="email" type="email" autocomplete="email" class="w-full rounded-md border border-gray-400 px-4 py-3 text-lg focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40"></div>
+    <div><label for="support-ticket-phone" class="mb-1 block text-lg font-bold text-[#333333]">Phone (optional)</label><input id="support-ticket-phone" name="phone" type="tel" autocomplete="tel" class="w-full rounded-md border border-gray-400 px-4 py-3 text-lg focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40"></div>
+    <div><label for="support-ticket-department" class="mb-1 block text-lg font-bold text-[#333333]">Department</label><select id="support-ticket-department" name="department" class="w-full rounded-md border border-gray-400 px-4 py-3 text-lg focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40"><option>General Support</option></select></div>
+    <div><label for="support-ticket-category" class="mb-1 block text-lg font-bold text-[#333333]">Category</label><select id="support-ticket-category" name="category" class="w-full rounded-md border border-gray-400 px-4 py-3 text-lg focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40"><option>General Question</option><option>Bug Report</option><option>Account Help</option><option>Billing Question</option><option>Feature Request</option><option>Other</option></select></div>
+    <div><label for="support-ticket-priority" class="mb-1 block text-lg font-bold text-[#333333]">Priority</label><select id="support-ticket-priority" name="priority" class="w-full rounded-md border border-gray-400 px-4 py-3 text-lg focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40"><option value="LOW">Low</option><option value="NORMAL" selected>Normal</option><option value="HIGH">High</option><option value="URGENT">Urgent</option></select></div>
+  </div>
+  <div class="mt-4"><label for="support-ticket-subject" class="mb-1 block text-lg font-bold text-[#333333]">Subject *</label><input id="support-ticket-subject" name="subject" type="text" maxlength="191" class="w-full rounded-md border border-gray-400 px-4 py-3 text-lg focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40"></div>
+  <div class="mt-4"><label for="support-ticket-message" class="mb-1 block text-lg font-bold text-[#333333]">How can we help? *</label><textarea id="support-ticket-message" name="message" rows="6" class="w-full rounded-md border border-gray-400 px-4 py-3 text-lg focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40"></textarea></div>
+  <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label>Leave this field empty<input id="support-ticket-website" name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+  <div class="mt-5 flex flex-wrap items-center gap-4">
+    <button type="submit" id="support-ticket-submit" class="cursor-pointer rounded-md bg-[#155282] px-8 py-3 text-xl font-semibold text-white transition hover:bg-brand-darker">Send Message</button>
+    <p class="text-base text-gray-600">We email you a copy with your ticket reference.</p>
+  </div>
+</form>
+<h3 id="support-reply">Reply to a Ticket</h3>
+<p>Already have a ticket? Enter your reference number and the email address you used, write your reply, and it is added to your ticket and emailed to our team.</p>
+<form id="support-ticket-reply-form" novalidate class="mt-4 rounded-xl border border-[#dbe9f3] bg-white p-5 shadow-sm">
+  <p id="support-reply-error" class="mb-4 hidden rounded-md border border-red-300 bg-red-50 px-4 py-3 font-semibold text-[#a11d21]" role="alert"></p>
+  <p id="support-reply-success" class="mb-4 hidden rounded-md border border-emerald-300 bg-emerald-50 px-4 py-3 font-semibold text-emerald-800" role="status"></p>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div><label for="support-reply-reference" class="mb-1 block text-lg font-bold text-[#333333]">Ticket Reference *</label><input id="support-reply-reference" name="reference" type="text" placeholder="TH-0001" class="w-full rounded-md border border-gray-400 px-4 py-3 text-lg focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40"></div>
+    <div><label for="support-reply-email" class="mb-1 block text-lg font-bold text-[#333333]">Your Email *</label><input id="support-reply-email" name="email" type="email" autocomplete="email" class="w-full rounded-md border border-gray-400 px-4 py-3 text-lg focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40"></div>
+  </div>
+  <div class="mt-4"><label for="support-reply-message" class="mb-1 block text-lg font-bold text-[#333333]">Your Reply *</label><textarea id="support-reply-message" name="message" rows="5" class="w-full rounded-md border border-gray-400 px-4 py-3 text-lg focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/40"></textarea></div>
+  <div aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"><label>Leave this field empty<input id="support-reply-website" name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+  <div class="mt-5"><button type="submit" id="support-reply-submit" class="cursor-pointer rounded-md bg-[#155282] px-8 py-3 text-xl font-semibold text-white transition hover:bg-brand-darker">Send Reply</button></div>
+</form>
+</section></article>
 </div>
 <script>(function(){var links=[].slice.call(document.querySelectorAll('.doc-toc a'));var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});function spy(){var cur=null;Object.keys(map).forEach(function(id){var el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=160)cur=id});links.forEach(function(a){a.classList.toggle('active',a===map[cur])})}addEventListener('scroll',spy,{passive:true});spy();})();</script>
 </main>
@@ -322,6 +440,24 @@ Your browser does not support embedded video. <a href="videos/10-installation-wi
         <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
         <a href="support.html" class="hover:underline">Support</a>
       </nav>
+    </div>
+    <div class="mt-10 rounded-xl bg-white/10 p-5 sm:p-6" data-newsletter-block>
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="min-w-0 max-w-xl text-center md:text-left">
+          <h2 class="text-xl font-semibold">Subscribe to Our Newsletter</h2>
+          <p class="mt-1 text-sm text-white/85">Get the latest TownHall news, announcements and updates by email. No spam — unsubscribe at any time.</p>
+        </div>
+        <form id="newsletter-form" class="w-full max-w-md" novalidate>
+          <label for="newsletter-email" class="sr-only">Email address for the newsletter</label>
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <input id="newsletter-email" name="email" type="email" autocomplete="email" required placeholder="Enter your email address" class="min-w-0 flex-1 rounded-md border border-white/40 bg-white px-4 py-2.5 text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-white">
+            <button type="submit" id="newsletter-submit" class="shrink-0 rounded-md bg-[#155282] px-5 py-2.5 font-semibold text-white transition hover:bg-brand-darker">Subscribe</button>
+          </div>
+          <input id="newsletter-website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
+          <p id="newsletter-error" class="mt-2 hidden rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-700" role="alert"></p>
+          <p id="newsletter-success" class="mt-2 hidden rounded-md bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800" role="status"></p>
+        </form>
+      </div>
     </div>
     <hr class="site-footer-rule mt-10 border-white/40" />
     <div class="site-footer-bottom mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">

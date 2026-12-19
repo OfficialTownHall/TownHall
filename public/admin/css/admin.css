@@ -1182,7 +1182,12 @@ tbody tr:hover {
 tr[hidden] {
   display: none;
 }
-button[data-toggle] {
+button[data-toggle],
+button[data-newsletter-switch],
+button[data-mailchimp-switch],
+button[data-ticket-switch],
+button[data-template-switch],
+button[data-email-switch] {
   /* Track height EQUALS knob height (24px): zero padding/border/line-height
      so no space shows below/above the circle (Brian, 2026-12-18). */
   box-sizing: border-box;
@@ -1199,10 +1204,20 @@ button[data-toggle] {
   line-height: 0;
   background-color: #cbd5e1;
 }
-button[data-toggle][aria-checked="true"] {
+button[data-toggle][aria-checked="true"],
+button[data-newsletter-switch][aria-checked="true"],
+button[data-mailchimp-switch][aria-checked="true"],
+button[data-ticket-switch][aria-checked="true"],
+button[data-template-switch][aria-checked="true"],
+button[data-email-switch][aria-checked="true"] {
   background-color: var(--color-brand);
 }
-button[data-toggle] > span {
+button[data-toggle] > span,
+button[data-newsletter-switch] > span,
+button[data-mailchimp-switch] > span,
+button[data-ticket-switch] > span,
+button[data-template-switch] > span,
+button[data-email-switch] > span {
   /* Flush knob: fills the 24px track height with zero inset/padding,
      matching the left-0/top-0/h-6/w-6 utility classes in markup.
      On-state travel stays 1.25rem, landing flush at the right edge. */
@@ -1221,10 +1236,20 @@ button[data-toggle] > span {
   translate: none;
   transform: translateX(0);
 }
-button[data-toggle][aria-checked="true"] > span {
+button[data-toggle][aria-checked="true"] > span,
+button[data-newsletter-switch][aria-checked="true"] > span,
+button[data-mailchimp-switch][aria-checked="true"] > span,
+button[data-ticket-switch][aria-checked="true"] > span,
+button[data-template-switch][aria-checked="true"] > span,
+button[data-email-switch][aria-checked="true"] > span {
   transform: translateX(1.25rem);
 }
-button[data-toggle]:focus-visible {
+button[data-toggle]:focus-visible,
+button[data-newsletter-switch]:focus-visible,
+button[data-mailchimp-switch]:focus-visible,
+button[data-ticket-switch]:focus-visible,
+button[data-template-switch]:focus-visible,
+button[data-email-switch]:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
@@ -1545,7 +1570,11 @@ html, body { overflow-x: clip; max-width: 100%; }
 img, svg, video, canvas, iframe { max-width: 100%; }
 input, select, textarea { max-width: 100%; min-width: 0; }
 main, main * { min-width: 0; }
-@media (max-width: 1023.98px) {
+/* Screen only: paper is narrower than 1024px, so without the screen
+   qualifier these phone card rules also fired in print and turned
+   print tables (e.g. View Email List > Print List) into stacked
+   labelled cards with the header row hidden (Brian 2026-12-19). */
+@media screen and (max-width: 1023.98px) {
   .overflow-x-auto { overflow-x: visible; }
   table { display: block; width: 100%; }
   table thead { display: none; }
@@ -1816,6 +1845,7 @@ main, main * { min-width: 0; }
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
   body.printing-overview-charts .chart-actions,
+  body.printing-overview-charts .chart-graph-type-label,
   body.printing-overview-charts .chart-statistic-label { display: none !important; }
   body.printing-overview-charts #overview-charts canvas {
     max-width: 100% !important;
@@ -1826,6 +1856,11 @@ main, main * { min-width: 0; }
    (Brian 2026-12-18): never wider than its card on a phone. */
 .chart-statistic-label { max-width: 100%; }
 #chart-statistic { max-width: 100%; }
+/* Admin Overview Graph Type dropdown (Brian 2026-12-19): same
+   phone-safe width behaviour as the Statistic dropdown. */
+.chart-graph-type-label { max-width: 100%; }
+#chart-graph-type { max-width: 100%; cursor: pointer; }
+
 
 /* Admin Overview chart empty state (Brian 2026-12-18): a readable
    badge over the chart, only shown when the window truly has no
@@ -1901,4 +1936,362 @@ input[type="range"]:disabled,
 select:disabled,
 [aria-disabled="true"], [aria-disabled="true"] * {
   cursor: not-allowed !important;
+}
+
+/* Admin navigation links/icons are white (Brian 2026-12-19).
+   Navigation only: page-content links keep their existing colours. */
+#admin-sidebar .admin-nav-link,
+#admin-sidebar .admin-nav-link:visited,
+#admin-sidebar .admin-nav-link:focus,
+#admin-sidebar .admin-nav-link:hover,
+#admin-sidebar .admin-nav-link:active,
+#admin-sidebar .admin-nav-link[aria-current="page"],
+#admin-sidebar .admin-nav-link.bg-brand,
+#admin-sidebar .admin-nav-link *,
+#admin-sidebar .admin-nav-link svg {
+  color: #ffffff !important;
+}
+#admin-sidebar .admin-nav-link svg {
+  stroke: currentColor;
+}
+
+#admin-sidebar .admin-nav-link svg{display:block !important;width:1.25rem !important;height:1.25rem !important;min-width:1.25rem;opacity:1 !important;visibility:visible !important;flex:0 0 1.25rem}
+
+/* Text/icons inside blue admin buttons are white (Brian 2026-12-19).
+   Exact blue background tokens only; light bg-brand/10 tints excluded. */
+button[class~="bg-brand"],
+button[class~="bg-brand-dark"],
+button[class~="bg-brand-darker"],
+button[class~="bg-blue-500"],
+button[class~="bg-blue-600"],
+button[class~="bg-blue-700"],
+button[class~="bg-blue-800"],
+button[class~="bg-[#2e7cc0]"],
+button[class~="bg-[#155282]"],
+button[class~="bg-[#0e3a5c]"],
+button[class~="bg-[#206fa5]"],
+button[class~="bg-[#4a86c8]"],
+button[class~="btn-primary"],
+a[class~="bg-brand"],
+a[class~="bg-brand-dark"],
+a[class~="bg-brand-darker"],
+a[class~="bg-blue-500"],
+a[class~="bg-blue-600"],
+a[class~="bg-blue-700"],
+a[class~="bg-blue-800"],
+a[class~="bg-[#2e7cc0]"],
+a[class~="bg-[#155282]"],
+a[class~="bg-[#0e3a5c]"],
+a[class~="bg-[#206fa5]"],
+a[class~="bg-[#4a86c8]"],
+a[class~="btn-primary"],
+input[type="button"][class~="bg-brand"],
+input[type="button"][class~="bg-brand-dark"],
+input[type="button"][class~="bg-brand-darker"],
+input[type="button"][class~="bg-blue-500"],
+input[type="button"][class~="bg-blue-600"],
+input[type="button"][class~="bg-blue-700"],
+input[type="button"][class~="bg-blue-800"],
+input[type="button"][class~="bg-[#2e7cc0]"],
+input[type="button"][class~="bg-[#155282]"],
+input[type="button"][class~="bg-[#0e3a5c]"],
+input[type="button"][class~="bg-[#206fa5]"],
+input[type="button"][class~="bg-[#4a86c8]"],
+input[type="button"][class~="btn-primary"],
+input[type="submit"][class~="bg-brand"],
+input[type="submit"][class~="bg-brand-dark"],
+input[type="submit"][class~="bg-brand-darker"],
+input[type="submit"][class~="bg-blue-500"],
+input[type="submit"][class~="bg-blue-600"],
+input[type="submit"][class~="bg-blue-700"],
+input[type="submit"][class~="bg-blue-800"],
+input[type="submit"][class~="bg-[#2e7cc0]"],
+input[type="submit"][class~="bg-[#155282]"],
+input[type="submit"][class~="bg-[#0e3a5c]"],
+input[type="submit"][class~="bg-[#206fa5]"],
+input[type="submit"][class~="bg-[#4a86c8]"],
+input[type="submit"][class~="btn-primary"],
+input[type="reset"][class~="bg-brand"],
+input[type="reset"][class~="bg-brand-dark"],
+input[type="reset"][class~="bg-brand-darker"],
+input[type="reset"][class~="bg-blue-500"],
+input[type="reset"][class~="bg-blue-600"],
+input[type="reset"][class~="bg-blue-700"],
+input[type="reset"][class~="bg-blue-800"],
+input[type="reset"][class~="bg-[#2e7cc0]"],
+input[type="reset"][class~="bg-[#155282]"],
+input[type="reset"][class~="bg-[#0e3a5c]"],
+input[type="reset"][class~="bg-[#206fa5]"],
+input[type="reset"][class~="bg-[#4a86c8]"],
+input[type="reset"][class~="btn-primary"],
+[role="button"][class~="bg-brand"],
+[role="button"][class~="bg-brand-dark"],
+[role="button"][class~="bg-brand-darker"],
+[role="button"][class~="bg-blue-500"],
+[role="button"][class~="bg-blue-600"],
+[role="button"][class~="bg-blue-700"],
+[role="button"][class~="bg-blue-800"],
+[role="button"][class~="bg-[#2e7cc0]"],
+[role="button"][class~="bg-[#155282]"],
+[role="button"][class~="bg-[#0e3a5c]"],
+[role="button"][class~="bg-[#206fa5]"],
+[role="button"][class~="bg-[#4a86c8]"],
+[role="button"][class~="btn-primary"],
+.tox .tox-button:not(.tox-button--secondary):not(.tox-button--naked),
+.tox .tox-button--primary,
+button[aria-current="page"][class~="bg-brand"],
+button[class~="bg-brand"] *,
+button[class~="bg-brand-dark"] *,
+button[class~="bg-brand-darker"] *,
+button[class~="bg-blue-500"] *,
+button[class~="bg-blue-600"] *,
+button[class~="bg-blue-700"] *,
+button[class~="bg-blue-800"] *,
+button[class~="bg-[#2e7cc0]"] *,
+button[class~="bg-[#155282]"] *,
+button[class~="bg-[#0e3a5c]"] *,
+button[class~="bg-[#206fa5]"] *,
+button[class~="bg-[#4a86c8]"] *,
+button[class~="btn-primary"] *,
+a[class~="bg-brand"] *,
+a[class~="bg-brand-dark"] *,
+a[class~="bg-brand-darker"] *,
+a[class~="bg-blue-500"] *,
+a[class~="bg-blue-600"] *,
+a[class~="bg-blue-700"] *,
+a[class~="bg-blue-800"] *,
+a[class~="bg-[#2e7cc0]"] *,
+a[class~="bg-[#155282]"] *,
+a[class~="bg-[#0e3a5c]"] *,
+a[class~="bg-[#206fa5]"] *,
+a[class~="bg-[#4a86c8]"] *,
+a[class~="btn-primary"] *,
+input[type="button"][class~="bg-brand"] *,
+input[type="button"][class~="bg-brand-dark"] *,
+input[type="button"][class~="bg-brand-darker"] *,
+input[type="button"][class~="bg-blue-500"] *,
+input[type="button"][class~="bg-blue-600"] *,
+input[type="button"][class~="bg-blue-700"] *,
+input[type="button"][class~="bg-blue-800"] *,
+input[type="button"][class~="bg-[#2e7cc0]"] *,
+input[type="button"][class~="bg-[#155282]"] *,
+input[type="button"][class~="bg-[#0e3a5c]"] *,
+input[type="button"][class~="bg-[#206fa5]"] *,
+input[type="button"][class~="bg-[#4a86c8]"] *,
+input[type="button"][class~="btn-primary"] *,
+input[type="submit"][class~="bg-brand"] *,
+input[type="submit"][class~="bg-brand-dark"] *,
+input[type="submit"][class~="bg-brand-darker"] *,
+input[type="submit"][class~="bg-blue-500"] *,
+input[type="submit"][class~="bg-blue-600"] *,
+input[type="submit"][class~="bg-blue-700"] *,
+input[type="submit"][class~="bg-blue-800"] *,
+input[type="submit"][class~="bg-[#2e7cc0]"] *,
+input[type="submit"][class~="bg-[#155282]"] *,
+input[type="submit"][class~="bg-[#0e3a5c]"] *,
+input[type="submit"][class~="bg-[#206fa5]"] *,
+input[type="submit"][class~="bg-[#4a86c8]"] *,
+input[type="submit"][class~="btn-primary"] *,
+input[type="reset"][class~="bg-brand"] *,
+input[type="reset"][class~="bg-brand-dark"] *,
+input[type="reset"][class~="bg-brand-darker"] *,
+input[type="reset"][class~="bg-blue-500"] *,
+input[type="reset"][class~="bg-blue-600"] *,
+input[type="reset"][class~="bg-blue-700"] *,
+input[type="reset"][class~="bg-blue-800"] *,
+input[type="reset"][class~="bg-[#2e7cc0]"] *,
+input[type="reset"][class~="bg-[#155282]"] *,
+input[type="reset"][class~="bg-[#0e3a5c]"] *,
+input[type="reset"][class~="bg-[#206fa5]"] *,
+input[type="reset"][class~="bg-[#4a86c8]"] *,
+input[type="reset"][class~="btn-primary"] *,
+[role="button"][class~="bg-brand"] *,
+[role="button"][class~="bg-brand-dark"] *,
+[role="button"][class~="bg-brand-darker"] *,
+[role="button"][class~="bg-blue-500"] *,
+[role="button"][class~="bg-blue-600"] *,
+[role="button"][class~="bg-blue-700"] *,
+[role="button"][class~="bg-blue-800"] *,
+[role="button"][class~="bg-[#2e7cc0]"] *,
+[role="button"][class~="bg-[#155282]"] *,
+[role="button"][class~="bg-[#0e3a5c]"] *,
+[role="button"][class~="bg-[#206fa5]"] *,
+[role="button"][class~="bg-[#4a86c8]"] *,
+[role="button"][class~="btn-primary"] *,
+.tox .tox-button:not(.tox-button--secondary):not(.tox-button--naked) *,
+.tox .tox-button--primary *,
+button[aria-current="page"][class~="bg-brand"] * {
+  color: #ffffff !important;
+}
+button[class~="bg-brand"],
+button[class~="bg-brand-dark"],
+button[class~="bg-brand-darker"],
+button[class~="bg-blue-500"],
+button[class~="bg-blue-600"],
+button[class~="bg-blue-700"],
+button[class~="bg-blue-800"],
+button[class~="bg-[#2e7cc0]"],
+button[class~="bg-[#155282]"],
+button[class~="bg-[#0e3a5c]"],
+button[class~="bg-[#206fa5]"],
+button[class~="bg-[#4a86c8]"],
+button[class~="btn-primary"],
+a[class~="bg-brand"],
+a[class~="bg-brand-dark"],
+a[class~="bg-brand-darker"],
+a[class~="bg-blue-500"],
+a[class~="bg-blue-600"],
+a[class~="bg-blue-700"],
+a[class~="bg-blue-800"],
+a[class~="bg-[#2e7cc0]"],
+a[class~="bg-[#155282]"],
+a[class~="bg-[#0e3a5c]"],
+a[class~="bg-[#206fa5]"],
+a[class~="bg-[#4a86c8]"],
+a[class~="btn-primary"],
+input[type="button"][class~="bg-brand"],
+input[type="button"][class~="bg-brand-dark"],
+input[type="button"][class~="bg-brand-darker"],
+input[type="button"][class~="bg-blue-500"],
+input[type="button"][class~="bg-blue-600"],
+input[type="button"][class~="bg-blue-700"],
+input[type="button"][class~="bg-blue-800"],
+input[type="button"][class~="bg-[#2e7cc0]"],
+input[type="button"][class~="bg-[#155282]"],
+input[type="button"][class~="bg-[#0e3a5c]"],
+input[type="button"][class~="bg-[#206fa5]"],
+input[type="button"][class~="bg-[#4a86c8]"],
+input[type="button"][class~="btn-primary"],
+input[type="submit"][class~="bg-brand"],
+input[type="submit"][class~="bg-brand-dark"],
+input[type="submit"][class~="bg-brand-darker"],
+input[type="submit"][class~="bg-blue-500"],
+input[type="submit"][class~="bg-blue-600"],
+input[type="submit"][class~="bg-blue-700"],
+input[type="submit"][class~="bg-blue-800"],
+input[type="submit"][class~="bg-[#2e7cc0]"],
+input[type="submit"][class~="bg-[#155282]"],
+input[type="submit"][class~="bg-[#0e3a5c]"],
+input[type="submit"][class~="bg-[#206fa5]"],
+input[type="submit"][class~="bg-[#4a86c8]"],
+input[type="submit"][class~="btn-primary"],
+input[type="reset"][class~="bg-brand"],
+input[type="reset"][class~="bg-brand-dark"],
+input[type="reset"][class~="bg-brand-darker"],
+input[type="reset"][class~="bg-blue-500"],
+input[type="reset"][class~="bg-blue-600"],
+input[type="reset"][class~="bg-blue-700"],
+input[type="reset"][class~="bg-blue-800"],
+input[type="reset"][class~="bg-[#2e7cc0]"],
+input[type="reset"][class~="bg-[#155282]"],
+input[type="reset"][class~="bg-[#0e3a5c]"],
+input[type="reset"][class~="bg-[#206fa5]"],
+input[type="reset"][class~="bg-[#4a86c8]"],
+input[type="reset"][class~="btn-primary"],
+[role="button"][class~="bg-brand"],
+[role="button"][class~="bg-brand-dark"],
+[role="button"][class~="bg-brand-darker"],
+[role="button"][class~="bg-blue-500"],
+[role="button"][class~="bg-blue-600"],
+[role="button"][class~="bg-blue-700"],
+[role="button"][class~="bg-blue-800"],
+[role="button"][class~="bg-[#2e7cc0]"],
+[role="button"][class~="bg-[#155282]"],
+[role="button"][class~="bg-[#0e3a5c]"],
+[role="button"][class~="bg-[#206fa5]"],
+[role="button"][class~="bg-[#4a86c8]"],
+[role="button"][class~="btn-primary"],
+.tox .tox-button:not(.tox-button--secondary):not(.tox-button--naked),
+.tox .tox-button--primary,
+button[aria-current="page"][class~="bg-brand"] {
+  --tw-text-opacity: 1;
+}
+button[class~="bg-brand"] svg, a[class~="bg-brand"] svg,
+button[class~="bg-brand-dark"] svg, a[class~="bg-brand-dark"] svg,
+.tox .tox-button:not(.tox-button--secondary):not(.tox-button--naked) svg {
+  color: #ffffff !important;
+  stroke: currentColor;
+  fill: currentColor;
+}
+input[type="file"][class*="file:bg-brand"]::file-selector-button {
+  color: #ffffff !important;
+}
+
+/* Blue links that should be white (Brian 2026-12-19): any text link on a
+   dark/blue background renders white, first paint. Intentional blue
+   links on light backgrounds, black unbold subnav, dark account
+   dropdown and dark links in the light-blue newsletter block preserved
+   by the exceptions below. */
+.bg-navy a,.bg-brand a,.bg-brand-dark a,.bg-brand-darker a,
+.bg-slate-800 a,.bg-slate-900 a,.bg-gray-800 a,.bg-gray-900 a,.bg-black a,
+a.bg-navy,a.bg-brand,a.bg-brand-dark,a.bg-brand-darker,
+a.bg-slate-800,a.bg-slate-900,a.bg-gray-800,a.bg-gray-900,a.bg-black,
+[class^="bg-[#155282]"] a,[class*=" bg-[#155282]"] a,a[class^="bg-[#155282]"],a[class*=" bg-[#155282]"],
+[class^="bg-[#0d1b2e]"] a,[class*=" bg-[#0d1b2e]"] a,
+[class^="bg-[#1f639e]"] a,[class*=" bg-[#1f639e]"] a,a[class*=" bg-[#1f639e]"],
+[class^="bg-[#4a86c8]"] a,[class*=" bg-[#4a86c8]"] a,a[class*=" bg-[#4a86c8]"],
+[class^="bg-[#123d2c]"] a,[class*=" bg-[#123d2c]"] a,
+[class^="bg-[#0c2b1f]"] a,[class*=" bg-[#0c2b1f]"] a,
+[class^="bg-[#555555]"] a,[class*=" bg-[#555555]"] a,
+.tip-bubble a,video a,#admin-sidebar a,
+.bg-navy a *,.bg-brand a *,.bg-brand-dark a *,.bg-brand-darker a *,
+.tip-bubble a *,video a *,#admin-sidebar a *,
+a.bg-navy *,a.bg-brand *,a.bg-brand-dark *,a.bg-brand-darker *{color:#ffffff !important}
+.bg-navy a svg,.bg-brand a svg,.tip-bubble a svg,#admin-sidebar a svg{color:#ffffff !important;fill:currentColor}
+/* Exceptions: light surfaces keep dark/blue links */
+#brian-menu a,#brian-menu a *{color:#155282 !important}
+#brian-menu a:hover,#brian-menu a:hover *{color:#0e3a5c !important}
+#subnav a,#subnav a *,.subnav-link,.subnav-link *{color:#000000 !important;font-weight:400 !important}
+footer [data-newsletter-block] a,footer [data-newsletter-block] a *,[data-newsletter-block] a,[data-newsletter-block] a *{color:#155282 !important}
+[data-newsletter-block] button,[data-newsletter-block] button *{color:#ffffff !important}
+
+/* ---------- List Tickets table fits the page (Brian 2026-12-19) ----------
+   The old nine wide columns (min-widths + nowrap) were wider than the
+   content area beside the admin sidebar, so the table scrolled sideways
+   and data was cut off. Now six composite columns share 100% of the
+   available width (table-layout:fixed, no min-width, no overflow-x:auto)
+   and every value wraps inside its column: Ticket (subject + reference),
+   Requester (name + email), Department / Category / Source,
+   Status / Priority badges, Assignee / Created, and the Open action.
+   Below the lg breakpoint each row becomes a labelled card, so phone
+   widths show every field stacked with nothing clipped and no table
+   scrollbar in either direction (the page itself scrolls). */
+.th-ticket-table-wrap { overflow: visible; max-width: 100%; }
+#tickets-table { width: 100%; max-width: 100%; min-width: 0 !important; table-layout: fixed; border-collapse: collapse; }
+#tickets-table th, #tickets-table td { box-sizing: border-box; min-width: 0 !important; white-space: normal !important; overflow-wrap: anywhere; word-break: break-word; vertical-align: top; }
+#tickets-table thead th { padding: .65rem .6rem; font-size: .68rem; line-height: 1.35; letter-spacing: .03em; }
+#tickets-table thead th:nth-child(1) { width: 23%; }
+#tickets-table thead th:nth-child(2) { width: 21%; }
+#tickets-table thead th:nth-child(3) { width: 16%; }
+#tickets-table thead th:nth-child(4) { width: 13%; }
+#tickets-table thead th:nth-child(5) { width: 16%; }
+#tickets-table thead th:nth-child(6) { width: 11%; }
+#tickets-table tbody td { padding: .6rem .6rem; border-top: 1px solid rgb(241 245 249); }
+#tickets-table tbody tr:first-child td { border-top: 0; }
+.th-ticket-cell { min-width: 0; max-width: 100%; }
+.th-ticket-sub { display: block; margin-top: .15rem; font-size: .72rem; line-height: 1.35; color: rgb(100 116 139); overflow-wrap: anywhere; }
+.th-ticket-badges { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; }
+.th-ticket-badge { white-space: normal !important; text-align: left; line-height: 1.25; max-width: 100%; overflow-wrap: anywhere; }
+#tickets-table .th-ticket-open { max-width: 100%; white-space: normal; }
+#tickets-table .th-ticket-ref-link { color: #155282 !important; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; overflow-wrap: anywhere; }
+#tickets-table .th-ticket-ref-link:hover, #tickets-table .th-ticket-ref-link:focus-visible { color: #0e3a5c !important; }
+#tickets-table .th-ticket-ref-link:focus-visible { outline: 2px solid #2e7cc0; outline-offset: 2px; border-radius: 2px; }
+#ticket-detail { overflow-wrap: anywhere; }
+#ticket-detail * { min-width: 0; }
+@media (max-width: 1023.98px) {
+  .th-ticket-section { padding: 1rem; }
+  .th-ticket-table-wrap { border: 0 !important; overflow: visible; }
+  #tickets-table { display: block; }
+  #tickets-table thead { display: none; }
+  #tickets-table tbody { display: block; }
+  #tickets-table tbody tr { display: block; width: 100%; box-sizing: border-box; margin: 0 0 .85rem; padding: .45rem .85rem .7rem; border: 1px solid rgb(226 232 240); border-radius: .75rem; background: #fff; }
+  #tickets-table tbody tr[class~="bg-brand/5"] { background: rgb(46 124 192 / .06); }
+  #tickets-table tbody tr:last-child { margin-bottom: 0; }
+  #tickets-table tbody td { display: grid; grid-template-columns: 7.25rem minmax(0, 1fr); column-gap: .75rem; align-items: start; width: 100%; padding: .45rem 0; border-top: 0; }
+  #tickets-table tbody td + td { border-top: 1px solid rgb(241 245 249); }
+  #tickets-table tbody td::before { content: attr(data-label); flex: none; max-width: none; width: auto; padding-top: .1rem; font-size: .68rem; font-weight: 600; line-height: 1.35; text-transform: uppercase; letter-spacing: .04em; color: rgb(100 116 139); overflow-wrap: anywhere; }
+  .th-ticket-badges { flex-direction: row; flex-wrap: wrap; }
+}
+@media (max-width: 430px) {
+  #tickets-table tbody td { grid-template-columns: 6rem minmax(0, 1fr); column-gap: .6rem; }
 }
