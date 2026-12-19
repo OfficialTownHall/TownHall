@@ -1,0 +1,30 @@
+name: temp-stage7-assets
+on:
+  push:
+    branches: [main]
+    paths: [".temp-stage7/**", ".github/workflows/temp-stage7-assets.yml"]
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode tutorial videos and posters, remove temp parts
+        run: |
+          count=$(ls .temp-stage7/*.b64.* 2>/dev/null | wc -l)
+          if [ "$count" -ne 10 ]; then echo "parts incomplete: $count/10, skipping"; exit 0; fi
+          cat .temp-stage7/guide-17-support-tickets.mp4.b64.* | base64 -d > public/videos/guide-17-support-tickets.mp4
+          cat .temp-stage7/guide-17-support-tickets.jpg.b64.* | base64 -d > public/videos/guide-17-support-tickets.jpg
+          cat .temp-stage7/guide-18-newsletter.mp4.b64.* | base64 -d > public/videos/guide-18-newsletter.mp4
+          cat .temp-stage7/guide-18-newsletter.jpg.b64.* | base64 -d > public/videos/guide-18-newsletter.jpg
+          echo "7d703651d1487d1dedda695e6069e1af9f92b10823751804cc39b91ccb1a9f3e  public/videos/guide-17-support-tickets.mp4" | sha256sum -c -
+          echo "b2d76111e30af70bef8167ef62d1c9d8fe11b62d67191b4b8ba3b8ad54f02b61  public/videos/guide-17-support-tickets.jpg" | sha256sum -c -
+          echo "50e76b07bc89059f8f11e83358d45fffdcb027d04d6e96c984dae46c84a78066  public/videos/guide-18-newsletter.mp4" | sha256sum -c -
+          echo "85a70d7bef39abec125636668a271e7da2efbea785d44e74c6c45d1b45af0f95  public/videos/guide-18-newsletter.jpg" | sha256sum -c -
+          rm -rf .temp-stage7
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add guide-17 and guide-18 tutorial videos and posters"
+          git push
