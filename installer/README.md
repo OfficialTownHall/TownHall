@@ -56,8 +56,8 @@ creates your administrator account plus the default settings
 (ticket/newsletter settings, role permissions, notification
 templates) — plus optional
 Zoom keys; the production build always runs) → review → automatic
-install with progress (23 migrations, `00_init` through
-`22_newsletter_contact_name_tags`; `APP_URL` written from your domain;
+install with progress (24 migrations, `00_init` through
+`23_reset_voting_polls`; `APP_URL` written from your domain;
 separate generated Zoom and TOTP encryption keys; seed passwords
 scrubbed from `.env`; `deploy/nginx.conf` + `deploy/Caddyfile`
 written; both `install.lock` and `.townhall-installed` written,

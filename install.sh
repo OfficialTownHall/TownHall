@@ -120,7 +120,7 @@ Usage: ./install.sh [options]
   --skip-build           Skip the production build (first install: only
                          when .next/BUILD_ID already exists)
   --force-env            Rewrite .env even if one already exists
-                         (existing Zoom/TOTP keys are still preserved)
+                         (existing Zoom/TOTP/Mailchimp keys are still preserved)
   --yes                  Non-interactive: never prompt (env/flags/defaults)
   --dry-run              Print what would happen; change nothing
   -h, --help             This help
@@ -586,6 +586,7 @@ OLD_SMTP_HOST=""; OLD_SMTP_PORT=""; OLD_SMTP_USER=""; OLD_SMTP_PASS=""; OLD_SMTP
 OLD_MAIL_FROM=""; OLD_MAIL_FROM_NAME=""; OLD_ADMIN_EMAIL=""
 OLD_ADMIN_PASSWORD=""; OLD_MEMBER_PASSWORD=""; OLD_ZOOM_KEY=""; OLD_TOTP_KEY=""
 OLD_NODE_ENV=""; OLD_DATABASE_URL=""; OLD_HOSTNAME=""; OLD_SENDMAIL_PATH=""
+OLD_ZOOM_KEY=""; OLD_TOTP_KEY=""; OLD_MAILCHIMP_KEY=""
 if [ "$ENV_EXISTS" = 1 ]; then
   OLD_DOMAIN="$(env_get TOWNHALL_DOMAIN)"
   OLD_BASE_PATH="$(env_get TOWNHALL_BASE_PATH)"
@@ -600,6 +601,7 @@ if [ "$ENV_EXISTS" = 1 ]; then
   OLD_MEMBER_PASSWORD="$(env_get SEED_MEMBER_PASSWORD)"
   OLD_ZOOM_KEY="$(env_get ZOOM_CONFIG_ENCRYPTION_KEY)"
   OLD_TOTP_KEY="$(env_get TOTP_ENCRYPTION_KEY)"
+  OLD_MAILCHIMP_KEY="$(env_get MAILCHIMP_CONFIG_ENCRYPTION_KEY)"
   OLD_NODE_ENV="$(env_get NODE_ENV)"
   OLD_DATABASE_URL="$(env_get DATABASE_URL)"
   OLD_HOSTNAME="$(env_get HOSTNAME)"
@@ -858,6 +860,10 @@ else
       else echo "# TOWNHALL_SENDMAIL_PATH=/usr/lib/sendmail  # optional sendmail override when SMTP_HOST is blank"; fi
       echo "ZOOM_CONFIG_ENCRYPTION_KEY=$(env_quote "$ZOOM_KEY")"
       echo "TOTP_ENCRYPTION_KEY=$(env_quote "$TOTP_KEY")"
+      # Preserve a dedicated Mailchimp key if one was set (dropping
+      # it orphans the stored Mailchimp API key); never generate one
+      # here, or a key stored under the Zoom/TOTP fallback breaks.
+      if [ -n "$OLD_MAILCHIMP_KEY" ]; then echo "MAILCHIMP_CONFIG_ENCRYPTION_KEY=$(env_quote "$OLD_MAILCHIMP_KEY")"; fi
       echo "NODE_ENV=production"
     } > .env
     chmod 600 .env

@@ -109,7 +109,7 @@ function esc(v: string): string {
 function desktopLink(link: NavLink, currentFile: string): string {
   const target = link.url.split(/[?#]/)[0].split("/").pop()?.toLowerCase();
   const active = !!target && target === currentFile.toLowerCase();
-  return `<a${active ? ' aria-current="page"' : ""} href="${esc(link.url)}" data-nav="${esc(link.label)}" data-primary-nav="1" data-vertical-keep class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block${active ? " border-b-4 border-brand font-medium" : ""}">${esc(link.label)}</a>`;
+  return `<a${active ? ' aria-current="page"' : ""} href="${esc(link.url)}" data-nav="${esc(link.label)}" data-primary-nav="1" data-vertical-keep class="nav-link hidden pb-1 text-black hover:text-brand lg:inline-block${active ? " border-b-4 border-brand" : ""}">${esc(link.label)}</a>`;
 }
 function mobileLink(link: NavLink): string {
   return `<a href="${esc(link.url)}" data-primary-nav="1" data-vertical-keep class="border-b border-[#dbe9f3] px-2 py-3 text-brand-dark hover:bg-[#dbe9f3]">${esc(link.label)}</a>`;

@@ -53,6 +53,7 @@ export function forumCategoryOut(c: ForumCategoryRow) {
     threadCount: c.baseThreadCount + c._count.threads,
     postCount: c.basePostCount + c._count.threads + replyCount,
     latestThreadId: c.threads.length ? c.threads[0].id : null,
+    threads: c.threads.map((t) => ({ id: t.id, title: t.title })),
     latestThread: c.threads.length ? {
       id: c.threads[0].id, title: c.threads[0].title,
       authorName: c.threads[0].author.name,

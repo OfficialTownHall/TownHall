@@ -26,9 +26,11 @@ administrators and the person installing TownHall.
 11. [Account settings](#11-account-settings)
 12. [Roles and permissions](#12-roles-and-permissions)
 13. [Admin dashboard](#13-admin-dashboard)
-14. [Template: Logo, Theme, Styles, Navigation, Header & Footer](#14-template-styles-navigation-header--footer-theme)
-15. [The blog editor (TinyMCE)](#15-the-blog-editor-tinymce)
-16. [Troubleshooting](#16-troubleshooting)
+14. [Support tickets](#14-support-tickets)
+15. [Newsletter & Mailchimp](#15-newsletter)
+16. [Template: Logo, Theme, Styles, Navigation, Header & Footer](#16-template-styles-navigation-header--footer-theme)
+17. [The blog editor (TinyMCE)](#17-the-blog-editor-tinymce)
+18. [Troubleshooting](#18-troubleshooting)
 
 ---
 
@@ -469,7 +471,7 @@ Use the graphical installer above, or follow the advanced
 command-line/manual steps in **INSTALL.md**. Either way you need
 your own MySQL 8 / MariaDB 10.4+ database (the installer creates it
 if it is missing and your database user has permission to;
-otherwise create it in your hosting panel first), the 23 migrations
+otherwise create it in your hosting panel first), the 24 migrations
 applied, and — only if you want sample content — the demo-data
 seed. The wizard requires an explicit demo-data yes/no (yes also
 needs the wipe-confirmation checkbox), and a non-interactive
@@ -512,13 +514,13 @@ separate keys for `ZOOM_CONFIG_ENCRYPTION_KEY` and
 
 ### Database: migrations and seeding
 
-- **Migrations** are the 23 versioned schema changes in
+- **Migrations** are the 24 versioned schema changes in
   `prisma/migrations/` (`00_init` through
-  `22_newsletter_contact_name_tags`).
+  `23_reset_voting_polls`).
   The newest are `17_employment_history` (Complete Profile
   employment history), `18_promo_logo_default` (default TownHall
   logo), `19_company_name_townhall` (company name TownHall) and
-  `20_support_tickets` (support ticket system), `21_newsletter` (newsletter email list, settings and Mailchimp sync) and `22_newsletter_contact_name_tags` (contact name/tags) —
+  `20_support_tickets` (support ticket system), `21_newsletter` (newsletter email list, settings and Mailchimp sync) and `22_newsletter_contact_name_tags` (contact name/tags) and `23_reset_voting_polls` (resets all petition votes to 0 and reactivates petitions) —
   existing databases must apply them (the installers do this; see
   INSTALL.md for the advanced command), then restart. Before
   migrating, the installers run the legacy-migration rename shim
@@ -615,7 +617,7 @@ account yet, so test with your own Zoom app before relying on it.
 
 Notes:
 
-- New features add migrations (23 so far, `00_init` through
+- New features add migrations (24 so far, `00_init` through
   `20_support_tickets`); the code expects the matching
   schema, so skipping the migration step after an update causes
   page/API errors.
@@ -906,7 +908,7 @@ Your browser does not support embedded video. <a href="../public/videos/03-blog-
 - Share buttons (Facebook, X, Reddit, LinkedIn) appear on posts.
 
 Writing and editing posts is an admin task — see
-[The blog editor (TinyMCE)](#15-the-blog-editor-tinymce).
+[The blog editor (TinyMCE)](#17-the-blog-editor-tinymce).
 
 ## 7. Meetings and Zoom
 
@@ -975,7 +977,7 @@ On a thread page you can:
 
 Writing a new thread requires sign-in. The **Add Thread** modal's body
 uses the same self-hosted TinyMCE rich-text editor as the blog editor
-(see [The blog editor (TinyMCE)](#15-the-blog-editor-tinymce)) —
+(see [The blog editor (TinyMCE)](#17-the-blog-editor-tinymce)) —
 formatting, links, lists, tables, images and more, with the same
 toolbar, sanitising on save (scripts, event handlers and unsafe links
 are stripped) and a plain-text fallback if the editor fails to load.
@@ -1541,7 +1543,7 @@ saving it updates the public listing.
   renaming changes the post's link), Category, Status (Published /
   Draft / Scheduled), Excerpt (blank = start of the body), **Body**
   in the TinyMCE editor (see
-  [The blog editor](#15-the-blog-editor-tinymce)), and a **Featured**
+  [The blog editor](#17-the-blog-editor-tinymce)), and a **Featured**
   toggle (featuring a draft has no public effect until published).
 
 "Scheduled" does not publish automatically at the date — an admin must
@@ -1774,7 +1776,7 @@ injection neutralized. **Export PDF** downloads a real PDF report;
 **Print** prints the report window. Windows are fixed (this month,
 last 6 months); there is no date-range picker.
 
-### Support tickets (SUPPORT: Create Ticket, List Tickets, Ticket System Settings)
+## 14. Support tickets (SUPPORT: Create Ticket, List Tickets, Ticket System Settings)
 
 **Watch:** [Support Tickets tutorial (0:58)](../public/videos/guide-17-support-tickets.mp4) — captions `../public/videos/guide-17-support-tickets.vtt`, [transcript](../public/videos/guide-17-support-tickets.txt).
 
@@ -1905,7 +1907,7 @@ Updating an existing installation: apply migration
 installer) and restart — no re-seed is needed; the 10 demo
 tickets only come with the demo-data seed.
 
-### Newsletter (NEWSLETTER: View Email List, Newsletter Settings)
+## 15. Newsletter (NEWSLETTER: View Email List, Newsletter Settings)
 
 **Watch:** [Newsletter and Mailchimp tutorial (0:52)](../public/videos/guide-18-newsletter.mp4) — captions `../public/videos/guide-18-newsletter.vtt`, [transcript](../public/videos/guide-18-newsletter.txt).
 
@@ -2096,7 +2098,7 @@ section).
   every TownHall record saved in that browser (sample content built
   into the template files remains).
 
-## 14. Template: Logo, Theme, Styles, Navigation, Header & Footer
+## 16. Template: Logo, Theme, Styles, Navigation, Header & Footer
 
 <figure class="tutorial-video" data-guide-section="14" style="margin:1rem 0 1.4rem">
 <video controls preload="none" playsinline poster="../public/videos/guide-14-template.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Template: Logo, Theme, Styles, Navigation, Header and Footer, Login and Register">
@@ -2297,7 +2299,7 @@ on the server, and an enabled per-page background wins over the
 site-wide Hero Slider / Sub Page Header backgrounds for that page
 only. Use the filter box to find a page quickly.
 
-## 15. The blog editor (TinyMCE)
+## 17. The blog editor (TinyMCE)
 
 <figure class="tutorial-video" data-guide-section="15" style="margin:1rem 0 1.4rem">
 <video controls preload="none" playsinline poster="../public/videos/guide-15-blog-editor-tinymce.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: The Blog Editor (TinyMCE)">
@@ -2334,7 +2336,7 @@ or CDN) in the static/app builds.
 - If the editor ever fails to load, a plain-text fallback is provided so
   the post can still be written and saved.
 
-## 16. Troubleshooting
+## 18. Troubleshooting
 
 <figure class="tutorial-video" data-guide-section="16" style="margin:1rem 0 1.4rem">
 <video controls preload="none" playsinline poster="../public/videos/guide-16-troubleshooting.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Troubleshooting">

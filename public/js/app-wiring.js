@@ -1141,40 +1141,38 @@
     });
   }
 
-  /* Latest Threads: styled like the WebHosting Services section;
-     one row per category's newest thread, from /api/forum. */
+  /* Brian 2026-12-19: forums show only categories; threads hidden
+     until a category is clicked, then plain regular links in normal
+     paragraph-sized text below it. No Latest Threads section. */
   function renderLatestThreads(cats) {
-    var body = document.getElementById("forum-latest-threads-body");
-    if (!body) return;
-    var rows = $$("[data-latest-thread-row]", body);
-    if (!rows.length) return;
-    var pattern = rows[0].cloneNode(true);
-    var latest = cats.filter(function (c) { return c.latestThread; });
-    if (!latest.length) return;
-    body.innerHTML = "";
-    latest.forEach(function (c, i) {
-      var row = pattern.cloneNode(true);
-      var th = c.latestThread;
-      var title = $("[data-latest-thread-title]", row);
-      if (title) {
-        title.textContent = th.title || "";
-        title.href = "/forum-thread.html?id=" + encodeURIComponent(th.id);
+    var section = document.querySelector('[data-forum-section="latest-threads"]');
+    if (section) section.remove();
+    cats.forEach(function (c) {
+      var row = document.querySelector('[data-forum-category-row="' + c.slug + '"]');
+      if (!row) return;
+      var panel = row.nextElementSibling;
+      if (!panel || !panel.hasAttribute("data-forum-thread-links")) {
+        panel = document.createElement("div");
+        panel.setAttribute("data-forum-thread-links", c.slug);
+        panel.hidden = true;
+        row.parentNode.insertBefore(panel, row.nextSibling);
       }
-      var cat = $("[data-latest-thread-category]", row);
-      if (cat) cat.textContent = c.name || "";
-      var rep = $("[data-latest-thread-replies]", row);
-      if (rep) rep.textContent = String(th.replies != null ? th.replies : 0);
-      var posts = $("[data-latest-thread-posts]", row);
-      if (posts) posts.textContent = String((th.replies || 0) + 1);
-      var author = $("[data-latest-thread-author]", row);
-      if (author) author.textContent = th.authorName || c.lastPostAuthorName || "";
-      var date = $("[data-latest-thread-date]", row);
-      if (date) date.textContent = forumDateLabel(c.lastPostAt || th.createdAt);
-      var time = $("[data-latest-thread-time]", row);
-      if (time) time.textContent = forumTimeLabel(c.lastPostAt || th.createdAt);
-      row.classList.toggle("border-b", i < latest.length - 1);
-      row.classList.toggle("border-gray-300", i < latest.length - 1);
-      body.appendChild(row);
+      var list = c.threads || (c.latestThread ? [c.latestThread] : []);
+      panel.innerHTML = list.length ? list.map(function (t) {
+        return '<p style="margin:0.35rem 0;font-size:1rem;line-height:1.5;background:#fff"><a style="background:#fff" href="/forum-thread.html?id=' +
+          encodeURIComponent(t.id) + '">' + esc(t.title || "") + "</a></p>";
+      }).join("") : '<p style="margin:0.35rem 0;font-size:1rem">No threads yet in this category.</p>';
+      panel.style.cssText = "padding:0.75rem 1.5rem 1rem;background:#fff";
+      var name = $("[data-forum-category-name]", row);
+      if (name && !name.dataset.thToggleWired) {
+        name.dataset.thToggleWired = "1";
+        name.setAttribute("aria-expanded", "false");
+        name.addEventListener("click", function (e) {
+          e.preventDefault();
+          panel.hidden = !panel.hidden;
+          name.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+        });
+      }
     });
   }
   function refreshForum() {
@@ -2136,15 +2134,40 @@
         var items = (r.petitions || []).slice(0, 3);
         if (!items.length) return;
         list.innerHTML = "";
-        var isPublicWhatIs = /what-is-townhall/.test(window.location.pathname);
+        var isPublicWhatIs =
+          page === "what-is-townhall.html" ||
+          /what-is-townhall/.test(window.location.pathname);
         items.forEach(function (p) {
           var row = fillPetitionRow(clone.cloneNode(true), p);
           // Public (non-sessioned) What is TownHall page: all three
-          // petition row headings read "What is TownHall?" there.
-          // Logged-in How TownHall Works keeps the real petition titles.
+          // petition row headings read "What is TownHall?" there,
+          // including the IPv6 and green-energy petitions
+          // (Brian 2026-12-19).
+          // On How TownHall Works (Brian 2026-12-19): the IPv6
+          // petition heading reads "What is TownHall" (no question
+          // mark), while the green-energy and free-SSL petition
+          // headings read "What is TownHall?"; other rows keep
+          // their real petition titles. Civil-theme title variants
+          // are matched too.
+          var headingOverride = null;
           if (isPublicWhatIs) {
+            headingOverride = "What is TownHall?";
+          } else if (
+            /enable IPv6 for all member sites|extend fiber broadband to every city neighborhood/i.test(
+              p.title || ""
+            )
+          ) {
+            headingOverride = "What is TownHall";
+          } else if (
+            /fund a green-energy upgrade|fund solar panels for City Hall|free SSL/i.test(
+              p.title || ""
+            )
+          ) {
+            headingOverride = "What is TownHall?";
+          }
+          if (headingOverride) {
             var titleLink = $("h3 a", row) || $("a.dashed-link", row);
-            if (titleLink) titleLink.textContent = "What is TownHall?";
+            if (titleLink) titleLink.textContent = headingOverride;
           }
           list.appendChild(row);
         });
@@ -5180,11 +5203,17 @@
         numbers.innerHTML = html;
       }
     }
-    function renderTickets(tickets) {
+    function renderTickets(tickets, totalTickets) {
       if (!tickets.length) {
-        list.innerHTML = '<div class="th-ticket-card"><h3 class="text-xl font-bold text-brand">No tickets found</h3>' +
-          '<p class="mt-2 text-gray-600">You have no tickets matching this view. ' +
-          'Use <strong>Create New Ticket</strong> above if you need help, or clear the search and filters.</p></div>';
+        if (totalTickets === 0) {
+          list.innerHTML = '<p class="py-8 text-center text-lg text-gray-600">' +
+            'You do not have any active tickets. ' +
+            '<a href="#create" data-create-ticket class="font-semibold text-brand underline">Create a new ticket</a>.</p>';
+        } else {
+          list.innerHTML = '<div class="th-ticket-card"><h3 class="text-xl font-bold text-brand">No tickets found</h3>' +
+            '<p class="mt-2 text-gray-600">You have no tickets matching this view. ' +
+            'Use <strong>Create New Ticket</strong> above if you need help, or clear the search and filters.</p></div>';
+        }
         return;
       }
       list.innerHTML = tickets.map(function (t) {
@@ -5227,7 +5256,7 @@
       api(bp("/api/me/tickets") + "?" + q.toString()).then(function (data) {
         if (seq !== loadSeq) return;
         renderStats(data.stats);
-        renderTickets(data.tickets || []);
+        renderTickets(data.tickets || [], data.stats ? data.stats.total : null);
         renderPagination(data.pagination || { page: 1, pages: 1, total: 0, from: 0, to: 0 });
         fillNewTicketOptions(data);
         if (statusLine) {
@@ -5314,6 +5343,12 @@
         if (subject) subject.focus();
       }
     }
+    list.addEventListener("click", function (e) {
+      var link = e.target.closest && e.target.closest("[data-create-ticket]");
+      if (!link) return;
+      e.preventDefault();
+      setFormOpen(true);
+    });
     if (toggle) toggle.addEventListener("click", function () {
       setFormOpen(form && form.classList.contains("hidden"));
     });
@@ -5589,12 +5624,15 @@
       }).then(function (data) {
         if (data.alreadySubscribed) {
           showSuccess("You're already subscribed with " + email +
-            " — no need to sign up again.");
+            " — no need to sign up again." +
+            (data.mail && data.mail.replySent
+              ? " A confirmation email was sent immediately."
+              : ""));
         } else {
           showSuccess("Thank you — " + email + " has been added to our " +
             "newsletter list." +
             (data.mail && data.mail.replySent
-              ? " A confirmation email is on its way to you."
+              ? " A confirmation email was sent immediately."
               : "") +
             (data.mailchimp && data.mailchimp.status === "pending"
               ? " Please also click the confirmation link Mailchimp emails you to finish subscribing there."

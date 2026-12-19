@@ -427,6 +427,13 @@ const PRESERVED_ENV_KEYS = [
   // HOSTNAME / sendmail path are operator settings the wizard
   // never asks about.
   "APP_URL", "HOSTNAME", "TOWNHALL_SENDMAIL_PATH",
+  // A dedicated Mailchimp encryption key, when the operator set
+  // one, encrypts the stored Mailchimp API key; dropping it on
+  // reinstall would make that key undecryptable (the fallback
+  // Zoom/TOTP key is a different value). Never generate one here:
+  // a fresh dedicated key would likewise orphan a key stored
+  // under the fallback.
+  "MAILCHIMP_CONFIG_ENCRYPTION_KEY",
 ];
 
 /** .env lines for a graphical install. APP_URL (the trusted origin
@@ -498,7 +505,8 @@ async function install(c) {
     .map((name) => existingEnv.get(name).line);
   const dbUrl = `mysql://${encodeURIComponent(db.user)}:${encodeURIComponent(db.password)}@${db.host}:${Number(db.port) || 3306}/${db.name}`;
   secrets.push(site.adminPassword, memberPassword, db.password, options.zoomClientSecret, zoomKey, totpKey, dbUrl,
-    existingEnv.get("SMTP_PASS")?.value);
+    existingEnv.get("SMTP_PASS")?.value,
+    existingEnv.get("MAILCHIMP_CONFIG_ENCRYPTION_KEY")?.value);
   job.warnings = (site.domain || existingEnv.get("APP_URL")?.value) ? [] : [
     "No domain was entered, so APP_URL was not written to .env. " +
     "Until you set APP_URL=https://yourdomain.com (plus your application path, if any) in .env and restart, " +

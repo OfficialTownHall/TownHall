@@ -420,13 +420,13 @@ async function main() {
   }
 
   const roadmapDefs = [
-    { title: "Add website statistics to the homepage", description: "Make it easy to access website traffic reports from the homepage", status: "IN_PROGRESS", timeframe: "Dec 2026", votes: 134, project: 0 },
-    { title: "Upgrade RAM on all servers", description: "Reinvest funds to make server architecture faster and more redundant", status: "PLANNED", timeframe: "Dec 2026", votes: 122, project: 1 },
-    { title: "Update to the TOS", description: "Turn the approved terms of service into an understandable video", status: "IN_PROGRESS", timeframe: "Dec 2026", votes: 111, project: 2 },
-    { title: "Infrastructure and Financial Reporting", description: "Detailed reports with diagrams explaining the network and its capital", status: "PLANNED", timeframe: "Q1 2027", votes: 98, project: 3 },
-    { title: "Fund a community support fund", description: "A member-funded pool for members facing hardship", status: "BACKLOG", timeframe: "Q1 2027", votes: 87, petition: 5 },
-    { title: "Add two-factor authentication for member accounts", description: "Optional authenticator-app codes on top of passwords", status: "BACKLOG", timeframe: "Q1 2027", votes: 76, petition: 9 },
-    { title: "Member directory with expertise search", description: "Find members by hosting, security, and development skills", status: "BACKLOG", timeframe: "Q2 2027", votes: 64, petition: 5 },
+    { title: "Add website statistics to the homepage", description: "Make it easy to access website traffic reports from the homepage", status: "IN_PROGRESS", timeframe: "Dec 2026", votes: 0, project: 0 },
+    { title: "Upgrade RAM on all servers", description: "Reinvest funds to make server architecture faster and more redundant", status: "PLANNED", timeframe: "Dec 2026", votes: 0, project: 1 },
+    { title: "Update to the TOS", description: "Turn the approved terms of service into an understandable video", status: "IN_PROGRESS", timeframe: "Dec 2026", votes: 0, project: 2 },
+    { title: "Infrastructure and Financial Reporting", description: "Detailed reports with diagrams explaining the network and its capital", status: "PLANNED", timeframe: "Q1 2027", votes: 0, project: 3 },
+    { title: "Fund a community support fund", description: "A member-funded pool for members facing hardship", status: "BACKLOG", timeframe: "Q1 2027", votes: 0, petition: 5 },
+    { title: "Add two-factor authentication for member accounts", description: "Optional authenticator-app codes on top of passwords", status: "BACKLOG", timeframe: "Q1 2027", votes: 0, petition: 9 },
+    { title: "Member directory with expertise search", description: "Find members by hosting, security, and development skills", status: "BACKLOG", timeframe: "Q2 2027", votes: 0, petition: 5 },
   ] as const;
   for (const [i, r] of roadmapDefs.entries()) {
     await prisma.roadmapItem.create({

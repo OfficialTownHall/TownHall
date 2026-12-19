@@ -733,6 +733,9 @@ if ($keepEnv) {
       $(if (Old 'TOWNHALL_SENDMAIL_PATH') { "TOWNHALL_SENDMAIL_PATH=$(Env-Quote (Old 'TOWNHALL_SENDMAIL_PATH'))" } else { '# TOWNHALL_SENDMAIL_PATH=/usr/lib/sendmail  # optional sendmail override when SMTP_HOST is blank' })
       "ZOOM_CONFIG_ENCRYPTION_KEY=$(Env-Quote $zoomKey)"
       "TOTP_ENCRYPTION_KEY=$(Env-Quote $totpKey)"
+      # Preserve a dedicated Mailchimp key if set; never generate
+      # one here (would orphan a fallback-encrypted stored key).
+      $(if (Old 'MAILCHIMP_CONFIG_ENCRYPTION_KEY') { "MAILCHIMP_CONFIG_ENCRYPTION_KEY=$(Env-Quote (Old 'MAILCHIMP_CONFIG_ENCRYPTION_KEY'))" })
       'NODE_ENV=production'
     )
     Write-EnvFile (($lines -join "`n") + "`n")

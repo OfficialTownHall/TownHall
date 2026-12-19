@@ -60,10 +60,10 @@ MariaDB 10.4+ (no Docker option), creating the database if it is
 missing and the database user has permission to (otherwise create
 it in your hosting panel first), run the migration rename shim
 (`scripts/rename-legacy-migrations.mjs`, for legacy unpadded
-migration records), `npm ci`, `prisma migrate deploy` (23
-migrations, `00_init` through `22_newsletter_contact_name_tags`; newest
+migration records), `npm ci`, `prisma migrate deploy` (24
+migrations, `00_init` through `23_reset_voting_polls`; newest
 `17_employment_history`, `18_promo_logo_default`,
-`19_company_name_townhall`, `20_support_tickets`, `21_newsletter`, `22_newsletter_contact_name_tags`), the optional seed and the production
+`19_company_name_townhall`, `20_support_tickets`, `21_newsletter`, `22_newsletter_contact_name_tags`, `23_reset_voting_polls`), the optional seed and the production
 build, scrub seed passwords from `.env`, write both `install.lock`
 and `.townhall-installed` (either one locks the installer), and
 write subpath-aware deploy snippets — graphical:

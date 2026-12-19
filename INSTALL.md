@@ -120,8 +120,8 @@ Open the full private link in your browser and follow the wizard:
    deleted.
 7. **Review and install** — passwords are never shown. The installer
    then writes `.env` (mode `600`), saves the logo, connects to the
-   database, runs `npm ci`, the 23 Prisma migrations (`00_init`
-   through `22_newsletter_contact_name_tags`), the demo-data seed if you
+   database, runs `npm ci`, the 24 Prisma migrations (`00_init`
+   through `23_reset_voting_polls`), the demo-data seed if you
    said yes, applies the site/company/logo/layout choices, creates
    your administrator account (with or without demo data), writes
    `APP_URL` from your domain, runs the production build (mandatory),
@@ -310,18 +310,18 @@ internet — only the app server needs to reach it.
 4. Restart the service (`sudo systemctl restart townhall`) and
    spot-check home, login and `/admin`.
 
-Migrations are 23 in total, `00_init` through
-`22_newsletter_contact_name_tags`; the newest are `17_employment_history`
+Migrations are 24 in total, `00_init` through
+`23_reset_voting_polls`; the newest are `17_employment_history`
 (Complete Profile employment history), `18_promo_logo_default`
 (default TownHall logo) `19_company_name_townhall` (company name TownHall) and
-`20_support_tickets` (support ticket system), `21_newsletter` (newsletter email list, settings and Mailchimp sync) and `22_newsletter_contact_name_tags` (contact name/tags). Existing databases must run `npx prisma migrate deploy`
+`20_support_tickets` (support ticket system), `21_newsletter` (newsletter email list, settings and Mailchimp sync) and `22_newsletter_contact_name_tags` (contact name/tags) and `23_reset_voting_polls` (resets all petition votes to 0 and reactivates petitions). Existing databases must run `npx prisma migrate deploy`
 and restart. The installers first run the legacy-migration rename shim
 (`scripts/rename-legacy-migrations.mjs`), which renames any legacy
 unpadded migration records in `_prisma_migrations` to the current
 zero-padded names so Prisma does not try to re-apply them; it is a
 no-op on a fresh database. Read new migration names before applying
-them to a live database; one existing migration
-(`10_reset_petition_votes`) intentionally deletes petition votes.
+them to a live database; two existing migrations
+(`10_reset_petition_votes` and `23_reset_voting_polls`) intentionally delete petition votes and reactivate petitions, resetting every poll to 0.
 There is no automatic down-migration — rollback means restoring the
 backup.
 

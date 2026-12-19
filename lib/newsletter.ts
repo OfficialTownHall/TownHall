@@ -305,12 +305,31 @@ export async function subscribeToNewsletter(opts: {
   const existing = await prisma.newsletterSubscriber
     .findUnique({ where: { email } }).catch(() => null);
   if (existing && existing.status === "SUBSCRIBED") {
+    // Brian 2026-12-19: submitting the form sends the confirmation
+    // email immediately, even if already subscribed. Rotate the
+    // unsubscribe token so the resent email's link works, then
+    // await the mail transport before responding (not queued).
+    const dupSettings = await getNewsletterSettings();
+    const dupTicketSettings = await getTicketSettings();
+    await prisma.newsletterSubscriber.update({
+      where: { id: existing.id },
+      data: { unsubscribeTokenHash: tokenHash, lastSignupAt: now },
+    }).catch(() => null);
+    const dupReply = await emailNewsletterReply({
+      email, name: existing.name, token,
+      settings: dupSettings, ticketSettings: dupTicketSettings,
+      req: opts.req,
+    });
     return {
       subscriber: existing,
       alreadySubscribed: true,
       resubscribed: false,
       ticket: null,
-      email: { replySent: false, adminSent: false, problems: [] },
+      email: {
+        replySent: Boolean(dupReply.result?.sent),
+        adminSent: false,
+        problems: dupReply.problems,
+      },
       mailchimp: { status: "skipped",
         message: "Already subscribed — not synced again." },
     };

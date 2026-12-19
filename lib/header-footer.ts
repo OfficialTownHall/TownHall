@@ -231,7 +231,7 @@ const NAV_CSS: Record<Exclude<NavLayout, "horizontal">, string> = {
       `background:color-mix(in srgb,var(--color-brand,#2e7cc0) 14%,#fff);` +
       `color:var(--color-brand-dark,#155282)}`,
     `${MAIN_NAV}>a:hover{background:var(--color-brand,#2e7cc0);color:#fff}`,
-    `${MAIN_NAV}>a[aria-current="page"]{background:var(--color-brand,#2e7cc0);color:#fff;font-weight:600}`,
+    `${MAIN_NAV}>a[aria-current="page"]{background:var(--color-brand,#2e7cc0);color:#fff;font-weight:400}`,
     `${MOBILE_LINKS}{border-bottom:0;border-radius:.75rem;margin-top:.35rem;text-align:center;` +
       `background:color-mix(in srgb,var(--color-brand,#2e7cc0) 14%,#fff)}`,
   ].join("\n"),
