@@ -100,6 +100,22 @@ footer.site-footer .site-footer-inner,footer.footer-bg>div{padding-bottom:0 !imp
 [data-newsletter-block]:last-child,.site-footer-newsletter:last-child{border-bottom-left-radius:0 !important;border-bottom-right-radius:0 !important}
 [data-newsletter-block]+hr{margin-top:0 !important}
 </style>
+<style id="th-primary-nav-nonbold">
+/* Primary navigation + top-bar links non-bold (Brian 2026-12-19):
+   font-weight 400 in all states; active primary link stays
+   distinguishable by its border/underline/background, not bold.
+   White top-bar links and black unbold subnav preserved. */
+nav[aria-label="Main"]>a.nav-link,nav[aria-label="Main"]>a.nav-link:visited,nav[aria-label="Main"]>a.nav-link:hover,nav[aria-label="Main"]>a.nav-link:focus,nav[aria-label="Main"]>a.nav-link:active,nav[aria-label="Main"]>a.nav-link[aria-current="page"],
+#mobile-nav-menu nav[aria-label="Mobile"]>a,#mobile-nav-menu nav[aria-label="Mobile"]>a:visited,#mobile-nav-menu nav[aria-label="Mobile"]>a:hover,#mobile-nav-menu nav[aria-label="Mobile"]>a:focus,#mobile-nav-menu nav[aria-label="Mobile"]>a:active,#mobile-nav-menu nav[aria-label="Mobile"]>a[aria-current="page"],
+.site-topbar a,.site-topbar a:visited,.site-topbar a:hover,.site-topbar a:focus,.site-topbar a:active,
+.topbar-bg a,.topbar-bg a:visited,.topbar-bg a:hover,.topbar-bg a:focus,.topbar-bg a:active,
+.site-topbar #brian-menu-btn,.topbar-bg #brian-menu-btn,
+nav[aria-label="Main"]>a.nav-link *,#mobile-nav-menu nav[aria-label="Mobile"]>a *,.site-topbar a *,.topbar-bg a *{font-weight:400 !important}
+
+footer.site-footer a,footer.site-footer a:visited,footer.site-footer a:hover,footer.site-footer a:focus,footer.site-footer a:active,
+footer.footer-bg a,footer.footer-bg a:visited,footer.footer-bg a:hover,footer.footer-bg a:focus,footer.footer-bg a:active,
+footer.site-footer a *,footer.footer-bg a *{font-weight:400 !important}
+</style>
 </head>
 <body class="bg-white font-sans antialiased">
 <!-- Public "What is TownHall?" page for non-sessioned visitors: its own

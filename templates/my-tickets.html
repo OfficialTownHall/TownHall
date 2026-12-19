@@ -148,6 +148,37 @@ footer.site-footer .site-footer-inner,footer.footer-bg>div{padding-bottom:0 !imp
 [data-newsletter-block]:last-child,.site-footer-newsletter:last-child{border-bottom-left-radius:0 !important;border-bottom-right-radius:0 !important}
 [data-newsletter-block]+hr{margin-top:0 !important}
 </style>
+
+<style id="th-newsletter-above-footer">
+/* Newsletter above footer (Brian 2026-12-19): full-width light-blue
+   section outside/above the footer, title+text above the form, flush
+   with the footer below, footer links stay white. */
+.th-newsletter-section{box-sizing:border-box;background-color:#dbeafe !important;background-image:none !important;color:#0f2f4a !important;border:0 !important;border-radius:0 !important;width:100% !important;max-width:none !important;margin:4rem 0 0 0 !important;padding:2.5rem 1rem !important}
+.th-newsletter-section .th-newsletter-inner{max-width:80rem;margin:0 auto;text-align:center}
+.th-newsletter-section h2{color:#0f2f4a !important;font-size:1.5rem !important;font-weight:700 !important;text-align:center}
+.th-newsletter-section p:not(#newsletter-status):not(#newsletter-error):not(#newsletter-success){color:#1e3a5f !important;text-align:center;max-width:42rem;margin-left:auto;margin-right:auto}
+.th-newsletter-section form{margin:1.25rem auto 0 auto;justify-content:center}
+.th-newsletter-section>div,.th-newsletter-section .th-newsletter-inner>div{display:block !important;text-align:center}
+.th-newsletter-section .th-newsletter-inner>div>div{max-width:42rem;margin:0 auto;text-align:center !important}
+.th-newsletter-section + footer,.th-newsletter-section + * footer{margin-top:0 !important}
+footer.site-footer,footer.footer-bg{margin-top:0 !important}
+</style>
+<style id="th-primary-nav-nonbold">
+/* Primary navigation + top-bar links non-bold (Brian 2026-12-19):
+   font-weight 400 in all states; active primary link stays
+   distinguishable by its border/underline/background, not bold.
+   White top-bar links and black unbold subnav preserved. */
+nav[aria-label="Main"]>a.nav-link,nav[aria-label="Main"]>a.nav-link:visited,nav[aria-label="Main"]>a.nav-link:hover,nav[aria-label="Main"]>a.nav-link:focus,nav[aria-label="Main"]>a.nav-link:active,nav[aria-label="Main"]>a.nav-link[aria-current="page"],
+#mobile-nav-menu nav[aria-label="Mobile"]>a,#mobile-nav-menu nav[aria-label="Mobile"]>a:visited,#mobile-nav-menu nav[aria-label="Mobile"]>a:hover,#mobile-nav-menu nav[aria-label="Mobile"]>a:focus,#mobile-nav-menu nav[aria-label="Mobile"]>a:active,#mobile-nav-menu nav[aria-label="Mobile"]>a[aria-current="page"],
+.site-topbar a,.site-topbar a:visited,.site-topbar a:hover,.site-topbar a:focus,.site-topbar a:active,
+.topbar-bg a,.topbar-bg a:visited,.topbar-bg a:hover,.topbar-bg a:focus,.topbar-bg a:active,
+.site-topbar #brian-menu-btn,.topbar-bg #brian-menu-btn,
+nav[aria-label="Main"]>a.nav-link *,#mobile-nav-menu nav[aria-label="Mobile"]>a *,.site-topbar a *,.topbar-bg a *{font-weight:400 !important}
+
+footer.site-footer a,footer.site-footer a:visited,footer.site-footer a:hover,footer.site-footer a:focus,footer.site-footer a:active,
+footer.footer-bg a,footer.footer-bg a:visited,footer.footer-bg a:hover,footer.footer-bg a:focus,footer.footer-bg a:active,
+footer.site-footer a *,footer.footer-bg a *{font-weight:400 !important}
+</style>
 </head>
 <body class="bg-white font-sans antialiased">
 <!-- ============ Top bar ============ -->
@@ -344,23 +375,9 @@ footer.site-footer .site-footer-inner,footer.footer-bg>div{padding-bottom:0 !imp
     </div>
   </div>
 </main>
-<!-- ============ Footer ============ -->
-<footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
-  <div class="mx-auto max-w-7xl px-4 py-12">
-    <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
-      <img src="images/app-logo-footer.svg" alt="TownHall" class="mx-auto h-16 w-auto md:mx-0" />
-      <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
-        <a href="townhall.html" class="hover:underline">TownHall</a>
-        <a href="blog.html" class="hover:underline">Blog</a>
-        <a href="board-meetings.html" class="hover:underline">Meetings</a>
-        <a href="forum.html" class="hover:underline">Forums</a>
-        <a href="about-us.html" class="hover:underline">About Us</a>
-        <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
-        <a href="support.html" class="hover:underline">Support</a>
-      </nav>
-    </div>
-    <div class="mt-10 rounded-xl bg-white/10 p-5 sm:p-6" data-newsletter-block>
-      <div class="flex flex-wrap items-center justify-between gap-4">
+<section class="th-newsletter-section" data-newsletter-block aria-label="Newsletter signup">
+  <div class="th-newsletter-inner">
+<div class="flex flex-wrap items-center justify-between gap-4">
         <div class="min-w-0 max-w-xl text-center md:text-left">
           <h2 class="text-xl font-semibold">Subscribe to Our Newsletter</h2>
           <p class="mt-1 text-sm text-white/85">Get the latest TownHall news, announcements and updates by email. No spam — unsubscribe at any time.</p>
@@ -376,7 +393,24 @@ footer.site-footer .site-footer-inner,footer.footer-bg>div{padding-bottom:0 !imp
           <p id="newsletter-success" class="mt-2 hidden rounded-md bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800" role="status"></p>
         </form>
       </div>
+  </div>
+</section>
+<!-- ============ Footer ============ -->
+<footer class="footer-bg mt-16 border-t-4 border-[#80b0dc] text-white">
+  <div class="mx-auto max-w-7xl px-4 py-12">
+    <div class="flex flex-wrap items-center justify-center gap-8 md:justify-between">
+      <img src="images/app-logo-footer.svg" alt="TownHall" class="mx-auto h-16 w-auto md:mx-0" />
+      <nav class="flex flex-wrap justify-center gap-6 text-lg md:justify-start md:gap-10 md:text-xl" aria-label="Footer">
+        <a href="townhall.html" class="hover:underline">TownHall</a>
+        <a href="blog.html" class="hover:underline">Blog</a>
+        <a href="board-meetings.html" class="hover:underline">Meetings</a>
+        <a href="forum.html" class="hover:underline">Forums</a>
+        <a href="about-us.html" class="hover:underline">About Us</a>
+        <a href="inverted-project-management-system.html" class="hover:underline">Projects</a>
+        <a href="support.html" class="hover:underline">Support</a>
+      </nav>
     </div>
+    
     <hr class="mt-10 border-white/40" />
     <div class="mt-6 flex flex-wrap items-center justify-center gap-4 md:justify-between">
       <p class="text-center md:text-left">Copyright © 2026 TownHall</p>

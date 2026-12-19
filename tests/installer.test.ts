@@ -480,6 +480,13 @@ test("installer sources: mandatory build, dev deps, shim env, scrub, panel", () 
     "Zoom key preserved, generated only if absent");
   assert.match(srv, /const totpKey = existingEnv\.get\("TOTP_ENCRYPTION_KEY"\)\?\.value \|\| rand\(32\);/,
     "TOTP key preserved, generated only if absent");
+  // A dedicated Mailchimp encryption key must survive reinstall /
+  // force-env in every installer (dropping it orphans the stored
+  // Mailchimp API key); none may generate a fresh one, which would
+  // orphan a key stored under the Zoom/TOTP fallback.
+  assert.match(srv, /"MAILCHIMP_CONFIG_ENCRYPTION_KEY",/);
+  assert.match(read("install.sh"), /OLD_MAILCHIMP_KEY/);
+  assert.match(read("install.ps1"), /MAILCHIMP_CONFIG_ENCRYPTION_KEY/);
   assert.match(srv, /panelPort:/);
   assert.match(srv, /panelBasePath:/);
   assert.match(srv, /MySQL 8 or MariaDB 10\.4\+/);
