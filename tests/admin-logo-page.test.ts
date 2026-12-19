@@ -48,7 +48,7 @@ test("every admin sidebar TEMPLATE order is Logo, Theme, Styles, Navigation, Hea
   assert.ok(pages.includes("logo.html"));
   for (const page of pages) {
     const html = readFileSync(path.join(dir, page), "utf8");
-    const block = html.match(/>Template<\/p>([\s\S]*?)>System<\/p>/);
+    const block = html.match(/>Template<\/p>([\s\S]*?)>Support<\/p>/);
     assert.ok(block, `${page}: TEMPLATE block`);
     const links = [...block[1].matchAll(/<a href="([^"]+)"([^>]*)>[\s\S]*?<span>([^<]+)<\/span>/g)]
       .map((m) => ({ href: m[1], attrs: m[2], label: m[3] }));

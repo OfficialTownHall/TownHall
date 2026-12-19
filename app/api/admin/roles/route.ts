@@ -31,7 +31,7 @@ export const PATCH = handle(async (req: Request) => {
   const body = await readBody(req);
   const role = str(body.role).toUpperCase();
   const permission = str(body.permission);
-  const PERMISSIONS = ["vote","submit_petitions","comment","approve_petitions","moderate_comments","manage_members","publish_blog_posts","manage_meetings","manage_projects","view_reports","manage_settings","manage_roles"];
+  const PERMISSIONS = ["vote","submit_petitions","comment","approve_petitions","moderate_comments","manage_members","publish_blog_posts","manage_meetings","manage_projects","view_reports","manage_tickets","manage_newsletter","manage_settings","manage_roles"];
   if (!ROLES.includes(role) || !PERMISSIONS.includes(permission) || typeof body.allowed !== "boolean") {
     throw new ApiError(400, "role, permission and allowed are required");
   }

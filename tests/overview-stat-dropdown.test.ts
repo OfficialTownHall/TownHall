@@ -11,7 +11,7 @@ import {
 const read = (rel: string) =>
   readFileSync(path.join(process.cwd(), rel), "utf8");
 
-/* The nine stat cards at the top of Admin Overview, in page order. */
+/* The twelve stat cards at the top of Admin Overview, in page order. */
 const CARD_LABELS = [
   "Total Members",
   "Active Petitions",
@@ -22,9 +22,12 @@ const CARD_LABELS = [
   "Comments in Review",
   "Notifications Sent",
   "Deactivation Requests",
+  "Newsletter Subscribers",
+  "Open Tickets",
+  "Tickets Awaiting Response",
 ];
 
-test("statistic list matches the nine Overview stat cards in order", () => {
+test("statistic list matches the twelve Overview stat cards in order", () => {
   assert.deepEqual(
     OVERVIEW_STATISTICS.map((s) => s.label),
     CARD_LABELS,
@@ -73,7 +76,8 @@ test("wiring + API carry statistic through chart, XLS and print", () => {
   const chartData = read("lib/chart-data.ts");
   /* Every statistic queries its own records; upcoming is forward. */
   for (const model of ["user", "petition", "vote", "project", "blogPost",
-    "meeting", "comment", "notification", "deactivationRequest"]) {
+    "meeting", "comment", "notification", "deactivationRequest",
+    "newsletterSubscriber"]) {
     assert.match(chartData, new RegExp(`prisma\\.${model}\\.findMany`), model);
   }
   assert.match(chartData, /future = statistic === "upcoming-meetings"/);
@@ -132,6 +136,78 @@ test("Hour/Day buckets are clock-aligned, current bucket last", () => {
   const year = overviewTimeframeBuckets("pastyear", now);
   assert.equal(year[0].label, "Jan 2026");
   assert.equal(year[11].label, "Dec 2026");
+});
+
+test("Overview graph defaults to a line graph with marked points (Brian 2026-12-19)", () => {
+  const adminJs = read("public/admin/js/admin.js");
+  /* The line/area config: visible point markers and monotone
+     interpolation so sparse counts cannot dip below zero. */
+  const configAt = adminJs.indexOf("function overviewGraphConfig");
+  assert.ok(configAt > 0);
+  const configBlock = adminJs.slice(configAt, configAt + 6000);
+  assert.match(configBlock, /type: "line"/);
+  assert.match(configBlock, /pointRadius: labels\.length > 14 \? 2\.5 : 3\.5/);
+  assert.match(configBlock, /pointHoverRadius: 6/);
+  assert.match(configBlock, /cubicInterpolationMode: "monotone"/);
+  assert.match(configBlock, /interaction: \{ mode: "index", intersect: false \}/);
+  /* Setter keeps markers visible on dense timeframes. */
+  assert.match(adminJs,
+    /ds\.pointRadius = \(labels \|\| \[\]\)\.length > 14 \? 2\.5 : 3\.5/);
+  /* First paint uses the remembered graph type (Line default)
+     and shows it in the dropdown. */
+  assert.match(adminJs, /var initialGraphType = storedGraphType\(\);/);
+  assert.match(adminJs, /graphTypeSel\.value = initialGraphType;/);
+  /* Template names it a line chart for assistive tech (default). */
+  const html = read("templates/admin/index.html");
+  assert.match(html,
+    /<canvas id="chart-votes" aria-label="Line chart/);
+});
+
+test("Graph Type dropdown switches the same per-period data (Brian 2026-12-19)", () => {
+  const html = read("templates/admin/index.html");
+  /* Dropdown in the graph section, Line Graph selected first. */
+  const selAt = html.indexOf('id="chart-graph-type"');
+  assert.ok(selAt > 0 && selAt > html.indexOf('id="chart-statistic"'));
+  assert.match(html, />Graph Type\s*<select id="chart-graph-type"/);
+  const options = [...html.matchAll(
+    /<option value="(line|bar|area|pie|doughnut)"( selected)?>([^<]+)<\/option>/g)];
+  assert.deepEqual(options.map((m) => m[1]),
+    ["line", "bar", "area", "pie", "doughnut"]);
+  assert.deepEqual(options.map((m) => m[3]),
+    ["Line Graph", "Bar Graph", "Area Graph", "Pie Graph",
+     "Doughnut Graph"]);
+  assert.deepEqual(
+    options.filter((m) => m[2]).map((m) => m[1]), ["line"]);
+  const adminJs = read("public/admin/js/admin.js");
+  /* All five types from one config builder over the same
+     labels/values; pie/doughnut slices are the non-zero
+     periods, summing to the in-window total. */
+  assert.match(adminJs,
+    /OVERVIEW_GRAPH_TYPES = \["line", "bar", "area", "pie", "doughnut"\]/);
+  assert.match(adminJs, /function circularPeriodData/);
+  assert.match(adminJs, /if \(Number\(v\) > 0\)/);
+  assert.match(adminJs, /type: "bar"/);
+  assert.match(adminJs, /rgba\(46, 124, 192, 0\.35\)/);
+  assert.match(adminJs, /% of the in-timeframe total/);
+  /* Type switch recreates with the exact same data; the choice
+     persists in this browser. */
+  assert.match(adminJs, /chart\.\$graphType !== graphType/);
+  assert.match(adminJs, /townhall\.overviewGraphType\.v1/);
+  const wiring = read("public/js/admin-wiring.js");
+  assert.match(wiring, /getElementById\("chart-graph-type"\)/);
+  assert.match(wiring, /graphType: graphType, totalLabel: unit/);
+  /* Switching re-renders the loaded payload, no API refetch;
+     XLS carries the graph type; subtitle (Print) names it. */
+  assert.match(wiring,
+    /state\.applyOverviewCharts\(state\.overviewTimeframe\)/);
+  assert.match(wiring, /cell\("Graph Type"\)/);
+  assert.match(wiring,
+    /OVERVIEW_GRAPH_TYPE_LABELS\[currentGraphType\(\)\]/);
+  /* Fallback (admin.js init missed) honours the graph type too. */
+  assert.match(wiring, /var line = gt === "line" \|\| gt === "area";/);
+  const docs = read("templates/admin/documentation.html");
+  assert.match(docs, /<strong>Graph Type<\/strong> dropdown/);
+  assert.match(docs, /Line Graph \(the default\), Bar Graph, Area Graph, Pie Graph and Doughnut Graph/);
 });
 
 test("chart axis is whole-record counts, never fractional", () => {
@@ -272,6 +348,10 @@ test("every statistic detail is a per-period count label", () => {
     "comments-in-review": "comments in review created",
     "notifications-sent": "notifications sent",
     "deactivation-requests": "pending deactivation requests received",
+    "newsletter-subscribers": "currently subscribed people who signed up",
+    "open-tickets": "currently open tickets created",
+    "tickets-awaiting-response":
+      "tickets currently awaiting a response, created",
   });
 });
 
@@ -309,5 +389,143 @@ test("API + wiring + docs carry per-period meaning and reconciliation", () => {
     assert.ok(!text.includes("period " + "end"), rel);
     assert.ok(!text.includes("do not " + "sum"), rel);
     assert.ok(!text.includes("not " + "summed"), rel);
+  }
+});
+
+test("Newsletter Subscribers card/statistic: subscribed vs total (Brian 2026-12-19)", () => {
+  assert.equal(parseOverviewStatistic("newsletter-subscribers"),
+    "newsletter-subscribers");
+  const html = read("templates/admin/index.html");
+  /* Card links to the email list, carries an envelope icon, and
+     clarifies currently-subscribed vs total in its sub-line. */
+  assert.match(html, /<a href="newsletter\.html"[^>]*aria-label="Newsletter Subscribers/);
+  assert.match(html, /currently subscribed/);
+  /* Email icon (Brian 2026-12-19, asked again): a solid envelope
+     baked into the card markup at first paint — never injected by
+     script — pinned by inline critical CSS so a cached/stale
+     admin.css cannot shrink, recolour or hide it. Same 36px chip /
+     20px icon / brand colour as the other Overview stat icons. */
+  assert.match(html, /<style id="th-overview-newsletter-email-icon">/);
+  assert.match(html, /\.th-newsletter-email-chip\{[^}]*width:2\.25rem;height:2\.25rem[^}]*color:#2e7cc0 !important/);
+  assert.match(html, /\.th-newsletter-email-icon\{[^}]*width:1\.25rem !important;height:1\.25rem !important[^}]*color:#2e7cc0 !important/);
+  assert.match(html, /<span class="th-newsletter-email-chip rounded-lg bg-brand\/10 p-2 text-brand">\s*<svg class="th-newsletter-email-icon h-5 w-5" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"/);
+  assert.match(html, /M22\.5 6\.908V6\.75a3 3 0 0 0-3-3h-15/);
+  const route = read("app/api/admin/overview/route.ts");
+  assert.match(route, /newsletterSubscriber\.count\(\{ where: \{ status: "SUBSCRIBED" \} \}\)/);
+  assert.match(route, /newsletterTotal/);
+  assert.match(route, /newsletterUnsubscribed/);
+  const chartData = read("lib/chart-data.ts");
+  /* Graph: currently subscribed by signup date; doughnut by source;
+     totals note distinguishes subscribed from total list size. */
+  assert.match(chartData, /newsletterSubscriber\.findMany\(\{\s+where: \{ status: "SUBSCRIBED" \},\s+select: \{ subscribedAt: true, source: true \}/);
+  assert.match(chartData, /Newsletter Subscribers by Source/);
+  assert.match(chartData, /total on the email list/);
+  const wiring = read("public/js/admin-wiring.js");
+  assert.match(wiring, /"newsletter-subscribers": nlSubscribed/);
+  /* Regression: setStat must find the whole-card <a> link card, not
+     only <div> cards, or the live count never paints. */
+  assert.match(wiring, /valueEl\.closest\("div, a"\)/);
+  assert.match(wiring, /total on list/);
+  /* XLS carries subscribed/total/unsubscribed rows; subtitle (and
+     therefore Print) carries the extra note. */
+  assert.match(wiring, /Newsletter total on email list/);
+  assert.match(wiring, /tf\.extraNote/);
+});
+
+/* ---- Ticket stats (Brian 2026-12-19): Open Tickets + Tickets
+   Awaiting Response cards/statistic. Open = status is not Resolved
+   or Closed. Awaiting = open tickets whose last public reply is
+   from the Member, or with no staff public reply yet; internal
+   notes never count. ---- */
+import {
+  isOpenTicketStatus, ticketAwaitingResponse,
+} from "../lib/tickets";
+
+test("seeded 10 tickets reconcile: 7 open, 4 awaiting response", () => {
+  /* TH-0001..TH-0010 as seeded (status + message kinds in order;
+     every ticket starts with the member's REQUESTER_MESSAGE). */
+  const seedTickets: [string, string, string[]][] = [
+    ["TH-0001", "OPEN", ["REQUESTER_MESSAGE", "INTERNAL_NOTE"]],
+    ["TH-0002", "OPEN", ["REQUESTER_MESSAGE"]],
+    ["TH-0003", "IN_PROGRESS",
+      ["REQUESTER_MESSAGE", "PUBLIC_REPLY", "INTERNAL_NOTE"]],
+    ["TH-0004", "IN_PROGRESS",
+      ["REQUESTER_MESSAGE", "PUBLIC_REPLY", "INTERNAL_NOTE",
+       "REQUESTER_MESSAGE"]],
+    ["TH-0005", "WAITING_ON_REQUESTER",
+      ["REQUESTER_MESSAGE", "PUBLIC_REPLY", "INTERNAL_NOTE"]],
+    ["TH-0006", "WAITING_ON_REQUESTER",
+      ["REQUESTER_MESSAGE", "PUBLIC_REPLY"]],
+    ["TH-0007", "RESOLVED", ["REQUESTER_MESSAGE", "INTERNAL_NOTE"]],
+    ["TH-0008", "RESOLVED", ["REQUESTER_MESSAGE", "PUBLIC_REPLY"]],
+    ["TH-0009", "OPEN", ["REQUESTER_MESSAGE", "INTERNAL_NOTE"]],
+    ["TH-0010", "CLOSED",
+      ["REQUESTER_MESSAGE", "PUBLIC_REPLY", "REQUESTER_MESSAGE"]],
+  ];
+  const open = seedTickets.filter(([, status]) =>
+    isOpenTicketStatus(status));
+  const awaiting = seedTickets.filter(([, status, kinds]) =>
+    ticketAwaitingResponse({ status },
+      kinds.map((kind, i) => ({ kind, id: i + 1,
+        createdAt: new Date(2026, 11, 1, i) }))));
+  assert.deepEqual(open.map(([ref]) => ref),
+    ["TH-0001", "TH-0002", "TH-0003", "TH-0004", "TH-0005",
+     "TH-0006", "TH-0009"]);
+  assert.deepEqual(awaiting.map(([ref]) => ref),
+    ["TH-0001", "TH-0002", "TH-0004", "TH-0009"]);
+  /* Internal note after a staff reply is still answered; a member
+     reply after that reopens the wait; no public message at all on
+     an open ticket awaits staff; resolved/closed never count. */
+  assert.equal(ticketAwaitingResponse({ status: "OPEN" }, []), true);
+  assert.equal(ticketAwaitingResponse({ status: "RESOLVED" },
+    [{ kind: "REQUESTER_MESSAGE" }]), false);
+  assert.equal(ticketAwaitingResponse({ status: "OPEN" },
+    [{ kind: "PUBLIC_REPLY", id: 2 }, { kind: "INTERNAL_NOTE", id: 3 },
+     { kind: "REQUESTER_MESSAGE", id: 1 }]), false);
+});
+
+test("ticket cards/statistic: links, definitions, live wiring, XLS", () => {
+  assert.equal(parseOverviewStatistic("open-tickets"), "open-tickets");
+  assert.equal(parseOverviewStatistic("tickets-awaiting-response"),
+    "tickets-awaiting-response");
+  const html = read("templates/admin/index.html");
+  assert.match(html,
+    /<a href="tickets\.html\?status=ACTIVE"[^>]*aria-label="Open Tickets/);
+  assert.match(html,
+    /<a href="tickets\.html\?status=AWAITING_RESPONSE"[^>]*aria-label="Tickets Awaiting Response/);
+  assert.match(html, /status is not Resolved or Closed/);
+  assert.match(html, /internal notes don’t count/);
+  const route = read("app/api/admin/overview/route.ts");
+  assert.match(route, /openTicketOverviewRecords\(\)/);
+  assert.match(route, /openTickets: openTicketRecords\.length/);
+  assert.match(route, /ticketsAwaitingResponse:/);
+  /* Privileged only: the overview route stays admin-gated. */
+  assert.match(route, /requireAdmin\(req, "view_reports"\)/);
+  const chartData = read("lib/chart-data.ts");
+  assert.match(chartData, /Open Tickets by Status/);
+  assert.match(chartData, /Tickets Awaiting Response by Status/);
+  assert.match(chartData, /AWAITING_RESPONSE_DEFINITION/);
+  const wiring = read("public/js/admin-wiring.js");
+  assert.match(wiring, /setStat\("Open Tickets"/);
+  assert.match(wiring, /setStat\("Tickets Awaiting Response"/);
+  assert.match(wiring, /"open-tickets": openTickets/);
+  assert.match(wiring,
+    /"tickets-awaiting-response": awaitingTickets/);
+  /* Live 30s refresh + XLS definition row (extraNote). */
+  assert.match(wiring, /overviewPollTimer/);
+  assert.match(wiring, /Definition \/ note/);
+  /* List Tickets honours the card filters. */
+  const ticketsRoute = read("app/api/admin/tickets/route.ts");
+  assert.match(ticketsRoute, /status === "AWAITING_RESPONSE"/);
+  assert.match(wiring, /get\("status"\)/);
+  const ticketsHtml = read("templates/admin/tickets.html");
+  assert.match(ticketsHtml,
+    /<option value="AWAITING_RESPONSE">Awaiting Response/);
+  for (const rel of ["templates/admin/documentation.html",
+    "docs/USER-GUIDE.md", "docs/USER-GUIDE.html"]) {
+    const text = read(rel);
+    assert.match(text, /Twelve stat cards/, rel);
+    assert.match(text, /Tickets Awaiting Response/, rel);
+    assert.match(text, /internal notes do not count/, rel);
   }
 });

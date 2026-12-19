@@ -55,19 +55,15 @@ run seeds demo data only when explicitly requested
 (`--demo-data yes` / `-DemoData yes`). The installers check Node
 (18.18+, except 19.0–19.7)/npm, generate separate Zoom and TOTP
 encryption keys, write `.env` (mode 600) including `APP_URL` from
-your domain, and handle the notification From address: the CLI
-defaults a blank From to `notifications@<your domain>`, while the
-graphical wizard stores nothing when it is left blank (no email is
-sent until a From address is set in Admin → Notifications; a blank
-From there = no email sent). They connect to your own MySQL 8 /
+your domain, and handle the system email address (the default From for all TownHall email): the CLI defaults a blank system email to `notifications@<your domain>`, while the graphical wizard makes the administrator email the system email when it is left blank — the From address is never blank; set an own-domain system email in Admin → Notifications. They connect to your own MySQL 8 /
 MariaDB 10.4+ (no Docker option), creating the database if it is
 missing and the database user has permission to (otherwise create
 it in your hosting panel first), run the migration rename shim
 (`scripts/rename-legacy-migrations.mjs`, for legacy unpadded
-migration records), `npm ci`, `prisma migrate deploy` (20
-migrations, `00_init` through `19_company_name_townhall`; newest
+migration records), `npm ci`, `prisma migrate deploy` (23
+migrations, `00_init` through `22_newsletter_contact_name_tags`; newest
 `17_employment_history`, `18_promo_logo_default`,
-`19_company_name_townhall`), the optional seed and the production
+`19_company_name_townhall`, `20_support_tickets`, `21_newsletter`, `22_newsletter_contact_name_tags`), the optional seed and the production
 build, scrub seed passwords from `.env`, write both `install.lock`
 and `.townhall-installed` (either one locks the installer), and
 write subpath-aware deploy snippets — graphical:
@@ -123,7 +119,8 @@ dataset matching the demo counts: 10 users with filled profiles,
 8 voting categories, 15 petitions (0 votes), 23 blog posts with
 featured images, 6 meetings, 16 projects, 13 sprints, backlog,
 releases, roadmap, 6 forum categories with 48 threads, comments,
-notification templates, policy pages, role permissions and site
+10 support tickets, 12 newsletter
+subscribers, notification templates, policy pages, role permissions and site
 settings. Statistics are computed from live records. Admin →
 Settings → Danger Zone → **Delete All Demo Data** (ADMIN only, type
 DELETE) deletes all content and all users except the signed-in
@@ -169,11 +166,7 @@ not deleted.
   `/reset-password.html?token=…` + `POST /api/auth/reset-password`
   set the new password, revoke every existing session, and return to
   the login page. **Email is wired**: the reset link is emailed as
-  HTML (Template → Logo logo at the top) from the From address in
-  Admin → Notifications (the CLI installer defaults a blank From to
-  `notifications@<your domain>`; the graphical wizard stores nothing
-  when it is left blank — same-domain address + Send test there; a
-  blank From means nothing is sent), via `SMTP_*` env
+  HTML (Template → Logo logo at the top) from the system email in Admin → Notifications (the CLI installer defaults a blank system email to `notifications@<your domain>`; the graphical wizard makes the administrator email the system email when it is left blank — same-domain address + Send test there; the From address is never blank), via `SMTP_*` env
   settings when set, else the host's sendmail
   (`TOWNHALL_SENDMAIL_PATH`), else a local mail server; the token is
   never in the API response. For local testing only, starting the
@@ -406,8 +399,7 @@ existing databases need `npx prisma migrate deploy` (or `db:push`).
 
 - **Email is wired** for notifications, broadcasts and password
   reset (HTML, logo header; SMTP env → sendmail → localhost;
-  same-domain From + Send test in Admin → Notifications; blank From
-  = nothing sent). There is still no email verification on
+  same-domain system email + Send test in Admin → Notifications; blank system email falls back to the administrator email). By default all email is delivered from the system email, unless Ticket System Settings defines its own From for ticket/form mail and the newsletter reply. There is still no email verification on
   registration and no SMS delivery.
 - **2FA is real TOTP** (enrollment, sign-in challenge, single-use
   backup codes; see Security hardening below). Account-recovery
@@ -449,7 +441,7 @@ controls behaviour:
   and block petition creation/voting in them.
 - **Admin notification templates** (10, incl. new roadmap/project/mention):
   disabled templates block delivery. Broadcast Email/In-app channel
-  checkboxes are honoured (Email channel sends HTML logo email from the Admin → Notifications From address; blank From = nothing sent).
+  checkboxes are honoured (Email channel sends HTML logo email from the system email in Admin → Notifications; blank system email falls back to the administrator email).
 - **Admin policies** (4): unpublished policies 404 publicly.
 - **Admin roles** (36): the permission matrix gates every admin API
   (ADMIN always passes; BOARD/MODERATOR/MEMBER need the allowed row).
@@ -1041,12 +1033,7 @@ back to bio/seeded experience when a paragraph is saved. No migration.
   logo is permanent.
 - **Content → About Us** admin page edits the whole public About
   page (see the dated section above).
-- **Notification email**: HTML logo emails for notifications,
-  broadcasts and password reset (SMTP env → sendmail → localhost;
-  the CLI installer defaults a blank From to
-  `notifications@<domain>`, the graphical wizard stores nothing when
-  it is left blank; same-domain From + Send test in Admin →
-  Notifications; blank From = nothing sent).
+- **System email**: by default all TownHall email (notifications, broadcasts, password reset, test emails, and ticket/form mail and the newsletter reply unless Ticket System Settings defines its own From) is delivered from the system email in Admin → Notifications (HTML logo emails; SMTP env → sendmail → localhost; the CLI installer defaults a blank system email to `notifications@<domain>`, the graphical wizard makes the administrator email the system email when it is left blank; same-domain address + Send test there; the From address is never blank).
 - **Overview**: Statistic + Timeframe dropdowns (per-period counts),
   Download XLS and Print.
 - **TinyMCE thread editor**: forum Write a New Thread uses the same

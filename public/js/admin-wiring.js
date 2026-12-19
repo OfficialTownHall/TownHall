@@ -229,7 +229,9 @@
   function setStat(label, value, sub) {
     var target = slug(label);
     $$("main p.text-3xl").forEach(function (valueEl) {
-      var card = valueEl.closest("div");
+      /* Stat cards are normally <div>s; the Newsletter Subscribers
+         card is a whole-card <a> link, so accept either. */
+      var card = valueEl.closest("div, a");
       while (card && !/rounded-xl/.test(card.className || "")) card = card.parentElement;
       if (!card) return;
       var labelEl = card.querySelector("p.uppercase");
@@ -511,48 +513,232 @@
     el.textContent = msg || "";
     el.classList.toggle("hidden", !msg);
   }
+  /* Overview Graph Type (Brian 2026-12-19): Line Graph is the
+     default; Bar/Area/Pie/Doughnut Graph redraw the same
+     per-period counts. Remembered in this browser. */
+  var OVERVIEW_GRAPH_TYPES = ["line", "bar", "area", "pie", "doughnut"];
+  var OVERVIEW_GRAPH_TYPE_LABELS = { line: "Line Graph", bar: "Bar Graph",
+    area: "Area Graph", pie: "Pie Graph", doughnut: "Doughnut Graph" };
+  function normalizeGraphType(v) {
+    return OVERVIEW_GRAPH_TYPES.indexOf(v) >= 0 ? v : "line";
+  }
+  function storedGraphType() {
+    try {
+      return normalizeGraphType(
+        window.localStorage.getItem("townhall.overviewGraphType.v1"));
+    } catch (e) { return "line"; }
+  }
+  function currentGraphType() {
+    var sel = document.getElementById("chart-graph-type");
+    return normalizeGraphType(sel ? sel.value : storedGraphType());
+  }
   function updateChart(id, labels, series, opts) {
+    opts = opts || {};
     if (window.TownHallAdminCharts &&
-        window.TownHallAdminCharts.set(id, labels, series, opts || {})) return;
+        window.TownHallAdminCharts.set(id, labels, series, opts)) return;
     var canvas = document.getElementById(id);
     if (!canvas || !window.Chart || typeof Chart.getChart !== "function") return;
     var chart = Chart.getChart(canvas);
+    var gt = id === "chart-votes"
+      ? normalizeGraphType(opts.graphType || storedGraphType()) : null;
+    if (chart && gt && chart.$graphType !== gt) {
+      chart.destroy();
+      chart = null;
+    }
     if (!chart) {
       /* admin.js normally creates these charts (zero data until the
-         real series arrive); if that init was missed (e.g. Chart.js arrived late),
-         create the chart here so the real data still shows instead of
-         leaving a blank canvas. */
-      var doughnut = /doughnut|chart-petitions/.test(id);
-      var palette = ["#2e7cc0", "#10b981", "#f59e0b", "#94a3b8", "#155282", "#38bdf8"];
+         real series arrive); if that init was missed (e.g. Chart.js
+         arrived late), create the chart here so the real data still
+         shows instead of leaving a blank canvas, in the selected
+         Graph Type for the Overview graph (Line Graph default).
+         Only the Reports activity/members charts stay plain bars. */
+      var circularMain = gt === "pie" || gt === "doughnut";
+      var doughnut = circularMain || /doughnut|chart-petitions/.test(id);
+      var line = gt === "line" || gt === "area";
+      var palette = ["#2e7cc0", "#f59e0b", "#155282", "#6798c5",
+        "#0d1b2e", "#38bdf8", "#94a3b8", "#0e3a5c", "#10b981",
+        "#f43f5e", "#8b5cf6", "#14b8a6"];
+      var values = (series && series[0]) || [];
+      var total = values.reduce(function (a, b) {
+        return a + (Number(b) || 0); }, 0);
+      var chartLabels = labels || [];
+      var chartSeries = series || [];
+      if (circularMain && total) {
+        /* One slice per period with records; zero periods are
+           omitted and the slices sum to the in-window total. */
+        chartLabels = [];
+        var circVals = [];
+        values.forEach(function (v, i) {
+          if (Number(v) > 0) {
+            chartLabels.push((labels || [])[i] || ("Period " + (i + 1)));
+            circVals.push(Number(v));
+          }
+        });
+        chartSeries = [circVals];
+      }
       chart = new Chart(canvas, {
-        type: doughnut ? "doughnut" : "bar",
+        type: circularMain ? gt : doughnut ? "doughnut"
+          : line ? "line" : "bar",
         data: {
-          labels: labels || [],
-          datasets: (series || []).map(function (data, i) {
-            return doughnut
-              ? { data: data || [], backgroundColor: palette, borderColor: "#ffffff", borderWidth: 2 }
-              : { label: i === 0 ? "Created" : "Resolved", data: data || [],
-                  backgroundColor: i === 0 ? "#2e7cc0" : "#f59e0b",
-                  borderRadius: 6, maxBarThickness: 22 };
-          })
+          labels: doughnut && !total ? ["No data yet"] : chartLabels,
+          datasets: doughnut && !total
+            ? [{ data: [1], backgroundColor: ["#e2e8f0"],
+                borderColor: "#ffffff", borderWidth: 2 }]
+            : chartSeries.map(function (data, i) {
+                if (doughnut)
+                  return { label: (opts.datasetLabels &&
+                            opts.datasetLabels[i]) || "Votes Cast",
+                    data: data || [], backgroundColor: palette,
+                    borderColor: "#ffffff", borderWidth: 2 };
+                if (line)
+                  return { label: (opts.datasetLabels &&
+                            opts.datasetLabels[i]) || "Votes Cast",
+                    data: data || [], borderColor: "#2e7cc0",
+                    backgroundColor: gt === "area"
+                      ? "rgba(46, 124, 192, 0.35)"
+                      : "rgba(46, 124, 192, 0.12)",
+                    borderWidth: 3, pointStyle: "circle",
+                    pointBackgroundColor: "#2e7cc0",
+                    pointBorderColor: "#ffffff", pointBorderWidth: 1.5,
+                    pointRadius: (labels || []).length > 14 ? 2.5 : 3.5,
+                    pointHoverRadius: 6, pointHitRadius: 10,
+                    cubicInterpolationMode: "monotone", tension: 0.3,
+                    fill: true };
+                return { label: (opts.datasetLabels &&
+                          opts.datasetLabels[i]) ||
+                    (id === "chart-votes" ? "Votes Cast"
+                      : i === 0 ? "Created" : "Resolved"),
+                    data: data || [],
+                    backgroundColor: i === 0 ? "#2e7cc0" : "#f59e0b",
+                    hoverBackgroundColor: "#155282",
+                    borderRadius: 6, maxBarThickness: 28 };
+              })
         },
         options: {
           responsive: true, maintainAspectRatio: false,
+          cutout: gt === "doughnut" ? "62%" : undefined,
+          interaction: line || gt === "bar"
+            ? { mode: "index", intersect: false } : undefined,
           plugins: { legend: { position: "bottom",
-            labels: { boxWidth: 10, boxHeight: 10, padding: 14, usePointStyle: true } } },
+            labels: { boxWidth: circularMain ? 8 : 10,
+              boxHeight: circularMain ? 8 : 10,
+              padding: circularMain ? 6 : 14, usePointStyle: true,
+              font: circularMain ? { size: 11 } : undefined,
+              generateLabels: doughnut ? function (c) {
+                var data = c.data.datasets[0].data || [];
+                var t = data.reduce(function (a, b) {
+                  return a + (Number(b) || 0); }, 0);
+                return c.data.labels.map(function (label, i) {
+                  var v = c.$empty ? 0 : (Number(data[i]) || 0);
+                  var pct = t && !c.$empty
+                    ? Math.round(v / t * 100) : 0;
+                  var ds = c.data.datasets[0];
+                  var color = Array.isArray(ds.backgroundColor)
+                    ? ds.backgroundColor[i % ds.backgroundColor.length]
+                    : ds.backgroundColor;
+                  return { text: label + " \u2014 " + v + " (" + pct + "%)",
+                    fillStyle: color, strokeStyle: color,
+                    pointStyle: "circle",
+                    hidden: !c.getDataVisibility(i), index: i };
+                });
+              } : undefined } },
+            tooltip: circularMain ? { padding: 10,
+              callbacks: { label: function (item) {
+                if (item.chart.$empty)
+                  return "No records in this timeframe";
+                var data = item.dataset.data || [];
+                var t = data.reduce(function (a, b) {
+                  return a + (Number(b) || 0); }, 0);
+                var v = Number(item.parsed) || 0;
+                return item.label + ": " + v + " (" +
+                  (t ? Math.round(v / t * 100) : 0) +
+                  "% of the in-timeframe total)";
+              } } }
+              : line || gt === "bar" ? { mode: "index",
+                intersect: false, padding: 10, displayColors: false,
+                callbacks: { label: function (item) {
+                  return (item.dataset.label || "Count") + ": " +
+                    item.parsed.y;
+                } } } : undefined },
           scales: doughnut ? {} : {
-            x: { grid: { display: false } },
-            y: { beginAtZero: true, suggestedMax: 2, ticks: { precision: 0, maxTicksLimit: 6 },
+            x: { grid: { display: false },
+                 ticks: { autoSkip: true, maxRotation: 45,
+                   font: { size: 11 },
+                   maxTicksLimit: function (ctx) {
+                     return ctx.chart.width < 420 ? 5 : 10;
+                   } } },
+            y: { beginAtZero: true, suggestedMax: 2,
+                 ticks: { precision: 0, maxTicksLimit: 6 },
                  grid: { color: "rgba(148, 163, 184, 0.2)" } }
           }
         }
       });
+      chart.$graphType = gt;
+      chart.$totalLabel = opts.totalLabel || "total";
+      chart.$empty = doughnut && !total;
       return;
     }
-    if (labels && labels.length) chart.data.labels = labels;
-    (series || []).forEach(function (data, i) {
-      if (chart.data.datasets[i] && data) chart.data.datasets[i].data = data;
-    });
+    var exValues = (series && series[0]) || [];
+    var exTotal = exValues.reduce(function (a, b) {
+      return a + (Number(b) || 0); }, 0);
+    var exCircular = chart.config.type === "doughnut" ||
+      chart.config.type === "pie";
+    if (exCircular && !exTotal) {
+      chart.data.labels = ["No data yet"];
+      chart.data.datasets = [{ data: [1],
+        backgroundColor: ["#e2e8f0"], borderColor: "#ffffff",
+        borderWidth: 2 }];
+      chart.$empty = true;
+    } else if (id === "chart-votes" && exCircular) {
+      var circLabels = [], circValues = [];
+      exValues.forEach(function (v, i) {
+        if (Number(v) > 0) {
+          circLabels.push((labels || [])[i] || ("Period " + (i + 1)));
+          circValues.push(Number(v));
+        }
+      });
+      chart.data.labels = circLabels;
+      chart.data.datasets = [{
+        label: (opts.datasetLabels && opts.datasetLabels[0]) ||
+          "Votes Cast",
+        data: circValues,
+        backgroundColor: ["#2e7cc0", "#f59e0b", "#155282", "#6798c5",
+          "#0d1b2e", "#38bdf8", "#94a3b8", "#0e3a5c", "#10b981",
+          "#f43f5e", "#8b5cf6", "#14b8a6"],
+        borderColor: "#ffffff", borderWidth: 2 }];
+      chart.$empty = false;
+    } else {
+      if (labels && labels.length) chart.data.labels = labels;
+      (series || []).forEach(function (data, i) {
+        if (!chart.data.datasets[i]) return;
+        if (data) chart.data.datasets[i].data = data;
+        if (opts.datasetLabels && opts.datasetLabels[i])
+          chart.data.datasets[i].label = opts.datasetLabels[i];
+        if (chart.config.type === "line") {
+          chart.data.datasets[i].pointRadius =
+            (labels || []).length > 14 ? 2.5 : 3.5;
+          chart.data.datasets[i].pointHoverRadius = 6;
+          chart.data.datasets[i].pointHitRadius = 10;
+        }
+        if (exCircular) {
+          chart.data.datasets[i].backgroundColor =
+            ["#2e7cc0", "#f59e0b", "#155282", "#6798c5", "#0d1b2e",
+             "#38bdf8", "#94a3b8", "#0e3a5c"];
+          chart.data.datasets[i].borderColor = "#ffffff";
+          chart.data.datasets[i].borderWidth = 2;
+        }
+      });
+      chart.$empty = false;
+    }
+    chart.$totalLabel = opts.totalLabel || "total";
+    if (!exCircular && chart.options.scales && chart.options.scales.y) {
+      var exMax = 0;
+      (series || []).forEach(function (data) {
+        (data || []).forEach(function (v) {
+          exMax = Math.max(exMax, Number(v) || 0); });
+      });
+      chart.options.scales.y.suggestedMax = exMax <= 1 ? 2 : undefined;
+    }
     chart.update();
   }
   function chartSeries(data) {
@@ -700,6 +886,35 @@
       if (inReview !== undefined) setStat("Comments in Review", fmtNum(inReview), "Open the moderation queue");
       setStat("Notifications Sent", notif !== undefined ? fmtNum(notif) : "—", "");
       setStat("Deactivation Requests", deact !== undefined ? fmtNum(deact) : "—", "Review in Security");
+      /* Newsletter Subscribers (Brian 2026-12-19): card = currently
+         subscribed (matches View Email List "Subscribed"); sub-line
+         gives total list size + unsubscribed. Whole card links to
+         newsletter.html. Live from /api/admin/overview stats. */
+      var nlSubscribed = pick(stats, ["newsletterSubscribers"]);
+      var nlTotal = pick(stats, ["newsletterTotal"]);
+      var nlUnsubscribed = pick(stats, ["newsletterUnsubscribed"]);
+      setStat("Newsletter Subscribers",
+        nlSubscribed !== undefined ? fmtNum(nlSubscribed) : "—",
+        (nlTotal !== undefined
+          ? "currently subscribed · " + fmtNum(nlTotal) + " total on list · " +
+            fmtNum(nlUnsubscribed || 0) + " unsubscribed · "
+          : "currently subscribed · ") + "view email list");
+      /* Open Tickets + Tickets Awaiting Response (Brian
+         2026-12-19): live from /api/admin/overview stats. Open =
+         status is not Resolved or Closed. Awaiting Response = open
+         tickets where the last public reply is from the Member, or
+         no staff public reply yet (new/waiting, needing staff);
+         internal notes do not count. Whole cards link to List
+         Tickets filtered the same way. */
+      var openTickets = pick(stats, ["openTickets"]);
+      var awaitingTickets = pick(stats, ["ticketsAwaitingResponse"]);
+      setStat("Open Tickets",
+        openTickets !== undefined ? fmtNum(openTickets) : "—",
+        "status is not Resolved or Closed · view open tickets");
+      setStat("Tickets Awaiting Response",
+        awaitingTickets !== undefined ? fmtNum(awaitingTickets) : "—",
+        "last public reply is from the Member, or no staff public " +
+        "reply yet · internal notes don’t count · view tickets");
 
       /* Charts: the Statistic dropdown above the graph title lists
          every stat card at the top of this page (Brian 2026-12-18,
@@ -717,6 +932,14 @@
          down the full card total. */
       var timeframeSel = document.getElementById("chart-timeframe");
       var statisticSel = document.getElementById("chart-statistic");
+      var graphTypeSel = document.getElementById("chart-graph-type");
+      /* Graph Type: remembered choice applied once on load;
+         after that the dropdown as shown wins. */
+      if (graphTypeSel &&
+          !graphTypeSel.getAttribute("data-graph-type-init")) {
+        graphTypeSel.setAttribute("data-graph-type-init", "1");
+        graphTypeSel.value = storedGraphType();
+      }
       if (statisticSel) {
         var cardTotals = {
           "members": members, "active-petitions": activePet,
@@ -724,7 +947,10 @@
           "blog-posts": posts, "upcoming-meetings": upcoming,
           "comments-in-review": inReview,
           "notifications-sent": notif,
-          "deactivation-requests": deact
+          "deactivation-requests": deact,
+          "newsletter-subscribers": nlSubscribed,
+          "open-tickets": openTickets,
+          "tickets-awaiting-response": awaitingTickets
         };
         Array.prototype.forEach.call(statisticSel.options, function (opt) {
           if (!opt.getAttribute("data-label"))
@@ -758,7 +984,8 @@
       };
       var overviewSubtitle = function (tf, series) {
         var rec = overviewReconciliation(tf, series);
-        var parts = [tf.subtitle || "",
+        var parts = [OVERVIEW_GRAPH_TYPE_LABELS[currentGraphType()],
+          tf.subtitle || "",
           fmtNum(rec.inWindow) + " " + overviewDetail(tf, rec.inWindow) +
             " in the selected timeframe"];
         if (rec.beforeWindow > 0)
@@ -771,6 +998,9 @@
           (tf.statistic === "upcoming-meetings"
             ? " upcoming in total on the stat card"
             : " on the stat card"));
+        /* Newsletter: subscribed vs total list size, in subtitle
+           and therefore in Print too. */
+        if (tf.extraNote) parts.push(tf.extraNote);
         return parts.filter(Boolean).join(" · ");
       };
       var applyTimeframeCharts = function (tf) {
@@ -784,16 +1014,22 @@
         var unit = tf.unit || "records";
         var windowLabel = tf.windowLabel || "in this timeframe";
         var detailLabel = tf.statisticDetail || statLabel;
+        var graphType = currentGraphType();
         updateChart("chart-votes", series.labels, [series.values],
-          { datasetLabels: [detailLabel.charAt(0).toUpperCase() +
+          { graphType: graphType, totalLabel: unit,
+            datasetLabels: [detailLabel.charAt(0).toUpperCase() +
             detailLabel.slice(1)] });
         var vTitle = document.getElementById("chart-votes-title");
         if (vTitle) vTitle.textContent = statLabel;
         var vCanvas = document.getElementById("chart-votes");
         if (vCanvas) vCanvas.setAttribute("aria-label",
-          "Line chart of " + statLabel + " " + windowLabel +
+          OVERVIEW_GRAPH_TYPE_LABELS[graphType] + " of " +
+          statLabel + " " + windowLabel +
           ", per-period counts: " +
-          (tf.statisticDetail || unit) + " in each period");
+          (tf.statisticDetail || unit) + " in each period" +
+          (graphType === "pie" || graphType === "doughnut"
+            ? "; slices are the periods with records, periods " +
+              "with none are omitted" : ""));
         var vSub = document.getElementById("chart-votes-subtitle");
         if (vSub) vSub.textContent = overviewSubtitle(tf, series);
         var vEmpty = document.getElementById("chart-votes-empty");
@@ -840,8 +1076,23 @@
           pEmpty.classList.toggle("flex", !cats.total);
         }
       };
+      state.applyOverviewCharts = applyTimeframeCharts;
       if (data.charts && data.charts.timeframe)
         applyTimeframeCharts(data.charts.timeframe);
+      if (graphTypeSel && !graphTypeSel.getAttribute("data-wired")) {
+        graphTypeSel.setAttribute("data-wired", "1");
+        graphTypeSel.addEventListener("change", function () {
+          try {
+            window.localStorage.setItem(
+              "townhall.overviewGraphType.v1",
+              normalizeGraphType(graphTypeSel.value));
+          } catch (e) { /* private mode: choice still applies now */ }
+          /* Same statistic + timeframe data, new graph type:
+             re-render from the payload already loaded. */
+          if (state.overviewTimeframe && state.applyOverviewCharts)
+            state.applyOverviewCharts(state.overviewTimeframe);
+        });
+      }
       var reloadOverviewCharts = function () {
         var key = timeframeSel ? timeframeSel.value : "month";
         var stat = statisticSel ? statisticSel.value : "votes";
@@ -893,6 +1144,8 @@
               row([cell("TownHall Admin Overview — " + name)]),
               row([cell("Statistic"), cell(statLabel)]),
               row([cell("Timeframe"), cell(tf.label || tf.timeframe || "")]),
+              row([cell("Graph Type"),
+                cell(OVERVIEW_GRAPH_TYPE_LABELS[currentGraphType()])]),
               row([cell("Window"), cell((tf.subtitle || "") + " (" +
                 (tf.windowLabel || "") + ")")]),
               row([cell("Stat card total"), cell(num(tf.currentTotal), true)]),
@@ -902,7 +1155,9 @@
                   " in that period; the period values sum to the in-timeframe total. " +
                   "In-timeframe + before + after + no date shown = stat card total.")]),
               row([cell("Exported"), cell(new Date().toLocaleString("en-US"))])
-            ].concat(extraRows || []);
+            ].concat(tf.extraNote
+              ? [row([cell("Definition / note"), cell(tf.extraNote)])]
+              : []).concat(extraRows || []);
             rows.push(row([]),
               row([cell(header[0]), cell(header[1])]));
             (labels || []).forEach(function (label, i) {
@@ -938,7 +1193,14 @@
                   row([cell("Reconciled total (stat card total)"),
                     cell(rec.inWindow + rec.beforeWindow +
                       rec.afterWindow + rec.undated, true)])
-                ];
+                ].concat(tf.newsletterTotals ? [
+                  row([cell("Newsletter subscribed (stat card)"),
+                    cell(num(tf.newsletterTotals.subscribed), true)]),
+                  row([cell("Newsletter total on email list"),
+                    cell(num(tf.newsletterTotals.total), true)]),
+                  row([cell("Newsletter unsubscribed"),
+                    cell(num(tf.newsletterTotals.unsubscribed), true)])
+                ] : []);
               })()) +
             sheet(cats.title || "Breakdown",
               ["Group", tf.unit || "Records"],
@@ -995,6 +1257,56 @@
             }
           });
         });
+      }
+
+      /* Live update (Brian 2026-12-19): refresh the ticket cards,
+         the Statistic totals and the charts every 30 seconds with
+         the statistic/timeframe/graph type currently shown, so new
+         tickets and replies appear without a reload. Hidden tabs
+         are skipped; a failed refresh keeps the last good numbers. */
+      if (!state.overviewPollTimer) {
+        state.overviewPollTimer = setInterval(function () {
+          if (document.hidden) return;
+          var key = timeframeSel ? timeframeSel.value : "month";
+          var stat = statisticSel ? statisticSel.value : "votes";
+          api("GET", bp("/api/admin/overview") +
+              "?timeframe=" + encodeURIComponent(key) +
+              "&statistic=" + encodeURIComponent(stat))
+            .then(function (fresh) {
+              if (!fresh) return;
+              var freshStats = fresh.stats || {};
+              var freshOpen = pick(freshStats, ["openTickets"]);
+              var freshAwaiting = pick(freshStats,
+                ["ticketsAwaitingResponse"]);
+              setStat("Open Tickets",
+                freshOpen !== undefined ? fmtNum(freshOpen) : "—",
+                "status is not Resolved or Closed · view open tickets");
+              setStat("Tickets Awaiting Response",
+                freshAwaiting !== undefined ? fmtNum(freshAwaiting) : "—",
+                "last public reply is from the Member, or no staff " +
+                "public reply yet · internal notes don’t count · " +
+                "view tickets");
+              if (statisticSel) {
+                var totals = {
+                  "open-tickets": freshOpen,
+                  "tickets-awaiting-response": freshAwaiting
+                };
+                Array.prototype.forEach.call(statisticSel.options,
+                  function (opt) {
+                    if (!(opt.value in totals)) return;
+                    var total = totals[opt.value];
+                    opt.textContent =
+                      (opt.getAttribute("data-label") ||
+                        opt.textContent.trim()) +
+                      (total !== undefined && total !== null
+                        ? " (" + fmtNum(total) + ")" : "");
+                  });
+              }
+              if (fresh.charts && fresh.charts.timeframe &&
+                  state.applyOverviewCharts)
+                state.applyOverviewCharts(fresh.charts.timeframe);
+            }).catch(function () { /* keep last good numbers */ });
+        }, 30000);
       }
 
       /* pending approvals */
@@ -1704,10 +2016,21 @@
     if (!email) return;
     api("GET", bp("/api/admin/notifications/email")).then(function (data) {
       data = data || {};
-      email.value = data.fromEmail || "";
+      // Show only the saved system email in the field; a fallback
+      // (MAIL_FROM / administrator) is reported, not prefilled, so
+      // saving the form never silently adopts it as the setting.
+      email.value = data.configuredEmail != null
+        ? data.configuredEmail : (data.fromEmail || "");
       var name = document.getElementById("notification-from-name");
       if (name) name.value = data.fromName || "TownHall";
-      if (data.fromEmail && data.sameDomain === false) {
+      if (data.fromEmail && data.source && data.source !== "system-setting") {
+        notificationEmailStatus("No system email is saved here yet, so all " +
+          "TownHall email is currently delivered from " + data.fromEmail +
+          (data.source === "admin-fallback"
+            ? " (the administrator email fallback). Set an address on " +
+              "your site's own domain above and save."
+            : " (the server MAIL_FROM setting)."), true);
+      } else if (data.fromEmail && data.sameDomain === false) {
         notificationEmailStatus("Note: " + data.fromEmail +
           " is not on the same domain as this site (" + (data.siteHost || "") +
           "). Use an address on your site's own domain or receivers may reject the mail or mark it as spam.", true);
@@ -3861,17 +4184,13 @@
     forumThreadEditor = window.TownHallTinyMceBlogEditor.create({
       target: target, field: field, baseUrl: "../js/vendor/tinymce",
       placeholder: "Write the thread…",
-      /* Phone width: the wrapped full toolbar would leave a
-         zero-height edit area, so scroll it in one row instead.
-         Desktop keeps the public modal's wrapped toolbar. */
-      toolbarMode: window.innerWidth < 640 ? "scrolling" : "wrap",
+      /* Shared Reply Email Body TinyMCE options (helper-owned). */
       sanitize: function (h) { return BH ? BH.sanitize(h) : h; },
       toHtml: function (body) { return BH ? BH.toHtml(body) : (body || ""); },
       textOf: function (h) { return BH ? BH.textOf(h) : h; },
-      onEscape: function () {
-        var f = document.getElementById("forum-thread-form");
-        if (f) { f.classList.add("hidden"); f.classList.remove("grid"); }
-      }
+      /* Escape closes TinyMCE menus only — never hides the form,
+         so the thread draft stays visible/saveable. */
+      onEscape: function () { /* menus close themselves; keep draft */ }
     });
     return forumThreadEditor;
   }
@@ -4403,6 +4722,1912 @@
     return api("GET", bp("/api/admin/about-page")).then(applyData);
   }
 
+  /* ---------------- Support tickets (SUPPORT section) ---------------- */
+  var TICKET_STATUS_LABEL = { OPEN: "Open", IN_PROGRESS: "In Progress", WAITING_ON_REQUESTER: "Waiting on Member", RESOLVED: "Resolved", CLOSED: "Closed" };
+  var TICKET_PRIORITY_LABEL = { LOW: "Low", NORMAL: "Normal", HIGH: "High", URGENT: "Urgent" };
+  var TICKET_SOURCE_LABEL = { "support-page": "Support page form", "report-abuse": "Report Abuse", "account-deactivation": "Account deactivation / deletion", admin: "Admin panel", "contact-form": "Contact form", newsletter: "Newsletter signup", other: "Other" };
+  function ticketPill(text, kind) {
+    var cls = {
+      OPEN: "bg-amber-100 text-amber-700", IN_PROGRESS: "bg-sky-100 text-sky-700",
+      WAITING_ON_REQUESTER: "bg-violet-100 text-violet-700",
+      RESOLVED: "bg-emerald-100 text-emerald-700", CLOSED: "bg-slate-200 text-slate-600",
+      URGENT: "bg-red-100 text-red-700", HIGH: "bg-orange-100 text-orange-700",
+      NORMAL: "bg-slate-100 text-slate-600", LOW: "bg-slate-100 text-slate-500"
+    }[kind] || "bg-slate-100 text-slate-600";
+    return '<span class="th-ticket-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ' + cls + '">' + esc(text) + "</span>";
+  }
+  function ticketError(id, msg) {
+    var el = document.getElementById(id);
+    if (!el) { if (msg) toast(msg); return; }
+    el.textContent = msg || "";
+    el.classList.toggle("hidden", !msg);
+  }
+  function fillSelect(el, options, value) {
+    if (!el) return;
+    el.innerHTML = options.map(function (o) {
+      return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + "</option>";
+    }).join("");
+    if (value !== undefined && value !== null) el.value = String(value);
+  }
+  function assigneeOptions(assignees, first) {
+    return [first || ["", "Unassigned"]].concat((assignees || []).map(function (a) {
+      return [String(a.id), a.name + " (" + roleLabel(a.role) + ")"];
+    }));
+  }
+
+  function loadCreateTicket() {
+    var form = document.getElementById("ticket-create-form");
+    if (!form) return Promise.resolve();
+    return api("GET", bp("/api/admin/tickets")).then(function (data) {
+      fillSelect(document.getElementById("ticket-department"),
+        (data.departments || []).map(function (d) { return [d, d]; }),
+        data.settings && data.settings.defaultDepartment);
+      fillSelect(document.getElementById("ticket-category"),
+        (data.categories || []).map(function (c) { return [c, c]; }));
+      fillSelect(document.getElementById("ticket-assignee"),
+        assigneeOptions(data.assignees), "");
+      var pri = document.getElementById("ticket-priority");
+      if (pri && data.settings) pri.value = data.settings.defaultPriority || "NORMAL";
+      var st = document.getElementById("ticket-status");
+      if (st && data.settings) st.value = data.settings.defaultStatus || "OPEN";
+      if (data.settings && data.settings.enabled === false) {
+        ticketError("ticket-create-error",
+          "The ticket system is switched off in Ticket System Settings, so new tickets cannot be created.");
+      }
+    }).catch(function (err) {
+      ticketError("ticket-create-error", err.message || "Could not load ticket options");
+    }).then(function () {
+      if (form._ticketBound) return;
+      form._ticketBound = true;
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        ticketError("ticket-create-error", "");
+        ticketError("ticket-create-success", "");
+        var val = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; };
+        var btn = document.getElementById("ticket-create-submit");
+        if (btn) btn.disabled = true;
+        api("POST", bp("/api/admin/tickets"), {
+          requesterName: val("ticket-requester-name"),
+          requesterEmail: val("ticket-requester-email"),
+          requesterPhone: val("ticket-requester-phone"),
+          subject: val("ticket-subject"),
+          department: val("ticket-department"),
+          category: val("ticket-category"),
+          priority: val("ticket-priority"),
+          status: val("ticket-status"),
+          assigneeId: val("ticket-assignee") || null,
+          description: val("ticket-description"),
+          internalNote: val("ticket-internal-note")
+        }).then(function (data) {
+          var problems = (data.email && data.email.problems) || [];
+          var msg = "Ticket " + data.reference + " created." +
+            (data.email && data.email.requesterSent ? " Confirmation emailed to the member." : "") +
+            (data.email && data.email.adminSent ? " Admin notification emailed to " + data.email.adminEmail + "." : "") +
+            (problems.length ? " Email problem: " + problems.join(" ") : "");
+          ticketError("ticket-create-success", msg);
+          toast("Ticket " + data.reference + " created");
+          form.reset();
+        }).catch(function (err) {
+          ticketError("ticket-create-error", err.message || "Could not create the ticket");
+        }).then(function () { if (btn) btn.disabled = false; });
+      });
+    });
+  }
+
+  var ticketListState = { tickets: [], assignees: [], departments: [], openId: null, timer: null,
+    page: 1, pageSize: 10, pagination: null };
+  try {
+    var savedPageSize = Number(localStorage.getItem("townhall.ticketPageSize"));
+    if ([5, 10, 20, 50].indexOf(savedPageSize) !== -1) ticketListState.pageSize = savedPageSize;
+  } catch (e) { /* default 10 */ }
+  function ticketQuery() {
+    var val = function (id) { var el = document.getElementById(id); return el ? el.value : ""; };
+    var params = new URLSearchParams();
+    if (val("ticket-search").trim()) params.set("q", val("ticket-search").trim());
+    [["ticket-filter-status", "status"], ["ticket-filter-priority", "priority"],
+     ["ticket-filter-department", "department"], ["ticket-filter-source", "source"],
+     ["ticket-filter-assignee", "assignee"], ["ticket-sort", "sort"]].forEach(function (pair) {
+      var v = val(pair[0]);
+      if (v && v !== "all") params.set(pair[1], v);
+    });
+    params.set("page", String(ticketListState.page));
+    params.set("pageSize", String(ticketListState.pageSize));
+    return bp("/api/admin/tickets") + "?" + params.toString();
+  }
+  function renderTicketRows() {
+    var tbody = document.getElementById("ticket-rows");
+    if (!tbody) return;
+    var tickets = ticketListState.tickets;
+    tbody.innerHTML = tickets.map(function (t) {
+      var overdue = t.sla && (t.sla.firstResponseOverdue || t.sla.resolutionOverdue);
+      return '<tr class="hover:bg-slate-50' + (ticketListState.openId === t.id ? " bg-brand/5" : "") + '">' +
+        '<td data-label="Ticket"><div class="th-ticket-cell"><span class="block font-medium"><a href="?ticket=' + t.id + '" data-ticket-open="' + t.id + '" class="th-ticket-title-link" aria-label="Open ticket ' + esc(t.reference) + ": " + esc(t.subject) + '">' + esc(t.subject) + "</a></span>" +
+          '<span class="mt-0.5 block text-xs"><a href="?ticket=' + t.id + '" data-ticket-open="' + t.id + '" class="th-ticket-ref-link" aria-label="Open ticket ' + esc(t.reference) + '">' + esc(t.reference) + "</a>" +
+          (overdue ? ' <span class="th-ticket-badge ml-1 inline-flex items-center rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700" title="Past its response-time target">Overdue</span>' : "") + "</span>" +
+          (t.messageCount ? '<span class="th-ticket-sub">' + t.messageCount + " message" + (t.messageCount === 1 ? "" : "s") + "</span>" : "") + "</div></td>" +
+        '<td data-label="Member"><div class="th-ticket-cell"><span class="block text-slate-800">' + esc(t.requesterName) + '</span><span class="th-ticket-sub">' + esc(t.requesterEmail) + "</span></div></td>" +
+        '<td data-label="Department"><div class="th-ticket-cell"><span class="block text-slate-600">' + esc(t.department) + '</span>' +
+          '<span class="th-ticket-sub">' + esc(t.category) + "</span>" +
+          '<span class="th-ticket-sub">Source: ' + esc(TICKET_SOURCE_LABEL[t.source] || t.source) + "</span></div></td>" +
+        '<td data-label="Status / Priority"><div class="th-ticket-cell th-ticket-badges">' +
+          ticketPill(TICKET_STATUS_LABEL[t.status] || t.status, t.status) +
+          ticketPill(TICKET_PRIORITY_LABEL[t.priority] || t.priority, t.priority) + "</div></td>" +
+        '<td data-label="Assignee"><div class="th-ticket-cell"><span class="block text-slate-600">' + esc(t.assignee ? t.assignee.name : "Unassigned") + '</span>' +
+          '<span class="th-ticket-sub">Created ' + esc(fmtDateTime(t.createdAt)) + "</span>" +
+          /* Assign / Change Assignment (Brian 2026-12-19): compact
+             action in the Assignee cell — no Actions column. */
+          '<button type="button" class="th-ticket-assign-btn" data-ticket-assign="' + t.id +
+          '" aria-label="' + (t.assignee ? "Change assignment of ticket " : "Assign ticket ") +
+          esc(t.reference) + '">' +
+          (t.assignee ? "Change Assignment" : "Assign") +
+          "</button></div></td></tr>";
+    }).join("");
+    var empty = document.getElementById("ticket-empty");
+    if (empty) empty.classList.toggle("hidden", tickets.length > 0);
+    var pg = ticketListState.pagination || { page: 1, pages: 1, total: tickets.length, from: tickets.length ? 1 : 0, to: tickets.length };
+    var status = document.getElementById("ticket-list-status");
+    if (status) status.textContent = pg.total + " ticket" + (pg.total === 1 ? "" : "s") + " match · updated " + new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit" });
+    var info = document.getElementById("ticket-page-info");
+    if (info) info.textContent = pg.total === 0 ? "No tickets" :
+      "Showing " + pg.from + "–" + pg.to + " of " + pg.total;
+    var prev = document.getElementById("ticket-page-prev");
+    var next = document.getElementById("ticket-page-next");
+    if (prev) prev.disabled = pg.page <= 1;
+    if (next) next.disabled = pg.page >= pg.pages;
+    var numbers = document.getElementById("ticket-page-numbers");
+    if (numbers) {
+      var pageList = [];
+      for (var i = 1; i <= pg.pages; i++) {
+        if (i === 1 || i === pg.pages || Math.abs(i - pg.page) <= 2) pageList.push(i);
+        else if (pageList[pageList.length - 1] !== "…") pageList.push("…");
+      }
+      numbers.innerHTML = pageList.map(function (n) {
+        if (n === "…") return '<span class="text-sm text-slate-500" aria-hidden="true">…</span>';
+        var active = n === pg.page;
+        /* Same button padding as the generic admin pagination
+           (BTN_PLAIN/BTN_BRAND, Brian 2026-12-19). */
+        return '<button type="button" data-ticket-page="' + n + '"' +
+          (active ? ' aria-current="page"' : "") +
+          ' aria-label="Page ' + n + '"' +
+          ' class="' + (active ? BTN_BRAND : BTN_PLAIN) + '">' + n + "</button>";
+      }).join("");
+    }
+    var sizeSel = document.getElementById("ticket-page-size");
+    if (sizeSel && sizeSel.value !== String(ticketListState.pageSize)) {
+      sizeSel.value = String(ticketListState.pageSize);
+    }
+  }
+  function refreshTicketList() {
+    return api("GET", ticketQuery()).then(function (data) {
+      ticketListState.tickets = data.tickets || [];
+      ticketListState.pagination = data.pagination || null;
+      if (data.pagination) {
+        ticketListState.page = data.pagination.page;
+        ticketListState.pageSize = data.pagination.pageSize;
+      }
+      ticketListState.assignees = data.assignees || ticketListState.assignees;
+      ticketListState.departments = data.departments || ticketListState.departments;
+      var stats = data.stats || {};
+      var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = fmtNum(v || 0); };
+      set("ticket-stat-active", stats.active);
+      set("ticket-stat-open", stats.open);
+      set("ticket-stat-progress", stats.inProgress);
+      set("ticket-stat-waiting", stats.waiting);
+      set("ticket-stat-done", (stats.resolved || 0) + (stats.closed || 0));
+      var total = document.getElementById("ticket-stat-total");
+      if (total) total.textContent = fmtNum(stats.total || 0) + " tickets in total";
+      var deptSel = document.getElementById("ticket-filter-department");
+      if (deptSel && deptSel.options.length <= 1) {
+        fillSelect(deptSel, [["all", "All departments"]].concat(
+          ticketListState.departments.map(function (d) { return [d, d]; })), deptSel.value || "all");
+      }
+      var asgSel = document.getElementById("ticket-filter-assignee");
+      if (asgSel && asgSel.options.length <= 2) {
+        fillSelect(asgSel, [["all", "Anyone"], ["unassigned", "Unassigned"]].concat(
+          ticketListState.assignees.map(function (a) { return [String(a.id), a.name]; })), asgSel.value || "all");
+      }
+      renderTicketRows();
+      ticketError("ticket-list-error", "");
+      return data;
+    }).catch(function (err) {
+      ticketError("ticket-list-error", err.message || "Could not load tickets");
+      throw err;
+    });
+  }
+  /* Reply avatar (Brian 2026-12-19): profile picture to the left of
+     the author's name on member + admin replies and internal
+     notes. The API sends authorAvatar (the author's saved profile
+     photo, validated server-side) or null; null and any failed load
+     fall back to the faded default — never a broken image. */
+  function ticketReplyHead(m, meta, metaCls) {
+    var name = m.authorName || "Admin";
+    var src = (m.authorAvatar && !/avatar-default\.svg/.test(m.authorAvatar))
+      ? bp(m.authorAvatar) : bp("/images/avatar-default.svg");
+    /* Employee label (Brian 2026-12-19): under the name on
+       admin/staff replies only. PUBLIC_REPLY and INTERNAL_NOTE are
+       both authored by staff, so both carry it; REQUESTER_MESSAGE
+       and SYSTEM never do. */
+    var employee = (m.kind === "PUBLIC_REPLY" || m.kind === "INTERNAL_NOTE")
+      ? '<span class="th-ticket-employee-label">Employee</span>' : "";
+    return '<div class="th-ticket-reply-head">' +
+      '<img class="th-ticket-reply-avatar" src="' + esc(src) +
+      '" alt="" width="36" height="36" onerror="this.onerror=null;this.src=\'' +
+      esc(bp("/images/avatar-default.svg")) + '\'">' +
+      '<div class="th-ticket-reply-who"><p class="th-ticket-reply-name">' +
+      esc(name) + "</p>" + employee +
+      '<p class="' + metaCls + '">' + meta + '</p></div></div>';
+  }
+  function renderTicketDetail(t) {
+    ticketListState.openId = t.id;
+    var panel = document.getElementById("ticket-detail");
+    if (!panel) return;
+    panel.classList.remove("hidden");
+    document.getElementById("ticket-detail-title").textContent = t.reference + " — " + t.subject;
+    document.getElementById("ticket-detail-meta").textContent =
+      (TICKET_STATUS_LABEL[t.status] || t.status) + " · " + (TICKET_PRIORITY_LABEL[t.priority] || t.priority) +
+      " priority · " + t.department + " · " + t.category + " · from " +
+      (TICKET_SOURCE_LABEL[t.source] || t.source) + " · created " + fmtDateTime(t.createdAt) +
+      " · Assigned to: " + (t.assignee ? t.assignee.name : "Unassigned") +
+      (t.sla ? " · first response due " + fmtDateTime(t.sla.firstResponseDueAt) +
+        ", resolution due " + fmtDateTime(t.sla.resolutionDueAt) : "");
+    var formLines = "";
+    if (t.formData && typeof t.formData === "object") {
+      formLines = Object.keys(t.formData).map(function (k) {
+        return '<p class="text-sm"><span class="font-semibold text-slate-700">' + esc(k) + ":</span> " + esc(t.formData[k]) + "</p>";
+      }).join("");
+    }
+    document.getElementById("ticket-detail-body").innerHTML =
+      '<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">' +
+      '<div class="rounded-lg border border-slate-200 bg-slate-50 p-4"><h3 class="text-sm font-semibold text-slate-700">Member</h3>' +
+      '<p class="mt-2 text-sm text-slate-800">' + esc(t.requesterName) + "</p>" +
+      '<p class="text-sm text-slate-600"><a class="font-semibold text-brand hover:text-brand-dark" href="mailto:' + esc(t.requesterEmail) + '">' + esc(t.requesterEmail) + "</a></p>" +
+      (t.requesterPhone ? '<p class="text-sm text-slate-600">' + esc(t.requesterPhone) + "</p>" : "") +
+      (t.pageUrl ? '<p class="mt-1 break-all text-xs text-slate-500">Page: ' + esc(t.pageUrl) + "</p>" : "") + formLines + "</div>" +
+      '<div class="rounded-lg border border-slate-200 bg-slate-50 p-4"><h3 class="text-sm font-semibold text-slate-700">Original Message</h3>' +
+      '<p class="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-700">' + esc(t.description) + "</p></div></div>";
+    /* No Edit Ticket section on List Tickets (Brian 2026-12-19):
+       the detail panel shows the ticket, internal notes and the
+       conversation/reply only. */
+    /* Internal notes render in their own prominent staff-only panel
+       in the ticket detail (Brian 2026-12-19) — no reply-type toggle.
+       The Conversation below shows public messages only. */
+    var notesBox = document.getElementById("ticket-internal-notes");
+    if (notesBox) {
+      notesBox.innerHTML = (t.messages || []).filter(function (m) {
+        return m.kind === "INTERNAL_NOTE";
+      }).map(function (m) {
+        return '<div class="th-internal-note-item">' +
+          ticketReplyHead(m, "Internal note · " + esc(fmtDateTime(m.createdAt)),
+            "th-internal-note-meta") +
+          '<p class="th-internal-note-body">' + esc(m.body) + "</p></div>";
+      }).join("") || '<p class="th-internal-notes-empty">No internal notes yet. Add the first one below.</p>';
+    }
+    var kindLabel = { REQUESTER_MESSAGE: "Member", PUBLIC_REPLY: "Public reply", SYSTEM: "System" };
+    document.getElementById("ticket-messages").innerHTML = (t.messages || []).filter(function (m) {
+      return m.kind !== "INTERNAL_NOTE";
+    }).map(function (m) {
+      return '<div class="rounded-lg border p-4 ' + (m.kind === "SYSTEM" ? "border-slate-200 bg-slate-50" : "border-slate-200 bg-white") + '">' +
+        ticketReplyHead(m, esc(kindLabel[m.kind] || m.kind) + " · " +
+          esc(fmtDateTime(m.createdAt)) +
+          (m.kind === "PUBLIC_REPLY" ? (m.emailedToRequester ? " · emailed to member" : " · not emailed") : ""),
+          "th-ticket-reply-meta") +
+        '<p class="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-700">' + esc(m.body) + "</p></div>";
+    }).join("") || '<p class="text-sm text-slate-500">No public messages yet.</p>';
+    renderTicketRows();
+  }
+  /* Add-note toggle (Brian 2026-12-19): the internal-note textarea
+     is hidden by default behind "Add Internal Ticket Note"; the
+     revealed form's Add/Cancel hide it again. Existing notes stay
+     visible in the panel either way. Plain textarea (no editor),
+     so nothing is created/destroyed while typing. */
+  function setInternalNoteForm(open) {
+    var form = document.getElementById("ticket-internal-note-form");
+    var toggle = document.getElementById("ticket-internal-note-toggle");
+    if (form) form.classList.toggle("hidden", !open);
+    if (toggle) {
+      toggle.classList.toggle("hidden", !!open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    if (open) {
+      var body = document.getElementById("ticket-internal-note-body");
+      if (body) body.focus();
+    }
+  }
+  function openTicket(id, scroll) {
+    if (ticketListState.openId !== id) {
+      ["ticket-internal-note-body", "ticket-reply-body"].forEach(function (elId) {
+        var el = document.getElementById(elId);
+        if (el) el.value = "";
+      });
+      setInternalNoteForm(false);
+    }
+    return api("GET", bp("/api/admin/tickets/" + id)).then(function (data) {
+      if (data.assignees) ticketListState.assignees = data.assignees;
+      if (data.departments) ticketListState.departments = data.departments;
+      renderTicketDetail(data.ticket);
+      ticketError("ticket-detail-error", "");
+      if (scroll !== false) {
+        var panel = document.getElementById("ticket-detail");
+        if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return data.ticket;
+    }).catch(function (err) {
+      ticketError("ticket-list-error", err.message || "Could not open that ticket");
+      throw err;
+    });
+  }
+  /* Assign / Change Assignment picker (Brian 2026-12-19): the
+     button in each row's Assignee cell opens a modal listing the
+     real staff admins (active ADMIN/BOARD/MODERATOR accounts from
+     the API) plus Unassigned. Saving PATCHes assigneeId (the API
+     re-validates role/status, audits, records a system message
+     and emails the new assignee per Ticket System Settings), then
+     the list — search, filters and page preserved — and any open
+     detail update in place. No Actions column. */
+  var ticketAssignState = { id: null, opener: null, saving: false };
+  var TICKET_ROLE_LABEL = { ADMIN: "Admin", BOARD: "Board Member",
+    MODERATOR: "Moderator" };
+  function closeAssignPicker() {
+    var modal = document.getElementById("ticket-assign-modal");
+    if (modal) modal.hidden = true;
+    ticketAssignState.id = null;
+    var opener = ticketAssignState.opener;
+    ticketAssignState.opener = null;
+    if (opener && document.contains(opener)) opener.focus();
+  }
+  function openAssignPicker(id) {
+    var t = ticketListState.tickets.filter(function (row) {
+      return String(row.id) === String(id);
+    })[0];
+    if (!t) return;
+    ticketAssignState.id = t.id;
+    ticketAssignState.opener =
+      document.querySelector('[data-ticket-assign="' + t.id + '"]');
+    var currentId = t.assignee ? String(t.assignee.id) : "";
+    document.getElementById("ticket-assign-title").textContent =
+      t.assignee ? "Change Assignment" : "Assign Ticket";
+    document.getElementById("ticket-assign-sub").textContent =
+      t.reference + " — " + t.subject + " · currently assigned to " +
+      (t.assignee ? t.assignee.name : "Unassigned") +
+      ". Choose an admin, then Save Assignment.";
+    var err = document.getElementById("ticket-assign-error");
+    err.hidden = true; err.textContent = "";
+    var options = [{ id: "", name: "Unassigned",
+      meta: "No admin assigned" }].concat(
+      ticketListState.assignees.map(function (a) {
+        return { id: String(a.id), name: a.name,
+          meta: (TICKET_ROLE_LABEL[a.role] || a.role || "Admin") +
+            (a.email ? " · " + a.email : "") };
+      }));
+    document.getElementById("ticket-assign-options").innerHTML =
+      options.map(function (a) {
+        return '<label class="th-ticket-assign-option">' +
+          '<input type="radio" name="ticket-assign-admin" value="' +
+          esc(a.id) + '"' + (a.id === currentId ? " checked" : "") + ">" +
+          '<span><span class="th-ticket-assign-option-name">' +
+          esc(a.name) + '</span>' +
+          '<span class="th-ticket-assign-option-meta">' + esc(a.meta) +
+          "</span></span></label>";
+      }).join("");
+    document.getElementById("ticket-assign-modal").hidden = false;
+    var checked = document.querySelector(
+      '#ticket-assign-options input[name="ticket-assign-admin"]:checked') ||
+      document.querySelector(
+        '#ticket-assign-options input[name="ticket-assign-admin"]');
+    if (checked) checked.focus();
+  }
+  function saveAssignPicker() {
+    if (ticketAssignState.saving || !ticketAssignState.id) return;
+    var chosen = document.querySelector(
+      '#ticket-assign-options input[name="ticket-assign-admin"]:checked');
+    var err = document.getElementById("ticket-assign-error");
+    if (!chosen) {
+      err.textContent = "Choose an admin (or Unassigned) first.";
+      err.hidden = false;
+      return;
+    }
+    var id = ticketAssignState.id;
+    var saveBtn = document.getElementById("ticket-assign-save");
+    ticketAssignState.saving = true;
+    if (saveBtn) saveBtn.disabled = true;
+    api("PATCH", bp("/api/admin/tickets/" + id), {
+      assigneeId: chosen.value ? Number(chosen.value) : null
+    }).then(function (data) {
+      ticketAssignState.saving = false;
+      if (saveBtn) saveBtn.disabled = false;
+      var updated = data.ticket || {};
+      closeAssignPicker();
+      /* Refresh with the current search/filters/page, then update
+         the open detail from the saved ticket if it is this one. */
+      return refreshTicketList().then(function () {
+        if (ticketListState.openId === id && updated.id) {
+          renderTicketDetail(updated);
+        }
+        var btn = document.querySelector(
+          '[data-ticket-assign="' + id + '"]');
+        if (btn) btn.focus();
+        var name = updated.assignee ? updated.assignee.name : "Unassigned";
+        if (name === "Unassigned") {
+          toast((updated.reference || "Ticket") + " unassigned");
+        } else if (data.assignmentEmail && data.assignmentEmail.sent) {
+          toast((updated.reference || "Ticket") + " assigned to " + name +
+            " — assignment email sent to them");
+        } else {
+          toast((updated.reference || "Ticket") + " assigned to " + name +
+            ". " + (((data.assignmentEmail || {}).problems || []).join(" ") ||
+              "The assignee was not emailed."));
+        }
+      });
+    }).catch(function (e) {
+      ticketAssignState.saving = false;
+      if (saveBtn) saveBtn.disabled = false;
+      err.textContent = e.message || "Could not save that assignment";
+      err.hidden = false;
+    });
+  }
+  function loadTickets() {
+    var tbody = document.getElementById("ticket-rows");
+    if (!tbody) return Promise.resolve();
+    if (!tbody._ticketBound) {
+      tbody._ticketBound = true;
+      /* Overview ticket cards link here pre-filtered
+         (tickets.html?status=ACTIVE / ?status=AWAITING_RESPONSE);
+         honour any status the filter dropdown actually offers. */
+      var wantedStatus = new URLSearchParams(location.search)
+        .get("status");
+      var statusSel = document.getElementById("ticket-filter-status");
+      if (wantedStatus && statusSel &&
+          Array.prototype.some.call(statusSel.options, function (opt) {
+            return opt.value === wantedStatus;
+          })) statusSel.value = wantedStatus;
+      var debounce = null;
+      ["ticket-search", "ticket-filter-status", "ticket-filter-priority",
+       "ticket-filter-department", "ticket-filter-source",
+       "ticket-filter-assignee", "ticket-sort"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener(el.tagName === "SELECT" ? "change" : "input", function () {
+          ticketListState.page = 1;
+          clearTimeout(debounce);
+          debounce = setTimeout(function () { refreshTicketList().catch(function () {}); }, 250);
+        });
+      });
+      var clearSearch = document.getElementById("ticket-search-clear");
+      if (clearSearch) clearSearch.addEventListener("click", function () {
+        var search = document.getElementById("ticket-search");
+        if (search) { search.value = ""; search.focus(); }
+        ticketListState.page = 1;
+        refreshTicketList().catch(function () {});
+      });
+      var pageSizeSel = document.getElementById("ticket-page-size");
+      if (pageSizeSel) {
+        pageSizeSel.value = String(ticketListState.pageSize);
+        pageSizeSel.addEventListener("change", function () {
+          var size = Number(pageSizeSel.value);
+          ticketListState.pageSize = [5, 10, 20, 50].indexOf(size) !== -1 ? size : 10;
+          ticketListState.page = 1;
+          try { localStorage.setItem("townhall.ticketPageSize", String(ticketListState.pageSize)); }
+          catch (e) { /* ignore */ }
+          refreshTicketList().catch(function () {});
+        });
+      }
+      var prevBtn = document.getElementById("ticket-page-prev");
+      if (prevBtn) prevBtn.addEventListener("click", function () {
+        if (ticketListState.page > 1) {
+          ticketListState.page -= 1;
+          refreshTicketList().catch(function () {});
+        }
+      });
+      var nextBtn = document.getElementById("ticket-page-next");
+      if (nextBtn) nextBtn.addEventListener("click", function () {
+        var pages = ticketListState.pagination ? ticketListState.pagination.pages : 1;
+        if (ticketListState.page < pages) {
+          ticketListState.page += 1;
+          refreshTicketList().catch(function () {});
+        }
+      });
+      var numbersEl = document.getElementById("ticket-page-numbers");
+      if (numbersEl) numbersEl.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest("[data-ticket-page]") : null;
+        if (!btn) return;
+        ticketListState.page = Number(btn.getAttribute("data-ticket-page")) || 1;
+        refreshTicketList().catch(function () {});
+      });
+      var refresh = document.getElementById("ticket-refresh");
+      if (refresh) refresh.addEventListener("click", function () {
+        refreshTicketList().then(function () { toast("Ticket list refreshed"); }).catch(function () {});
+      });
+      var assignCancel = document.getElementById("ticket-assign-cancel");
+      if (assignCancel) assignCancel.addEventListener("click", closeAssignPicker);
+      var assignSave = document.getElementById("ticket-assign-save");
+      if (assignSave) assignSave.addEventListener("click", saveAssignPicker);
+      var assignModal = document.getElementById("ticket-assign-modal");
+      if (assignModal) assignModal.addEventListener("click", function (e) {
+        if (e.target === assignModal) closeAssignPicker(); /* backdrop */
+      });
+      document.addEventListener("keydown", function (e) {
+        var modal = document.getElementById("ticket-assign-modal");
+        if (e.key === "Escape" && modal && !modal.hidden) closeAssignPicker();
+      });
+      document.addEventListener("click", function (e) {
+        var assignBtn = e.target.closest ? e.target.closest("[data-ticket-assign]") : null;
+        if (assignBtn) { openAssignPicker(assignBtn.getAttribute("data-ticket-assign")); return; }
+        var open = e.target.closest ? e.target.closest("[data-ticket-open]") : null;
+        if (open) { if (open.tagName === "A") e.preventDefault(); openTicket(open.getAttribute("data-ticket-open")).catch(function () {}); return; }
+        if (!ticketListState.openId) return;
+        var id = ticketListState.openId;
+        var val = function (elId) { var el = document.getElementById(elId); return el ? el.value.trim() : ""; };
+        if (e.target.closest && e.target.closest("#ticket-detail-close")) {
+          ticketListState.openId = null;
+          setInternalNoteForm(false);
+          document.getElementById("ticket-detail").classList.add("hidden");
+          renderTicketRows();
+        } else if (e.target.closest && e.target.closest("#ticket-internal-note-toggle")) {
+          setInternalNoteForm(true);
+        } else if (e.target.closest && e.target.closest("#ticket-internal-note-cancel")) {
+          var cancelBody = document.getElementById("ticket-internal-note-body");
+          if (cancelBody) cancelBody.value = "";
+          setInternalNoteForm(false);
+          var toggleBtn = document.getElementById("ticket-internal-note-toggle");
+          if (toggleBtn) toggleBtn.focus();
+        } else if (e.target.closest && e.target.closest("#ticket-internal-note-add")) {
+          var noteBody = val("ticket-internal-note-body");
+          if (!noteBody) { ticketError("ticket-detail-error", "Write the internal note first."); return; }
+          /* internal:true — the API stores an INTERNAL_NOTE and never
+             emails the member (see messages route). */
+          api("POST", bp("/api/admin/tickets/" + id + "/messages"), {
+            body: noteBody, internal: true
+          }).then(function (data) {
+            renderTicketDetail(data.ticket);
+            var note = document.getElementById("ticket-internal-note-body");
+            if (note) note.value = "";
+            setInternalNoteForm(false);
+            toast("Internal note added — staff only, not emailed");
+            return refreshTicketList();
+          }).catch(function (err) { ticketError("ticket-detail-error", err.message); });
+        } else if (e.target.closest && e.target.closest("#ticket-reply-send")) {
+          if (!val("ticket-reply-body")) { ticketError("ticket-detail-error", "Write the reply first."); return; }
+          api("POST", bp("/api/admin/tickets/" + id + "/messages"), {
+            body: val("ticket-reply-body"), internal: false,
+            status: val("ticket-reply-status") || undefined
+          }).then(function (data) {
+            renderTicketDetail(data.ticket);
+            var reply = document.getElementById("ticket-reply-body");
+            if (reply) reply.value = "";
+            if (data.email && data.email.sent) toast("Reply sent and emailed to the member");
+            else toast("Reply saved. " + ((data.email && data.email.problems || []).join(" ") || "The member was not emailed."));
+            return refreshTicketList();
+          }).catch(function (err) { ticketError("ticket-detail-error", err.message); });
+        }
+      });
+      /* Live update: new website tickets appear without a reload.
+         The open detail panel is left alone so typing is never lost. */
+      ticketListState.timer = setInterval(function () {
+        if (!document.hidden) refreshTicketList().catch(function () {});
+      }, 30000);
+    }
+    return refreshTicketList().then(function () {
+      var wanted = new URLSearchParams(location.search).get("ticket");
+      if (wanted && /^\d+$/.test(wanted)) return openTicket(wanted, false);
+    });
+  }
+
+  var TICKET_TEMPLATE_TYPES = ["adminNewTicket", "requesterConfirmation",
+    "requesterReply", "statusChange", "adminRequesterReply",
+    "adminAssignment"];
+  var ticketTemplateEditors = {};
+  var ticketSettingsDefaults = null;
+  var ticketSettingsLoaded = null;
+  function ticketTemplateEditor(type) {
+    if (ticketTemplateEditors[type]) return ticketTemplateEditors[type];
+    var target = document.getElementById("ts-template-" + type + "-body");
+    var field = document.getElementById("ts-template-" + type + "-body-html");
+    if (!target || !field || !window.TownHallTinyMceBlogEditor) return null;
+    var BH = window.TownHallBlogHtml;
+    /* Proven pattern (blog/thread editors): created ONCE for this
+       page and never destroyed/rebuilt while typing or on sync —
+       sync() only copies sanitized HTML into the hidden field.
+       No placeholder (it must never overlay typed text), Escape
+       only closes TinyMCE's own menus (onEscape is a no-op here:
+       there is no modal to close and the draft must survive), and
+       the toolbar scrolls in one row at phone width so it stays
+       visible/clickable without eating the edit area. */
+    ticketTemplateEditors[type] = window.TownHallTinyMceBlogEditor.create({
+      target: target, field: field, baseUrl: "../js/vendor/tinymce",
+      height: 300, placeholder: "", /* shared Reply Email Body options */
+      sanitize: function (h) { return BH ? BH.sanitize(h) : h; },
+      toHtml: function (body) { return BH ? BH.toHtml(body) : (body || ""); },
+      textOf: function (h) { return BH ? BH.textOf(h) : h; },
+      onEscape: function () { /* menus close themselves; keep draft */ },
+      onInput: function () {
+        try {
+          localStorage.setItem("townhall.ticketTemplateDraft." + type,
+            ticketTemplateEditors[type].sync());
+        } catch (e) { /* storage unavailable: draft stays in editor */ }
+      }
+    });
+    return ticketTemplateEditors[type];
+  }
+  var ticketSignatureEditor = null;
+  function signatureEditor() {
+    if (ticketSignatureEditor) return ticketSignatureEditor;
+    var target = document.getElementById("ts-signature-body");
+    var field = document.getElementById("ts-signature-body-html");
+    if (!target || !field || !window.TownHallTinyMceBlogEditor) return null;
+    var BH = window.TownHallBlogHtml;
+    /* Same proven pattern as the template editors: created once,
+       never destroyed/rebuilt while typing or on sync, no
+       placeholder overlay, Escape only closes TinyMCE menus. */
+    ticketSignatureEditor = window.TownHallTinyMceBlogEditor.create({
+      target: target, field: field, baseUrl: "../js/vendor/tinymce",
+      height: 220, placeholder: "", /* shared Reply Email Body options */
+      sanitize: function (h) { return BH ? BH.sanitize(h) : h; },
+      toHtml: function (body) { return BH ? BH.toHtml(body) : (body || ""); },
+      textOf: function (h) { return BH ? BH.textOf(h) : h; },
+      onEscape: function () { /* menus close themselves; keep draft */ },
+      onInput: function () {
+        try {
+          localStorage.setItem("townhall.ticketSignatureDraft",
+            ticketSignatureEditor.sync());
+        } catch (e) { /* ignore */ }
+      }
+    });
+    return ticketSignatureEditor;
+  }
+  function signatureBody() {
+    var ed = signatureEditor();
+    if (ed) return ed.sync();
+    var target = document.getElementById("ts-signature-body");
+    var raw = target ? target.value : "";
+    return window.TownHallBlogHtml ? window.TownHallBlogHtml.sanitize(raw) : raw;
+  }
+  function setSignatureBody(body) {
+    var ed = signatureEditor();
+    if (ed) { ed.setValue(body || ""); ed.ensure(); return; }
+    var target = document.getElementById("ts-signature-body");
+    if (target) target.value = body || "";
+  }
+  function ticketTemplateBody(type) {
+    var ed = ticketTemplateEditor(type);
+    if (ed) return ed.sync();
+    var target = document.getElementById("ts-template-" + type + "-body");
+    var raw = target ? target.value : "";
+    return window.TownHallBlogHtml
+      ? window.TownHallBlogHtml.sanitize(raw) : raw;
+  }
+  function setTicketTemplateBody(type, body) {
+    var ed = ticketTemplateEditor(type);
+    if (ed) { ed.setValue(body || ""); ed.ensure(); return; }
+    var target = document.getElementById("ts-template-" + type + "-body");
+    if (target) target.value = body || "";
+  }
+  function clearTicketTemplateDrafts() {
+    TICKET_TEMPLATE_TYPES.forEach(function (type) {
+      try { localStorage.removeItem("townhall.ticketTemplateDraft." + type); }
+      catch (e) { /* ignore */ }
+    });
+    try { localStorage.removeItem("townhall.ticketSignatureDraft"); }
+    catch (e) { /* ignore */ }
+    var note = document.getElementById("ts-draft-note");
+    if (note) note.classList.add("hidden");
+  }
+
+  function loadTicketSettings() {
+    var form = document.getElementById("ticket-settings-form");
+    if (!form) return Promise.resolve();
+    function apply(data, keepDrafts) {
+      var s = data.settings || {};
+      ticketSettingsLoaded = s;
+      if (data.defaults) ticketSettingsDefaults = data.defaults;
+      var setVal = function (id, v) { var el = document.getElementById(id); if (el) el.value = v == null ? "" : String(v); };
+      setVal("ts-admin-email", s.adminNotificationEmail);
+      setVal("ts-from-email", s.fromEmail || "");
+      setVal("ts-from-name", s.fromName || "");
+      setVal("ts-departments", (s.departments || []).join("\n"));
+      fillSelect(document.getElementById("ts-default-department"),
+        (s.departments || []).map(function (d) { return [d, d]; }), s.defaultDepartment);
+      setVal("ts-default-priority", s.defaultPriority);
+      setVal("ts-default-status", s.defaultStatus);
+      setVal("ts-reference-prefix", s.referencePrefix);
+      setVal("ts-sla-first", s.slaFirstResponseHours);
+      setVal("ts-sla-resolution", s.slaResolutionHours);
+      $$("[data-ticket-switch]").forEach(function (btn) {
+        setToggle(btn, !!s[btn.getAttribute("data-ticket-switch")]);
+      });
+      var restoredDraft = false;
+      TICKET_TEMPLATE_TYPES.forEach(function (type) {
+        var t = (s.emailTemplates || {})[type] || {};
+        setVal("ts-template-" + type + "-subject", t.subject || "");
+        var sw = document.querySelector('[data-template-switch="' + type + '"]');
+        if (sw) setToggle(sw, t.enabled !== false);
+        var esw = document.querySelector('[data-email-switch="' + type + '"]');
+        if (esw) setToggle(esw, t.enabled !== false);
+        var body = t.body || "";
+        if (keepDrafts) {
+          try {
+            var draft = localStorage.getItem("townhall.ticketTemplateDraft." + type);
+            if (draft && draft !== body) { body = draft; restoredDraft = true; }
+          } catch (e) { /* ignore */ }
+        }
+        setTicketTemplateBody(type, body);
+      });
+      var logoMode = s.emailLogoMode === "custom" && s.emailLogoUrl
+        ? "custom" : "default";
+      var radioDefault = document.getElementById("ts-logo-default");
+      var radioCustom = document.getElementById("ts-logo-custom");
+      if (radioDefault) radioDefault.checked = logoMode === "default";
+      if (radioCustom) radioCustom.checked = logoMode === "custom";
+      var logoPanel = document.getElementById("ts-logo-custom-panel");
+      if (logoPanel) logoPanel.classList.toggle("hidden", logoMode !== "custom");
+      var logoPreview = document.getElementById("ts-logo-preview");
+      var logoNone = document.getElementById("ts-logo-none");
+      if (logoPreview) {
+        if (s.emailLogoUrl) {
+          logoPreview.src = bp(s.emailLogoUrl);
+          logoPreview.classList.remove("hidden");
+        } else logoPreview.classList.add("hidden");
+      }
+      if (logoNone) logoNone.classList.toggle("hidden", !!s.emailLogoUrl);
+      var signature = s.signature || "";
+      if (keepDrafts) {
+        try {
+          var sigDraft = localStorage.getItem("townhall.ticketSignatureDraft");
+          if (sigDraft && sigDraft !== signature) {
+            signature = sigDraft; restoredDraft = true;
+          }
+        } catch (e) { /* ignore */ }
+      }
+      setSignatureBody(signature);
+      var note = document.getElementById("ts-draft-note");
+      if (note && restoredDraft) {
+        note.textContent = "An unsaved email-template draft was restored. Press Save Ticket Settings to keep it, or Reset to discard it.";
+        note.classList.remove("hidden");
+      }
+      var eff = document.getElementById("ts-from-effective");
+      if (eff) {
+        if (data.ticketFrom && data.ticketFrom.configured) {
+          eff.textContent = "Ticket emails currently go out from " +
+            data.ticketFrom.name + " <" + data.ticketFrom.email + ">" +
+            (data.ticketFrom.isOverride
+              ? " (the Ticket System Settings From address above, overriding the system email for ticket mail only)."
+              : data.ticketFrom.source === "admin-fallback"
+                ? " (the administrator email fallback — no system email is saved in Admin > Notifications yet; save an address above to override it for ticket mail only)."
+                : " (the system email from Admin > Notifications, because the From address above is blank or invalid — save an address above to override it for ticket mail only).");
+        } else {
+          eff.textContent = "No system email or administrator email is available yet — ticket email cannot be sent until you set the system email in Admin > Notifications.";
+        }
+      }
+      updateFromWarning();
+      if (data.adminEmailIsFallback) {
+        ticketError("ticket-settings-success",
+          "The admin notification email is prefilled from the earliest admin account. Press Save Ticket Settings to store it, or change it first.");
+      }
+    }
+    function updateFromWarning() {
+      var warn = document.getElementById("ts-from-warning");
+      var input = document.getElementById("ts-from-email");
+      if (!warn || !input) return;
+      var email = input.value.trim().toLowerCase();
+      var host = (window.location.hostname || "").toLowerCase().replace(/^www\./, "");
+      var domain = email.split("@").pop() || "";
+      var registrable = function (h) {
+        var parts = h.split(".").filter(Boolean);
+        return parts.length <= 2 ? h : parts.slice(-2).join(".");
+      };
+      var show = !!email && !!host && host !== "localhost" &&
+        !/^\d+\.\d+\.\d+\.\d+$/.test(host) &&
+        registrable(domain) !== registrable(host);
+      warn.textContent = show
+        ? "This From address is not on this website's domain (" + host + "). " +
+          "Unless that domain's SPF, DKIM and DMARC records authorise this server, " +
+          "ticket emails are likely to be rejected or filed as spam."
+        : "";
+      warn.classList.toggle("hidden", !show);
+    }
+    function collectSettings() {
+      var val = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; };
+      var settings = {
+        adminNotificationEmail: val("ts-admin-email"),
+        fromEmail: val("ts-from-email"),
+        fromName: val("ts-from-name"),
+        emailLogoMode: (document.getElementById("ts-logo-custom") || {}).checked
+          ? "custom" : "default",
+        emailLogoUrl: ticketSettingsLoaded
+          ? (ticketSettingsLoaded.emailLogoUrl || "") : "",
+        signature: signatureBody(),
+        departments: val("ts-departments").split("\n").map(function (d) { return d.trim(); }).filter(Boolean),
+        defaultDepartment: val("ts-default-department"),
+        defaultPriority: val("ts-default-priority"),
+        defaultStatus: val("ts-default-status"),
+        referencePrefix: val("ts-reference-prefix"),
+        slaFirstResponseHours: Number(val("ts-sla-first")),
+        slaResolutionHours: Number(val("ts-sla-resolution")),
+        emailTemplates: {}
+      };
+      $$("[data-ticket-switch]").forEach(function (btn) {
+        settings[btn.getAttribute("data-ticket-switch")] = toggleOn(btn);
+      });
+      TICKET_TEMPLATE_TYPES.forEach(function (type) {
+        var sw = document.querySelector('[data-template-switch="' + type + '"]');
+        settings.emailTemplates[type] = {
+          enabled: sw ? toggleOn(sw) : true,
+          subject: val("ts-template-" + type + "-subject"),
+          body: ticketTemplateBody(type)
+        };
+      });
+      return settings;
+    }
+    function previewTemplate(type) {
+      var panel = document.getElementById("ts-template-" + type + "-preview");
+      if (!panel) return;
+      var subjectEl = document.getElementById("ts-template-" + type + "-subject");
+      var vars = {
+        ticket_reference: "TH-0001", reference: "TH-0001",
+        requester_name: "Emily Chen", name: "Emily Chen",
+        requester_email: "emily@example.com", email: "emily@example.com",
+        subject: "Cannot sign in after changing my password",
+        form_name: "Support page form",
+        form_data: "Reference: TH-0001\nName: Emily Chen\nEmail: emily@example.com\nSubject: Cannot sign in after changing my password\nDepartment: Account Help\nCategory: Account Help\nPriority: High\nStatus: Open\nSource: support-page\n\nMessage:\nI changed my password and now cannot sign in.",
+        status: "In Progress", new_status: "In Progress",
+        previous_status: "Open", priority: "High",
+        ticket_url: window.location.origin + bp("/admin/tickets.html?ticket=1"),
+        site_name: "TownHall", department: "Account Help",
+        category: "Account Help", source: "support-page",
+        message: "Thanks for your message — we have reset your sign-in and you can log in now.",
+        reply: "Thanks for your message — we have reset your sign-in and you can log in now."
+      };
+      var sub = function (input, html) {
+        return String(input || "").replace(/\{(\w+)\}/g, function (m, key) {
+          if (vars[key] === undefined) return m;
+          return html ? esc(vars[key]).replace(/\n/g, "<br>") : vars[key];
+        });
+      };
+      var BH = window.TownHallBlogHtml;
+      var bodyHtml = ticketTemplateBody(type);
+      var renderedHtml = sub(BH ? BH.sanitize(bodyHtml) : bodyHtml, true);
+      var sigHtml = signatureBody();
+      if (sigHtml && sigHtml.replace(/<[^>]*>/g, "").trim()) {
+        renderedHtml += sub(BH ? BH.sanitize(sigHtml) : sigHtml, true);
+      }
+      var plainBody = bodyHtml + (sigHtml || "");
+      var plain = sub(plainBody.replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+        .replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, ""), false);
+      panel.innerHTML =
+        '<p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Preview with sample data</p>' +
+        '<p class="mt-2 text-sm"><span class="font-semibold text-slate-700">Subject:</span> ' +
+          esc(sub(subjectEl ? subjectEl.value : "", false)) + "</p>" +
+        '<div class="mt-3 rounded-lg border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-700">' +
+          renderedHtml + "</div>" +
+        '<p class="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Plain-text version</p>' +
+        '<pre class="mt-1 whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700">' +
+          esc(plain.trim()) + "</pre>";
+      panel.classList.remove("hidden");
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    function resetTemplate(type) {
+      var defaults = ticketSettingsDefaults &&
+        ticketSettingsDefaults.emailTemplates &&
+        ticketSettingsDefaults.emailTemplates[type];
+      if (!defaults) return;
+      var subjectEl = document.getElementById("ts-template-" + type + "-subject");
+      if (subjectEl) subjectEl.value = defaults.subject;
+      var sw = document.querySelector('[data-template-switch="' + type + '"]');
+      if (sw) setToggle(sw, defaults.enabled !== false);
+      var esw = document.querySelector('[data-email-switch="' + type + '"]');
+      if (esw) setToggle(esw, defaults.enabled !== false);
+      setTicketTemplateBody(type, defaults.body);
+      try { localStorage.removeItem("townhall.ticketTemplateDraft." + type); }
+      catch (e) { /* ignore */ }
+      toast("Template reset — press Save Ticket Settings to apply");
+    }
+    if (!form._ticketBound) {
+      form._ticketBound = true;
+      $$("[data-ticket-switch]").forEach(function (btn) {
+        btn.addEventListener("click", function () { setToggle(btn, !toggleOn(btn)); });
+      });
+      $$("[data-template-switch]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setToggle(btn, !toggleOn(btn));
+          /* "Email the member/admin", "Email on Reply" and
+             "Email on Status Change" are the same switches as the
+             template "Send" toggles: keep both in step. */
+          var esw = document.querySelector(
+            '[data-email-switch="' + btn.getAttribute("data-template-switch") + '"]');
+          if (esw) setToggle(esw, toggleOn(btn));
+        });
+      });
+      $$("[data-email-switch]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setToggle(btn, !toggleOn(btn));
+          var sw = document.querySelector(
+            '[data-template-switch="' + btn.getAttribute("data-email-switch") + '"]');
+          if (sw) setToggle(sw, toggleOn(btn));
+        });
+      });
+      $$("[data-template-preview]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          previewTemplate(btn.getAttribute("data-template-preview"));
+        });
+      });
+      $$("[data-template-reset]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          resetTemplate(btn.getAttribute("data-template-reset"));
+        });
+      });
+      var resetAllTemplates = document.getElementById("ts-reset-templates");
+      if (resetAllTemplates) resetAllTemplates.addEventListener("click", function () {
+        TICKET_TEMPLATE_TYPES.forEach(resetTemplate);
+        toast("All email templates reset — press Save Ticket Settings to apply");
+      });
+      ["ts-logo-default", "ts-logo-custom"].forEach(function (id) {
+        var radio = document.getElementById(id);
+        if (radio) radio.addEventListener("change", function () {
+          var panel = document.getElementById("ts-logo-custom-panel");
+          var custom = document.getElementById("ts-logo-custom");
+          if (panel && custom) panel.classList.toggle("hidden", !custom.checked);
+        });
+      });
+      var logoUpload = document.getElementById("ts-logo-upload");
+      if (logoUpload) logoUpload.addEventListener("click", function () {
+        var fileInput = document.getElementById("ts-logo-file");
+        var file = fileInput && fileInput.files && fileInput.files[0];
+        if (!file) {
+          ticketError("ticket-settings-error", "Choose a logo image first.");
+          return;
+        }
+        ticketError("ticket-settings-error", "");
+        logoUpload.disabled = true;
+        var data = new FormData();
+        data.append("file", file);
+        fetch(bp("/api/admin/ticket-settings/logo"),
+          { method: "POST", body: data, credentials: "same-origin" })
+          .then(function (res) {
+            return res.json().catch(function () { return {}; })
+              .then(function (body) {
+                if (!res.ok) throw new Error(body.error || "Logo upload failed");
+                return body;
+              });
+          })
+          .then(function () {
+            return api("GET", bp("/api/admin/ticket-settings"));
+          })
+          .then(function (data) {
+            apply(data, true);
+            ticketError("ticket-settings-success",
+              "Custom email logo uploaded. Ticket emails now use it at the top.");
+            toast("Email logo uploaded");
+          })
+          .catch(function (err) { ticketError("ticket-settings-error", err.message); })
+          .then(function () { logoUpload.disabled = false; });
+      });
+      var logoRemove = document.getElementById("ts-logo-remove");
+      if (logoRemove) logoRemove.addEventListener("click", function () {
+        if (!window.confirm("Remove the custom email logo and use the default logo?")) return;
+        logoRemove.disabled = true;
+        api("DELETE", bp("/api/admin/ticket-settings/logo"))
+          .then(function () { return api("GET", bp("/api/admin/ticket-settings")); })
+          .then(function (data) {
+            apply(data, true);
+            ticketError("ticket-settings-success",
+              "Custom email logo removed. Ticket emails use the default logo again.");
+            toast("Email logo removed");
+          })
+          .catch(function (err) { ticketError("ticket-settings-error", err.message); })
+          .then(function () { logoRemove.disabled = false; });
+      });
+      var sigReset = document.getElementById("ts-signature-reset");
+      if (sigReset) sigReset.addEventListener("click", function () {
+        var def = ticketSettingsDefaults && ticketSettingsDefaults.signature;
+        setSignatureBody(def || "");
+        try { localStorage.removeItem("townhall.ticketSignatureDraft"); }
+        catch (e) { /* ignore */ }
+        toast("Signature reset — press Save Ticket Settings to apply");
+      });
+      var fromInput = document.getElementById("ts-from-email");
+      if (fromInput) fromInput.addEventListener("input", updateFromWarning);
+      var deptArea = document.getElementById("ts-departments");
+      if (deptArea) deptArea.addEventListener("input", function () {
+        var depts = deptArea.value.split("\n").map(function (d) { return d.trim(); }).filter(Boolean);
+        var sel = document.getElementById("ts-default-department");
+        fillSelect(sel, depts.map(function (d) { return [d, d]; }),
+          depts.indexOf(sel.value) !== -1 ? sel.value : depts[0]);
+      });
+      var testBtn = document.getElementById("ts-test-email");
+      if (testBtn) testBtn.addEventListener("click", function () {
+        ticketError("ticket-settings-error", "");
+        testBtn.disabled = true;
+        /* Save first so the test uses exactly what is on screen. */
+        api("PATCH", bp("/api/admin/ticket-settings"),
+          { settings: collectSettings() })
+          .then(function (data) {
+            apply(data, false);
+            return api("POST", bp("/api/admin/ticket-settings/test-email"), {});
+          })
+          .then(function (data) {
+            clearTicketTemplateDrafts();
+            if (data.ok) {
+              ticketError("ticket-settings-success",
+                "Test email sent to " + data.to + " from " +
+                data.from.name + " <" + data.from.email + ">.");
+              toast("Test email sent");
+            } else {
+              ticketError("ticket-settings-error",
+                "Test email was not sent: " +
+                (data.skipped || (data.errors || []).join("; ") || "unknown error"));
+            }
+          })
+          .catch(function (err) { ticketError("ticket-settings-error", err.message); })
+          .then(function () { testBtn.disabled = false; });
+      });
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        ticketError("ticket-settings-error", "");
+        ticketError("ticket-settings-success", "");
+        var btn = document.getElementById("ts-save");
+        if (btn) btn.disabled = true;
+        api("PATCH", bp("/api/admin/ticket-settings"),
+          { settings: collectSettings() })
+          .then(function (data) {
+            clearTicketTemplateDrafts();
+            apply(data, false);
+            ticketError("ticket-settings-success", "Ticket settings saved. New tickets and emails will use them straight away.");
+            toast("Ticket settings saved");
+          })
+          .catch(function (err) { ticketError("ticket-settings-error", err.message); })
+          .then(function () { if (btn) btn.disabled = false; });
+      });
+      var reset = document.getElementById("ts-reset");
+      if (reset) reset.addEventListener("click", function () {
+        if (!window.confirm("Reset all ticket settings to the shipped defaults?")) return;
+        ticketError("ticket-settings-error", "");
+        api("POST", bp("/api/admin/ticket-settings"), { action: "reset" })
+          .then(function (data) {
+            clearTicketTemplateDrafts();
+            apply(data, false);
+            ticketError("ticket-settings-success", "Ticket settings reset to defaults.");
+            toast("Ticket settings reset");
+          })
+          .catch(function (err) { ticketError("ticket-settings-error", err.message); });
+      });
+    }
+    return api("GET", bp("/api/admin/ticket-settings"))
+      .then(function (data) { apply(data, true); })
+      .catch(function (err) {
+        ticketError("ticket-settings-error", err.message || "Could not load ticket settings");
+      });
+  }
+
+  /* ---------------- newsletter: View Email List ---------------- */
+  var newsletterListState = { page: 1, perPage: 10, totalPages: 1, bound: false, timer: null, mailchimp: null, subscribed: 0 };
+  function newsletterQuery(extra) {
+    var q = (document.getElementById("newsletter-search") || {}).value || "";
+    var status = (document.getElementById("newsletter-filter-status") || {}).value || "all";
+    var params = new URLSearchParams();
+    if (q.trim()) params.set("q", q.trim());
+    if (status && status !== "all") params.set("status", status);
+    Object.keys(extra || {}).forEach(function (k) { params.set(k, extra[k]); });
+    var qs = params.toString();
+    return qs ? "?" + qs : "";
+  }
+  function newsletterSourceLabel(source) {
+    var v = String(source || "footer");
+    /* Stored codes ("footer") get a friendly label; free-text
+       sources typed in Add Email Contact show as entered. */
+    return /^[a-z0-9_-]+$/i.test(v) ? titleCase(v) : v;
+  }
+  function newsletterBadge(status) {
+    var sub = status === "SUBSCRIBED";
+    return '<span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ' +
+      (sub ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600") + '">' +
+      (sub ? "Subscribed" : "Unsubscribed") + "</span>";
+  }
+  function newsletterMailchimpCell(r) {
+    if (!r.mailchimpStatus) return '<span class="text-slate-400">—</span>';
+    var label = titleCase(r.mailchimpStatus);
+    var cls = r.mailchimpStatus === "failed"
+      ? "bg-red-100 text-red-700"
+      : r.mailchimpStatus === "pending"
+        ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800";
+    var title = r.mailchimpError || (r.mailchimpSyncedAt
+      ? "Synced " + fmtDateTime(r.mailchimpSyncedAt) : "");
+    return '<span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ' +
+      cls + '"' + (title ? ' title="' + esc(title) + '"' : "") + ">" + esc(label) + "</span>" +
+      (r.mailchimpStatus === "failed" && r.mailchimpError
+        ? '<span class="mt-1 block max-w-[220px] text-xs text-red-600">' + esc(r.mailchimpError) + "</span>" : "");
+  }
+  function renderNewsletterRows(data) {
+    var counts = data.counts || {};
+    newsletterListState.subscribed = counts.subscribed || 0;
+    if (data.mailchimp) {
+      newsletterListState.mailchimp = data.mailchimp;
+      var mc = data.mailchimp;
+      var mcBtn = document.getElementById("newsletter-mailchimp-export");
+      var mcNote = document.getElementById("newsletter-mailchimp-note");
+      var connected = mc.enabled && mc.configured;
+      if (mcBtn) mcBtn.disabled = !connected;
+      if (mcNote) {
+        mcNote.innerHTML = connected
+          ? "Mailchimp is connected (audience " + esc(mc.audienceId) + ")" +
+            (mc.doubleOptIn ? " with double opt-in on" : "") +
+            (mc.tags && mc.tags.length ? "; tags: " + esc(mc.tags.join(", ")) : "") +
+            ". Export sends everyone currently subscribed; duplicates are updated in place and unsubscribed addresses are not sent or re-subscribed."
+          : 'Mailchimp is not connected, so Export to Mailchimp is unavailable. Connect it in <a class="font-semibold text-brand hover:text-brand-dark" href="newsletter-settings.html">Newsletter Settings</a> (step-by-step instructions are there). Export CSV and Print List work without Mailchimp.';
+      }
+    }
+    var setText = function (id, v) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = fmtNum(v);
+    };
+    setText("newsletter-stat-total", counts.total);
+    setText("newsletter-stat-subscribed", counts.subscribed);
+    setText("newsletter-stat-unsubscribed", counts.unsubscribed);
+    setText("newsletter-stat-showing", counts.filtered);
+    var rows = data.subscribers || [];
+    var tbody = document.getElementById("newsletter-rows");
+    if (tbody) {
+      tbody.innerHTML = rows.map(function (r) {
+        return "<tr class=\"hover:bg-slate-50\">" +
+          '<td class="px-4 py-3 font-medium text-slate-800 break-all">' + esc(r.email) +
+            ((r.name || (r.user && r.user.name)) ? '<span class="block text-xs font-normal text-slate-500">' + esc(r.name || r.user.name) + "</span>" : "") + "</td>" +
+          '<td class="px-4 py-3">' + newsletterBadge(r.status) + "</td>" +
+          '<td class="px-4 py-3 text-slate-600">' + esc(newsletterSourceLabel(r.source)) +
+            (r.tags ? '<span class="block text-xs text-slate-500">Tags: ' + esc(r.tags) + "</span>" : "") +
+            (r.pageUrl ? '<span class="block max-w-[200px] truncate text-xs text-slate-400" title="' + esc(r.pageUrl) + '">' + esc(r.pageUrl) + "</span>" : "") + "</td>" +
+          '<td class="px-4 py-3">' + (r.ticket
+            ? '<a class="font-semibold text-brand hover:text-brand-dark" href="tickets.html?ticket=' + esc(r.ticket.id) + '">' + esc(r.ticket.reference) + "</a>"
+            : '<span class="text-slate-400">—</span>') + "</td>" +
+          '<td class="px-4 py-3">' + newsletterMailchimpCell(r) + "</td>" +
+          '<td class="px-4 py-3 text-slate-600">' + esc(fmtDateTime(r.subscribedAt)) + "</td>" +
+          '<td class="px-4 py-3 text-right"><button type="button" data-newsletter-delete="' + esc(r.id) +
+            '" data-newsletter-email="' + esc(r.email) +
+            '" class="rounded-lg border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50">Delete</button></td>' +
+          "</tr>";
+      }).join("");
+    }
+    var empty = document.getElementById("newsletter-empty");
+    if (empty) empty.classList.toggle("hidden", rows.length > 0);
+    var pg = data.pagination || {};
+    newsletterListState.page = pg.page || 1;
+    newsletterListState.totalPages = pg.totalPages || 1;
+    var status = document.getElementById("newsletter-list-status");
+    if (status) {
+      status.textContent = counts.filtered === 0
+        ? "No email addresses match."
+        : "Showing " + rows.length + " of " + fmtNum(counts.filtered) +
+          " email address" + (counts.filtered === 1 ? "" : "es") + ".";
+    }
+    var info = document.getElementById("newsletter-page-info");
+    if (info) info.textContent = "Page " + newsletterListState.page +
+      " of " + newsletterListState.totalPages;
+    var pager = document.getElementById("newsletter-pagination");
+    if (pager) {
+      var btn = function (label, page, disabled, current) {
+        return '<button type="button" data-newsletter-page="' + page + '"' +
+          (disabled ? " disabled" : "") +
+          ' class="rounded-lg border px-3 py-2 text-sm font-semibold ' +
+          (current ? "border-brand bg-brand text-white"
+            : "border-slate-300 text-slate-600 hover:bg-slate-50") +
+          (disabled ? " cursor-not-allowed opacity-50" : "") + '">' + label + "</button>";
+      };
+      var html = btn("Previous", newsletterListState.page - 1,
+        newsletterListState.page <= 1, false);
+      var start = Math.max(1, Math.min(newsletterListState.page - 2,
+        newsletterListState.totalPages - 4));
+      for (var p = start; p <= Math.min(newsletterListState.totalPages, start + 4); p++) {
+        html += btn(String(p), p, false, p === newsletterListState.page);
+      }
+      html += btn("Next", newsletterListState.page + 1,
+        newsletterListState.page >= newsletterListState.totalPages, false);
+      pager.innerHTML = html;
+    }
+  }
+  function refreshNewsletterList() {
+    return api("GET", bp("/api/admin/newsletter") + newsletterQuery({
+      page: newsletterListState.page, perPage: newsletterListState.perPage
+    })).then(function (data) {
+      ticketError("newsletter-list-error", "");
+      renderNewsletterRows(data);
+      return data;
+    }).catch(function (err) {
+      ticketError("newsletter-list-error", err.message || "Could not load the email list");
+      throw err;
+    });
+  }
+  function loadNewsletterList() {
+    if (!document.getElementById("newsletter-table")) return Promise.resolve();
+    try {
+      var saved = Number(localStorage.getItem("townhall.newsletterPerPage"));
+      if ([5, 10, 20, 50, 100].indexOf(saved) !== -1) newsletterListState.perPage = saved;
+    } catch (e) { /* ignore */ }
+    var perPage = document.getElementById("newsletter-per-page");
+    if (perPage) perPage.value = String(newsletterListState.perPage);
+    if (!newsletterListState.bound) {
+      newsletterListState.bound = true;
+      var debounce = null;
+      var search = document.getElementById("newsletter-search");
+      if (search) search.addEventListener("input", function () {
+        clearTimeout(debounce);
+        debounce = setTimeout(function () {
+          newsletterListState.page = 1;
+          refreshNewsletterList().catch(function () {});
+        }, 300);
+      });
+      var clear = document.getElementById("newsletter-search-clear");
+      if (clear) clear.addEventListener("click", function () {
+        if (search) search.value = "";
+        newsletterListState.page = 1;
+        refreshNewsletterList().catch(function () {});
+      });
+      var filter = document.getElementById("newsletter-filter-status");
+      if (filter) filter.addEventListener("change", function () {
+        newsletterListState.page = 1;
+        refreshNewsletterList().catch(function () {});
+      });
+      if (perPage) perPage.addEventListener("change", function () {
+        newsletterListState.perPage = Number(perPage.value) || 10;
+        newsletterListState.page = 1;
+        try { localStorage.setItem("townhall.newsletterPerPage", String(newsletterListState.perPage)); } catch (e) { /* ignore */ }
+        refreshNewsletterList().catch(function () {});
+      });
+      /* Add Email Contact modal (Brian 2026-12-19): POSTs to
+         /api/admin/newsletter (manage_newsletter + same-origin
+         CSRF server-side); duplicates come back as a 409 message
+         shown in the modal, nothing is overwritten. */
+      var contactModal = document.getElementById("newsletter-add-contact-modal");
+      var contactBtn = document.getElementById("newsletter-add-contact-btn");
+      var contactForm = document.getElementById("newsletter-add-contact-form");
+      if (contactModal && contactBtn && contactForm) {
+        var closeContactModal = function () {
+          contactModal.classList.add("hidden");
+          contactModal.classList.remove("flex");
+          contactBtn.focus();
+        };
+        contactBtn.addEventListener("click", function () {
+          var errBox = document.getElementById("newsletter-contact-error");
+          if (errBox) errBox.classList.add("hidden");
+          var emailErr = document.getElementById("newsletter-contact-email-error");
+          if (emailErr) emailErr.classList.add("hidden");
+          contactModal.classList.remove("hidden");
+          contactModal.classList.add("flex");
+          var nameEl = document.getElementById("newsletter-contact-name");
+          if (nameEl) nameEl.focus();
+        });
+        contactModal.addEventListener("click", function (e) {
+          if (e.target.closest && e.target.closest("[data-close-contact]")) closeContactModal();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && !contactModal.classList.contains("hidden")) closeContactModal();
+        });
+        contactForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var val = function (id) {
+            var el = document.getElementById(id);
+            return el ? el.value.trim() : "";
+          };
+          var email = val("newsletter-contact-email");
+          var emailErr = document.getElementById("newsletter-contact-email-error");
+          var errBox = document.getElementById("newsletter-contact-error");
+          var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+          if (emailErr) emailErr.classList.toggle("hidden", valid);
+          if (errBox) errBox.classList.add("hidden");
+          if (!valid) {
+            var emailEl = document.getElementById("newsletter-contact-email");
+            if (emailEl) emailEl.focus();
+            return;
+          }
+          var saveBtn = document.getElementById("newsletter-contact-save-btn");
+          if (saveBtn) saveBtn.disabled = true;
+          api("POST", bp("/api/admin/newsletter"), {
+            name: val("newsletter-contact-name"),
+            email: email,
+            status: val("newsletter-contact-status") || "SUBSCRIBED",
+            source: val("newsletter-contact-source"),
+            tags: val("newsletter-contact-tags"),
+            sendReply: !!(document.getElementById("newsletter-contact-send-reply") || {}).checked,
+            createTicket: !!(document.getElementById("newsletter-contact-create-ticket") || {}).checked
+          }).then(function (data) {
+            var sub = (data && data.subscriber) || {};
+            contactForm.reset();
+            var sourceEl = document.getElementById("newsletter-contact-source");
+            if (sourceEl) sourceEl.value = "Added by admin";
+            /* Show the new contact: clear search/filter, page 1. */
+            var searchEl = document.getElementById("newsletter-search");
+            if (searchEl) searchEl.value = "";
+            var filterEl = document.getElementById("newsletter-filter-status");
+            if (filterEl) filterEl.value = "all";
+            newsletterListState.page = 1;
+            closeContactModal();
+            toast((sub.email || email) + " added to the email list (" +
+              (sub.status === "UNSUBSCRIBED" ? "Unsubscribed" : "Subscribed") + ")" +
+              (data && data.ticket ? " — ticket " + data.ticket.reference + " created" : "") +
+              (data && data.mail && data.mail.replySent ? " — reply email sent" : ""));
+            if (data && data.mail && data.mail.problems && data.mail.problems.length) {
+              ticketError("newsletter-list-error",
+                "Contact added, but: " + data.mail.problems.join(" "));
+            }
+            return refreshNewsletterList();
+          }).catch(function (err) {
+            if (errBox) {
+              errBox.textContent = err.message || "Could not add this contact.";
+              errBox.classList.remove("hidden");
+            }
+            var emailEl2 = document.getElementById("newsletter-contact-email");
+            if (emailEl2) emailEl2.focus();
+          }).then(function () { if (saveBtn) saveBtn.disabled = false; });
+        });
+      }
+      var exportBtn = document.getElementById("newsletter-export");
+      if (exportBtn) exportBtn.addEventListener("click", function () {
+        window.location.href = bp("/api/admin/newsletter/export") + newsletterQuery();
+        toast("Exporting the email list as CSV");
+      });
+      var printBtn = document.getElementById("newsletter-print");
+      if (printBtn) printBtn.addEventListener("click", function () {
+        if (printBtn.disabled) return;
+        printBtn.disabled = true;
+        ticketError("newsletter-list-error", "");
+        /* Print List prints the FULL list — every subscriber, not
+           just the current page and regardless of the search/status
+           filter (Brian 2026-12-19). Page through the API with no
+           q/status until every record is in hand; never silently
+           truncate. */
+        var all = [];
+        var counts = null;
+        var fetchPage = function (page) {
+          return api("GET", bp("/api/admin/newsletter") +
+            "?page=" + page + "&perPage=100").then(function (data) {
+            if (!counts) counts = data.counts || {};
+            all = all.concat(data.subscribers || []);
+            var totalPages = (data.pagination || {}).totalPages || 1;
+            if (page < totalPages) {
+              if (page >= 1000) throw new Error(
+                "The email list is too large to print in one go (" +
+                fmtNum(counts.total) + " subscribers). Use Export CSV instead.");
+              return fetchPage(page + 1);
+            }
+            return data;
+          });
+        };
+        fetchPage(1).then(function () {
+          var area = document.getElementById("newsletter-print-area");
+          if (!area) throw new Error("Could not prepare the print list");
+          var subscribed = counts && counts.subscribed != null
+            ? counts.subscribed
+            : all.filter(function (r) { return r.status === "SUBSCRIBED"; }).length;
+          var unsubscribed = counts && counts.unsubscribed != null
+            ? counts.unsubscribed : all.length - subscribed;
+          area.innerHTML =
+            '<h1 style="font-size:20px;font-weight:700;margin:0 0 4px">TownHall Newsletter \u2014 Email List</h1>' +
+            '<p style="font-size:12px;color:#333;margin:0 0 12px">Printed ' +
+              esc(new Date().toLocaleString("en-US")) + " \u00b7 " + fmtNum(all.length) +
+              " subscriber" + (all.length === 1 ? "" : "s") + " (" +
+              fmtNum(subscribed) + " subscribed, " + fmtNum(unsubscribed) +
+              " unsubscribed)</p>" +
+            '<table><colgroup><col style="width:13%"><col style="width:23%"><col style="width:11%">' +
+            '<col style="width:15%"><col style="width:11%"><col style="width:9%">' +
+            '<col style="width:8%"><col style="width:10%"></colgroup><thead><tr>' +
+            ["Name", "Email", "Date subscribed", "Source", "Status", "Tags", "Ticket", "Mailchimp"].map(function (h) {
+              return "<th>" + h + "</th>";
+            }).join("") + "</tr></thead><tbody>" +
+            (all.length ? all.map(function (r) {
+              var cell = function (v) { return "<td>" + esc(v) + "</td>"; };
+              return "<tr>" + cell(r.name || (r.user && r.user.name) || "\u2014") +
+                cell(r.email) +
+                cell(fmtDate(r.subscribedAt)) +
+                cell(newsletterSourceLabel(r.source)) +
+                cell(r.status === "SUBSCRIBED" ? "Subscribed" : "Unsubscribed") +
+                cell(r.tags || "\u2014") +
+                cell(r.ticket ? r.ticket.reference : "\u2014") +
+                cell(r.mailchimpStatus ? titleCase(r.mailchimpStatus) : "\u2014") + "</tr>";
+            }).join("") : '<tr><td colspan="8">No subscribers yet.</td></tr>') +
+            "</tbody></table>";
+          window.print();
+        }).catch(function (err) {
+          ticketError("newsletter-list-error",
+            (err && err.message) || "Could not prepare the print list");
+          toast("Could not prepare the print list");
+        }).then(function () { printBtn.disabled = false; });
+      });
+      var mcExportBtn = document.getElementById("newsletter-mailchimp-export");
+      if (mcExportBtn) mcExportBtn.addEventListener("click", function () {
+        var mc = newsletterListState.mailchimp || {};
+        var total = newsletterListState.subscribed || 0;
+        if (!mc.enabled || !mc.configured) return;
+        if (total === 0) {
+          ticketError("newsletter-list-error", "There are no subscribed email addresses to export to Mailchimp yet.");
+          return;
+        }
+        var confirmText = "Export " + total + " subscribed email address" +
+          (total === 1 ? "" : "es") + " to Mailchimp audience " + (mc.audienceId || "") + "?\n\n" +
+          (mc.doubleOptIn
+            ? "Double opt-in is ON: new addresses get a Mailchimp confirmation email and are only subscribed once they click it.\n"
+            : "Double opt-in is OFF: addresses are subscribed in Mailchimp straight away.\n") +
+          (mc.tags && mc.tags.length ? "Tags applied: " + mc.tags.join(", ") + ".\n" : "") +
+          "Duplicates already in Mailchimp are updated in place, not duplicated. " +
+          "Unsubscribed addresses are not exported, and people who unsubscribed inside Mailchimp are not re-subscribed.";
+        if (!window.confirm(confirmText)) return;
+        ticketError("newsletter-list-error", "");
+        var resultEl = document.getElementById("newsletter-mailchimp-result");
+        if (resultEl) resultEl.classList.add("hidden");
+        var progress = document.getElementById("newsletter-mailchimp-progress");
+        var bar = document.getElementById("newsletter-mailchimp-bar");
+        var progressText = document.getElementById("newsletter-mailchimp-progress-text");
+        if (progress) progress.classList.remove("hidden");
+        mcExportBtn.disabled = true;
+        var done = 0, synced = 0, pending = 0, failed = 0;
+        var updateProgress = function () {
+          var pct = total ? Math.min(100, Math.round(done / total * 100)) : 100;
+          if (bar) bar.style.width = pct + "%";
+          if (progressText) progressText.textContent =
+            "Exporting to Mailchimp… " + done + " of " + total + " (" + pct + "%)";
+        };
+        updateProgress();
+        var chunk = function (offset) {
+          return api("POST",
+            bp("/api/admin/newsletter-settings/mailchimp/sync"),
+            { limit: 25, offset: offset }).then(function (data) {
+              synced += data.synced || 0;
+              pending += data.pending || 0;
+              failed += data.failed || 0;
+              done += data.total || 0;
+              if (data.totalSubscribed) total = data.totalSubscribed;
+              updateProgress();
+              if ((data.total || 0) > 0 && done < total) return chunk(done);
+              return data;
+            });
+        };
+        chunk(0).then(function () {
+          if (progressText) progressText.textContent =
+            "Export to Mailchimp finished: " + done + " of " + total + " processed.";
+          if (resultEl) {
+            resultEl.textContent = "Export to Mailchimp complete: " +
+              (synced + pending) + " of " + done + " subscribed address" +
+              (done === 1 ? "" : "es") + " sent to Mailchimp" +
+              (pending ? " (" + pending + " awaiting double opt-in confirmation)" : "") +
+              (failed ? "; " + failed + " failed — the Mailchimp column below shows the error for each." : ".") +
+              " Duplicates were updated in place; unsubscribed addresses were not exported.";
+            resultEl.classList.toggle("border-red-200", failed > 0);
+            resultEl.classList.toggle("bg-red-50", failed > 0);
+            resultEl.classList.toggle("text-red-700", failed > 0);
+            resultEl.classList.toggle("border-emerald-200", failed === 0);
+            resultEl.classList.toggle("bg-emerald-50", failed === 0);
+            resultEl.classList.toggle("text-emerald-800", failed === 0);
+            resultEl.classList.remove("hidden");
+          }
+          toast("Export to Mailchimp finished");
+          return refreshNewsletterList();
+        }).catch(function (err) {
+          ticketError("newsletter-list-error",
+            "Export to Mailchimp stopped after " + done + " of " + total +
+            ": " + err.message + " Addresses already exported stay exported; press Export to Mailchimp to run it again — duplicates are updated in place, so re-running is safe.");
+          if (progressText) progressText.textContent =
+            "Export stopped at " + done + " of " + total + ".";
+        }).then(function () {
+          mcExportBtn.disabled = !(newsletterListState.mailchimp &&
+            newsletterListState.mailchimp.enabled &&
+            newsletterListState.mailchimp.configured);
+        });
+      });
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest) return;
+        var pageBtn = e.target.closest("[data-newsletter-page]");
+        if (pageBtn && !pageBtn.disabled) {
+          newsletterListState.page = Number(pageBtn.getAttribute("data-newsletter-page")) || 1;
+          refreshNewsletterList().catch(function () {});
+          return;
+        }
+        var del = e.target.closest("[data-newsletter-delete]");
+        if (del) {
+          var email = del.getAttribute("data-newsletter-email") || "";
+          if (!window.confirm("Delete " + email + " from the newsletter email list permanently?")) return;
+          del.disabled = true;
+          api("DELETE", bp("/api/admin/newsletter/" + del.getAttribute("data-newsletter-delete")))
+            .then(function () {
+              toast(email + " deleted from the email list");
+              return refreshNewsletterList();
+            })
+            .catch(function (err) { ticketError("newsletter-list-error", err.message); })
+            .then(function () { del.disabled = false; });
+        }
+      });
+      newsletterListState.timer = setInterval(function () {
+        if (!document.hidden && document.getElementById("newsletter-table")) {
+          refreshNewsletterList().catch(function () {});
+        }
+      }, 30000);
+    }
+    return refreshNewsletterList();
+  }
+
+  /* ---------------- newsletter: Newsletter Settings ---------------- */
+  var newsletterSettingsDefaults = null;
+  var newsletterSettingsLoaded = null;
+  var newsletterReplyEditor = null;
+  function replyEditor() {
+    if (newsletterReplyEditor) return newsletterReplyEditor;
+    var target = document.getElementById("ns-reply-body");
+    var field = document.getElementById("ns-reply-body-html");
+    if (!target || !field || !window.TownHallTinyMceBlogEditor) return null;
+    var BH = window.TownHallBlogHtml;
+    /* Proven pattern (ticket email templates): created ONCE for this
+       page and never destroyed/rebuilt while typing or on sync —
+       sync() only copies sanitized HTML into the hidden field.
+       This Reply Email Body editor defines the shared TinyMCE
+       options used by every editor. No placeholder, Escape only
+       closes menus. */
+    newsletterReplyEditor = window.TownHallTinyMceBlogEditor.create({
+      target: target, field: field, baseUrl: "../js/vendor/tinymce",
+      height: 300, placeholder: "", /* shared Reply Email Body options */
+      sanitize: function (h) { return BH ? BH.sanitize(h) : h; },
+      toHtml: function (body) { return BH ? BH.toHtml(body) : (body || ""); },
+      textOf: function (h) { return BH ? BH.textOf(h) : h; },
+      onEscape: function () { /* menus close themselves; keep draft */ },
+      onInput: function () {
+        try {
+          localStorage.setItem("townhall.newsletterReplyDraft",
+            newsletterReplyEditor.sync());
+        } catch (e) { /* storage unavailable: draft stays in editor */ }
+      }
+    });
+    return newsletterReplyEditor;
+  }
+  function newsletterReplyBody() {
+    var ed = replyEditor();
+    if (ed) return ed.sync();
+    var target = document.getElementById("ns-reply-body");
+    var raw = target ? target.value : "";
+    return window.TownHallBlogHtml ? window.TownHallBlogHtml.sanitize(raw) : raw;
+  }
+  function setNewsletterReplyBody(body) {
+    var ed = replyEditor();
+    if (ed) { ed.setValue(body || ""); ed.ensure(); return; }
+    var target = document.getElementById("ns-reply-body");
+    if (target) target.value = body || "";
+  }
+  function loadNewsletterSettings() {
+    var form = document.getElementById("newsletter-settings-form");
+    if (!form) return Promise.resolve();
+    function setVal(id, v) {
+      var el = document.getElementById(id);
+      if (el) el.value = v == null ? "" : String(v);
+    }
+    function val(id) {
+      var el = document.getElementById(id);
+      return el ? el.value.trim() : "";
+    }
+    function applyMailchimp(mc) {
+      mc = mc || {};
+      $$("[data-mailchimp-switch]").forEach(function (btn) {
+        setToggle(btn, !!mc[btn.getAttribute("data-mailchimp-switch")]);
+      });
+      setVal("mc-audience-id", mc.audienceId || "");
+      setVal("mc-server-prefix", mc.serverPrefix || "");
+      setVal("mc-tags", (mc.tags || []).join(", "));
+      /* The stored key is never sent to the browser: the field is
+         always blank, with a masked status line instead. */
+      setVal("mc-api-key", "");
+      var keyStatus = document.getElementById("mc-api-key-status");
+      if (keyStatus) {
+        keyStatus.textContent = mc.apiKeySet
+          ? "An API key is saved (" + (mc.apiKeyMasked || "••••••••") +
+            "). It is stored encrypted and never shown. Paste a new key to replace it, or leave this blank to keep it."
+          : "No API key saved yet.";
+      }
+      var clearBtn = document.getElementById("mc-clear-key");
+      if (clearBtn) clearBtn.disabled = !mc.apiKeySet;
+      var prefixStatus = document.getElementById("mc-server-prefix-status");
+      if (prefixStatus) {
+        prefixStatus.textContent = mc.effectiveServerPrefix
+          ? "Currently using " + mc.effectiveServerPrefix + ".api.mailchimp.com" +
+            (mc.serverPrefix ? " (your override)." : " (from your API key).")
+          : "Taken from the end of your API key once one is saved.";
+      }
+      var status = document.getElementById("mc-status");
+      if (status) {
+        var counts = mc.counts || {};
+        var lines = [];
+        lines.push(mc.enabled
+          ? "Mailchimp sync is ON" + (mc.configured
+              ? " — new signups sync to audience " + (mc.audienceId || "") + "."
+              : " but not fully configured yet (API key / Audience ID missing).")
+          : "Mailchimp sync is OFF. Your TownHall list, tickets and reply emails work without it.");
+        if (mc.lastTestAt) {
+          lines.push("Last test: " + (mc.lastTestStatus === "ok" ? "connected" : "failed") +
+            " · " + fmtDateTime(mc.lastTestAt) +
+            (mc.lastTestError ? " — " + mc.lastTestError : ""));
+        }
+        if (mc.lastSyncAt) {
+          lines.push("Last sync of existing subscribers: " +
+            fmtDateTime(mc.lastSyncAt) +
+            (mc.lastSyncError ? " — " + mc.lastSyncError : ""));
+        }
+        if (counts.synced || counts.pending || counts.failed) {
+          lines.push("On your list: " + fmtNum(counts.synced) + " synced, " +
+            fmtNum(counts.pending) + " pending double opt-in, " +
+            fmtNum(counts.failed) + " failed (details in View Email List).");
+        }
+        status.textContent = lines.join(" ");
+      }
+    }
+    function apply(data, keepDrafts) {
+      var s = data.settings || {};
+      newsletterSettingsLoaded = data;
+      if (data.defaults) newsletterSettingsDefaults = data.defaults;
+      $$("[data-newsletter-switch]").forEach(function (btn) {
+        setToggle(btn, !!s[btn.getAttribute("data-newsletter-switch")]);
+      });
+      setVal("ns-reply-subject", s.replySubject || "");
+      var body = s.replyBody || "";
+      var restored = false;
+      if (keepDrafts) {
+        try {
+          var draft = localStorage.getItem("townhall.newsletterReplyDraft");
+          if (draft && draft !== body) { body = draft; restored = true; }
+        } catch (e) { /* ignore */ }
+      }
+      setNewsletterReplyBody(body);
+      var note = document.getElementById("ns-draft-note");
+      if (note) {
+        note.textContent = restored
+          ? "An unsaved reply-email draft was restored. Press Save Newsletter Settings to keep it, or Reset to discard it."
+          : "";
+        note.classList.toggle("hidden", !restored);
+      }
+      var fromEl = document.getElementById("ns-from-effective");
+      if (fromEl) {
+        fromEl.textContent = data.ticketFrom && data.ticketFrom.configured
+          ? "replies currently go out from " + data.ticketFrom.name +
+            " <" + data.ticketFrom.email + ">" +
+            (data.ticketFrom.isOverride
+              ? " (the Ticket System Settings From address, overriding the system email)."
+              : data.ticketFrom.source === "admin-fallback"
+                ? " (the administrator email fallback — no system email is saved in Admin > Notifications yet)."
+                : " (the system email from Admin > Notifications, because no From address is defined in Ticket System Settings).")
+          : "no system email or administrator email is available yet — the reply cannot be sent until the system email is set in Admin > Notifications.";
+      }
+      var logoEl = document.getElementById("ns-logo-effective");
+      if (logoEl) {
+        logoEl.textContent = data.emailLogoMode === "custom" && data.emailLogoUrl
+          ? "the custom email logo uploaded in Ticket System Settings, centred at the top of the reply."
+          : "the site logo from Admin > Template > Logo (or the shipped TownHall logo), centred at the top of the reply.";
+      }
+      var sigEl = document.getElementById("ns-signature-effective");
+      if (sigEl) {
+        var sigText = String(data.signature || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+        sigEl.textContent = sigText
+          ? "Current signature: “" + sigText + "”"
+          : "No signature is set, so none is added.";
+      }
+      var adminEl = document.getElementById("ns-admin-effective");
+      if (adminEl) {
+        adminEl.textContent = data.adminNotificationEmail
+          ? data.adminNotificationEmail +
+            (data.adminEmailIsFallback
+              ? " (prefilled from the earliest admin account — save it in Ticket System Settings to store it)."
+              : " (from Ticket System Settings).")
+          : "not set — set it in Ticket System Settings so signup notifications reach you.";
+      }
+      var testTo = document.getElementById("ns-test-to");
+      if (testTo && !testTo.value && data.adminNotificationEmail) {
+        testTo.value = data.adminNotificationEmail;
+      }
+      applyMailchimp(data.mailchimp);
+    }
+    function collect() {
+      var settings = {
+        replySubject: val("ns-reply-subject"),
+        replyBody: newsletterReplyBody(),
+        mailchimp: {
+          audienceId: val("mc-audience-id"),
+          serverPrefix: val("mc-server-prefix"),
+          tags: val("mc-tags")
+        }
+      };
+      $$("[data-newsletter-switch]").forEach(function (btn) {
+        settings[btn.getAttribute("data-newsletter-switch")] = toggleOn(btn);
+      });
+      $$("[data-mailchimp-switch]").forEach(function (btn) {
+        settings.mailchimp[btn.getAttribute("data-mailchimp-switch")] = toggleOn(btn);
+      });
+      var key = val("mc-api-key");
+      if (key) settings.mailchimp.apiKey = key;
+      return settings;
+    }
+    function clearDraft() {
+      try { localStorage.removeItem("townhall.newsletterReplyDraft"); }
+      catch (e) { /* ignore */ }
+      var note = document.getElementById("ns-draft-note");
+      if (note) note.classList.add("hidden");
+    }
+    function save() {
+      return api("PATCH", bp("/api/admin/newsletter-settings"),
+        { settings: collect() })
+        .then(function (data) {
+          clearDraft();
+          apply(data, false);
+          return data;
+        });
+    }
+    function preview() {
+      var panel = document.getElementById("ns-preview-panel");
+      if (!panel) return;
+      var vars = {
+        email: "emily@example.com",
+        site_name: "TownHall",
+        unsubscribe_url: window.location.origin +
+          bp("/newsletter-unsubscribe.html?token=sample")
+      };
+      var sub = function (input, html) {
+        return String(input || "").replace(/\{(\w+)\}/g, function (m, key) {
+          if (vars[key] === undefined) return m;
+          return html ? esc(vars[key]).replace(/\n/g, "<br>") : vars[key];
+        });
+      };
+      var BH = window.TownHallBlogHtml;
+      var bodyHtml = newsletterReplyBody();
+      var rendered = sub(BH ? BH.sanitize(bodyHtml) : bodyHtml, true);
+      var sig = newsletterSettingsLoaded && newsletterSettingsLoaded.signature;
+      if (sig && String(sig).replace(/<[^>]*>/g, "").trim()) {
+        rendered += sub(BH ? BH.sanitize(sig) : sig, true);
+      }
+      if (bodyHtml.indexOf("{unsubscribe_url}") === -1) {
+        rendered += '<p><a href="' + esc(vars.unsubscribe_url) +
+          '">Unsubscribe from the TownHall newsletter</a></p>';
+      }
+      var plain = sub((bodyHtml + (sig || ""))
+        .replace(/<\/p>\s*<p[^>]*>/gi, "\n\n")
+        .replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, ""), false);
+      panel.innerHTML =
+        '<p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Preview with sample data</p>' +
+        '<p class="mt-2 text-sm"><span class="font-semibold text-slate-700">Subject:</span> ' +
+          esc(sub(val("ns-reply-subject"), false)) + "</p>" +
+        '<div class="mt-3 rounded-lg border border-slate-200 bg-white p-4 text-sm leading-relaxed text-slate-700">' +
+          rendered + "</div>" +
+        '<p class="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Plain-text version</p>' +
+        '<pre class="mt-1 whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-700">' +
+          esc(plain.trim()) + "</pre>";
+      panel.classList.remove("hidden");
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    if (!form._newsletterBound) {
+      form._newsletterBound = true;
+      $$("[data-newsletter-switch]").forEach(function (btn) {
+        btn.addEventListener("click", function () { setToggle(btn, !toggleOn(btn)); });
+      });
+      $$("[data-mailchimp-switch]").forEach(function (btn) {
+        btn.addEventListener("click", function () { setToggle(btn, !toggleOn(btn)); });
+      });
+      var previewBtn = document.getElementById("ns-preview");
+      if (previewBtn) previewBtn.addEventListener("click", preview);
+      var resetTemplate = document.getElementById("ns-reset-template");
+      if (resetTemplate) resetTemplate.addEventListener("click", function () {
+        if (!newsletterSettingsDefaults) return;
+        /* Reset returns "Send Reply Email" to its checked default
+           (Brian, 2026-12-19), not just the subject/body wording. */
+        $$("[data-newsletter-switch=\"replyEnabled\"]").forEach(function (btn) {
+          setToggle(btn, newsletterSettingsDefaults.replyEnabled !== false);
+        });
+        setVal("ns-reply-subject", newsletterSettingsDefaults.replySubject);
+        setNewsletterReplyBody(newsletterSettingsDefaults.replyBody);
+        clearDraft();
+        toast("Reply email reset — press Save Newsletter Settings to apply");
+      });
+      var testBtn = document.getElementById("ns-test-email");
+      if (testBtn) testBtn.addEventListener("click", function () {
+        ticketError("newsletter-settings-error", "");
+        ticketError("newsletter-settings-success", "");
+        testBtn.disabled = true;
+        save().then(function () {
+          return api("POST", bp("/api/admin/newsletter-settings/test-email"),
+            { to: val("ns-test-to") });
+        }).then(function (data) {
+          if (data.ok) {
+            ticketError("newsletter-settings-success",
+              "Test reply email sent to " + data.to + " from " +
+              data.from.name + " <" + data.from.email + ">.");
+            toast("Test email sent");
+          } else {
+            ticketError("newsletter-settings-error",
+              "Test email was not sent: " +
+              (data.skipped || (data.problems || []).join(" ") ||
+               (data.errors || []).join("; ") || "unknown error"));
+          }
+        }).catch(function (err) {
+          ticketError("newsletter-settings-error", err.message);
+        }).then(function () { testBtn.disabled = false; });
+      });
+      var mcTest = document.getElementById("mc-test");
+      if (mcTest) mcTest.addEventListener("click", function () {
+        ticketError("newsletter-settings-error", "");
+        ticketError("newsletter-settings-success", "");
+        mcTest.disabled = true;
+        save().then(function () {
+          return api("POST", bp("/api/admin/newsletter-settings/mailchimp/test"), {});
+        }).then(function (data) {
+          if (data.mailchimp) applyMailchimp(data.mailchimp);
+          if (data.ok) {
+            ticketError("newsletter-settings-success", data.message);
+            toast("Mailchimp connected");
+          } else {
+            ticketError("newsletter-settings-error",
+              "Mailchimp test failed: " + data.message);
+          }
+        }).catch(function (err) {
+          ticketError("newsletter-settings-error", err.message);
+        }).then(function () { mcTest.disabled = false; });
+      });
+      var mcSync = document.getElementById("mc-sync");
+      if (mcSync) mcSync.addEventListener("click", function () {
+        if (!window.confirm("Sync everyone currently subscribed on the TownHall email list to Mailchimp now?")) return;
+        ticketError("newsletter-settings-error", "");
+        ticketError("newsletter-settings-success", "");
+        mcSync.disabled = true;
+        save().then(function () {
+          return api("POST", bp("/api/admin/newsletter-settings/mailchimp/sync"), {});
+        }).then(function (data) {
+          if (data.mailchimp) applyMailchimp(data.mailchimp);
+          ticketError(data.ok ? "newsletter-settings-success" : "newsletter-settings-error",
+            data.message);
+          toast("Mailchimp sync finished");
+        }).catch(function (err) {
+          ticketError("newsletter-settings-error", err.message);
+        }).then(function () { mcSync.disabled = false; });
+      });
+      var mcClear = document.getElementById("mc-clear-key");
+      if (mcClear) mcClear.addEventListener("click", function () {
+        if (!window.confirm("Remove the saved Mailchimp API key and switch Mailchimp sync off? Your TownHall email list is not affected.")) return;
+        ticketError("newsletter-settings-error", "");
+        mcClear.disabled = true;
+        api("PATCH", bp("/api/admin/newsletter-settings"), {
+          settings: { mailchimp: { clearApiKey: true, enabled: false } }
+        }).then(function (data) {
+          apply(data, true);
+          ticketError("newsletter-settings-success",
+            "Mailchimp API key removed and sync switched off.");
+          toast("Mailchimp API key removed");
+        }).catch(function (err) {
+          ticketError("newsletter-settings-error", err.message);
+        }).then(function () { mcClear.disabled = false; });
+      });
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        ticketError("newsletter-settings-error", "");
+        ticketError("newsletter-settings-success", "");
+        var btn = document.getElementById("ns-save");
+        if (btn) btn.disabled = true;
+        save().then(function () {
+          ticketError("newsletter-settings-success",
+            "Newsletter settings saved. The footer form and reply email use them straight away.");
+          toast("Newsletter settings saved");
+        }).catch(function (err) {
+          ticketError("newsletter-settings-error", err.message);
+        }).then(function () { if (btn) btn.disabled = false; });
+      });
+      var reset = document.getElementById("ns-reset");
+      if (reset) reset.addEventListener("click", function () {
+        if (!window.confirm("Reset the newsletter form toggles and reply email to the shipped defaults? Your Mailchimp connection is kept.")) return;
+        ticketError("newsletter-settings-error", "");
+        api("POST", bp("/api/admin/newsletter-settings"), { action: "reset" })
+          .then(function (data) {
+            clearDraft();
+            apply(data, false);
+            ticketError("newsletter-settings-success",
+              "Newsletter settings reset to defaults. Mailchimp connection kept.");
+            toast("Newsletter settings reset");
+          })
+          .catch(function (err) {
+            ticketError("newsletter-settings-error", err.message);
+          });
+      });
+    }
+    return api("GET", bp("/api/admin/newsletter-settings"))
+      .then(function (data) { apply(data, true); })
+      .catch(function (err) {
+        ticketError("newsletter-settings-error",
+          err.message || "Could not load newsletter settings");
+      });
+  }
+
   /* ---------------- page dispatch ---------------- */
   var LOADERS = {
     "index.html": loadOverview,
@@ -4427,7 +6652,12 @@
     "logo.html": loadStyles,
     "navigation.html": loadNavigation,
     "header-footer.html": loadHeaderFooter,
-    "theme.html": loadTheme
+    "theme.html": loadTheme,
+    "create-ticket.html": loadCreateTicket,
+    "tickets.html": loadTickets,
+    "ticket-settings.html": loadTicketSettings,
+    "newsletter.html": loadNewsletterList,
+    "newsletter-settings.html": loadNewsletterSettings
   };
   function loadPage() {
     var loader = LOADERS[page];
@@ -4732,6 +6962,10 @@
     }
     if (page === "reports.html" && action === "export") {
       return exportReport(btn.getAttribute("data-format") === "pdf" ? "pdf" : "csv");
+    }
+    if (page === "reports.html" && action === "print-report") {
+      window.print();
+      return Promise.resolve();
     }
     if (page === "security.html" && (action === "approve" || action === "deny")) {
       var status = action === "approve" ? "APPROVED" : "REJECTED";
@@ -5190,7 +7424,10 @@
       onInput: function () {
         if (field.value.trim()) showError("post-body-error", "");
       },
-      onEscape: function () { closeModal("post-form-modal"); }
+      /* Escape closes TinyMCE menus only — never the modal, so an
+         unsaved post draft cannot be lost by pressing Escape
+         while typing (close with Cancel/X instead). */
+      onEscape: function () { /* menus close themselves; keep draft */ }
     });
     window.__thBlogEditor = tinyBlogEditor; /* full-screen toggle hook */
     return tinyBlogEditor;
@@ -5455,16 +7692,17 @@
       "notification-email-form": function () {
         var fromEmail = val("notification-from-email").trim().toLowerCase();
         var fromName = val("notification-from-name").trim() || "TownHall";
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fromEmail)) {
-          notificationEmailStatus("Enter a valid From email address, e.g. notifications@yourdomain.com — on the same domain as this site.", true);
+        if (fromEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fromEmail)) {
+          notificationEmailStatus("Enter a valid system email address, e.g. notifications@yourdomain.com — on the same domain as this site — or leave it blank to use the administrator email fallback.", true);
           return null;
         }
         return api("PATCH", bp("/api/admin/notifications/email"),
           { fromEmail: fromEmail, fromName: fromName }).then(function (data) {
           notificationEmailStatus((data && data.warning) ||
-            "From email saved. Notification email will be sent from " + fromEmail + ".",
+            "System email saved. All TownHall email will be delivered from " +
+            fromEmail + " by default, unless a settings page defines its own From.",
             !!(data && data.warning));
-          toast("From email saved");
+          toast("System email saved");
           return;
         });
       },

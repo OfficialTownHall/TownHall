@@ -87,3 +87,28 @@ test("readFormDataCapped caps multipart and parses normal uploads", async () => 
   const big = new Request("https://example.com/up", { method: "POST", body: fd2 });
   await assert.rejects(() => readFormDataCapped(big, 1024), /too large/);
 });
+
+test("rate limiter flood does not reset every live counter", () => {
+  const stamp = Date.now();
+  for (let i = 0; i < 5000; i++) rateLimit(`flood-a-${stamp}-${i}`, 5, 60000);
+  const marker = `marker-${stamp}`;
+  rateLimit(marker, 1, 60000);
+  // Push past MAX_BUCKETS: eviction must drop only the oldest
+  // tenth, not clear() every counter (the marker, mid-order,
+  // keeps its count and still blocks).
+  for (let i = 0; i < 6000; i++) rateLimit(`flood-b-${stamp}-${i}`, 5, 60000);
+  assert.throws(() => rateLimit(marker, 1, 60000), /Too many/);
+});
+test("session cookie is Secure when configured origin is https", async () => {
+  const { sessionCookieHeader } = await import("../lib/auth");
+  const prev = process.env.APP_URL;
+  process.env.APP_URL = "https://townhall.example";
+  try {
+    const req = new Request("http://townhall.example/api/auth/login", {
+      method: "POST", headers: { "x-forwarded-proto": "http" },
+    });
+    assert.match(sessionCookieHeader("tok", req), /; Secure/);
+  } finally {
+    if (prev === undefined) delete process.env.APP_URL; else process.env.APP_URL = prev;
+  }
+});

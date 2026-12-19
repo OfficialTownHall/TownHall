@@ -32,6 +32,9 @@ const isThemeKey = (k: string) =>
 const isLoginImageKey = (k: string) => k === "login_image";
 // About page content is validated by /api/admin/about-page only.
 const isAboutPageKey = (k: string) => k === "about_page";
+// Ticket system settings are validated by
+// /api/admin/ticket-settings only.
+const isTicketSettingsKey = (k: string) => k === "ticket_system_settings";
 // Per-page faded backgrounds are validated by
 // /api/admin/page-backgrounds only.
 const isPageBackgroundKey = (k: string) => k.startsWith("page_background");
@@ -99,6 +102,8 @@ export const PATCH = handle(async (req: Request) => {
     throw new ApiError(400, "The Login / Register image is managed in Admin > Template > Theme > Login / Register, not site settings.");
   if (entries.some(([k]) => isAboutPageKey(k)))
     throw new ApiError(400, "About page content is managed in Admin > Content > About Us, not site settings.");
+  if (entries.some(([k]) => isTicketSettingsKey(k)))
+    throw new ApiError(400, "Ticket settings are managed in Admin > Support > Ticket System Settings, not site settings.");
   if (entries.some(([k]) => isPageBackgroundKey(k)))
     throw new ApiError(400, "Per-page faded backgrounds are managed in Admin > Template > Theme, not site settings.");
   if (entries.some(([k]) => isZoomSecretKey(k)))

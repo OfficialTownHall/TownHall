@@ -27,6 +27,9 @@ export const POST = handle(async (req: Request) => {
     const del = async (name: string, run: () => Promise<{ count: number }>) => {
       out[name] = (await run()).count;
     };
+    await del("newsletterSubscribers", () => tx.newsletterSubscriber.deleteMany());
+    await del("ticketMessages", () => tx.ticketMessage.deleteMany());
+    await del("supportTickets", () => tx.supportTicket.deleteMany());
     await del("votes", () => tx.vote.deleteMany());
     await del("comments", () => tx.comment.deleteMany());
     await del("forumReports", () => tx.forumReport.deleteMany());

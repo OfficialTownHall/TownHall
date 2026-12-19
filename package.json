@@ -32,7 +32,9 @@
     "test:profile-url": "tsx --test tests/profile-url.test.ts",
     "test:overview-stat-dropdown": "tsx --test tests/overview-stat-dropdown.test.ts",
     "test:migrations": "tsx --test tests/migrations.test.ts",
-    "test:installer": "tsx --test tests/installer.test.ts"
+    "test:installer": "tsx --test tests/installer.test.ts",
+    "test:tickets": "tsx --test tests/tickets.test.ts",
+    "test:newsletter": "tsx --test tests/newsletter.test.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

@@ -38,8 +38,9 @@ export const POST = handle(async (req: Request) => {
       data: members.map((m) => ({ userId: m.id, type: "broadcast", title, body: text })),
     });
   }
-  // Email channel: actually send, from the From address configured in
-  // Admin > Notifications (same-domain disclosure there). HTML email
+  // Email channel: actually send, from the system email configured in
+  // Admin > Notifications (administrator fallback when blank;
+  // same-domain disclosure there). HTML email
   // carries the settings logo at the top, centred (lib/mail.ts).
   let emailSent = 0, emailFailed = 0;
   let emailWarning: string | null = null;

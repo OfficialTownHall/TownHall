@@ -182,8 +182,8 @@ test("toggles: blue when active, no excess padding, flush knob", () => {
     assert.doesNotMatch(html, /left-0\.5 top-0\.5 h-5 w-5/, `${page} knob inset`);
   }
   const adminCss = read("public/admin/css/admin.css");
-  assert.match(adminCss, /button\[data-toggle\] \{[\s\S]*?padding: 0;/);
-  assert.match(adminCss, /button\[data-toggle\]\[aria-checked="true"\] \{\s*background-color: var\(--color-brand\);/);
+  assert.match(adminCss, /button\[data-toggle\][^{]*\{[\s\S]*?padding: 0;/);
+  assert.match(adminCss, /button\[data-toggle\]\[aria-checked="true"\][^{]*\{\s*background-color: var\(--color-brand\);/);
   const css = read("public/css/tailwind.css");
   assert.match(css, /\.pref-toggle \{[^}]*padding: 0; margin: 0;/);
   assert.match(css, /\.pref-toggle\[aria-checked="true"\] \{ background-color: #155282; \}/);
@@ -265,7 +265,7 @@ test("Add Thread body is TinyMCE rich text, sanitized server-side and on render"
   assert.match(wiring, /forumThreadEditor\.sync\(\)/);
   assert.match(wiring, /TownHallBlogHtml\.toHtml\(t\.body/);
   assert.match(read("app/api/forum/threads/route.ts"), /sanitizeBlogHtml\(str\(body\.body\)\)/);
-  // Admin New/Edit thread body: same full editor + sanitizer as public.
+  // Admin New/Edit thread body: same shared editor + sanitizer as public.
   const adminForums = read("templates/admin/forums.html");
   assert.match(adminForums, /\.\.\/js\/blog-html\.js/);
   assert.match(adminForums, /\.\.\/js\/vendor\/tinymce\/tinymce\.min\.js/);
@@ -280,11 +280,18 @@ test("Add Thread body is TinyMCE rich text, sanitized server-side and on render"
   assert.match(adminWiring, /openForumThreadEditor\(thread\.body \|\| ""\)/);
   assert.match(adminWiring, /forumThreadEditor\.sync\(\)|ed\.sync\(\)/);
   assert.match(adminWiring, /body: bodyHtml/);
-  // Phone width: scrolling toolbar (wrapped full toolbar leaves a
-  // zero-height edit area at 390px); desktop keeps wrap like public.
-  assert.match(adminWiring, /toolbarMode: window\.innerWidth < 640 \? "scrolling" : "wrap"/);
-  assert.match(read("public/js/tinymce-blog-editor.js"),
-    /toolbar_mode: opts\.toolbarMode \|\| "wrap"/);
+  // One shared TinyMCE option set everywhere (Brian 2026-12-19):
+  // the Reply Email Body set, helper-owned; no per-editor
+  // compact/profile/toolbarMode anywhere in the wiring.
+  const helper = read("public/js/tinymce-blog-editor.js");
+  assert.match(helper, /var SHARED_OPTIONS = \{/);
+  assert.match(helper, /menubar: false/);
+  assert.match(helper,
+    /plugins: "advlist autolink charmap link lists preview quickbars"/);
+  assert.match(helper, /toolbar_mode: sharedToolbarMode\(\)/);
+  assert.doesNotMatch(helper, /opts\.(compact|profile|toolbarMode)/);
+  assert.doesNotMatch(adminWiring, /profile: "email"|toolbarMode:/);
+  assert.doesNotMatch(wiring, /profile: "email"|toolbarMode:/);
   assert.match(adminWiring, /TownHallBlogHtml\.textOf\(bodyHtml\)/);
   // Server re-sanitizes admin create and edit, rejecting empty bodies.
   assert.match(read("app/api/admin/forums/route.ts"),

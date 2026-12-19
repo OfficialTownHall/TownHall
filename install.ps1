@@ -195,10 +195,12 @@ $demoEmails = @('sarah.lindqvist@example.com','marcus.webb@example.com',
   'priya.nair@example.com','diego.alvarez@example.com','emily@townhall.local',
   'tom.becker@example.com','aisha.rahman@example.com',
   'nora.fitzgerald@example.com','ken.watanabe@example.com')
-function Assert-AdminEmail($Value) {
+function Assert-AdminEmail($Value, $Seed) {
+  # The demo collision only exists when demo data will be seeded
+  # (the graphical wizard allows a demo email on a no-demo install).
   if (-not (Test-Email $Value)) { throw "Enter a valid ADMIN email address (got '$Value')." }
-  if ($demoEmails -contains "$Value".ToLowerInvariant()) {
-    throw "ADMIN email '$Value' is one of the seeded demo accounts - choose a different admin email."
+  if ($Seed -and ($demoEmails -contains "$Value".ToLowerInvariant())) {
+    throw "ADMIN email '$Value' is one of the seeded demo accounts - choose a different admin email, or install without demo data."
   }
 }
 function Ensure-Password($Value, $Label) {
@@ -248,6 +250,36 @@ function Apply-Backfill {
     if ($found -ge 0) { $lines[$found] = $line } else { [void]$lines.Add($line) }
   }
   Write-EnvFile (($lines -join "`n") + "`n")
+}
+$script:installLockHeld = $false
+function Acquire-InstallLock {
+  # Cross-process install lock shared with the graphical installer
+  # and install.sh: two installers must never run over each other.
+  # A lock older than 2 hours is stale (crashed install) and is
+  # replaced. Dry-run changes nothing, so it takes no lock.
+  if ($DryRun) { return }
+  $lockPath = Join-Path $PWD '.townhall-installing'
+  if (Test-Path $lockPath) {
+    if ((Get-Item $lockPath).LastWriteTime -lt (Get-Date).AddHours(-2)) {
+      Remove-Item $lockPath -Force
+    } else {
+      throw 'Another TownHall installation is already running (.townhall-installing exists). Wait for it to finish; if it crashed, delete .townhall-installing and re-run (a lock older than 2 hours is treated as stale automatically).'
+    }
+  }
+  try {
+    $fs = [IO.File]::Open($lockPath, [IO.FileMode]::CreateNew)
+    $bytes = [Text.Encoding]::UTF8.GetBytes("$PID $([DateTime]::UtcNow.ToString('o'))`n")
+    $fs.Write($bytes, 0, $bytes.Length); $fs.Close()
+  } catch {
+    throw 'Another TownHall installation is already running (.townhall-installing exists). Wait for it to finish, then re-run.'
+  }
+  $script:installLockHeld = $true
+}
+function Release-InstallLock {
+  if ($script:installLockHeld) {
+    Remove-Item (Join-Path $PWD '.townhall-installing') -Force -ErrorAction SilentlyContinue
+    $script:installLockHeld = $false
+  }
 }
 function Scrub-SeedPasswords {
   # The seed passwords must not sit in .env - scrubbed on success AND
@@ -449,13 +481,14 @@ if (Test-Path .env) {
       # backslashes stay as-is. (-creplace: \N/\R are not escapes.)
       if ($v.Length -ge 2 -and $v.StartsWith('"') -and $v.EndsWith('"')) {
         $v = $v.Substring(1, $v.Length - 2) -creplace '\\\$', '$$' `
-             -creplace '\\n', "`n" -creplace '\\r', "`r"
+             -creplace '\\n', "`n" -creplace '\\r', "`r" -creplace '\\"', '"' 
       } elseif ($v.Length -ge 2 -and
                 (($v.StartsWith("'") -and $v.EndsWith("'")) -or
                  ($v.StartsWith('`') -and $v.EndsWith('`')))) {
         $v = $v.Substring(1, $v.Length - 2) -creplace '\\\$', '$$'
       } else {
-        $v = $v -creplace '\\\$', '$$'
+        # Unquoted: drop a trailing comment the way dotenv does.
+        $v = ($v -replace '\s+#.*$', '') -creplace '\\\$', '$$'
       }
       $old[$Matches[1]] = $v
     }
@@ -563,7 +596,7 @@ if ($needAdminCreds) {
   }
   if (-not $AdminName -or $AdminName.Length -gt 120) { throw 'ADMIN name must be 1-120 characters.' }
   $AdminEmail = "$AdminEmail".ToLowerInvariant()
-  Assert-AdminEmail $AdminEmail
+  Assert-AdminEmail $AdminEmail $doSeed
   if (-not $adminPassword) { $adminPassword = Prompt-Secret 'ADMIN password (at least 8 characters, 8-72 bytes)' }
   $adminPassword = Ensure-Password $adminPassword "ADMIN  $AdminEmail"
   Assert-Password 'ADMIN password' $adminPassword
@@ -589,6 +622,9 @@ if (-not (Test-Path $applyScript)) {
     throw "$applyScript not found. It is part of the TownHall package and creates the admin account + default settings; re-upload the complete project and re-run."
   }
 }
+
+# Take the cross-process install lock before anything is written.
+Acquire-InstallLock
 
 # ------------------------------------------------------------ .env handling
 if ($keepEnv) {
@@ -673,7 +709,7 @@ if ($keepEnv) {
       '# Written by install.ps1. Never commit this file.'
       "DATABASE_URL=$(Env-Quote $dbUrl)"
       "PORT=$Port"
-      '# HOSTNAME=0.0.0.0  # optional listen address (default: all interfaces via server.js)'
+      $(if (Old 'HOSTNAME') { "HOSTNAME=$(Env-Quote (Old 'HOSTNAME'))" } else { '# HOSTNAME=0.0.0.0  # optional listen address (default: all interfaces via server.js)' })
       "TOWNHALL_DOMAIN=$(Env-Quote $Domain)"
       "TOWNHALL_BASE_PATH=$(Env-Quote $BasePath)"
       "APP_URL=$(Env-Quote $AppUrl)"
@@ -694,7 +730,7 @@ if ($keepEnv) {
       "SMTP_SECURE=$(Env-Quote $smtpSecureValue)"
       "MAIL_FROM=$(Env-Quote $MailFrom)"
       "MAIL_FROM_NAME=$(Env-Quote $MailFromName)"
-      '# TOWNHALL_SENDMAIL_PATH=/usr/lib/sendmail  # optional sendmail override when SMTP_HOST is blank'
+      $(if (Old 'TOWNHALL_SENDMAIL_PATH') { "TOWNHALL_SENDMAIL_PATH=$(Env-Quote (Old 'TOWNHALL_SENDMAIL_PATH'))" } else { '# TOWNHALL_SENDMAIL_PATH=/usr/lib/sendmail  # optional sendmail override when SMTP_HOST is blank' })
       "ZOOM_CONFIG_ENCRYPTION_KEY=$(Env-Quote $zoomKey)"
       "TOTP_ENCRYPTION_KEY=$(Env-Quote $totpKey)"
       'NODE_ENV=production'
@@ -825,7 +861,7 @@ server {
     listen 80;
     server_name $serverName;
     client_max_body_size 64m;
-    location / {
+$(if ($BasePath) { "    location = $BasePath {`n        return 308 $BasePath/`$is_args`$args;`n    }`n    location $BasePath/ {" } else { '    location / {' })
         proxy_pass http://127.0.0.1:$Port;
         proxy_http_version 1.1;
         proxy_set_header Host `$host;
@@ -837,7 +873,7 @@ server {
 "@ | Set-Content -Encoding ascii deploy\nginx-townhall.conf
   @"
 $serverName {
-    reverse_proxy 127.0.0.1:$Port
+$(if ($BasePath) { "    handle $BasePath {`n        reverse_proxy 127.0.0.1:$Port`n    }`n    handle $BasePath/* {`n        reverse_proxy 127.0.0.1:$Port`n    }" } else { "    reverse_proxy 127.0.0.1:$Port" })
     request_body {
         max_size 64MB
     }
@@ -896,4 +932,5 @@ if ($generated.Count) {
     try { Scrub-SeedPasswords }
     catch { Warn "Could not scrub seed passwords from .env: $($_.Exception.Message)" }
   }
+  Release-InstallLock
 }

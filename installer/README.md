@@ -38,9 +38,10 @@ optional application path for subpath installs, an optional
 member/demo password — in this graphical installer, blank means a
 generated password that is not shown and cannot be recovered, so
 enter one to sign in as `emily.chen` or reset it later in
-Admin → Members — and an optional notification From address; leaving
-it blank in the wizard stores nothing, so no email is sent until you
-set a From address in Admin → Notifications) → logo upload or keep the default
+Admin → Members — and an optional system email address, the default
+From for all TownHall email; leaving it blank in the wizard makes
+the administrator email the system email until you set an own-domain
+address in Admin → Notifications) → logo upload or keep the default
 TownHall logo (change it later in Admin → Template → Logo; Styles
 is Colour Scheme + Site Font only, and the admin logo is permanent)
 → header/footer layout choice with previews (same layouts as Admin
@@ -50,10 +51,13 @@ a confirmation checkbox acknowledging that demo data wipes/replaces
 existing content — yes installs 10 users, 15 petitions
 with 0 votes, 23 blog posts, 6 meetings, 6 forum categories with 48
 threads, 16 projects, 13 sprints, backlog/roadmap matching the
-demo; no still creates your administrator account — plus optional
+demo, 10 support tickets and 12 newsletter subscribers; no still
+creates your administrator account plus the default settings
+(ticket/newsletter settings, role permissions, notification
+templates) — plus optional
 Zoom keys; the production build always runs) → review → automatic
-install with progress (20 migrations, `00_init` through
-`19_company_name_townhall`; `APP_URL` written from your domain;
+install with progress (23 migrations, `00_init` through
+`22_newsletter_contact_name_tags`; `APP_URL` written from your domain;
 separate generated Zoom and TOTP encryption keys; seed passwords
 scrubbed from `.env`; `deploy/nginx.conf` + `deploy/Caddyfile`
 written; both `install.lock` and `.townhall-installed` written,
@@ -95,9 +99,11 @@ domain, with no port number. `INSTALLER_TOKEN` sets your own token.
    `#1b5e43`/`#b9975b`), **Styles** (Colour Scheme + Site Font),
    **Header & Footer** (Copyright Name).
 3. Content → **About Us**: replace the sample content.
-4. Admin → **Notifications**: set/confirm the same-domain From
-   address (leaving it blank in the wizard stored nothing), save,
-   **Send test email** (blank From = no email sent).
+4. Admin → **Notifications**: set/confirm the same-domain system
+   email address (leaving it blank in the wizard made the
+   administrator email the system email), save, **Send test email**.
+   By default all TownHall email is delivered from the system
+   email, unless Ticket System Settings defines its own From.
 5. **Overview**: Statistic/Timeframe dropdowns, Download XLS, Print;
    hamburger collapses the sidebar to an icon rail.
 6. Footer **Support** + Admin **Documentation**: 16 video tutorials.
