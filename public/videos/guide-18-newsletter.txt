@@ -1,0 +1,11 @@
+Newsletter and Mailchimp
+
+The newsletter form in the footer stores each signup once in View Email List, creates a support ticket, and sends the reply email with a personal unsubscribe link.
+
+Add Email Contact adds someone by hand, with optional tags. Export CSV and Print List download or print the list, and rows can be unsubscribed, re-subscribed, or deleted.
+
+Newsletter Settings is where you write the reply email, switch the footer form or reply on or off, preview it, and send yourself a test email.
+
+Mailchimp is optional. Paste your API key and Audience ID, test the connection, choose double opt-in and tags, then sync or export only subscribed people.
+
+The Overview page counts newsletter subscribers, open tickets, and tickets awaiting a response, so you can see what needs attention at a glance.

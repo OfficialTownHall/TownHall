@@ -52,6 +52,8 @@ Every numbered section of this guide starts with its own short narrated video tu
 - **14. Template: Logo, Theme, Styles, Navigation, Header and Footer, Login and Register** (0:44) — `../public/videos/guide-14-template.mp4` (captions `../public/videos/guide-14-template.vtt`, transcript `../public/videos/guide-14-template.txt`)
 - **15. The Blog Editor (TinyMCE)** (0:45) — `../public/videos/guide-15-blog-editor-tinymce.mp4` (captions `../public/videos/guide-15-blog-editor-tinymce.vtt`, transcript `../public/videos/guide-15-blog-editor-tinymce.txt`)
 - **16. Troubleshooting** (0:42) — `../public/videos/guide-16-troubleshooting.mp4` (captions `../public/videos/guide-16-troubleshooting.vtt`, transcript `../public/videos/guide-16-troubleshooting.txt`)
+- **18. Newsletter and Mailchimp** (0:52) — `../public/videos/guide-18-newsletter.mp4` (captions `../public/videos/guide-18-newsletter.vtt`, transcript `../public/videos/guide-18-newsletter.txt`)
+- **17. Support Tickets** (0:58) — `../public/videos/guide-17-support-tickets.mp4` (captions `../public/videos/guide-17-support-tickets.vtt`, transcript `../public/videos/guide-17-support-tickets.txt`)
 
 ## 1. What TownHall is
 
@@ -1774,6 +1776,8 @@ last 6 months); there is no date-range picker.
 
 ### Support tickets (SUPPORT: Create Ticket, List Tickets, Ticket System Settings)
 
+**Watch:** [Support Tickets tutorial (0:58)](../public/videos/guide-17-support-tickets.mp4) — captions `../public/videos/guide-17-support-tickets.vtt`, [transcript](../public/videos/guide-17-support-tickets.txt).
+
 The admin sidebar **SUPPORT** section (between Projects and Template)
 runs the built-in support ticket system. Access is the **Manage
 tickets** permission in Roles & Permissions (Admin, Board and
@@ -1849,7 +1853,7 @@ Moderator by default; Members never).
     SLA targets, the **Ticket System Enabled**, **Client Form Integration**,
     **Email the member**, **Email the admin address**,
     **Email on Reply** and **Email on Status Change** switches —
-    **all checked by default** on a fresh install and after Reset
+    **all on by default** on a fresh install and after Reset
     to Defaults — and whether visitors who are not signed in may
     use the website support form. Ticket System Enabled off
     refuses every new ticket (existing tickets stay readable);
@@ -1902,6 +1906,8 @@ installer) and restart — no re-seed is needed; the 10 demo
 tickets only come with the demo-data seed.
 
 ### Newsletter (NEWSLETTER: View Email List, Newsletter Settings)
+
+**Watch:** [Newsletter and Mailchimp tutorial (0:52)](../public/videos/guide-18-newsletter.mp4) — captions `../public/videos/guide-18-newsletter.vtt`, [transcript](../public/videos/guide-18-newsletter.txt).
 
 The admin sidebar **NEWSLETTER** section (between Support and
 Template) runs the website newsletter. Access is the **Manage
