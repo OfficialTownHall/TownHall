@@ -11,6 +11,64 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/admin.css" />
 <script>try{if(localStorage.getItem("townhall.adminSidebarCollapsed.v1")==="1")document.documentElement.classList.add("admin-sidebar-collapsed")}catch(e){}</script>
+<style id="th-admin-hand-cursor">
+/* Every button shows a hand cursor on hover (Brian 2026-12-18).
+   !important + children + inline copy in each admin page so a cached
+   stylesheet or an inner icon/label can never defeat it.
+   Disabled controls keep the not-allowed cursor instead. */
+button:not(:disabled):not([aria-disabled="true"]),
+button:not(:disabled):not([aria-disabled="true"]) *,
+a[href]:not([aria-disabled="true"]),
+a[href]:not([aria-disabled="true"]) *,
+[role="button"]:not(:disabled):not([aria-disabled="true"]),
+[role="button"]:not(:disabled):not([aria-disabled="true"]) *,
+[role="switch"]:not(:disabled):not([aria-disabled="true"]),
+[role="switch"]:not(:disabled):not([aria-disabled="true"]) *,
+[role="tab"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]) *,
+[role="menuitem"]:not([aria-disabled="true"]),
+[role="menuitem"]:not([aria-disabled="true"]) *,
+[role="checkbox"]:not([aria-disabled="true"]),
+[role="checkbox"]:not([aria-disabled="true"]) *,
+[role="radio"]:not([aria-disabled="true"]),
+[role="radio"]:not([aria-disabled="true"]) *,
+input[type="button"]:not(:disabled),
+input[type="submit"]:not(:disabled),
+input[type="reset"]:not(:disabled),
+input[type="image"]:not(:disabled),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+input[type="file"]:not(:disabled),
+input[type="color"]:not(:disabled),
+input[type="range"]:not(:disabled),
+select:not(:disabled),
+label[for]:not([aria-disabled="true"]),
+label[for]:not([aria-disabled="true"]) *,
+summary:not([aria-disabled="true"]),
+summary:not([aria-disabled="true"]) *,
+[onclick]:not(:disabled):not([aria-disabled="true"]),
+[onclick]:not(:disabled):not([aria-disabled="true"]) *,
+.tox button:not(:disabled):not([aria-disabled="true"]),
+.tox button:not(:disabled):not([aria-disabled="true"]) *,
+.tox .tox-tbtn:not([aria-disabled="true"]),
+.tox .tox-tbtn:not([aria-disabled="true"]) * {
+  cursor: pointer !important;
+}
+button:disabled, button:disabled *,
+input[type="button"]:disabled,
+input[type="submit"]:disabled,
+input[type="reset"]:disabled,
+input[type="image"]:disabled,
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled,
+input[type="file"]:disabled,
+input[type="color"]:disabled,
+input[type="range"]:disabled,
+select:disabled,
+[aria-disabled="true"], [aria-disabled="true"] * {
+  cursor: not-allowed !important;
+}
+</style>
 </head>
 <body class="bg-[#f3f4f5] font-sans text-slate-800 antialiased">
 
