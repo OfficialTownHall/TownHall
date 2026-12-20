@@ -152,13 +152,77 @@ const SELECTORS: Record<BackgroundArea, string> = {
   subpage: ".hex-bg:not([data-slider])",
 };
 
-function declarations(cfg: AreaBackground, area?: BackgroundArea, civil = false): string {
+/** Vertical-theme veil for uploaded hero images: true = Civil
+ *  (legacy), otherwise the non-default vertical theme id
+ *  (lib/vertical-theme.ts) whose palette veils the image. */
+export type BackgroundVeilTheme = boolean | string;
+
+/** Per-theme background veil: hero gradient stops, faded-page
+ *  gradient stops and the solid colour behind them. Civil and
+ *  Non-Profit keep their authored veils exactly; each newer theme
+ *  veils with its own deep / primary / accent palette. */
+export const BACKGROUND_VEILS: Record<
+  string,
+  { hero: string; page: string; background: string }
+> = {
+  "civil-government": {
+    hero: "linear-gradient(135deg, rgba(12,43,31,0.92) 0%, rgba(20,83,45,0.88) 58%, rgba(51,65,85,0.9) 130%),",
+    page: "linear-gradient(rgba(12,43,31,0.82),rgba(51,65,85,0.78))",
+    background: "#0c2b1f",
+  },
+  "non-profit": {
+    hero: "linear-gradient(135deg, rgba(50,42,82,0.92) 0%, rgba(102,92,153,0.88) 58%, rgba(143,188,107,0.85) 130%),",
+    page: "linear-gradient(rgba(50,42,82,0.82),rgba(102,92,153,0.78))",
+    background: "#322a52",
+  },
+  "credit-unions": {
+    hero: "linear-gradient(135deg, rgba(8,42,68,0.92) 0%, rgba(17,74,115,0.88) 58%, rgba(181,126,16,0.85) 130%),",
+    page: "linear-gradient(rgba(8,42,68,0.82),rgba(17,74,115,0.78))",
+    background: "#082a44",
+  },
+  "homeowners-associations": {
+    hero: "linear-gradient(135deg, rgba(46,64,32,0.92) 0%, rgba(92,122,63,0.88) 58%, rgba(201,111,59,0.85) 130%),",
+    page: "linear-gradient(rgba(46,64,32,0.82),rgba(92,122,63,0.78))",
+    background: "#2e4020",
+  },
+  healthcare: {
+    hero: "linear-gradient(135deg, rgba(8,63,71,0.92) 0%, rgba(15,122,148,0.88) 58%, rgba(228,87,46,0.85) 130%),",
+    page: "linear-gradient(rgba(8,63,71,0.82),rgba(15,122,148,0.78))",
+    background: "#083f47",
+  },
+  education: {
+    hero: "linear-gradient(135deg, rgba(30,50,102,0.92) 0%, rgba(47,77,161,0.88) 58%, rgba(242,183,5,0.85) 130%),",
+    page: "linear-gradient(rgba(30,50,102,0.82),rgba(47,77,161,0.78))",
+    background: "#1e3266",
+  },
+  technology: {
+    hero: "linear-gradient(135deg, rgba(43,43,112,0.92) 0%, rgba(91,91,214,0.88) 58%, rgba(34,184,207,0.85) 130%),",
+    page: "linear-gradient(rgba(43,43,112,0.82),rgba(91,91,214,0.78))",
+    background: "#2b2b70",
+  },
+  "trade-associations": {
+    hero: "linear-gradient(135deg, rgba(71,32,26,0.92) 0%, rgba(138,59,46,0.88) 58%, rgba(214,178,94,0.85) 130%),",
+    page: "linear-gradient(rgba(71,32,26,0.82),rgba(138,59,46,0.78))",
+    background: "#47201a",
+  },
+};
+
+export function backgroundVeil(
+  theme: BackgroundVeilTheme,
+): { hero: string; page: string; background: string } | null {
+  if (theme === true) return BACKGROUND_VEILS["civil-government"];
+  if (typeof theme === "string") return BACKGROUND_VEILS[theme] ?? null;
+  return null;
+}
+
+function declarations(
+  cfg: AreaBackground, area?: BackgroundArea,
+  civil: BackgroundVeilTheme = false,
+): string {
   switch (cfg.mode) {
     case "image":
       if (!cfg.image) return "";
-      const veil = civil && area === "hero"
-        ? "linear-gradient(135deg, rgba(12,43,31,0.92) 0%, rgba(20,83,45,0.88) 58%, rgba(51,65,85,0.9) 130%),"
-        : "";
+      const veil = area === "hero" ? backgroundVeil(civil)?.hero ?? "" : "";
       return `background-image:${veil}url("${withBasePath(cfg.image)}") !important;` +
         "background-size:cover !important;background-position:center !important;" +
         "background-repeat:no-repeat !important;background-color:#0d1b2e !important";
@@ -175,7 +239,7 @@ function declarations(cfg: AreaBackground, area?: BackgroundArea, civil = false)
   }
 }
 
-export function themeBackgroundsCss(b: ThemeBackgrounds, civil = false): string {
+export function themeBackgroundsCss(b: ThemeBackgrounds, civil: BackgroundVeilTheme = false): string {
   return BACKGROUND_AREAS.map((area) => {
     const decl = declarations(b[area], area, civil);
     return decl ? `${SELECTORS[area]}{${decl}}` : "";
@@ -183,7 +247,7 @@ export function themeBackgroundsCss(b: ThemeBackgrounds, civil = false): string 
 }
 
 /** Apply the backgrounds to a public page's HTML (no-op for defaults). */
-export function applyThemeBackgroundsToHtml(html: string, b: ThemeBackgrounds, civil = false): string {
+export function applyThemeBackgroundsToHtml(html: string, b: ThemeBackgrounds, civil: BackgroundVeilTheme = false): string {
   if (isDefaultThemeBackgrounds(b)) return html;
   const css = themeBackgroundsCss(b, civil);
   if (!css) return html;

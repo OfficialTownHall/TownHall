@@ -3252,8 +3252,9 @@
     // public template actually shows (the API's effective colours):
     // an explicitly saved scheme wins until the next theme switch,
     // which resets colours server-side to the new theme's default
-    // scheme (TownHall Blue #2e7cc0/#f59e0b for Default, Civil
-    // #1b5e43/#b9975b for Civil) without touching logo or font.
+    // scheme (TownHall Blue #2e7cc0/#f59e0b for Default, and each
+    // vertical theme's own scheme — no two themes share one)
+    // without touching logo or font.
     var eff = (data && data.effective) || s;
     [["style-primary", "style-primary-hex", eff.primary],
      ["style-accent", "style-accent-hex", eff.accent]].forEach(function (row) {
@@ -3270,11 +3271,31 @@
     });
     var themeNote = document.getElementById("style-theme-note");
     if (themeNote) {
-      var civilTheme = data && data.verticalTheme === "civil-government";
+      var themeSchemes = {
+        "civil-government": "Civil & Local Government, Primary #1b5e43 · Accent #b9975b",
+        "non-profit": "Non-Profit, Primary #665c99 · Accent #8fbc6b",
+        "credit-unions": "Credit Unions, Primary #114a73 · Accent #b57e10",
+        "homeowners-associations": "Home Owners Associations, Primary #5c7a3f · Accent #c96f3b",
+        healthcare: "Healthcare, Primary #0f7a94 · Accent #e4572e",
+        education: "Education, Primary #2f4da1 · Accent #f2b705",
+        technology: "Technology, Primary #5b5bd6 · Accent #22b8cf",
+        "trade-associations": "Trade Associations, Primary #8a3b2e · Accent #d6b25e"
+      };
+      var themeLabels = {
+        "civil-government": "Civil & Local Government",
+        "non-profit": "Non-Profit",
+        "credit-unions": "Credit Unions",
+        "homeowners-associations": "Home Owners Associations",
+        healthcare: "Healthcare",
+        education: "Education",
+        technology: "Technology",
+        "trade-associations": "Trade Associations"
+      };
+      var activeTheme = data && data.verticalTheme;
       themeNote.textContent = eff.explicit
         ? "Your saved colour scheme is shown above and applies in the current theme. Switching theme (Template > Theme) applies that theme's default colour scheme instead; your logo and site font are kept."
-        : civilTheme
-          ? "Civil & Local Government theme is active, so the public site uses its default colour scheme highlighted above: Civil & Local Government, Primary #1b5e43 · Accent #b9975b. Picking a scheme or applying custom colours here applies until the next theme switch."
+        : themeSchemes[activeTheme]
+          ? themeLabels[activeTheme] + " theme is active, so the public site uses its default colour scheme highlighted above: " + themeSchemes[activeTheme] + ". Picking a scheme or applying custom colours here applies until the next theme switch."
           : "Current / Default theme is active, so the public site uses its default colour scheme highlighted above: TownHall Blue, Primary #2e7cc0 · Accent #f59e0b. Picking a scheme or applying custom colours here applies until the next theme switch.";
     }
   }
@@ -3931,10 +3952,14 @@
           : "No per-page faded backgrounds are switched on; every page uses the site-wide backgrounds above.";
         root.innerHTML = state.pages.map(function (p) {
           var entry = state.backgrounds[p.file] || { enabled: false, image: null };
-          var preview = entry.image
-            ? '<div class="about-image-preview" style="background-image:linear-gradient(rgba(13,27,46,0.84),rgba(21,82,130,0.8)),url(\'' +
-              esc(bp(entry.image)) + '\');background-size:cover;background-position:center">' +
-              '<span class="rounded bg-black/45 px-2 py-1 text-xs font-semibold text-white">Faded preview</span></div>'
+          var themeDefault = state.themeDefaults && state.themeDefaults[p.file];
+          var previewSrc = entry.image || themeDefault;
+          var preview = previewSrc
+            ? '<div class="about-image-preview" role="img" aria-label="' + esc(p.label) +
+              ' theme background preview" style="background-image:linear-gradient(rgba(13,27,46,0.84),rgba(21,82,130,0.8)),url(\'' +
+              esc(bp(previewSrc)) + '\');background-size:cover;background-position:center">' +
+              '<span class="rounded bg-black/45 px-2 py-1 text-xs font-semibold text-white">' +
+              (entry.image ? "Faded preview" : esc(state.themeLabel || "Theme") + " theme background") + "</span></div>"
             : '<div class="about-image-preview"><span class="px-2 text-center text-xs text-slate-500">Site-wide background</span></div>';
           return '<div class="about-image-row" data-page-bg-row="' + esc(p.file) +
             '" data-page-bg-label="' + esc((p.label + " " + p.file).toLowerCase()) + '">' +
@@ -3947,7 +3972,7 @@
             '<p class="mt-1 text-xs text-slate-500">' + (entry.image
               ? (entry.enabled ? "Uploaded image is showing, faded, on this page in both themes."
                  : "Uploaded image is stored but switched off for this page.")
-              : "Upload an image to give this page its own faded background.") + "</p>" +
+              : (state.themeLabel || "Theme") + " theme background for this page — upload an image to replace it with your own faded background.") + "</p>" +
             '<label class="about-field"><span>Background image file</span>' +
             '<input type="file" id="page-bg-file-' + esc(p.file) +
             '" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" class="mt-1 block w-full text-sm text-slate-600"></label>' +
@@ -4485,6 +4510,9 @@
       if (v.videoType === "youtube" && youtubeId(v.youtubeUrl))
         return '<div class="about-video-preview"><iframe src="https://www.youtube-nocookie.com/embed/' +
           youtubeId(v.youtubeUrl) + '" title="About video preview" allowfullscreen loading="lazy"></iframe></div>';
+      if (v.videoType === "theme")
+        return '<div class="about-video-preview"><video controls preload="metadata" poster="../videos/about-cooperative.jpg" src="../videos/about-cooperative.mp4"></video></div>' +
+          '<p class="mt-2 text-sm text-slate-500">The active theme\'s example explainer video shows on the About page (Cooperative preview above; each theme has its own).</p>';
       if (v.videoType === "upload" && v.videoUpload)
         return '<div class="about-video-preview"><video controls preload="metadata" src="' +
           esc(bp(v.videoUpload)) + '"></video></div>';
@@ -4514,7 +4542,7 @@
         field("intro.subheading", "Intro subheading", 300) + "</div>" +
         '<label class="about-field"><span>Video source</span>' +
         '<select class="about-input" id="about-video-type" data-about-path="intro.videoType">' +
-        [["youtube", "YouTube URL"], ["upload", "Uploaded video file"], ["none", "No video"]]
+        [["theme", "Theme example explainer video"], ["youtube", "YouTube URL"], ["upload", "Uploaded video file"], ["none", "No video"]]
           .map(function (o) {
             return '<option value="' + o[0] + '"' +
               (draft.intro.videoType === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
@@ -4626,7 +4654,7 @@
       else if (slot === "video") {
         next.intro.videoUpload = url;
         if (!url && next.intro.videoType === "upload")
-          next.intro.videoType = next.intro.youtubeUrl ? "youtube" : "none";
+          next.intro.videoType = next.intro.youtubeUrl ? "youtube" : "theme";
       } else if (slot.indexOf("logo-") === 0)
         next.logos.items[Number(slot.slice(5))].image = url;
       else next[slot].image = url;
@@ -4645,7 +4673,7 @@
       /* Pre-save unsaved edits; an upload-type video with no file yet
          would fail validation, so park it until the upload lands. */
       if (next.intro.videoType === "upload" && !next.intro.videoUpload)
-        next.intro.videoType = next.intro.youtubeUrl ? "youtube" : "none";
+        next.intro.videoType = next.intro.youtubeUrl ? "youtube" : "theme";
       save(next).then(function () {
         var form = new FormData();
         form.append("file", file);

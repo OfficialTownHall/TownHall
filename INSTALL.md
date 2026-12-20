@@ -105,15 +105,15 @@ Open the full private link in your browser and follow the wizard:
 6. **Options** — the wizard explicitly asks **“Install demo data?”**
    and you must answer yes or no; choosing yes also requires ticking
    a confirmation checkbox acknowledging that installing demo data
-   wipes/replaces existing content in the database (yes: 10 users with filled profiles, 15 petitions with 0 votes,
+   demo data replaces existing TownHall data in this database — content, users, site settings (theme/About/styles reset), policies and the stored Mailchimp API key are deleted; user-created tickets, forum categories and Zoom settings are kept. Back up first in the database (yes: 10 users with filled profiles, 15 petitions with 0 votes,
    23 blog posts with featured images, 6 meetings, 6 forum categories
    with 48 threads, 16 projects, 13 sprints, backlog, roadmap,
    10 support tickets and 12 newsletter subscribers (10 subscribed,
    2 unsubscribed);
-   no: start empty — your administrator account is still created),
+   no: start empty — your administrator account is still created, but no petition/forum categories or policy pages are created; add them in Admin, or install demo data and later Delete All Demo Data, which keeps them),
    plus optional Zoom keys. The production build always runs in the
    graphical installer (it is not optional). Demo data can be removed
-   later in Admin → Settings → Danger Zone → **Delete All Demo Data**
+   later in Admin → General Settings → Danger Zone → **Delete All Demo Data**
    (typed DELETE, ADMIN only): it deletes all content and all users
    except the signed-in administrator, and keeps settings, policies,
    categories, roles and the audit log; uploaded files are not
@@ -125,11 +125,11 @@ Open the full private link in your browser and follow the wizard:
    said yes, applies the site/company/logo/layout choices, creates
    your administrator account (with or without demo data), writes
    `APP_URL` from your domain, runs the production build (mandatory),
-   writes subpath-aware `deploy/nginx.conf` and `deploy/Caddyfile`,
+   writes subpath-aware `deploy/nginx.conf`, `deploy/Caddyfile` and `deploy/townhall.service`,
    generates separate Zoom and TOTP encryption keys, scrubs the seed
    passwords from `.env` after install, and writes both
    `install.lock` and `.townhall-installed` (either marker locks the
-   installer). When the wizard finishes, restart the Node.js app in
+   graphical wizard; CLI re-runs are upgrades). When the wizard finishes, restart the Node.js app in
    your hosting panel once, then open your domain.
 
 Safety: the wizard only works with the private installation token
@@ -191,9 +191,10 @@ If PowerShell refuses to run the script, allow it for this session:
    writes `.env` with mode `600`. An existing `.env` is **kept** on
    re-runs unless `--force-env` / `-ForceEnv` is given — the installer
    is idempotent and safe to re-run after an update.
-4. Connects to your MySQL server. The installer creates the
+4. Connects to your MySQL server. The graphical wizard creates the
    database if it is missing and your database user has permission
-   to; otherwise create the database in your hosting panel first
+   to (when the `mysql` client is available); the CLI installers do
+   not create it — create the database in your hosting panel first
    (or with the SQL below).
 5. Runs `npm ci` (or `npm install`), `npx prisma migrate deploy`,
    the demo-data seed only if you answered yes (or explicitly
@@ -210,8 +211,13 @@ If PowerShell refuses to run the script, allow it for this session:
    `deploy/nginx-townhall.conf` and `deploy/Caddyfile.example`
    (the graphical wizard instead writes `deploy/nginx.conf` and
    `deploy/Caddyfile`). Both installers write `install.lock` and
-   `.townhall-installed` and refuse to run again while either
-   exists. With `--systemd` it also installs
+   `.townhall-installed`. The graphical wizard refuses to run again
+   while either marker exists; the CLI installers treat either
+   marker as an existing install and re-run as an upgrade (no seed,
+   administrator password unchanged). Deleting both markers and
+   re-running the graphical wizard is a fresh reinstall, not an
+   upgrade: it resets the administrator password to the newly
+   entered one and overwrites site/company/logo/layout/system-email. With `--systemd` it also installs
    and enables the unit; with `--start` it starts the app and runs an
    HTTP health check, then open `https://yourdomain.com` (your own domain).
 
@@ -252,17 +258,18 @@ Useful flags: `--demo-data yes|no` (PowerShell `-DemoData yes|no`;
 a non-interactive run seeds demo data only with `--demo-data yes`),
 `--base-path /townhall/demo` (subpath install;
 PowerShell `-BasePath`), `--dry-run` (print the plan, change nothing),
-`--skip-seed` (empty database, no sample data — the administrator is still created), `--skip-build` (CLI only; the graphical build is mandatory),
+`--skip-seed` (empty database, no sample data — the administrator is still created), `--skip-build` (CLI only, and on a first install only when `.next/BUILD_ID` already exists; the graphical build is mandatory),
 `--force-env`, `--start`, `--systemd`, `--help` for the full list.
 PowerShell equivalents: `-Yes -DryRun -SkipSeed -SkipBuild -ForceEnv
--Start -Db external -DbHost ... -Domain ... -Port ...`.
+-Start -DbHost ... -Domain ... -Port ...`.
 
 ## Your own MySQL / MariaDB
 
 MySQL 8 and MariaDB 10.4+ are both supported.
 
-The installer creates the database if it is missing and your
-database user has permission to; otherwise create an empty database
+The graphical wizard creates the database if it is missing and your
+database user has permission to (when the `mysql` client is
+available); the CLI installers do not — create an empty database
 in your hosting panel first (or with the SQL below), with a dedicated
 user, e.g. as a MySQL administrator:
 
@@ -340,6 +347,9 @@ backup.
 | `TOTP_ENCRYPTION_KEY` | Encrypts two-factor secrets; installers generate it as its own key, separate from the Zoom key. Falls back to `ZOOM_CONFIG_ENCRYPTION_KEY` only if unset. |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_MEMBER_PASSWORD` | Install-time seed accounts. No defaults; the installers scrub the passwords from `.env` after install. |
 | `ZOOM_CONFIG_ENCRYPTION_KEY` | Encrypts the stored Zoom client secret. Set before entering Zoom credentials in Admin → Settings; changing it means re-entering the secret. |
+| `MAILCHIMP_CONFIG_ENCRYPTION_KEY` | Optional; encrypts the stored Mailchimp API key (blank = Zoom/TOTP fallback). Installers preserve it and never generate it; changing it requires re-entering the Mailchimp API key. |
+| `SMTP_SECURE` | `1` forces implicit TLS for SMTP (port 465 implies it). |
+| `HOSTNAME` | Optional listen address (default all interfaces via `server.js`). |
 | `PASSWORD_RESET_DEV_TOKEN` | Development only. **Never set on a deployed site.** |
 
 Restart the app after changing `.env`. Never commit or share it.
@@ -364,17 +374,35 @@ Email **is** wired: **by default, all TownHall email is delivered from the syste
    the default TownHall logo). Logos live on the Logo page, not in
    Styles; the admin panel logo is permanent and always stays the
    TownHall logo.
-3. **Template → Theme:** choose **Current / Default** (default colour
-   scheme TownHall Blue, Primary `#2e7cc0`, Accent `#f59e0b`) or
-   **Civil & Local Government** (City of Riverton; default scheme
-   Primary `#1b5e43`, Accent `#b9975b`). Switching theme applies that
-   theme's default colour scheme.
+3. **Template → Theme:** choose one of the nine themes (rows of
+   three, equal-height cards): **Cooperative / Default** (`#2e7cc0`/`#f59e0b`),
+   **Civil & Local Government** — City of Riverton (`#1b5e43`/`#b9975b`),
+   **Non-Profit** — Bright Futures Foundation (`#665c99`/`#8fbc6b`),
+   **Credit Unions** — Harbor Federal Credit Union (`#114a73`/`#b57e10`),
+   **Home Owners Associations** — Maple Grove (`#5c7a3f`/`#c96f3b`),
+   **Healthcare** — Willow Creek Health Alliance (`#0f7a94`/`#e4572e`),
+   **Education** — Riverbend School District (`#2f4da1`/`#f2b705`),
+   **Technology** — Northstar Technology Collective (`#5b5bd6`/`#22b8cf`),
+   or **Trade Associations** — United Builders (`#8a3b2e`/`#d6b25e`).
+   No two themes share a colour scheme. Switching theme applies that
+   theme's palette, images, wording and demo-data presentation across
+   the client site (including the newsletter section and Subscribe
+   button); the admin panel always stays TownHall blue. The
+   Background Image per Page previews show the active theme's image
+   for each page until you upload your own. Theme is chosen after
+   install (no installer asks); fresh installs start on Cooperative.
+   The footer copyright keeps the company name entered at install —
+   change it in Template → Header & Footer if you want the theme
+   organisation's name instead.
 4. **Template → Styles:** Colour Scheme and Site Font only — adjust
    colours/font here if you want something other than the theme default.
 5. **Template → Header & Footer:** pick layouts and set the
    **Copyright Name** shown in the footer.
-6. **Content → About Us:** replace the sample About page content,
-   images and video with your own.
+6. **Content → About Us:** the About page plays the active theme's
+   own example explainer video by default (one narrated, captioned
+   video per theme — 36 files with poster/captions/transcript: `about-cooperative`, `about-civil-government`, `about-non-profit`, `about-credit-unions`, `about-homeowners-associations`, `about-healthcare`, `about-education`, `about-technology`, `about-trade-associations`); replace the
+   sample content/images, or choose a custom YouTube/uploaded video
+   or no video — a custom choice wins over the theme video.
 7. **Admin → Notifications:** confirm the **system email** name and address — by default all TownHall email is delivered from it (the CLI installer defaults a blank system email to `notifications@yourdomain.com`; the graphical wizard makes the administrator email the system email when it is left blank — use an address on the same domain as the site), save, then **Send test email**.
 8. **Overview:** check the dashboard — use the **Statistic** and
    **Timeframe** dropdowns above the graph, and **Download XLS** /
@@ -384,10 +412,10 @@ Email **is** wired: **by default, all TownHall email is delivered from the syste
    to expand. On phones it opens the sidebar as a slide-in menu.
 10. **Help:** the public footer **Support** page is the novice feature
     guide, and Admin → **Documentation** holds the full guide; both
-    include the 16 narrated, captioned video tutorials.
+    include the 18 narrated, captioned video tutorials.
 11. **Replace the demo data:** edit or delete the sample petitions,
     blog posts, meetings, forums and projects, or use Admin →
-    Settings → Danger Zone → **Delete All Demo Data** (type DELETE;
+    General Settings → Danger Zone → **Delete All Demo Data** (type DELETE;
     deletes all content and all users except the signed-in
     administrator, keeps settings, policies, categories, roles and the
     audit log; uploaded files are not deleted).

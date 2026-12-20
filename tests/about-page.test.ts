@@ -133,6 +133,7 @@ test("video: YouTube forms, uploaded file, and none", () => {
     assert.equal(parseYouTubeId(bad), null, String(bad));
 
   const yt = clone(DEFAULT_ABOUT_CONTENT);
+  yt.intro.videoType = "youtube";
   yt.intro.youtubeUrl = "https://www.youtube.com/watch?v=abcDEF123_-";
   let out = applyAboutPageToHtml(TEMPLATE, validateAboutContent(yt));
   assert.match(out, /youtube-nocookie\.com\/embed\/abcDEF123_-/);
@@ -150,6 +151,15 @@ test("video: YouTube forms, uploaded file, and none", () => {
   out = applyAboutPageToHtml(TEMPLATE, validateAboutContent(none));
   assert.doesNotMatch(out, /data-about-video="player"/);
   assert.match(out, /data-about-section="intro"/);
+});
+
+test("theme explainer is default; old YouTube default migrates", () => {
+  assert.equal(DEFAULT_ABOUT_CONTENT.intro.videoType, "theme");
+  const out = applyAboutPageToHtml(TEMPLATE,
+    validateAboutContent(clone(DEFAULT_ABOUT_CONTENT)));
+  assert.match(out, /data-about-theme-video[^>]*about-cooperative\.mp4/);
+  assert.match(out, /about-cooperative\.vtt/);
+  assert.doesNotMatch(out, /YUddTrEyuXk/);
 });
 
 test("uploaded images and marquee logos replace every copy", () => {
@@ -218,7 +228,7 @@ test("setAboutSlot covers share, sections, logos and video", () => {
   setAboutSlot(c, "video", "/uploads/about/v.mp4");
   assert.equal(c.intro.videoType, "upload");
   setAboutSlot(c, "video", null);
-  assert.equal(c.intro.videoType, "youtube");
+  assert.equal(c.intro.videoType, "theme");
   assert.throws(() => setAboutSlot(c, "nope", null), /Unknown About/);
 });
 

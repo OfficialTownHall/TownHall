@@ -60,7 +60,7 @@ export interface AboutContent {
     enabled: boolean;
     heading: string;
     subheading: string;
-    videoType: "youtube" | "upload" | "none";
+    videoType: "theme" | "youtube" | "upload" | "none";
     youtubeUrl: string;
     videoUpload: string | null;
     videoTitle: string;
@@ -108,8 +108,8 @@ export const DEFAULT_ABOUT_CONTENT: AboutContent = {
     enabled: true,
     heading: "Cooperative Web Hosting",
     subheading: "Web Hosting Built by Members, Powered by Community",
-    videoType: "youtube",
-    youtubeUrl: "https://youtu.be/YUddTrEyuXk",
+    videoType: "theme",
+    youtubeUrl: "",
     videoUpload: null,
     videoTitle: "TownHall — About Us video",
   },
@@ -377,8 +377,8 @@ export function validateAboutContent(raw: unknown): AboutContent {
   const intro = obj(o.intro, "intro");
   noUnknown(intro, ["enabled", "heading", "subheading", "videoType",
     "youtubeUrl", "videoUpload", "videoTitle"], "intro");
-  if (!["youtube", "upload", "none"].includes(String(intro.videoType)))
-    fail('intro.videoType must be "youtube", "upload" or "none"');
+  if (!["theme", "youtube", "upload", "none"].includes(String(intro.videoType)))
+    fail('intro.videoType must be "theme", "youtube", "upload" or "none"');
   const videoType = intro.videoType as AboutContent["intro"]["videoType"];
   const youtubeRaw = typeof intro.youtubeUrl === "string"
     ? intro.youtubeUrl.trim() : "";
@@ -495,6 +495,16 @@ export function sanitizeAboutContent(raw: unknown): AboutContent {
   try {
     const merged = clone(DEFAULT_ABOUT_CONTENT) as unknown as
       Record<string, unknown>;
+    /* Migration: a stored config still on the old shipped YouTube
+       default moves to the per-theme example explainer video; a
+       custom YouTube URL / upload / none is kept exactly. */
+    const rawIntro = (raw as Record<string, unknown>).intro;
+    if (rawIntro && typeof rawIntro === "object" && !Array.isArray(rawIntro)) {
+      const ri = rawIntro as Record<string, unknown>;
+      if (ri.videoType === "youtube" &&
+          parseYouTubeId(typeof ri.youtubeUrl === "string" ? ri.youtubeUrl : "") === "YUddTrEyuXk")
+        ri.videoType = "theme";
+    }
     for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
       if (v && typeof v === "object" && !Array.isArray(v) &&
           merged[k] && typeof merged[k] === "object") {
@@ -563,7 +573,7 @@ export function setAboutSlot(
     c.intro.videoUpload = url;
     if (url) c.intro.videoType = "upload";
     else if (c.intro.videoType === "upload")
-      c.intro.videoType = c.intro.youtubeUrl ? "youtube" : "none";
+      c.intro.videoType = c.intro.youtubeUrl ? "youtube" : "theme";
     return prev;
   }
   if (slot === "features") {
@@ -750,7 +760,13 @@ export function applyAboutPageToHtml(
     if (videoChanged) {
       const title = esc(content.intro.videoTitle);
       let inner = "";
-      if (content.intro.videoType === "youtube") {
+      if (content.intro.videoType === "theme") {
+        /* Per-theme example explainer: Cooperative ships in the
+           template; public/js/vertical-theme.js swaps the active
+           theme's narrated/captioned video in. */
+        inner =
+          `<video data-about-theme-video controls playsinline preload="metadata" poster="${withBasePath("/videos/about-cooperative.jpg")}" class="h-full w-full" title="${title}" aria-label="${title}" src="${withBasePath("/videos/about-cooperative.mp4")}"><track kind="captions" src="${withBasePath("/videos/about-cooperative.vtt")}" srclang="en" label="English" default></video>`;
+      } else if (content.intro.videoType === "youtube") {
         const id = parseYouTubeId(content.intro.youtubeUrl);
         if (id) inner =
           `<iframe src="${youtubeEmbedUrl(id)}" title="${title}" class="h-full w-full" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-presentation" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;

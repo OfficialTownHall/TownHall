@@ -1,10 +1,10 @@
 # TownHall (Next.js + MySQL)
 
 TownHall: member petitions and voting, blog, board meetings, forums,
-projects / inverted PMS, roadmap, notifications, and a 24-page admin
-dashboard (42 public/member templates; including Admin → Forums,
+projects / inverted PMS, roadmap, notifications, and a 29-page admin
+dashboard (45 public/member templates; including Admin → Forums,
 Admin → Content → About Us, Template → Logo/Theme, and Admin →
-Documentation with 16 narrated, captioned tutorials)
+Documentation with 18 narrated, captioned tutorials)
 — backed by MySQL via Prisma. The public footer **Support** page is
 the novice feature guide, with a narrated, captioned video tutorial (MP4 + WebVTT + transcript in `public/videos/`) at the top of every section, including installation.
 
@@ -122,7 +122,7 @@ releases, roadmap, 6 forum categories with 48 threads, comments,
 10 support tickets, 12 newsletter
 subscribers, notification templates, policy pages, role permissions and site
 settings. Statistics are computed from live records. Admin →
-Settings → Danger Zone → **Delete All Demo Data** (ADMIN only, type
+General Settings → Danger Zone → **Delete All Demo Data** (ADMIN only, type
 DELETE) deletes all content and all users except the signed-in
 administrator, keeping settings, policies, categories, roles and
 the audit log; uploaded files (`public/uploads/` — `about/`,
@@ -135,13 +135,13 @@ not deleted.
   `/townhall.html`, `/blog.html`, `/board-meetings.html`,
   `/roadmap-and-priorities.html`, `/login.html`, `/register.html`,
   `/forgot-password.html`, `/reset-password.html`, `/admin-login.html`, …
-  (42 public/member templates)
+  (45 public/member templates)
 - Detail pages take query params: `individual-petition-page.html?id=<id>`,
   `blog-post.html?slug=<slug>`,
   `project-management-individual-page.html?id=<id>`,
   `member-profile.html?id=<id>` (defaults to the signed-in member)
 - Admin: `/admin` is the entry point — signed-in admins land on the
-  dashboard (`/admin/index.html`, `/admin/petitions.html`, … 24 templates);
+  dashboard (`/admin/index.html`, `/admin/petitions.html`, … 29 templates);
   everyone else gets the dedicated admin sign-in served at `/admin`
   (the member login page does not link to it; `/admin-login.html` still
   works as an alias). Requires an ADMIN, BOARD, or MODERATOR session;
@@ -733,7 +733,7 @@ back-compat, validated 1–80 chars/no markup): saving it marks it
 explicit (`companyNameExplicit`, like `coloursExplicit`) and replaces
 only the name in the footer copyright line (`Copyright © 2026 <name>`)
 server-side on every public page, including standalone login/legal
-footers, in BOTH vertical themes. Untouched, the footer shows
+footers, in every vertical theme. Untouched, the footer shows
 TownHall (Default) / City of Riverton (Civil); legacy stored
 non-default names count as explicit. Reset to Default clears the row
 (layouts and copyright name). The standalone login page

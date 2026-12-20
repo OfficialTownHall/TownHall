@@ -47,8 +47,7 @@ is Colour Scheme + Site Font only, and the admin logo is permanent)
 → header/footer layout choice with previews (same layouts as Admin
 → Template → Header & Footer, saved on install) → options (explicit
 “Install demo data?” yes/no, and choosing yes also requires ticking
-a confirmation checkbox acknowledging that demo data wipes/replaces
-existing content — yes installs 10 users, 15 petitions
+a confirmation checkbox acknowledging that demo data replaces existing TownHall data in this database — content, users, site settings (theme/About/styles reset), policies and the stored Mailchimp API key are deleted; user-created tickets, forum categories and Zoom settings are kept. Back up first — yes installs 10 users, 15 petitions
 with 0 votes, 23 blog posts, 6 meetings, 6 forum categories with 48
 threads, 16 projects, 13 sprints, backlog/roadmap matching the
 demo, 10 support tickets and 12 newsletter subscribers; no still
@@ -64,7 +63,7 @@ written; both `install.lock` and `.townhall-installed` written,
 either of which locks the installer) → finish instructions. Restart
 the Node.js app in your hosting panel once after the wizard, then
 open your domain.
-Demo data can later be removed in Admin → Settings → Danger Zone →
+Demo data can later be removed in Admin → General Settings → Danger Zone →
 Delete All Demo Data (deletes all content and all users except the
 signed-in administrator; keeps settings/policies/categories/roles/
 audit log; uploads are not deleted).
@@ -72,7 +71,7 @@ audit log; uploads are not deleted).
 Replace `yourdomain.com` with your own domain. Your domain points to
 the Node.js app (`server.js`), which serves the installer at `/install`
 and TownHall itself after installation — visitors only ever use your
-domain, with no port number. `INSTALLER_TOKEN` sets your own token.
+domain, with no port number. `INSTALLER_TOKEN` sets your own token (at least 32 characters; shorter values are ignored and a random token is used). Restart the app after installing to rotate the token.
 
 ## Safety
 
@@ -95,10 +94,9 @@ domain, with no port number. `INSTALLER_TOKEN` sets your own token.
 1. Sign in at `https://yourdomain.com/admin` (prefix your subpath if
    you used one).
 2. Template → **Logo** (primary/footer; admin logo is permanent),
-   **Theme** (Default `#2e7cc0`/`#f59e0b` or Civil
-   `#1b5e43`/`#b9975b`), **Styles** (Colour Scheme + Site Font),
+   **Theme** (nine themes in rows of three: Cooperative/Default, Civil & Local Government, Non-Profit, Credit Unions, Home Owners Associations, Healthcare, Education, Technology, Trade Associations — each with its own distinct colour scheme, images and demo-data presentation; admin stays TownHall blue), **Styles** (Colour Scheme + Site Font),
    **Header & Footer** (Copyright Name).
-3. Content → **About Us**: replace the sample content.
+3. Content → **About Us**: plays the active theme's example explainer video by default; replace sample content or set a custom/no video.
 4. Admin → **Notifications**: set/confirm the same-domain system
    email address (leaving it blank in the wizard made the
    administrator email the system email), save, **Send test email**.
@@ -106,7 +104,7 @@ domain, with no port number. `INSTALLER_TOKEN` sets your own token.
    email, unless Ticket System Settings defines its own From.
 5. **Overview**: Statistic/Timeframe dropdowns, Download XLS, Print;
    hamburger collapses the sidebar to an icon rail.
-6. Footer **Support** + Admin **Documentation**: 16 video tutorials.
+6. Footer **Support** + Admin **Documentation**: 18 video tutorials.
 7. Replace the demo data (or Delete All Demo Data), then back up
    database + `public/uploads/` + `.env` + `install.lock` +
    `.townhall-installed`. Full checklist: `../INSTALL.md`.

@@ -50,6 +50,13 @@ export const STYLE_PRESETS: StylePreset[] = [
   { id: "forest", name: "Forest", primary: "#15803d", accent: "#eab308" },
   { id: "slate-orange", name: "Slate & Orange", primary: "#334155", accent: "#f97316" },
   { id: "civil-government", name: "Civil & Local Government", primary: "#1b5e43", accent: "#b9975b" },
+  { id: "non-profit", name: "Non-Profit", primary: "#665c99", accent: "#8fbc6b" },
+  { id: "credit-unions", name: "Credit Unions", primary: "#114a73", accent: "#b57e10" },
+  { id: "homeowners-associations", name: "Home Owners Associations", primary: "#5c7a3f", accent: "#c96f3b" },
+  { id: "healthcare", name: "Healthcare", primary: "#0f7a94", accent: "#e4572e" },
+  { id: "education", name: "Education", primary: "#2f4da1", accent: "#f2b705" },
+  { id: "technology", name: "Technology", primary: "#5b5bd6", accent: "#22b8cf" },
+  { id: "trade-associations", name: "Trade Associations", primary: "#8a3b2e", accent: "#d6b25e" },
 ];
 
 export type SiteFont = {
@@ -93,6 +100,15 @@ export function fontCssUrl(f: SiteFont): string {
     f.family.replace(/ /g, "+") + ":wght@" + f.weights + "&display=swap";
 }
 
+/** Non-default vertical theme ids (lib/vertical-theme.ts); each has
+ *  a same-named default-scheme preset above. Kept as a literal list
+ *  here so this module stays importable without the theme registry. */
+export const VERTICAL_THEME_IDS = [
+  "civil-government", "non-profit", "credit-unions",
+  "homeowners-associations", "healthcare", "education", "technology",
+  "trade-associations",
+] as const;
+
 export type StyleSettings = {
   preset: string; // preset id, or "custom"
   primary: string; // #rrggbb
@@ -135,20 +151,28 @@ export function coloursApply(s: StyleSettings): boolean {
 /**
  * Each vertical theme's own default colour scheme, shown with
  * swatches + hex on its Admin > Template > Theme selector card:
- *   Current / Default       TownHall Blue            #2e7cc0 / #f59e0b
- *   Civil & Local Government Civil & Local Government #1b5e43 / #b9975b
- * These are exactly the palettes the two themes are authored with
- * (the compiled stylesheet's civil scope sets --color-brand
- * #1b5e43 / --color-accent #b9975b), so the selector card, the
- * public site and Admin > Styles always name the same colours.
+ *   Current / Default        TownHall Blue             #2e7cc0 / #f59e0b
+ *   Civil & Local Government Civil & Local Government  #1b5e43 / #b9975b
+ *   Non-Profit               Non-Profit                #665c99 / #8fbc6b
+ *   Credit Unions            Credit Unions             #114a73 / #b57e10
+ *   Home Owners Associations Home Owners Associations  #5c7a3f / #c96f3b
+ *   Healthcare               Healthcare                #0f7a94 / #e4572e
+ *   Education                Education                 #2f4da1 / #f2b705
+ *   Technology               Technology                #5b5bd6 / #22b8cf
+ *   Trade Associations       Trade Associations        #8a3b2e / #d6b25e
+ * No two themes share a colour scheme. These are exactly the
+ * palettes the themes are authored with (each theme's scope in the
+ * compiled stylesheet sets --color-brand / --color-accent to its
+ * primary / accent), so the selector card, the public site and
+ * Admin > Styles always name the same colours. A vertical theme's
+ * scheme preset id is the theme id itself.
  */
 export function themeDefaultScheme(
   verticalTheme: string | null | undefined,
 ): StylePreset {
-  const preset = STYLE_PRESETS.find(
-    (p) => p.id === (verticalTheme === "civil-government"
-      ? "civil-government" : DEFAULT_STYLES.preset),
-  )!;
+  const preset =
+    STYLE_PRESETS.find((p) => p.id === verticalTheme) ??
+    STYLE_PRESETS.find((p) => p.id === DEFAULT_STYLES.preset)!;
   return { ...preset, name: preset.name.replace(/ \(default\)$/, "") };
 }
 
@@ -179,8 +203,8 @@ export function coloursResetForThemeSwitch(s: StyleSettings): StyleSettings {
  * Colours the public template actually shows for a vertical theme:
  * an explicitly saved scheme (or changed colours) wins until the
  * next theme switch resets it; untouched defaults follow the
- * theme — TownHall Blue for Default, the Civil green/gold palette
- * for Civil & Local Government. Admin > Styles reflects this so
+ * theme — TownHall Blue for Default, and each vertical theme's own
+ * palette (themeDefaultScheme). Admin > Styles reflects this so
  * its preset highlight and colour inputs match the front site
  * after a theme switch.
  */
@@ -424,11 +448,14 @@ export function styleCss(s: StyleSettings): string {
     `:root:root .star-rating .star.lit{color:${c.accent} !important}`,
     `:root:root .star-btn:focus-visible{outline-color:${c.brandDark} !important}`,
     `:root:root .hero-thumb:hover .thumb-frame,:root:root .hero-thumb[aria-current="true"] .thumb-frame{border-color:${c.brand} !important}`,
-    // Civil theme hard-codes its gold header/footer borders and dark
-    // green nav hovers; an explicit scheme recolours those too.
-    `:root:root[data-vertical-theme="civil-government"] .site-header,:root:root[data-vertical-theme="civil-government"] .site-footer{border-color:${c.accent} !important}`,
-    `:root:root[data-vertical-theme="civil-government"] .nav-link:hover,:root:root[data-vertical-theme="civil-government"] #subnav .subnav-link:hover{color:${c.brandDark} !important}`,
-    `:root:root[data-vertical-theme="civil-government"] #subnav .subnav-link[aria-current="true"]{color:${c.brandDark} !important;border-color:${c.accent} !important}`,
+    // Each vertical theme hard-codes its accent header/footer
+    // borders and dark nav hovers; an explicit scheme recolours
+    // those too, in every vertical theme.
+    ...VERTICAL_THEME_IDS.flatMap((theme) => [
+      `:root:root[data-vertical-theme="${theme}"] .site-header,:root:root[data-vertical-theme="${theme}"] .site-footer{border-color:${c.accent} !important}`,
+      `:root:root[data-vertical-theme="${theme}"] .nav-link:hover,:root:root[data-vertical-theme="${theme}"] #subnav .subnav-link:hover{color:${c.brandDark} !important}`,
+      `:root:root[data-vertical-theme="${theme}"] #subnav .subnav-link[aria-current="true"]{color:${c.brandDark} !important;border-color:${c.accent} !important}`,
+    ]),
   );
   return rules.join("\n");
 }

@@ -12,6 +12,8 @@ import {
   getPageBackgrounds,
   isDefaultPageBackgrounds,
   savePageBackgrounds,
+  themePageBackgroundDefaults,
+  THEME_BACKGROUND_LABELS,
 } from "@/lib/page-backgrounds";
 
 /**
@@ -91,10 +93,15 @@ export const POST = handle(async (req: Request) => {
   }
   await audit(me.id, "admin.page_backgrounds.upload", `upload:${name}`,
     { page, size: file.size, type: raster.mime }, req);
+  const { getVerticalTheme } = await import("@/lib/vertical-theme");
+  const verticalTheme = await getVerticalTheme().catch(() => "default" as const);
   return json({
     backgrounds: saved,
     pages: PAGE_BACKGROUND_PAGES,
     custom: !isDefaultPageBackgrounds(saved),
+    verticalTheme,
+    themeLabel: THEME_BACKGROUND_LABELS[verticalTheme] ?? "Cooperative / Default",
+    themeDefaults: themePageBackgroundDefaults(verticalTheme),
     page, url,
   }, 201);
 });

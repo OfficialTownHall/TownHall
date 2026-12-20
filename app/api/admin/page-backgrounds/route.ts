@@ -13,6 +13,8 @@ import {
   resetPageBackgrounds,
   savePageBackgrounds,
   validatePageBackgroundUpdate,
+  themePageBackgroundDefaults,
+  THEME_BACKGROUND_LABELS,
   type PageBackgrounds,
 } from "@/lib/page-backgrounds";
 
@@ -29,11 +31,18 @@ import {
  * switches that page's toggle on).
  */
 
-function payload(backgrounds: PageBackgrounds) {
+async function payload(backgrounds: PageBackgrounds) {
+  const { getVerticalTheme } = await import("@/lib/vertical-theme");
+  const verticalTheme = await getVerticalTheme().catch(() => "default" as const);
   return {
     backgrounds,
     pages: PAGE_BACKGROUND_PAGES,
     custom: !isDefaultPageBackgrounds(backgrounds),
+    /* Per-page preview defaults: the active theme's own
+       background image for each page (depending on theme). */
+    verticalTheme,
+    themeLabel: THEME_BACKGROUND_LABELS[verticalTheme] ?? "Cooperative / Default",
+    themeDefaults: themePageBackgroundDefaults(verticalTheme),
   };
 }
 
@@ -53,7 +62,7 @@ async function removeUnusedFiles(previous: PageBackgrounds, next: PageBackground
 
 export const GET = handle(async (req: Request) => {
   await requireAdmin(req, "manage_settings");
-  return json(payload(await getPageBackgrounds()));
+  return json(await payload(await getPageBackgrounds()));
 });
 
 export const PATCH = handle(async (req: Request) => {
@@ -72,7 +81,7 @@ export const PATCH = handle(async (req: Request) => {
   await removeUnusedFiles(current, saved);
   await audit(me.id, "admin.page_backgrounds.update", "page-backgrounds",
     { pages: Object.keys(body.pages as object) }, req);
-  return json(payload(saved));
+  return json(await payload(saved));
 });
 
 export const DELETE = handle(async (req: Request) => {
@@ -82,5 +91,5 @@ export const DELETE = handle(async (req: Request) => {
   await removeUnusedFiles(current, defaultPageBackgrounds());
   await audit(me.id, "admin.page_backgrounds.reset", "page-backgrounds",
     {}, req);
-  return json(payload(defaultPageBackgrounds()));
+  return json(await payload(defaultPageBackgrounds()));
 });

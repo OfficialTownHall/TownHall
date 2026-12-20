@@ -4202,3 +4202,857 @@ nav[aria-label="Main"]>a.nav-link *,#mobile-nav-menu nav[aria-label="Mobile"]>a 
 footer.site-footer a,footer.site-footer a:visited,footer.site-footer a:hover,footer.site-footer a:focus,footer.site-footer a:active,
 footer.footer-bg a,footer.footer-bg a:visited,footer.footer-bg a:hover,footer.footer-bg a:focus,footer.footer-bg a:active,
 footer.site-footer a *,footer.footer-bg a *{font-weight:400 !important}
+
+/* ================================================================
+   Non-Profit vertical theme (Bright Futures Foundation):
+   muted violet #665c99 / leaf green #8fbc6b / deep violet #322a52. Scoped to
+   html[data-vertical-theme="non-profit"] only — Default and Civil
+   are untouched, and the admin panel keeps its original blue
+   (admin pages never carry this attribute). Mirrors the Civil
+   rules above: faded themed hero/footer/sub-header imagery
+   (per-page image set by js/vertical-theme.js via
+   --nonprofit-subheader-image), palette variables, amber
+   header/footer borders, deep violet nav hovers, hard-coded brand
+   hex remapping, no first top-bar utility link, and primary-nav
+   size/padding pinned to the default theme.
+   ================================================================ */
+/* Hero slider: faded non-profit image only, no pattern overlay. */
+html[data-vertical-theme="non-profit"] .hex-bg[data-slider] {
+  background-color: #322a52;
+  background-image:
+    linear-gradient(135deg, rgba(50, 42, 82, 0.92) 0%, rgba(102, 92, 153, 0.88) 58%, rgba(143, 188, 107, 0.85) 130%),
+    url("../images/nonprofit/nonprofit-volunteers.jpg");
+  background-size: auto, cover;
+  background-position: center;
+}
+/* Footer: faded non-profit image only, no pattern overlay. */
+html[data-vertical-theme="non-profit"] .footer-bg {
+  background-color: #322a52;
+  background-image:
+    linear-gradient(rgba(50, 42, 82, 0.9), rgba(36, 29, 61, 0.94)),
+    url("../images/nonprofit/nonprofit-community.jpg");
+  background-size: auto, cover;
+  background-position: center;
+}
+/* Sub-page sub-headers: a different faded non-profit image per
+   page (image chosen in js/vertical-theme.js), heavily faded
+   under deep violet so headings stay readable. */
+html[data-vertical-theme="non-profit"] .hex-bg:not([data-slider]),
+html[data-vertical-theme="non-profit"] .subpage-header-bg {
+  background-color: #322a52;
+  background-image:
+    linear-gradient(rgba(50, 42, 82, 0.82), rgba(102, 92, 153, 0.78)),
+    var(--nonprofit-subheader-image, url("../images/nonprofit/nonprofit-community.jpg"));
+  background-size: cover;
+  background-position: center;
+}
+/* Voting selector sub-navigation: every link fits inside the bar
+   on desktop/full screen — no horizontal scroll (as Civil). */
+@media (min-width: 768px) {
+  html[data-vertical-theme="non-profit"] #subnav > div {
+    overflow-x: visible;
+    flex-wrap: nowrap;
+    gap: clamp(0.15rem, 0.7vw, 1rem);
+  }
+  html[data-vertical-theme="non-profit"] #subnav .subnav-link {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+    padding-left: clamp(0.3rem, 0.8vw, 1.25rem);
+    padding-right: clamp(0.3rem, 0.8vw, 1.25rem);
+    font-size: clamp(0.92rem, 1.45vw, 1.25rem);
+  }
+}
+/* Non-Profit palette: muted violet, deep violet, leaf green. Scoped to the
+   non-profit theme only. */
+html[data-vertical-theme="non-profit"] {
+  --color-brand: #665c99;
+  --color-brand-dark: #443b6b;
+  --color-brand-darker: #322a52;
+  --color-brand-light: #b3a9d6;
+  --color-navy: #241d3d;
+  --color-accent: #8fbc6b;
+  --color-button-hover: #4e4478;
+  --color-subnav: #f1eef8;
+}
+html[data-vertical-theme="non-profit"] .site-header { border-color: #8fbc6b; }
+html[data-vertical-theme="non-profit"] .site-footer { border-color: #8fbc6b; }
+html[data-vertical-theme="non-profit"] .nav-link:hover,
+html[data-vertical-theme="non-profit"] #subnav .subnav-link:hover { color: #443b6b; }
+html[data-vertical-theme="non-profit"] #subnav .subnav-link[aria-current="true"] {
+  color: #443b6b; border-color: #8fbc6b;
+}
+html[data-vertical-theme="non-profit"] .bg-\[\#155282\] { background-color: #443b6b !important; }
+html[data-vertical-theme="non-profit"] .text-\[\#155282\] { color: #443b6b !important; }
+html[data-vertical-theme="non-profit"] .border-\[\#155282\] { border-color: #443b6b !important; }
+html[data-vertical-theme="non-profit"] .border-\[\#80b0dc\] { border-color: #8fbc6b !important; }
+
+html[data-vertical-theme="non-profit"] .topbar-bg {
+  background-color: #322a52;
+  background-image: linear-gradient(rgba(50,42,82,.90), rgba(36,29,61,.94)), url("../images/nonprofit/nonprofit-community.jpg");
+  background-size: auto, cover; background-position: center;
+}
+
+/* Non-Profit (non-default) theme: no first top-bar utility link
+   ("Our Programs") or its separator. */
+html[data-vertical-theme="non-profit"] nav[aria-label="Utility"] > a:first-of-type,
+html[data-vertical-theme="non-profit"] nav[aria-label="Utility"] > a:first-of-type + span { display: none !important; }
+
+/* Non-Profit primary navigation: size AND padding identical to
+   the initial (default) theme — pinned explicitly so no
+   non-profit rule can drift it (as Civil). */
+html[data-vertical-theme="non-profit"] nav[aria-label="Main"] {
+  font-size: 1.125rem; line-height: 1.75rem; gap: 1.5rem;
+}
+@media (min-width: 768px) {
+  html[data-vertical-theme="non-profit"] nav[aria-label="Main"] {
+    font-size: 1.25rem; line-height: 1.75rem; gap: 2.5rem;
+  }
+}
+html[data-vertical-theme="non-profit"] nav[aria-label="Main"] .nav-link {
+  padding-top: 0; padding-bottom: 0.25rem;
+  padding-left: 0; padding-right: 0;
+  font-size: inherit; line-height: inherit;
+}
+html[data-vertical-theme="non-profit"] nav[aria-label="Main"] button {
+  padding: 0.75rem 1.5rem; font-size: inherit; line-height: inherit;
+}
+/* Header row padding identical to default (px-4 py-4). */
+html[data-vertical-theme="non-profit"] .site-header-inner {
+  padding: 1rem;
+}
+@media (min-width: 1024px) {
+  html[data-vertical-theme="non-profit"] .site-header-inner nav[aria-label="Main"] {
+    flex-wrap: nowrap;
+    gap: clamp(0.9rem, 2.2vw, 2.5rem);
+    font-size: clamp(1rem, 1.55vw, 1.25rem);
+    line-height: 1.4; /* text-xl ratio, as in the default theme */
+    white-space: nowrap;
+  }
+  html[data-vertical-theme="non-profit"] .site-header-inner nav[aria-label="Main"] button {
+    padding-left: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-right: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-top: 0.75rem; padding-bottom: 0.75rem;
+  }
+}
+/* Client sub-navigation links unbold + black in Non-Profit too
+   (mirrors the Civil override; active keeps its underline). */
+html[data-vertical-theme="non-profit"] #subnav .subnav-link:hover,
+html[data-vertical-theme="non-profit"] #subnav .subnav-link[aria-current="true"]{color:#000000 !important;font-weight:400 !important}
+
+/* ================================================================
+   Additional vertical themes (Credit Unions, Home Owners
+   Associations, Healthcare, Education, Technology, Trade
+   Associations): each scoped to its own
+   html[data-vertical-theme="<slug>"] only — Default, Civil and
+   Non-Profit are untouched, no two themes share a colour scheme,
+   and the admin panel keeps its original blue (admin pages never
+   carry this attribute). Mirrors the Civil / Non-Profit rules
+   above: faded themed hero/footer/sub-header imagery (per-page
+   image set by js/vertical-theme.js via --<slug>-subheader-image),
+   palette variables, accent header/footer borders, dark nav
+   hovers, hard-coded brand hex remapping, no first top-bar
+   utility link, and primary-nav size/padding pinned to the
+   default theme.
+   ================================================================ */
+
+/* ---- Credit Unions (Harbor Federal Credit Union): primary #114a73 / accent #b57e10 ---- */
+html[data-vertical-theme="credit-unions"] .hex-bg[data-slider] {
+  background-color: #082a44;
+  background-image:
+    linear-gradient(135deg, rgba(8, 42, 68, 0.92) 0%, rgba(17, 74, 115, 0.88) 58%, rgba(181, 126, 16, 0.85) 130%),
+    url("../images/credit-unions/credit-unions-meeting.jpg");
+  background-size: auto, cover;
+  background-position: center;
+}
+html[data-vertical-theme="credit-unions"] .footer-bg {
+  background-color: #082a44;
+  background-image:
+    linear-gradient(rgba(8, 42, 68, 0.9), rgba(8, 42, 68, 0.94)),
+    url("../images/credit-unions/credit-unions-community.jpg");
+  background-size: auto, cover;
+  background-position: center;
+}
+html[data-vertical-theme="credit-unions"] .hex-bg:not([data-slider]),
+html[data-vertical-theme="credit-unions"] .subpage-header-bg {
+  background-color: #082a44;
+  background-image:
+    linear-gradient(rgba(8, 42, 68, 0.82), rgba(17, 74, 115, 0.78)),
+    var(--credit-unions-subheader-image, url("../images/credit-unions/credit-unions-community.jpg"));
+  background-size: cover;
+  background-position: center;
+}
+@media (min-width: 768px) {
+  html[data-vertical-theme="credit-unions"] #subnav > div {
+    overflow-x: visible;
+    flex-wrap: nowrap;
+    gap: clamp(0.15rem, 0.7vw, 1rem);
+  }
+  html[data-vertical-theme="credit-unions"] #subnav .subnav-link {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+    padding-left: clamp(0.3rem, 0.8vw, 1.25rem);
+    padding-right: clamp(0.3rem, 0.8vw, 1.25rem);
+    font-size: clamp(0.92rem, 1.45vw, 1.25rem);
+  }
+}
+html[data-vertical-theme="credit-unions"] {
+  --color-brand: #114a73;
+  --color-brand-dark: #0d3a5c;
+  --color-brand-darker: #082a44;
+  --color-brand-light: #7fb3d5;
+  --color-navy: #082a44;
+  --color-accent: #b57e10;
+  --color-button-hover: #0d3a5c;
+  --color-subnav: #eaf3fa;
+}
+html[data-vertical-theme="credit-unions"] .site-header { border-color: #b57e10; }
+html[data-vertical-theme="credit-unions"] .site-footer { border-color: #b57e10; }
+html[data-vertical-theme="credit-unions"] .nav-link:hover,
+html[data-vertical-theme="credit-unions"] #subnav .subnav-link:hover { color: #0d3a5c; }
+html[data-vertical-theme="credit-unions"] #subnav .subnav-link[aria-current="true"] {
+  color: #0d3a5c; border-color: #b57e10;
+}
+html[data-vertical-theme="credit-unions"] .bg-\[\#155282\] { background-color: #0d3a5c !important; }
+html[data-vertical-theme="credit-unions"] .text-\[\#155282\] { color: #0d3a5c !important; }
+html[data-vertical-theme="credit-unions"] .border-\[\#155282\] { border-color: #0d3a5c !important; }
+html[data-vertical-theme="credit-unions"] .border-\[\#80b0dc\] { border-color: #b57e10 !important; }
+html[data-vertical-theme="credit-unions"] .topbar-bg {
+  background-color: #082a44;
+  background-image: linear-gradient(rgba(8,42,68,.90), rgba(8,42,68,.94)), url("../images/credit-unions/credit-unions-community.jpg");
+  background-size: auto, cover; background-position: center;
+}
+html[data-vertical-theme="credit-unions"] nav[aria-label="Utility"] > a:first-of-type,
+html[data-vertical-theme="credit-unions"] nav[aria-label="Utility"] > a:first-of-type + span { display: none !important; }
+html[data-vertical-theme="credit-unions"] nav[aria-label="Main"] {
+  font-size: 1.125rem; line-height: 1.75rem; gap: 1.5rem;
+}
+@media (min-width: 768px) {
+  html[data-vertical-theme="credit-unions"] nav[aria-label="Main"] {
+    font-size: 1.25rem; line-height: 1.75rem; gap: 2.5rem;
+  }
+}
+html[data-vertical-theme="credit-unions"] nav[aria-label="Main"] .nav-link {
+  padding-top: 0; padding-bottom: 0.25rem;
+  padding-left: 0; padding-right: 0;
+  font-size: inherit; line-height: inherit;
+}
+html[data-vertical-theme="credit-unions"] nav[aria-label="Main"] button {
+  padding: 0.75rem 1.5rem; font-size: inherit; line-height: inherit;
+}
+html[data-vertical-theme="credit-unions"] .site-header-inner {
+  padding: 1rem;
+}
+@media (min-width: 1024px) {
+  html[data-vertical-theme="credit-unions"] .site-header-inner nav[aria-label="Main"] {
+    flex-wrap: nowrap;
+    gap: clamp(0.9rem, 2.2vw, 2.5rem);
+    font-size: clamp(1rem, 1.55vw, 1.25rem);
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  html[data-vertical-theme="credit-unions"] .site-header-inner nav[aria-label="Main"] button {
+    padding-left: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-right: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-top: 0.75rem; padding-bottom: 0.75rem;
+  }
+}
+html[data-vertical-theme="credit-unions"] #subnav .subnav-link:hover,
+html[data-vertical-theme="credit-unions"] #subnav .subnav-link[aria-current="true"]{color:#000000 !important;font-weight:400 !important}
+
+/* ---- Home Owners Associations (Maple Grove Homeowners Association): primary #5c7a3f / accent #c96f3b ---- */
+html[data-vertical-theme="homeowners-associations"] .hex-bg[data-slider] {
+  background-color: #2e4020;
+  background-image:
+    linear-gradient(135deg, rgba(46, 64, 32, 0.92) 0%, rgba(92, 122, 63, 0.88) 58%, rgba(201, 111, 59, 0.85) 130%),
+    url("../images/homeowners-associations/homeowners-associations-meeting.jpg");
+  background-size: auto, cover;
+  background-position: center;
+}
+html[data-vertical-theme="homeowners-associations"] .footer-bg {
+  background-color: #2e4020;
+  background-image:
+    linear-gradient(rgba(46, 64, 32, 0.9), rgba(46, 64, 32, 0.94)),
+    url("../images/homeowners-associations/homeowners-associations-community.jpg");
+  background-size: auto, cover;
+  background-position: center;
+}
+html[data-vertical-theme="homeowners-associations"] .hex-bg:not([data-slider]),
+html[data-vertical-theme="homeowners-associations"] .subpage-header-bg {
+  background-color: #2e4020;
+  background-image:
+    linear-gradient(rgba(46, 64, 32, 0.82), rgba(92, 122, 63, 0.78)),
+    var(--homeowners-associations-subheader-image, url("../images/homeowners-associations/homeowners-associations-community.jpg"));
+  background-size: cover;
+  background-position: center;
+}
+@media (min-width: 768px) {
+  html[data-vertical-theme="homeowners-associations"] #subnav > div {
+    overflow-x: visible;
+    flex-wrap: nowrap;
+    gap: clamp(0.15rem, 0.7vw, 1rem);
+  }
+  html[data-vertical-theme="homeowners-associations"] #subnav .subnav-link {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+    padding-left: clamp(0.3rem, 0.8vw, 1.25rem);
+    padding-right: clamp(0.3rem, 0.8vw, 1.25rem);
+    font-size: clamp(0.92rem, 1.45vw, 1.25rem);
+  }
+}
+html[data-vertical-theme="homeowners-associations"] {
+  --color-brand: #5c7a3f;
+  --color-brand-dark: #476030;
+  --color-brand-darker: #2e4020;
+  --color-brand-light: #a8bf8d;
+  --color-navy: #2e4020;
+  --color-accent: #c96f3b;
+  --color-button-hover: #476030;
+  --color-subnav: #f1f5ea;
+}
+html[data-vertical-theme="homeowners-associations"] .site-header { border-color: #c96f3b; }
+html[data-vertical-theme="homeowners-associations"] .site-footer { border-color: #c96f3b; }
+html[data-vertical-theme="homeowners-associations"] .nav-link:hover,
+html[data-vertical-theme="homeowners-associations"] #subnav .subnav-link:hover { color: #476030; }
+html[data-vertical-theme="homeowners-associations"] #subnav .subnav-link[aria-current="true"] {
+  color: #476030; border-color: #c96f3b;
+}
+html[data-vertical-theme="homeowners-associations"] .bg-\[\#155282\] { background-color: #476030 !important; }
+html[data-vertical-theme="homeowners-associations"] .text-\[\#155282\] { color: #476030 !important; }
+html[data-vertical-theme="homeowners-associations"] .border-\[\#155282\] { border-color: #476030 !important; }
+html[data-vertical-theme="homeowners-associations"] .border-\[\#80b0dc\] { border-color: #c96f3b !important; }
+html[data-vertical-theme="homeowners-associations"] .topbar-bg {
+  background-color: #2e4020;
+  background-image: linear-gradient(rgba(46,64,32,.90), rgba(46,64,32,.94)), url("../images/homeowners-associations/homeowners-associations-community.jpg");
+  background-size: auto, cover; background-position: center;
+}
+html[data-vertical-theme="homeowners-associations"] nav[aria-label="Utility"] > a:first-of-type,
+html[data-vertical-theme="homeowners-associations"] nav[aria-label="Utility"] > a:first-of-type + span { display: none !important; }
+html[data-vertical-theme="homeowners-associations"] nav[aria-label="Main"] {
+  font-size: 1.125rem; line-height: 1.75rem; gap: 1.5rem;
+}
+@media (min-width: 768px) {
+  html[data-vertical-theme="homeowners-associations"] nav[aria-label="Main"] {
+    font-size: 1.25rem; line-height: 1.75rem; gap: 2.5rem;
+  }
+}
+html[data-vertical-theme="homeowners-associations"] nav[aria-label="Main"] .nav-link {
+  padding-top: 0; padding-bottom: 0.25rem;
+  padding-left: 0; padding-right: 0;
+  font-size: inherit; line-height: inherit;
+}
+html[data-vertical-theme="homeowners-associations"] nav[aria-label="Main"] button {
+  padding: 0.75rem 1.5rem; font-size: inherit; line-height: inherit;
+}
+html[data-vertical-theme="homeowners-associations"] .site-header-inner {
+  padding: 1rem;
+}
+@media (min-width: 1024px) {
+  html[data-vertical-theme="homeowners-associations"] .site-header-inner nav[aria-label="Main"] {
+    flex-wrap: nowrap;
+    gap: clamp(0.9rem, 2.2vw, 2.5rem);
+    font-size: clamp(1rem, 1.55vw, 1.25rem);
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  html[data-vertical-theme="homeowners-associations"] .site-header-inner nav[aria-label="Main"] button {
+    padding-left: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-right: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-top: 0.75rem; padding-bottom: 0.75rem;
+  }
+}
+html[data-vertical-theme="homeowners-associations"] #subnav .subnav-link:hover,
+html[data-vertical-theme="homeowners-associations"] #subnav .subnav-link[aria-current="true"]{color:#000000 !important;font-weight:400 !important}
+
+/* ---- Healthcare (Willow Creek Health Alliance): primary #0f7a94 / accent #e4572e ---- */
+html[data-vertical-theme="healthcare"] .hex-bg[data-slider] {
+  background-color: #083f47;
+  background-image:
+    linear-gradient(135deg, rgba(8, 63, 71, 0.92) 0%, rgba(15, 122, 148, 0.88) 58%, rgba(228, 87, 46, 0.85) 130%),
+    url("../images/healthcare/healthcare-meeting.jpg");
+  background-size: auto, cover;
+  background-position: center;
+}
+html[data-vertical-theme="healthcare"] .footer-bg {
+  background-color: #083f47;
+  background-image:
+    linear-gradient(rgba(8, 63, 71, 0.9), rgba(8, 63, 71, 0.94)),
+    url("../images/healthcare/healthcare-community.jpg");
+  background-size: auto, cover;
+  background-position: center;
+}
+html[data-vertical-theme="healthcare"] .hex-bg:not([data-slider]),
+html[data-vertical-theme="healthcare"] .subpage-header-bg {
+  background-color: #083f47;
+  background-image:
+    linear-gradient(rgba(8, 63, 71, 0.82), rgba(15, 122, 148, 0.78)),
+    var(--healthcare-subheader-image, url("../images/healthcare/healthcare-community.jpg"));
+  background-size: cover;
+  background-position: center;
+}
+@media (min-width: 768px) {
+  html[data-vertical-theme="healthcare"] #subnav > div {
+    overflow-x: visible;
+    flex-wrap: nowrap;
+    gap: clamp(0.15rem, 0.7vw, 1rem);
+  }
+  html[data-vertical-theme="healthcare"] #subnav .subnav-link {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+    padding-left: clamp(0.3rem, 0.8vw, 1.25rem);
+    padding-right: clamp(0.3rem, 0.8vw, 1.25rem);
+    font-size: clamp(0.92rem, 1.45vw, 1.25rem);
+  }
+}
+html[data-vertical-theme="healthcare"] {
+  --color-brand: #0f7a94;
+  --color-brand-dark: #0c6178;
+  --color-brand-darker: #083f47;
+  --color-brand-light: #8fd0d8;
+  --color-navy: #083f47;
+  --color-accent: #e4572e;
+  --color-button-hover: #0c6178;
+  --color-subnav: #eaf7f8;
+}
+html[data-vertical-theme="healthcare"] .site-header { border-color: #e4572e; }
+html[data-vertical-theme="healthcare"] .site-footer { border-color: #e4572e; }
+html[data-vertical-theme="healthcare"] .nav-link:hover,
+html[data-vertical-theme="healthcare"] #subnav .subnav-link:hover { color: #0c6178; }
+html[data-vertical-theme="healthcare"] #subnav .subnav-link[aria-current="true"] {
+  color: #0c6178; border-color: #e4572e;
+}
+html[data-vertical-theme="healthcare"] .bg-\[\#155282\] { background-color: #0c6178 !important; }
+html[data-vertical-theme="healthcare"] .text-\[\#155282\] { color: #0c6178 !important; }
+html[data-vertical-theme="healthcare"] .border-\[\#155282\] { border-color: #0c6178 !important; }
+html[data-vertical-theme="healthcare"] .border-\[\#80b0dc\] { border-color: #e4572e !important; }
+html[data-vertical-theme="healthcare"] .topbar-bg {
+  background-color: #083f47;
+  background-image: linear-gradient(rgba(8,63,71,.90), rgba(8,63,71,.94)), url("../images/healthcare/healthcare-community.jpg");
+  background-size: auto, cover; background-position: center;
+}
+html[data-vertical-theme="healthcare"] nav[aria-label="Utility"] > a:first-of-type,
+html[data-vertical-theme="healthcare"] nav[aria-label="Utility"] > a:first-of-type + span { display: none !important; }
+html[data-vertical-theme="healthcare"] nav[aria-label="Main"] {
+  font-size: 1.125rem; line-height: 1.75rem; gap: 1.5rem;
+}
+@media (min-width: 768px) {
+  html[data-vertical-theme="healthcare"] nav[aria-label="Main"] {
+    font-size: 1.25rem; line-height: 1.75rem; gap: 2.5rem;
+  }
+}
+html[data-vertical-theme="healthcare"] nav[aria-label="Main"] .nav-link {
+  padding-top: 0; padding-bottom: 0.25rem;
+  padding-left: 0; padding-right: 0;
+  font-size: inherit; line-height: inherit;
+}
+html[data-vertical-theme="healthcare"] nav[aria-label="Main"] button {
+  padding: 0.75rem 1.5rem; font-size: inherit; line-height: inherit;
+}
+html[data-vertical-theme="healthcare"] .site-header-inner {
+  padding: 1rem;
+}
+@media (min-width: 1024px) {
+  html[data-vertical-theme="healthcare"] .site-header-inner nav[aria-label="Main"] {
+    flex-wrap: nowrap;
+    gap: clamp(0.9rem, 2.2vw, 2.5rem);
+    font-size: clamp(1rem, 1.55vw, 1.25rem);
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  html[data-vertical-theme="healthcare"] .site-header-inner nav[aria-label="Main"] button {
+    padding-left: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-right: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-top: 0.75rem; padding-bottom: 0.75rem;
+  }
+}
+html[data-vertical-theme="healthcare"] #subnav .subnav-link:hover,
+html[data-vertical-theme="healthcare"] #subnav .subnav-link[aria-current="true"]{color:#000000 !important;font-weight:400 !important}
+
+/* ---- Education (Riverbend School District): primary #2f4da1 / accent #f2b705 ---- */
+html[data-vertical-theme="education"] .hex-bg[data-slider] {
+  background-color: #1e3266;
+  background-image:
+    linear-gradient(135deg, rgba(30, 50, 102, 0.92) 0%, rgba(47, 77, 161, 0.88) 58%, rgba(242, 183, 5, 0.85) 130%),
+    url("../images/education/education-meeting.jpg");
+  background-size: auto, cover;
+  background-position: center;
+}
+html[data-vertical-theme="education"] .footer-bg {
+  background-color: #1e3266;
+  background-image:
+    linear-gradient(rgba(30, 50, 102, 0.9), rgba(30, 50, 102, 0.94)),
+    url("../images/education/education-community.jpg");
+  background-size: auto, cover;
+  background-position: center;
+}
+html[data-vertical-theme="education"] .hex-bg:not([data-slider]),
+html[data-vertical-theme="education"] .subpage-header-bg {
+  background-color: #1e3266;
+  background-image:
+    linear-gradient(rgba(30, 50, 102, 0.82), rgba(47, 77, 161, 0.78)),
+    var(--education-subheader-image, url("../images/education/education-community.jpg"));
+  background-size: cover;
+  background-position: center;
+}
+@media (min-width: 768px) {
+  html[data-vertical-theme="education"] #subnav > div {
+    overflow-x: visible;
+    flex-wrap: nowrap;
+    gap: clamp(0.15rem, 0.7vw, 1rem);
+  }
+  html[data-vertical-theme="education"] #subnav .subnav-link {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+    padding-left: clamp(0.3rem, 0.8vw, 1.25rem);
+    padding-right: clamp(0.3rem, 0.8vw, 1.25rem);
+    font-size: clamp(0.92rem, 1.45vw, 1.25rem);
+  }
+}
+html[data-vertical-theme="education"] {
+  --color-brand: #2f4da1;
+  --color-brand-dark: #26407f;
+  --color-brand-darker: #1e3266;
+  --color-brand-light: #9db4e8;
+  --color-navy: #1e3266;
+  --color-accent: #f2b705;
+  --color-button-hover: #26407f;
+  --color-subnav: #eef2fc;
+}
+html[data-vertical-theme="education"] .site-header { border-color: #f2b705; }
+html[data-vertical-theme="education"] .site-footer { border-color: #f2b705; }
+html[data-vertical-theme="education"] .nav-link:hover,
+html[data-vertical-theme="education"] #subnav .subnav-link:hover { color: #26407f; }
+html[data-vertical-theme="education"] #subnav .subnav-link[aria-current="true"] {
+  color: #26407f; border-color: #f2b705;
+}
+html[data-vertical-theme="education"] .bg-\[\#155282\] { background-color: #26407f !important; }
+html[data-vertical-theme="education"] .text-\[\#155282\] { color: #26407f !important; }
+html[data-vertical-theme="education"] .border-\[\#155282\] { border-color: #26407f !important; }
+html[data-vertical-theme="education"] .border-\[\#80b0dc\] { border-color: #f2b705 !important; }
+html[data-vertical-theme="education"] .topbar-bg {
+  background-color: #1e3266;
+  background-image: linear-gradient(rgba(30,50,102,.90), rgba(30,50,102,.94)), url("../images/education/education-community.jpg");
+  background-size: auto, cover; background-position: center;
+}
+html[data-vertical-theme="education"] nav[aria-label="Utility"] > a:first-of-type,
+html[data-vertical-theme="education"] nav[aria-label="Utility"] > a:first-of-type + span { display: none !important; }
+html[data-vertical-theme="education"] nav[aria-label="Main"] {
+  font-size: 1.125rem; line-height: 1.75rem; gap: 1.5rem;
+}
+@media (min-width: 768px) {
+  html[data-vertical-theme="education"] nav[aria-label="Main"] {
+    font-size: 1.25rem; line-height: 1.75rem; gap: 2.5rem;
+  }
+}
+html[data-vertical-theme="education"] nav[aria-label="Main"] .nav-link {
+  padding-top: 0; padding-bottom: 0.25rem;
+  padding-left: 0; padding-right: 0;
+  font-size: inherit; line-height: inherit;
+}
+html[data-vertical-theme="education"] nav[aria-label="Main"] button {
+  padding: 0.75rem 1.5rem; font-size: inherit; line-height: inherit;
+}
+html[data-vertical-theme="education"] .site-header-inner {
+  padding: 1rem;
+}
+@media (min-width: 1024px) {
+  html[data-vertical-theme="education"] .site-header-inner nav[aria-label="Main"] {
+    flex-wrap: nowrap;
+    gap: clamp(0.9rem, 2.2vw, 2.5rem);
+    font-size: clamp(1rem, 1.55vw, 1.25rem);
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  html[data-vertical-theme="education"] .site-header-inner nav[aria-label="Main"] button {
+    padding-left: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-right: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-top: 0.75rem; padding-bottom: 0.75rem;
+  }
+}
+html[data-vertical-theme="education"] #subnav .subnav-link:hover,
+html[data-vertical-theme="education"] #subnav .subnav-link[aria-current="true"]{color:#000000 !important;font-weight:400 !important}
+
+/* ---- Technology (Northstar Technology Collective): primary #5b5bd6 / accent #22b8cf ---- */
+html[data-vertical-theme="technology"] .hex-bg[data-slider] {
+  background-color: #2b2b70;
+  background-image:
+    linear-gradient(135deg, rgba(43, 43, 112, 0.92) 0%, rgba(91, 91, 214, 0.88) 58%, rgba(34, 184, 207, 0.85) 130%),
+    url("../images/technology/technology-meeting.jpg");
+  background-size: auto, cover;
+  background-position: center;
+}
+html[data-vertical-theme="technology"] .footer-bg {
+  background-color: #2b2b70;
+  background-image:
+    linear-gradient(rgba(43, 43, 112, 0.9), rgba(43, 43, 112, 0.94)),
+    url("../images/technology/technology-community.jpg");
+  background-size: auto, cover;
+  background-position: center;
+}
+html[data-vertical-theme="technology"] .hex-bg:not([data-slider]),
+html[data-vertical-theme="technology"] .subpage-header-bg {
+  background-color: #2b2b70;
+  background-image:
+    linear-gradient(rgba(43, 43, 112, 0.82), rgba(91, 91, 214, 0.78)),
+    var(--technology-subheader-image, url("../images/technology/technology-community.jpg"));
+  background-size: cover;
+  background-position: center;
+}
+@media (min-width: 768px) {
+  html[data-vertical-theme="technology"] #subnav > div {
+    overflow-x: visible;
+    flex-wrap: nowrap;
+    gap: clamp(0.15rem, 0.7vw, 1rem);
+  }
+  html[data-vertical-theme="technology"] #subnav .subnav-link {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+    padding-left: clamp(0.3rem, 0.8vw, 1.25rem);
+    padding-right: clamp(0.3rem, 0.8vw, 1.25rem);
+    font-size: clamp(0.92rem, 1.45vw, 1.25rem);
+  }
+}
+html[data-vertical-theme="technology"] {
+  --color-brand: #5b5bd6;
+  --color-brand-dark: #4646ad;
+  --color-brand-darker: #2b2b70;
+  --color-brand-light: #a5a5ec;
+  --color-navy: #2b2b70;
+  --color-accent: #22b8cf;
+  --color-button-hover: #4646ad;
+  --color-subnav: #f0f0fc;
+}
+html[data-vertical-theme="technology"] .site-header { border-color: #22b8cf; }
+html[data-vertical-theme="technology"] .site-footer { border-color: #22b8cf; }
+html[data-vertical-theme="technology"] .nav-link:hover,
+html[data-vertical-theme="technology"] #subnav .subnav-link:hover { color: #4646ad; }
+html[data-vertical-theme="technology"] #subnav .subnav-link[aria-current="true"] {
+  color: #4646ad; border-color: #22b8cf;
+}
+html[data-vertical-theme="technology"] .bg-\[\#155282\] { background-color: #4646ad !important; }
+html[data-vertical-theme="technology"] .text-\[\#155282\] { color: #4646ad !important; }
+html[data-vertical-theme="technology"] .border-\[\#155282\] { border-color: #4646ad !important; }
+html[data-vertical-theme="technology"] .border-\[\#80b0dc\] { border-color: #22b8cf !important; }
+html[data-vertical-theme="technology"] .topbar-bg {
+  background-color: #2b2b70;
+  background-image: linear-gradient(rgba(43,43,112,.90), rgba(43,43,112,.94)), url("../images/technology/technology-community.jpg");
+  background-size: auto, cover; background-position: center;
+}
+html[data-vertical-theme="technology"] nav[aria-label="Utility"] > a:first-of-type,
+html[data-vertical-theme="technology"] nav[aria-label="Utility"] > a:first-of-type + span { display: none !important; }
+html[data-vertical-theme="technology"] nav[aria-label="Main"] {
+  font-size: 1.125rem; line-height: 1.75rem; gap: 1.5rem;
+}
+@media (min-width: 768px) {
+  html[data-vertical-theme="technology"] nav[aria-label="Main"] {
+    font-size: 1.25rem; line-height: 1.75rem; gap: 2.5rem;
+  }
+}
+html[data-vertical-theme="technology"] nav[aria-label="Main"] .nav-link {
+  padding-top: 0; padding-bottom: 0.25rem;
+  padding-left: 0; padding-right: 0;
+  font-size: inherit; line-height: inherit;
+}
+html[data-vertical-theme="technology"] nav[aria-label="Main"] button {
+  padding: 0.75rem 1.5rem; font-size: inherit; line-height: inherit;
+}
+html[data-vertical-theme="technology"] .site-header-inner {
+  padding: 1rem;
+}
+@media (min-width: 1024px) {
+  html[data-vertical-theme="technology"] .site-header-inner nav[aria-label="Main"] {
+    flex-wrap: nowrap;
+    gap: clamp(0.9rem, 2.2vw, 2.5rem);
+    font-size: clamp(1rem, 1.55vw, 1.25rem);
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  html[data-vertical-theme="technology"] .site-header-inner nav[aria-label="Main"] button {
+    padding-left: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-right: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-top: 0.75rem; padding-bottom: 0.75rem;
+  }
+}
+html[data-vertical-theme="technology"] #subnav .subnav-link:hover,
+html[data-vertical-theme="technology"] #subnav .subnav-link[aria-current="true"]{color:#000000 !important;font-weight:400 !important}
+
+/* ---- Trade Associations (United Builders Trade Association): primary #8a3b2e / accent #d6b25e ---- */
+html[data-vertical-theme="trade-associations"] .hex-bg[data-slider] {
+  background-color: #47201a;
+  background-image:
+    linear-gradient(135deg, rgba(71, 32, 26, 0.92) 0%, rgba(138, 59, 46, 0.88) 58%, rgba(214, 178, 94, 0.85) 130%),
+    url("../images/trade-associations/trade-associations-meeting.jpg");
+  background-size: auto, cover;
+  background-position: center;
+}
+html[data-vertical-theme="trade-associations"] .footer-bg {
+  background-color: #47201a;
+  background-image:
+    linear-gradient(rgba(71, 32, 26, 0.9), rgba(71, 32, 26, 0.94)),
+    url("../images/trade-associations/trade-associations-community.jpg");
+  background-size: auto, cover;
+  background-position: center;
+}
+html[data-vertical-theme="trade-associations"] .hex-bg:not([data-slider]),
+html[data-vertical-theme="trade-associations"] .subpage-header-bg {
+  background-color: #47201a;
+  background-image:
+    linear-gradient(rgba(71, 32, 26, 0.82), rgba(138, 59, 46, 0.78)),
+    var(--trade-associations-subheader-image, url("../images/trade-associations/trade-associations-community.jpg"));
+  background-size: cover;
+  background-position: center;
+}
+@media (min-width: 768px) {
+  html[data-vertical-theme="trade-associations"] #subnav > div {
+    overflow-x: visible;
+    flex-wrap: nowrap;
+    gap: clamp(0.15rem, 0.7vw, 1rem);
+  }
+  html[data-vertical-theme="trade-associations"] #subnav .subnav-link {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+    padding-left: clamp(0.3rem, 0.8vw, 1.25rem);
+    padding-right: clamp(0.3rem, 0.8vw, 1.25rem);
+    font-size: clamp(0.92rem, 1.45vw, 1.25rem);
+  }
+}
+html[data-vertical-theme="trade-associations"] {
+  --color-brand: #8a3b2e;
+  --color-brand-dark: #6e2e24;
+  --color-brand-darker: #47201a;
+  --color-brand-light: #d8a08f;
+  --color-navy: #47201a;
+  --color-accent: #d6b25e;
+  --color-button-hover: #6e2e24;
+  --color-subnav: #faf0ec;
+}
+html[data-vertical-theme="trade-associations"] .site-header { border-color: #d6b25e; }
+html[data-vertical-theme="trade-associations"] .site-footer { border-color: #d6b25e; }
+html[data-vertical-theme="trade-associations"] .nav-link:hover,
+html[data-vertical-theme="trade-associations"] #subnav .subnav-link:hover { color: #6e2e24; }
+html[data-vertical-theme="trade-associations"] #subnav .subnav-link[aria-current="true"] {
+  color: #6e2e24; border-color: #d6b25e;
+}
+html[data-vertical-theme="trade-associations"] .bg-\[\#155282\] { background-color: #6e2e24 !important; }
+html[data-vertical-theme="trade-associations"] .text-\[\#155282\] { color: #6e2e24 !important; }
+html[data-vertical-theme="trade-associations"] .border-\[\#155282\] { border-color: #6e2e24 !important; }
+html[data-vertical-theme="trade-associations"] .border-\[\#80b0dc\] { border-color: #d6b25e !important; }
+html[data-vertical-theme="trade-associations"] .topbar-bg {
+  background-color: #47201a;
+  background-image: linear-gradient(rgba(71,32,26,.90), rgba(71,32,26,.94)), url("../images/trade-associations/trade-associations-community.jpg");
+  background-size: auto, cover; background-position: center;
+}
+html[data-vertical-theme="trade-associations"] nav[aria-label="Utility"] > a:first-of-type,
+html[data-vertical-theme="trade-associations"] nav[aria-label="Utility"] > a:first-of-type + span { display: none !important; }
+html[data-vertical-theme="trade-associations"] nav[aria-label="Main"] {
+  font-size: 1.125rem; line-height: 1.75rem; gap: 1.5rem;
+}
+@media (min-width: 768px) {
+  html[data-vertical-theme="trade-associations"] nav[aria-label="Main"] {
+    font-size: 1.25rem; line-height: 1.75rem; gap: 2.5rem;
+  }
+}
+html[data-vertical-theme="trade-associations"] nav[aria-label="Main"] .nav-link {
+  padding-top: 0; padding-bottom: 0.25rem;
+  padding-left: 0; padding-right: 0;
+  font-size: inherit; line-height: inherit;
+}
+html[data-vertical-theme="trade-associations"] nav[aria-label="Main"] button {
+  padding: 0.75rem 1.5rem; font-size: inherit; line-height: inherit;
+}
+html[data-vertical-theme="trade-associations"] .site-header-inner {
+  padding: 1rem;
+}
+@media (min-width: 1024px) {
+  html[data-vertical-theme="trade-associations"] .site-header-inner nav[aria-label="Main"] {
+    flex-wrap: nowrap;
+    gap: clamp(0.9rem, 2.2vw, 2.5rem);
+    font-size: clamp(1rem, 1.55vw, 1.25rem);
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  html[data-vertical-theme="trade-associations"] .site-header-inner nav[aria-label="Main"] button {
+    padding-left: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-right: clamp(0.9rem, 1.6vw, 1.5rem);
+    padding-top: 0.75rem; padding-bottom: 0.75rem;
+  }
+}
+html[data-vertical-theme="trade-associations"] #subnav .subnav-link:hover,
+html[data-vertical-theme="trade-associations"] #subnav .subnav-link[aria-current="true"]{color:#000000 !important;font-weight:400 !important}
+
+/* Theme palette everywhere (Brian 2026-12-20): hardcoded default-blue
+   literals (newsletter #dbeafe, How-page #4a86c8 sentence, arbitrary
+   Tailwind hex classes, inline style blocks) follow the active
+   vertical theme palette via --color-brand* variables. Scoped to
+   html[data-vertical-theme] (public pages, non-default theme only),
+   so Default and the permanently-blue admin are unchanged. */
+html[data-vertical-theme] .th-newsletter-section,
+html[data-vertical-theme] [data-newsletter-block],
+html[data-vertical-theme] .site-footer-newsletter{
+  background-color:color-mix(in srgb,var(--color-brand) 16%,white)!important;
+  color:var(--color-brand-darker)!important;
+  border-color:var(--color-brand-light)!important}
+html[data-vertical-theme] .th-newsletter-section h2,
+html[data-vertical-theme] .th-newsletter-section p,
+html[data-vertical-theme] [data-newsletter-block] h2,
+html[data-vertical-theme] [data-newsletter-block] p{color:var(--color-brand-darker)!important}
+html[data-vertical-theme] [class~="text-[#4a86c8]"],
+html[data-vertical-theme] [class~="text-[#1d8bd1]"],
+html[data-vertical-theme] [class~="text-[#2e7cc0]"]{color:var(--color-brand)!important}
+html[data-vertical-theme] [class~="bg-[#4a86c8]"],
+html[data-vertical-theme] [class~="bg-[#2e7cc0]"],
+html[data-vertical-theme] [class~="bg-[#1a74d6]"]{background-color:var(--color-brand)!important}
+html[data-vertical-theme] [class~="text-[#155282]"],
+html[data-vertical-theme] [class~="text-[#35648c]"],
+html[data-vertical-theme] [class~="text-[#1e40af]"],
+html[data-vertical-theme] [class~="text-[#1f639e]"],
+html[data-vertical-theme] [class~="text-[#0f2f4a]"]{color:var(--color-brand-dark)!important}
+html[data-vertical-theme] [class~="bg-[#155282]"],
+html[data-vertical-theme] [class~="bg-[#1f639e]"],
+html[data-vertical-theme] [class~="bg-[#1e3a5f]"]{background-color:var(--color-brand-dark)!important}
+html[data-vertical-theme] [class~="bg-[#0e3a5c]"],
+html[data-vertical-theme] [class~="bg-[#0d1b2e]"]{background-color:var(--color-brand-darker)!important}
+html[data-vertical-theme] [class~="text-[#6798c5]"],
+html[data-vertical-theme] [class~="text-[#7aa5d2]"]{color:var(--color-brand-light)!important}
+html[data-vertical-theme] [class~="border-[#155282]"],
+html[data-vertical-theme] [class~="border-[#80b0dc]"],
+html[data-vertical-theme] [class~="border-[#7fa8cf]"],
+html[data-vertical-theme] [class~="border-[#7fb3d9]"],
+html[data-vertical-theme] [class~="border-[#93c5fd]"]{border-color:var(--color-brand-light)!important}
+html[data-vertical-theme] [class~="border-[#dbe9f3]"]{border-color:color-mix(in srgb,var(--color-brand) 18%,white)!important}
+html[data-vertical-theme] [class~="bg-[#dbeafe]"],
+html[data-vertical-theme] [class~="bg-[#dbe9f3]"]{background-color:color-mix(in srgb,var(--color-brand) 16%,white)!important}
+html[data-vertical-theme] [class~="bg-[#e9f2f8]"],
+html[data-vertical-theme] [class~="bg-[#eff6ff]"]{background-color:color-mix(in srgb,var(--color-brand) 8%,white)!important}
+html[data-vertical-theme] [class~="hover:bg-[#155282]"]:hover{background-color:var(--color-brand-dark)!important}
+html[data-vertical-theme] [class~="hover:bg-[#dbe9f3]"]:hover{background-color:color-mix(in srgb,var(--color-brand) 12%,white)!important}
+html[data-vertical-theme] [class~="from-[#155282]"]{--tw-gradient-from:var(--color-brand-dark)!important}
+html[data-vertical-theme] [class~="to-[#155282]"],
+html[data-vertical-theme] [class~="to-[#35648c]"]{--tw-gradient-to:var(--color-brand-dark)!important}
+html[data-vertical-theme] [class~="accent-[#2e7cc0]"]{accent-color:var(--color-brand)!important}
+html[data-vertical-theme] [class~="accent-[#155282]"]{accent-color:var(--color-brand-dark)!important}
+
+/* Newsletter Subscribe button matches theme (Brian 2026-12-20):
+   primary brand colour of active theme/scheme on every theme,
+   hover brand-dark, white text. */
+.th-newsletter-section button[type="submit"],
+[data-newsletter-block] button[type="submit"],
+.site-footer-newsletter button[type="submit"]{
+  background-color:var(--color-brand)!important;color:#ffffff!important;cursor:pointer}
+.th-newsletter-section button[type="submit"]:hover,
+[data-newsletter-block] button[type="submit"]:hover,
+.site-footer-newsletter button[type="submit"]:hover{
+  background-color:var(--color-brand-dark)!important;color:#ffffff!important}

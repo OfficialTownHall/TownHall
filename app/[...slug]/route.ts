@@ -5,7 +5,7 @@ import { getStyleSettings, applyStylesToHtml, isDefaultStyles } from "@/lib/styl
 import { getNavLinks, applyNavigationToHtml, getFooterLinks, applyFooterToHtml } from "@/lib/navigation";
 import { getHeaderFooterLayout, applyHeaderFooterToHtml, applyCompanyNameToHtml, isDefaultHeaderFooter } from "@/lib/header-footer";
 import { getThemeBackgrounds, applyThemeBackgroundsToHtml, isDefaultThemeBackgrounds } from "@/lib/theme-backgrounds";
-import { getVerticalTheme, applyCivilThemeToHtml } from "@/lib/vertical-theme";
+import { getVerticalTheme, applyVerticalThemeToHtml, VERTICAL_THEME_BRANDING } from "@/lib/vertical-theme";
 import { LOGIN_IMAGE_PAGES, getLoginImage, applyLoginImageToHtml } from "@/lib/login-image";
 import { ABOUT_PAGE_FILE, getAboutContent, applyAboutPageToHtml } from "@/lib/about-page";
 import { PAGE_BACKGROUND_FILES, getPageBackgrounds, applyPageBackgroundToHtml } from "@/lib/page-backgrounds";
@@ -214,21 +214,24 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
   }
 
   // Admin Template > Theme vertical selector (SiteSetting
-  // "vertical_theme"): "civil-government" overlays the City of
-  // Riverton presentation (below + public/js/vertical-theme.js);
-  // "default" injects nothing and pages stay exactly as shipped.
+  // "vertical_theme"): any non-default theme overlays that
+  // vertical's fictional-organisation presentation (below +
+  // public/js/vertical-theme.js); "default" injects nothing and
+  // pages stay exactly as shipped.
   const verticalTheme = await getVerticalTheme().catch(() => "default" as const);
   // The admin panel (and the admin sign-in) NEVER changes with the
   // app theme: permanent promo logo, permanent original blue
-  // sidebar/hover/active. Civil branding is public-site only.
+  // sidebar/hover/active. Vertical branding is public-site only.
   const isAdminSurface = isAdmin || fileName === "admin-login.html";
-  const civil = verticalTheme === "civil-government" && !isAdminSurface;
+  const themed = verticalTheme !== "default" && !isAdminSurface;
+  // Background veils follow the active vertical theme.
+  const veilTheme = themed ? verticalTheme : false;
 
   // Admin Settings > Site Name / Tagline, applied server-side to public
   // pages: the site name replaces "TownHall" in the <title>, and a custom
   // tagline replaces the seeded default tagline where a template shows it.
-  // Skipped under the civil theme, whose title/meta/company win.
-  if (!isAdmin && !civil) {
+  // Skipped under a vertical theme, whose title/meta/company win.
+  if (!isAdmin && !themed) {
     const [siteName, tagline] = await Promise.all([
       siteSetting("site_name").catch(() => null),
       siteSetting("tagline").catch(() => null),
@@ -264,9 +267,9 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
   ]);
   // Copyright Name (Header & Footer) replaces the copyright holder
   // on every public page, including standalone login/legal footers.
-  // An explicitly saved name wins in both themes (the civil pass
-  // below is told so); untouched defaults are TownHall here and
-  // City of Riverton under Civil.
+  // An explicitly saved name wins in every theme (the vertical
+  // pass below is told so); untouched defaults are TownHall here
+  // and the active theme's fictional organisation under a theme.
   const headerFooter = !isAdmin ? await getHeaderFooterLayout().catch(() => null) : null;
   if (headerFooter && STANDALONE.has(fileName)) {
     html = applyCompanyNameToHtml(html, headerFooter.companyName, headerFooter.companyNameExplicit);
@@ -290,21 +293,25 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
     // applied server-side to public pages. No-op at defaults.
     const backgrounds = await getThemeBackgrounds().catch(() => null);
     if (backgrounds && !isDefaultThemeBackgrounds(backgrounds)) {
-      html = applyThemeBackgroundsToHtml(html, backgrounds, civil);
+      html = applyThemeBackgroundsToHtml(html, backgrounds, veilTheme);
     }
   }
 
-  // Civil & Local Government (public pages only): server-side
-  // title/meta/OG and the City of Riverton copyright name (unless
-  // an explicit Copyright Name was saved — that wins). The logo
-  // and favicon are never swapped — the promo logo is permanent in
-  // both themes (a Styles upload still wins on the public site).
+  // Vertical theme (public pages only): server-side title/meta/OG
+  // and the theme's copyright name (unless an explicit
+  // Copyright Name was saved — that wins). The logo and favicon
+  // are never swapped — the promo logo is permanent in every theme
+  // (a Styles upload still wins on the public site).
   // Body/demo-content rewriting is the client overlay's job;
   // database records are never touched.
-  if (civil) html = applyCivilThemeToHtml(html, headerFooter?.companyName, headerFooter?.companyNameExplicit);
+  if (themed) {
+    html = applyVerticalThemeToHtml(
+      html, verticalTheme,
+      headerFooter?.companyName, headerFooter?.companyNameExplicit);
+  }
 
   // Admin Settings > GitHub URL: controls the public top-bar GitHub
-  // link in BOTH themes (applied after the civil pass, and marked
+  // link in EVERY theme (applied after the vertical pass, and marked
   // data-vertical-keep, so the overlay cannot rewrite it). Unset or
   // blank removes the link and its separator server-side; a saved
   // URL is shown exactly as entered. Admin surfaces have no top-bar
@@ -315,19 +322,19 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
   }
 
   // Admin Template > Theme > Login / Register: uploaded right-side
-  // image for the auth pages, applied after the civil pass so an
-  // explicit upload wins in both themes. No upload = the current
-  // default image, unchanged.
+  // image for the auth pages, applied after the vertical pass so
+  // an explicit upload wins in every theme. No upload = the
+  // current default image, unchanged.
   if (LOGIN_IMAGE_PAGES.has(fileName)) {
     const loginImage = await getLoginImage().catch(() => null);
     if (loginImage) html = applyLoginImageToHtml(html, loginImage);
   }
 
   // Admin CONTENT > About Us: whole-page customization of the public
-  // About page, applied after the civil pass so admin-changed
-  // content/images/video and section toggles win in both themes.
+  // About page, applied after the vertical pass so admin-changed
+  // content/images/video and section toggles win in every theme.
   // Fields left at the shipped default are untouched here and keep
-  // their civil-overlay treatment (lib/about-page.ts).
+  // their vertical-overlay treatment (lib/about-page.ts).
   if (fileName === ABOUT_PAGE_FILE && !isAdmin) {
     const about = await getAboutContent().catch(() => null);
     if (about) html = applyAboutPageToHtml(html, about);
@@ -337,11 +344,11 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
   // own uploaded background, auto-faded behind its header band (top
   // bar / light page background on band-less pages), same treatment
   // on all pages. Applied last so an enabled per-page background
-  // wins over the site-wide Theme backgrounds in both themes; the
+  // wins over the site-wide Theme backgrounds in every theme; the
   // toggle off (or no upload) injects nothing.
   if (!isAdmin && PAGE_BACKGROUND_FILES.has(fileName)) {
     const pageBgs = await getPageBackgrounds().catch(() => null);
-    if (pageBgs) html = applyPageBackgroundToHtml(html, pageBgs[fileName], civil);
+    if (pageBgs) html = applyPageBackgroundToHtml(html, pageBgs[fileName], veilTheme);
   }
 
   // Profile cover + identity, defined at first paint: the templates
@@ -487,7 +494,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
     // Only where the overlay/selector needs it, so default-theme
     // pages other than Admin > Theme are byte-identical to before.
     // Admin pages other than Theme never see the app theme at all.
-    ...(civil || rel === "admin/theme.html" ? { verticalTheme } : {}),
+    ...(themed || rel === "admin/theme.html" ? { verticalTheme } : {}),
   };
   const wiring = withBasePath(isAdmin ? "/js/admin-wiring.js" : "/js/app-wiring.js");
   const thScript =
@@ -513,7 +520,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
       `o.innerHTML='<img src="${withBasePath("/images/app-logo.svg")}" alt="TownHall" style="width:220px;max-width:70vw;height:auto">' +` +
       `'<div class="th-theme-spinner" aria-hidden="true" style="width:44px;height:44px;border-radius:9999px;border:5px solid #dbe9f3;border-top-color:#2e7cc0"></div>' +` +
       `'<p data-th-switch-text style="margin:0;font:600 1rem/1.4 system-ui,sans-serif;color:#0d1b2e">' +` +
-      `(c==="civil-government"?"Switching to Civil &amp; Local Government…":"Switching to Current / Default…")+"</p>";` +
+      `(({"civil-government":"Switching to Civil &amp; Local Government…","non-profit":"Switching to Non-Profit…",` +
+      Object.entries(VERTICAL_THEME_BRANDING)
+        .filter(([id]) => id !== "civil-government" && id !== "non-profit")
+        .map(([id, b]) => `"${id}":"Switching to ${b.label}…"`)
+        .join(",") +
+      `})[c]||"Switching to Current / Default…")+"</p>";` +
       `document.body.appendChild(o);}catch(e){}})();</script>`
     : "";
   html = /<body[^>]*>/i.test(html)
@@ -526,21 +538,22 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
   // Vertical-theme overlay/selector script: deferred in <head> so it
   // runs before the wiring script hydrates API content (its
   // MutationObserver then rewrites that content as it renders), and
-  // only when civil is active or on Admin > Theme (selector cards).
-  // Under civil, hide until the overlay's first apply to avoid a
-  // flash of default branding; the script removes the hide style,
-  // with timed/no-JS fallbacks so a page can never stay hidden.
-  // Public civil pages get the overlay; Admin > Theme gets the
-  // script for its selector cards only (the script itself refuses
-  // to restyle/rewrite any admin page). No other admin page loads it.
-  if (civil || rel === "admin/theme.html") {
+  // only when a vertical theme is active or on Admin > Theme
+  // (selector cards). Under a vertical theme, hide until the
+  // overlay's first apply to avoid a flash of default branding;
+  // the script removes the hide style, with timed/no-JS fallbacks
+  // so a page can never stay hidden. Public themed pages get the
+  // overlay; Admin > Theme gets the script for its selector cards
+  // only (the script itself refuses to restyle/rewrite any admin
+  // page). No other admin page loads it.
+  if (themed || rel === "admin/theme.html") {
     const verticalScript =
       `<script src="${withBasePath("/js/vertical-theme.js")}" defer></script>`;
-    // Civil first paint: page hidden until the overlay's first apply,
+    // Themed first paint: page hidden until the overlay's first apply,
     // but never blank — logo + spinner show until complete (the
     // pseudo-elements opt back into visibility). The script removes
     // this style in unhide(); timed/no-JS fallbacks clear it too.
-    const hide = civil
+    const hide = themed
       ? `<style id="vertical-theme-hide">` +
         `html{visibility:hidden!important}` +
         `html::before{content:"";position:fixed;inset:0;z-index:9998;visibility:visible;` +

@@ -439,10 +439,10 @@ footer [data-newsletter-block] a,footer [data-newsletter-block] a *,[data-newsle
 
       <section id="vertical-theme-section" data-vertical-keep class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 class="text-base font-semibold text-navy">Site Theme (Vertical)</h2>
-        <p class="mt-1 text-sm text-slate-500">Choose the site-wide theme. <strong>Current / Default</strong> is the original TownHall site, unchanged. <strong>Civil &amp; Local Government</strong> rebrands the whole site — page titles and sharing descriptions, petitions, blog, forums, meetings, projects, roadmap and notifications — as the fictional City of Riverton, with local-government demo content (roads, parks, zoning, budget, public safety, utilities, library and transit). Your choice is saved on the server and applies to every visitor; switching back to Current / Default restores the original site exactly. Existing content, demo data and settings are not modified. Each theme has its own default colour scheme, shown on its card below: switching theme applies that theme's default scheme, replacing any colour scheme saved under Styles, while your logo and site font are kept. You can then pick a different scheme under Styles; it stays in use until the next theme switch. The admin panel always keeps its original blue.</p>
-        <div class="mt-4 grid gap-4 sm:grid-cols-2" role="radiogroup" aria-label="Site theme">
+        <p class="mt-1 text-sm text-slate-500">Choose the site-wide theme. <strong>Current / Default</strong> is the original TownHall site, unchanged. <strong>Civil &amp; Local Government</strong> rebrands the whole site — page titles and sharing descriptions, petitions, blog, forums, meetings, projects, roadmap and notifications — as the fictional City of Riverton, with local-government demo content (roads, parks, zoning, budget, public safety, utilities, library and transit). <strong>Non-Profit</strong> rebrands it as the fictional Bright Futures Foundation, with non-profit demo content (after-school tutoring, the food pantry, volunteer mentors, programs and grants, and supporters instead of members). <strong>Credit Unions</strong> (Harbor Federal Credit Union), <strong>Home Owners Associations</strong> (Maple Grove Homeowners Association), <strong>Healthcare</strong> (Willow Creek Health Alliance), <strong>Education</strong> (Riverbend School District), <strong>Technology</strong> (Northstar Technology Collective) and <strong>Trade Associations</strong> (United Builders Trade Association) each rebrand it as that fictional organisation, with demo content for that vertical. No two themes share a colour scheme. Your choice is saved on the server and applies to every visitor; switching back to Current / Default restores the original site exactly. Existing content, demo data and settings are not modified. Each theme has its own default colour scheme, shown on its card below: switching theme applies that theme's default scheme, replacing any colour scheme saved under Styles, while your logo and site font are kept. You can then pick a different scheme under Styles; it stays in use until the next theme switch. The admin panel always keeps its original blue.</p>
+        <div class="vertical-theme-grid mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="Site theme">
           <button type="button" role="radio" aria-checked="true" data-vertical-theme-option="default" class="vertical-theme-card relative overflow-hidden rounded-xl border-2 border-slate-200 bg-white text-left shadow-sm transition hover:border-brand focus:outline-none focus:ring-2 focus:ring-brand">
-            <img src="../images/hero-nextjs.jpg" alt="Current / Default theme preview — TownHall" class="h-40 w-full object-cover">
+            <img src="../images/default-theme-thumbnail.jpg" alt="Current / Default theme preview — TownHall" class="h-40 w-full object-cover">
             <span data-vertical-theme-badge class="absolute right-3 top-3 rounded-full bg-brand px-3 py-1 text-xs font-bold text-white shadow">✓ Selected</span>
             <span class="block p-4">
               <span class="block text-base font-semibold text-navy">Current / Default</span>
@@ -471,13 +471,134 @@ footer [data-newsletter-block] a,footer [data-newsletter-block] a *,[data-newsle
               </span>
             </span>
           </button>
+          <button type="button" role="radio" aria-checked="false" data-vertical-theme-option="non-profit" class="vertical-theme-card relative overflow-hidden rounded-xl border-2 border-slate-200 bg-white text-left shadow-sm transition hover:border-brand focus:outline-none focus:ring-2 focus:ring-brand">
+            <img src="../images/nonprofit/nonprofit-volunteers.jpg" alt="Non-Profit theme preview — Bright Futures Foundation volunteers and supporters" class="h-40 w-full object-cover">
+            <span data-vertical-theme-badge class="absolute right-3 top-3 hidden rounded-full bg-brand px-3 py-1 text-xs font-bold text-white shadow">✓ Selected</span>
+            <span class="block p-4">
+              <span class="block text-base font-semibold text-navy">Non-Profit</span>
+              <span class="mt-1 block text-sm text-slate-500">Bright Futures Foundation — a fictional demo non-profit: after-school tutoring, food pantry, volunteer mentors, programs and grants.</span>
+              <span class="theme-default-scheme" data-theme-default-scheme="non-profit" data-scheme-name="Non-Profit" data-scheme-primary="#665c99" data-scheme-accent="#8fbc6b">
+                <span class="theme-default-scheme-label">Default colour scheme</span>
+                <span class="theme-default-scheme-row">
+                  <span class="theme-default-scheme-swatches" aria-hidden="true"><span class="theme-default-scheme-swatch" style="background:#665c99"></span><span class="theme-default-scheme-swatch" style="background:#8fbc6b;margin-left:-8px"></span></span>
+                  <span><strong>Non-Profit</strong> · Primary #665c99 · Accent #8fbc6b</span>
+                </span>
+              </span>
+            </span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" data-vertical-theme-option="credit-unions" class="vertical-theme-card relative overflow-hidden rounded-xl border-2 border-slate-200 bg-white text-left shadow-sm transition hover:border-brand focus:outline-none focus:ring-2 focus:ring-brand">
+            <img src="../images/credit-unions/credit-unions-meeting.jpg" alt="Credit Unions theme preview — Harbor Federal Credit Union meeting" class="h-40 w-full object-cover">
+            <span data-vertical-theme-badge class="absolute right-3 top-3 hidden rounded-full bg-brand px-3 py-1 text-xs font-bold text-white shadow">✓ Selected</span>
+            <span class="block p-4">
+              <span class="block text-base font-semibold text-navy">Credit Unions</span>
+              <span class="mt-1 block text-sm text-slate-500">Harbor Federal Credit Union — a fictional demo credit union: checking and savings, auto and home loans, branches and financial education.</span>
+              <span class="theme-default-scheme" data-theme-default-scheme="credit-unions" data-scheme-name="Credit Unions" data-scheme-primary="#114a73" data-scheme-accent="#b57e10">
+                <span class="theme-default-scheme-label">Default colour scheme</span>
+                <span class="theme-default-scheme-row">
+                  <span class="theme-default-scheme-swatches" aria-hidden="true"><span class="theme-default-scheme-swatch" style="background:#114a73"></span><span class="theme-default-scheme-swatch" style="background:#b57e10;margin-left:-8px"></span></span>
+                  <span><strong>Credit Unions</strong> · Primary #114a73 · Accent #b57e10</span>
+                </span>
+              </span>
+            </span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" data-vertical-theme-option="homeowners-associations" class="vertical-theme-card relative overflow-hidden rounded-xl border-2 border-slate-200 bg-white text-left shadow-sm transition hover:border-brand focus:outline-none focus:ring-2 focus:ring-brand">
+            <img src="../images/homeowners-associations/homeowners-associations-meeting.jpg" alt="Home Owners Associations theme preview — Maple Grove Homeowners Association meeting" class="h-40 w-full object-cover">
+            <span data-vertical-theme-badge class="absolute right-3 top-3 hidden rounded-full bg-brand px-3 py-1 text-xs font-bold text-white shadow">✓ Selected</span>
+            <span class="block p-4">
+              <span class="block text-base font-semibold text-navy">Home Owners Associations</span>
+              <span class="mt-1 block text-sm text-slate-500">Maple Grove Homeowners Association — a fictional demo HOA: landscaping, clubhouse and pool, architectural reviews, dues and neighborhood events.</span>
+              <span class="theme-default-scheme" data-theme-default-scheme="homeowners-associations" data-scheme-name="Home Owners Associations" data-scheme-primary="#5c7a3f" data-scheme-accent="#c96f3b">
+                <span class="theme-default-scheme-label">Default colour scheme</span>
+                <span class="theme-default-scheme-row">
+                  <span class="theme-default-scheme-swatches" aria-hidden="true"><span class="theme-default-scheme-swatch" style="background:#5c7a3f"></span><span class="theme-default-scheme-swatch" style="background:#c96f3b;margin-left:-8px"></span></span>
+                  <span><strong>Home Owners Associations</strong> · Primary #5c7a3f · Accent #c96f3b</span>
+                </span>
+              </span>
+            </span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" data-vertical-theme-option="healthcare" class="vertical-theme-card relative overflow-hidden rounded-xl border-2 border-slate-200 bg-white text-left shadow-sm transition hover:border-brand focus:outline-none focus:ring-2 focus:ring-brand">
+            <img src="../images/healthcare/healthcare-meeting.jpg" alt="Healthcare theme preview — Willow Creek Health Alliance meeting" class="h-40 w-full object-cover">
+            <span data-vertical-theme-badge class="absolute right-3 top-3 hidden rounded-full bg-brand px-3 py-1 text-xs font-bold text-white shadow">✓ Selected</span>
+            <span class="block p-4">
+              <span class="block text-base font-semibold text-navy">Healthcare</span>
+              <span class="mt-1 block text-sm text-slate-500">Willow Creek Health Alliance — a fictional demo health alliance: primary care, clinics, wellness programs and patient support.</span>
+              <span class="theme-default-scheme" data-theme-default-scheme="healthcare" data-scheme-name="Healthcare" data-scheme-primary="#0f7a94" data-scheme-accent="#e4572e">
+                <span class="theme-default-scheme-label">Default colour scheme</span>
+                <span class="theme-default-scheme-row">
+                  <span class="theme-default-scheme-swatches" aria-hidden="true"><span class="theme-default-scheme-swatch" style="background:#0f7a94"></span><span class="theme-default-scheme-swatch" style="background:#e4572e;margin-left:-8px"></span></span>
+                  <span><strong>Healthcare</strong> · Primary #0f7a94 · Accent #e4572e</span>
+                </span>
+              </span>
+            </span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" data-vertical-theme-option="education" class="vertical-theme-card relative overflow-hidden rounded-xl border-2 border-slate-200 bg-white text-left shadow-sm transition hover:border-brand focus:outline-none focus:ring-2 focus:ring-brand">
+            <img src="../images/education/education-meeting.jpg" alt="Education theme preview — Riverbend School District meeting" class="h-40 w-full object-cover">
+            <span data-vertical-theme-badge class="absolute right-3 top-3 hidden rounded-full bg-brand px-3 py-1 text-xs font-bold text-white shadow">✓ Selected</span>
+            <span class="block p-4">
+              <span class="block text-base font-semibold text-navy">Education</span>
+              <span class="mt-1 block text-sm text-slate-500">Riverbend School District — a fictional demo school district: classrooms, buses, school meals, sports, arts and after-school programs.</span>
+              <span class="theme-default-scheme" data-theme-default-scheme="education" data-scheme-name="Education" data-scheme-primary="#2f4da1" data-scheme-accent="#f2b705">
+                <span class="theme-default-scheme-label">Default colour scheme</span>
+                <span class="theme-default-scheme-row">
+                  <span class="theme-default-scheme-swatches" aria-hidden="true"><span class="theme-default-scheme-swatch" style="background:#2f4da1"></span><span class="theme-default-scheme-swatch" style="background:#f2b705;margin-left:-8px"></span></span>
+                  <span><strong>Education</strong> · Primary #2f4da1 · Accent #f2b705</span>
+                </span>
+              </span>
+            </span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" data-vertical-theme-option="technology" class="vertical-theme-card relative overflow-hidden rounded-xl border-2 border-slate-200 bg-white text-left shadow-sm transition hover:border-brand focus:outline-none focus:ring-2 focus:ring-brand">
+            <img src="../images/technology/technology-servers.jpg" alt="Technology theme preview — server racks in a data center" class="h-40 w-full object-cover">
+            <span data-vertical-theme-badge class="absolute right-3 top-3 hidden rounded-full bg-brand px-3 py-1 text-xs font-bold text-white shadow">✓ Selected</span>
+            <span class="block p-4">
+              <span class="block text-base font-semibold text-navy">Technology</span>
+              <span class="mt-1 block text-sm text-slate-500">Northstar Technology Collective — a fictional demo technology collective: open-source projects, mentorship, hack nights and training.</span>
+              <span class="theme-default-scheme" data-theme-default-scheme="technology" data-scheme-name="Technology" data-scheme-primary="#5b5bd6" data-scheme-accent="#22b8cf">
+                <span class="theme-default-scheme-label">Default colour scheme</span>
+                <span class="theme-default-scheme-row">
+                  <span class="theme-default-scheme-swatches" aria-hidden="true"><span class="theme-default-scheme-swatch" style="background:#5b5bd6"></span><span class="theme-default-scheme-swatch" style="background:#22b8cf;margin-left:-8px"></span></span>
+                  <span><strong>Technology</strong> · Primary #5b5bd6 · Accent #22b8cf</span>
+                </span>
+              </span>
+            </span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" data-vertical-theme-option="trade-associations" class="vertical-theme-card relative overflow-hidden rounded-xl border-2 border-slate-200 bg-white text-left shadow-sm transition hover:border-brand focus:outline-none focus:ring-2 focus:ring-brand">
+            <img src="../images/trade-associations/trade-associations-meeting.jpg" alt="Trade Associations theme preview — United Builders Trade Association meeting" class="h-40 w-full object-cover">
+            <span data-vertical-theme-badge class="absolute right-3 top-3 hidden rounded-full bg-brand px-3 py-1 text-xs font-bold text-white shadow">✓ Selected</span>
+            <span class="block p-4">
+              <span class="block text-base font-semibold text-navy">Trade Associations</span>
+              <span class="mt-1 block text-sm text-slate-500">United Builders Trade Association — a fictional demo trade association: apprenticeships, safety training, licensing and workforce development.</span>
+              <span class="theme-default-scheme" data-theme-default-scheme="trade-associations" data-scheme-name="Trade Associations" data-scheme-primary="#8a3b2e" data-scheme-accent="#d6b25e">
+                <span class="theme-default-scheme-label">Default colour scheme</span>
+                <span class="theme-default-scheme-row">
+                  <span class="theme-default-scheme-swatches" aria-hidden="true"><span class="theme-default-scheme-swatch" style="background:#8a3b2e"></span><span class="theme-default-scheme-swatch" style="background:#d6b25e;margin-left:-8px"></span></span>
+                  <span><strong>Trade Associations</strong> · Primary #8a3b2e · Accent #d6b25e</span>
+                </span>
+              </span>
+            </span>
+          </button>
         </div>
         <p data-vertical-theme-status class="mt-3 text-sm text-slate-500" role="status"></p>
         <style>
           /* Scoped: the compiled admin stylesheet predates these
              thumbnail-card utilities (h-40, border-2, right-3, top-3). */
-          #vertical-theme-section .vertical-theme-card{display:block;width:100%;height:100%;padding:0;border-width:2px;vertical-align:top;cursor:pointer}
-          #vertical-theme-section .vertical-theme-card img{display:block;width:100%;height:10rem;object-fit:cover}
+          /* Every selector card is the same size: fixed-height
+             thumbnail, content fills the card, and the default
+             colour scheme row is pinned to the bottom so titles,
+             blurbs and schemes line up across the row. */
+          /* Rows of three on desktop (nine themes = three rows),
+             two per row on small tablets, one per row on phones.
+             Pinned here so the row count never depends on which
+             grid utilities the compiled admin stylesheet carries. */
+          #vertical-theme-section .vertical-theme-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:stretch}
+          @media (min-width:640px){#vertical-theme-section .vertical-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+          @media (min-width:1024px){#vertical-theme-section .vertical-theme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+          #vertical-theme-section .vertical-theme-card{display:flex;flex-direction:column;width:100%;height:100%;padding:0;border-width:2px;vertical-align:top;cursor:pointer}
+          #vertical-theme-section .vertical-theme-card img{display:block;width:100%;height:10rem;flex:none;object-fit:cover;object-position:center}
+          #vertical-theme-section .vertical-theme-card>span.block{display:flex;flex-direction:column;flex:1 1 auto;width:100%}
+          #vertical-theme-section .theme-default-scheme{margin-top:auto;padding-top:.75rem}
+          #vertical-theme-section .vertical-theme-card>span.block>span:nth-child(2){min-height:6.25rem}
+          #vertical-theme-section .vertical-theme-card>span.block>span:first-child{min-height:3rem}
+          #vertical-theme-section .theme-default-scheme-row{min-height:3.75rem}
           #vertical-theme-section [data-vertical-theme-badge]{position:absolute;right:.75rem;top:.75rem}
           .vertical-theme-card.vertical-theme-selected{border-color:#2e7cc0;box-shadow:0 0 0 2px #2e7cc0}
           /* Each card's default colour scheme: swatches + name + hex.

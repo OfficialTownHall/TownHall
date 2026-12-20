@@ -1,11 +1,12 @@
 import { withBasePath } from "@/lib/base-path";
-import { isThemeImageUrl } from "@/lib/theme-backgrounds";
+import { backgroundVeil, isThemeImageUrl, type BackgroundVeilTheme } from "@/lib/theme-backgrounds";
 
 /**
  * Admin Template > Theme > Per-Page Faded Backgrounds: every public
  * page can have its own uploaded background image, shown faded
  * (auto-faded under a navy veil in the Default theme, green/slate
- * in Civil & Local Government, so headings stay readable) behind
+ * in Civil & Local Government, muted violet/amber in Non-Profit, so
+ * headings stay readable) behind
  * that page's hero / sub-page header band — the same treatment on
  * all pages. Pages without a header band get it behind the top bar;
  * standalone pages (login, register, legal, …) get a light faded
@@ -194,22 +195,60 @@ export function collectPageBackgroundUploads(b: PageBackgrounds): string[] {
 
 /**
  * Faded-background CSS for one page. The veil matches the faded
- * civic sub-header treatment: navy/blue in Default, green/slate in
- * Civil. Standalone pages (no header band/top bar) fade under a
+ * sub-header treatment: navy/blue in Default, each vertical
+ * theme's own deep/primary veil otherwise. Standalone pages (no header
+ * band/top bar) fade under a
  * light veil as the page background instead.
  */
+/** Active theme's own background image for a page (Brian
+ * 2026-12-20): the faded sub-header photo the public page shows
+ * under that theme — vertical themes rotate their seven photos by
+ * page-name hash (public/js/vertical-theme.js ROTATE), Default
+ * uses the template hero image. Admin per-page previews show this
+ * until an upload replaces it. */
+const THEME_ROTATE: Record<string, string[]> = {
+  "civil-government": ["civil/civil-audience-meeting.jpg", "civil/civil-townhall.jpg", "civil/civil-ballot-box.jpg", "civil/civil-meetings.jpg", "civil/civil-residents.jpg", "civil/civil-projects.jpg", "civil/civil-budget-analytics.jpg"],
+  "non-profit": ["nonprofit/nonprofit-volunteers.jpg", "nonprofit/nonprofit-community.jpg", "nonprofit/nonprofit-food-pantry.jpg", "nonprofit/nonprofit-mentoring.jpg", "nonprofit/nonprofit-supporters.jpg", "nonprofit/nonprofit-programs.jpg", "nonprofit/nonprofit-impact.jpg"],
+  "credit-unions": ["credit-unions/credit-unions-meeting.jpg", "credit-unions/credit-unions-community.jpg", "credit-unions/credit-unions-ballot.jpg", "credit-unions/credit-unions-meetings.jpg", "credit-unions/credit-unions-members.jpg", "credit-unions/credit-unions-projects.jpg", "credit-unions/credit-unions-impact.jpg"],
+  "homeowners-associations": ["homeowners-associations/homeowners-associations-meeting.jpg", "homeowners-associations/homeowners-associations-community.jpg", "homeowners-associations/homeowners-associations-ballot.jpg", "homeowners-associations/homeowners-associations-meetings.jpg", "homeowners-associations/homeowners-associations-members.jpg", "homeowners-associations/homeowners-associations-projects.jpg", "homeowners-associations/homeowners-associations-impact.jpg"],
+  "healthcare": ["healthcare/healthcare-meeting.jpg", "healthcare/healthcare-community.jpg", "healthcare/healthcare-ballot.jpg", "healthcare/healthcare-meetings.jpg", "healthcare/healthcare-members.jpg", "healthcare/healthcare-projects.jpg", "healthcare/healthcare-impact.jpg"],
+  "education": ["education/education-meeting.jpg", "education/education-community.jpg", "education/education-ballot.jpg", "education/education-meetings.jpg", "education/education-members.jpg", "education/education-projects.jpg", "education/education-impact.jpg"],
+  "technology": ["technology/technology-meeting.jpg", "technology/technology-community.jpg", "technology/technology-ballot.jpg", "technology/technology-meetings.jpg", "technology/technology-members.jpg", "technology/technology-projects.jpg", "technology/technology-impact.jpg"],
+  "trade-associations": ["trade-associations/trade-associations-meeting.jpg", "trade-associations/trade-associations-community.jpg", "trade-associations/trade-associations-ballot.jpg", "trade-associations/trade-associations-meetings.jpg", "trade-associations/trade-associations-members.jpg", "trade-associations/trade-associations-projects.jpg", "trade-associations/trade-associations-impact.jpg"],
+};
+export const THEME_BACKGROUND_LABELS: Record<string, string> = {
+  "civil-government": "Civil & Local Government", "non-profit": "Non-Profit",
+  "credit-unions": "Credit Unions", "homeowners-associations": "Home Owners Associations",
+  healthcare: "Healthcare", education: "Education",
+  technology: "Technology", "trade-associations": "Trade Associations",
+};
+export function themePageBackgroundImage(theme: string, file: string): string {
+  const rotate = THEME_ROTATE[theme];
+  if (!rotate) return "/images/uploaded/Index/hero-background-large.png";
+  const name = file.replace(/\.html$/, "");
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return "/images/" + rotate[h % rotate.length];
+}
+export function themePageBackgroundDefaults(theme: string): Record<string, string> {
+  return Object.fromEntries(PAGE_BACKGROUND_PAGES.map(
+    (p) => [p.file, themePageBackgroundImage(theme, p.file)]));
+}
+
 export function pageBackgroundCss(
-  html: string, entry: PageBackground, civil = false,
+  html: string, entry: PageBackground,
+  civil: BackgroundVeilTheme = false,
 ): string {
   if (!entry.enabled || !entry.image) return "";
   const url = `url("${withBasePath(entry.image)}")`;
-  const veil = civil
-    ? "linear-gradient(rgba(12,43,31,0.82),rgba(51,65,85,0.78))"
+  const themeVeil = backgroundVeil(civil);
+  const veil = themeVeil
+    ? themeVeil.page
     : "linear-gradient(rgba(13,27,46,0.84),rgba(21,82,130,0.8))";
   const band = `background-image:${veil},${url} !important;` +
     "background-size:cover !important;background-position:center !important;" +
     "background-repeat:no-repeat !important;" +
-    `background-color:${civil ? "#0c2b1f" : "#0d1b2e"} !important`;
+    `background-color:${themeVeil ? themeVeil.background : "#0d1b2e"} !important`;
   if (/class="[^"]*\b(?:hex-bg|subpage-header-bg)\b/.test(html))
     return `.hex-bg,.subpage-header-bg{${band}}`;
   if (/class="[^"]*\btopbar-bg\b/.test(html))
@@ -222,7 +261,8 @@ export function pageBackgroundCss(
 
 /** Apply a page's faded background (no-op when toggled off / none). */
 export function applyPageBackgroundToHtml(
-  html: string, entry: PageBackground | undefined, civil = false,
+  html: string, entry: PageBackground | undefined,
+  civil: BackgroundVeilTheme = false,
 ): string {
   if (!entry) return html;
   const css = pageBackgroundCss(html, entry, civil);

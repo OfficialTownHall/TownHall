@@ -315,7 +315,7 @@ The wizard steps are:
 6. **Options** — the wizard explicitly asks **“Install demo data?”**
    and you must answer yes or no; choosing yes also requires ticking
    a confirmation checkbox acknowledging that installing demo data
-   wipes/replaces existing content in the database (yes: 10 users with filled profiles and profile pictures, 15
+   demo data replaces existing TownHall data in this database — content, users, site settings (theme/About/styles reset), policies and the stored Mailchimp API key are deleted; user-created tickets, forum categories and Zoom settings are kept. Back up first in the database (yes: 10 users with filled profiles and profile pictures, 15
    petitions with 0 votes, 23 blog posts with featured images and
    full content, 6 meetings, 6 forum categories with 48 relevant
    threads, 16 projects, 13 sprints, backlog, releases and roadmap;
@@ -413,17 +413,35 @@ install. Never publish or share `.env`.
    the default TownHall logo). Logos live on the Logo page, not in
    Styles; the admin panel logo is permanent and always stays the
    TownHall logo.
-3. **Template → Theme:** choose **Current / Default** (default colour
-   scheme TownHall Blue, Primary `#2e7cc0`, Accent `#f59e0b`) or
-   **Civil & Local Government** (City of Riverton; default scheme
-   Primary `#1b5e43`, Accent `#b9975b`). Switching theme applies that
-   theme's default colour scheme.
+3. **Template → Theme:** choose one of the nine themes (rows of
+   three, equal-height cards): **Cooperative / Default** (`#2e7cc0`/`#f59e0b`),
+   **Civil & Local Government** — City of Riverton (`#1b5e43`/`#b9975b`),
+   **Non-Profit** — Bright Futures Foundation (`#665c99`/`#8fbc6b`),
+   **Credit Unions** — Harbor Federal Credit Union (`#114a73`/`#b57e10`),
+   **Home Owners Associations** — Maple Grove (`#5c7a3f`/`#c96f3b`),
+   **Healthcare** — Willow Creek Health Alliance (`#0f7a94`/`#e4572e`),
+   **Education** — Riverbend School District (`#2f4da1`/`#f2b705`),
+   **Technology** — Northstar Technology Collective (`#5b5bd6`/`#22b8cf`),
+   or **Trade Associations** — United Builders (`#8a3b2e`/`#d6b25e`).
+   No two themes share a colour scheme. Switching theme applies that
+   theme's palette, images, wording and demo-data presentation across
+   the client site (including the newsletter section and Subscribe
+   button); the admin panel always stays TownHall blue. The
+   Background Image per Page previews show the active theme's image
+   for each page until you upload your own. Theme is chosen after
+   install (no installer asks); fresh installs start on Cooperative.
+   The footer copyright keeps the company name entered at install —
+   change it in Template → Header & Footer if you want the theme
+   organisation's name instead.
 4. **Template → Styles:** Colour Scheme and Site Font only — adjust
    colours/font here if you want something other than the theme default.
 5. **Template → Header & Footer:** pick layouts and set the
    **Copyright Name** shown in the footer.
-6. **Content → About Us:** replace the sample About page content,
-   images and video with your own.
+6. **Content → About Us:** the About page plays the active theme's
+   own example explainer video by default (one narrated, captioned
+   video per theme in `public/videos/about-<theme>.mp4`); replace the
+   sample content/images, or choose a custom YouTube/uploaded video
+   or no video — a custom choice wins over the theme video.
 7. **Admin → Notifications:** set or confirm the **system email** name and address — by default all TownHall email (notifications, broadcasts, password resets, test emails, and ticket/form mail and the newsletter reply unless Ticket System Settings defines its own From) is delivered from it. Leaving it blank in the graphical wizard makes the administrator email the system email; the command-line installers default a blank system email to `notifications@yourdomain.com`. Use an address on the same domain as the site, save, then **Send test email**.
 8. **Overview:** check the dashboard — use the **Statistic**, **Graph Type** and
    **Timeframe** dropdowns in the graph section, and **Download XLS** /
@@ -433,10 +451,10 @@ install. Never publish or share `.env`.
    to expand. On phones it opens the sidebar as a slide-in menu.
 10. **Help:** the public footer **Support** page is the novice feature
     guide, and Admin → **Documentation** holds the full guide; both
-    include the 16 narrated, captioned video tutorials.
+    include the 18 narrated, captioned video tutorials.
 11. **Replace the demo data:** edit or delete the sample petitions,
     blog posts, meetings, forums and projects, or use Admin →
-    Settings → Danger Zone → **Delete All Demo Data** (type DELETE;
+    General Settings → Danger Zone → **Delete All Demo Data** (type DELETE;
     deletes all content and all users except the signed-in
     administrator, keeps settings, policies, categories, roles and the
     audit log; uploaded files are not deleted).
@@ -2215,7 +2233,7 @@ The Theme page holds the site theme selector, the Login / Register
 image, and the background panels below. The sidebar **Login /
 Register** link jumps straight to that section of this page.
 
-**Site Theme (Vertical)** — two thumbnail cards; click one to select
+**Site Theme (Vertical)** — nine thumbnail cards, all the same size; click one to select
 and save it for every visitor, and the selected card is badged
 **✓ Selected** with a status line underneath:
 
@@ -2232,16 +2250,29 @@ and save it for every visitor, and the selected card is badged
   sub-page headers. Its card shows its default colour scheme:
   **Civil & Local Government**, Primary **#1b5e43** · Accent
   **#b9975b** — the colours the Civil site itself uses.
+- **Non-Profit** — Bright Futures Foundation (Primary **#665c99** ·
+  Accent **#8fbc6b**); **Credit Unions** — Harbor Federal Credit
+  Union (Primary **#114a73** · Accent **#b57e10**); **Home Owners
+  Associations** — Maple Grove Homeowners Association (Primary
+  **#5c7a3f** · Accent **#c96f3b**); **Healthcare** — Willow Creek
+  Health Alliance (Primary **#0f7a94** · Accent **#e4572e**);
+  **Education** — Riverbend School District (Primary **#2f4da1** ·
+  Accent **#f2b705**); **Technology** — Northstar Technology
+  Collective (Primary **#5b5bd6** · Accent **#22b8cf**); and **Trade
+  Associations** — United Builders Trade Association (Primary
+  **#8a3b2e** · Accent **#d6b25e**). Each rebrands the whole public
+  site as that fictional organisation, with demo content for that
+  vertical. No two themes share a colour scheme.
 
 Switching shows a full-screen overlay with the TownHall logo, a
 spinner and "Switching to …" until the reloaded page has finished
 loading; if saving fails the overlay clears and the cards are
-re-enabled. The Civil theme is a presentation overlay only — your
+re-enabled. Each vertical theme is a presentation overlay only — your
 database records are never modified, and switching back to Current /
 Default restores the original site exactly. The admin panel is never
 restyled (it always keeps the TownHall logo and its original blue
-sidebar), and the public logo and favicon are the same in both
-themes. Switching theme applies that theme's default colour
+sidebar), and the public logo and favicon are the same in every
+theme. Switching theme applies that theme's default colour
 scheme (above), replacing any [Styles](#styles) colour scheme you
 saved, while your logo and site font are kept; a scheme you then
 save under Styles applies until the next theme switch. Other

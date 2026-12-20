@@ -775,7 +775,9 @@ if [ "$KEEP_ENV" = 1 ]; then
     DATABASE_URL_VALUE="mysql://$(urlencode "$DB_USER"):$(urlencode "$DB_PASSWORD")@$DB_HOST:$DB_PORT/$DB_NAME"
     [ "$DB_SSL" = 1 ] && DATABASE_URL_VALUE="$DATABASE_URL_VALUE?sslaccept=strict"
     queue_backfill DATABASE_URL "$DATABASE_URL_VALUE"
+    DATABASE_URL_EFFECTIVE="$DATABASE_URL_VALUE"
   else
+    DATABASE_URL_EFFECTIVE="$OLD_DATABASE_URL"
     # Database flags cannot change a kept DATABASE_URL; say so plainly.
     if [ "$DB_HOST_EXPLICIT" = 1 ]; then warn_conflict --db-host "$DB_HOST" "$(db_url_part host)" DATABASE_URL; fi
     if [ "$DB_PORT_EXPLICIT" = 1 ]; then warn_conflict --db-port "$DB_PORT" "$(db_url_part port)" DATABASE_URL; fi
@@ -827,6 +829,7 @@ else
   DATABASE_URL_VALUE="mysql://$(urlencode "$DB_USER"):$(urlencode "$DB_PASSWORD")@$DB_HOST:$DB_PORT/$DB_NAME"
   [ "$DB_SSL" = 1 ] && DATABASE_URL_VALUE="$DATABASE_URL_VALUE?sslaccept=strict"
 
+  DATABASE_URL_EFFECTIVE="$DATABASE_URL_VALUE"
   say "Writing .env (mode 600)"
   if [ "$DRY_RUN" = 1 ]; then
     echo "[dry-run] would write .env with DATABASE_URL=mysql://$DB_USER:****@$DB_HOST:$DB_PORT/$DB_NAME, PORT=$PORT, APP_URL=${APP_URL:-<blank>}, SMTP_HOST=${SMTP_HOST:-<blank>}, MAIL_FROM=${MAIL_FROM:-<blank>}, generated/preserved Zoom+TOTP keys"
@@ -869,6 +872,11 @@ else
     chmod 600 .env
   fi
 fi
+
+# Pass the effective DATABASE_URL explicitly to migrate/seed/settings
+# (graphical parity): a stale inherited DATABASE_URL or a Prisma
+# client resolving .env elsewhere must not redirect the install.
+[ -n "${DATABASE_URL_EFFECTIVE:-}" ] && export DATABASE_URL="$DATABASE_URL_EFFECTIVE"
 
 # ------------------------------------------------------- install + migrate
 say "Installing dependencies"

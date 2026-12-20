@@ -1,0 +1,11 @@
+About TownHall — Cooperative / Web Hosting explainer video transcript
+
+[Welcome to TownHall] Welcome to TownHall, the cooperative where the members who use the service also help run it. Your voice drives change, and your community inspires innovation.
+
+[Petitions & Voting] Members submit petitions for new features, policies, and services, discuss them openly, and vote with clear, visible status, so no good idea disappears into a black box.
+
+[Meetings & Forums] Monthly online board conferences and member forums keep the conversation going between votes, with meeting notes, motions, and decisions recorded for everyone.
+
+[Projects & Publishing] Projects, sprints, and releases turn approved ideas into delivered work, while the blog and newsletter keep every member informed about progress and industry news.
+
+[Join the Cooperative] This is cooperative web hosting built by members and powered by community. Sign up, introduce yourself, and help shape what TownHall builds next.

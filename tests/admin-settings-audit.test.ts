@@ -370,3 +370,41 @@ test("GitHub URL setting controls the public top-bar GitHub link, both themes", 
   assert.match(slug, /applyGithubUrlToHtml\(html, githubUrl\)/);
   assert.match(slug, /if \(!isAdminSurface\) \{\s*const githubUrl/);
 });
+
+test("Danger Zone: Delete All Demo Data requires typed DELETE, ADMIN only", () => {
+  const read = (rel: string) =>
+    readFileSync(path.join(process.cwd(), rel), "utf8");
+  // Admin > Settings carries the Danger Zone section + button.
+  const settings = read("templates/admin/settings.html");
+  assert.match(settings, /Danger Zone/);
+  assert.match(settings, /data-action="delete-demo-data">Delete All Demo Data</);
+  assert.match(settings, /type DELETE to confirm/);
+  // Wiring prompts for the typed confirmation and only then calls
+  // the endpoint with it; anything else cancels without a request.
+  const wiring = read("public/js/admin-wiring.js");
+  assert.match(wiring, /action === "delete-demo-data"/);
+  assert.match(wiring, /Type DELETE to confirm:/);
+  assert.match(wiring, /if \(typed !== "DELETE"\) \{ toast\("Demo data deletion cancelled"\); return Promise\.resolve\(\); \}/);
+  assert.match(wiring, /api\("POST", bp\("\/api\/admin\/demo-data"\), \{ confirm: "DELETE" \}\)/);
+  // Endpoint: ADMIN role only, server-side typed confirmation,
+  // rate-limited, one transaction, signed-in admin kept, audited.
+  const route = read("app/api/admin/demo-data/route.ts");
+  assert.match(route, /requireAdmin\(req, "manage_settings"\)/);
+  assert.match(route, /me\.role !== "ADMIN"/);
+  assert.match(route, /body\.confirm !== "DELETE"/);
+  assert.match(route, /rateLimitIp\(req, "demo-data-delete"/);
+  assert.match(route, /prisma\.\$transaction/);
+  assert.match(route, /tx\.user\.deleteMany\(\{ where: \{ id: \{ not: me\.id \} \} \}\)/);
+  for (const model of ["petition", "vote", "blogPost", "comment", "meeting",
+      "forumThread", "forumReply", "project", "sprint", "notification",
+      "supportTicket", "newsletterSubscriber"]) {
+    assert.match(route, new RegExp(`tx\\.${model}\\.deleteMany\\(\\)`), model);
+  }
+  // Settings, policies, categories, roles and audit log are kept:
+  // the endpoint never deletes them.
+  for (const kept of ["siteSetting", "policyPage", "category",
+      "forumCategory", "rolePermission", "auditLog"]) {
+    assert.doesNotMatch(route, new RegExp(`tx\\.${kept}\\.deleteMany`), kept);
+  }
+  assert.match(route, /audit\(me\.id, "demo_data_deleted"/);
+});

@@ -1,0 +1,11 @@
+About Northstar Technology Collective — Technology explainer video transcript
+
+[Welcome to Northstar] Welcome to the Northstar Technology Collective TownHall, where members propose, debate, and vote on the technology we build together.
+
+[Petitions & Voting] Members submit proposals for features, tools, and standards, discuss the trade-offs in the open, and vote with clear, visible status.
+
+[Meetings & Forums] Working-group meetings are announced and documented with decisions and action items, and forums keep deep technical discussion organized.
+
+[Projects & Releases] Projects, sprints, and releases turn approved proposals into shipped software, with metrics and changelogs every member can inspect.
+
+[Build With Us] Join the collective, share your expertise, and help Northstar build open technology the whole community can rely on.

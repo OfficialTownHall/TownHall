@@ -11,6 +11,8 @@ import {
   isDefaultPageBackgrounds,
   pageBackgroundCss,
   sanitizePageBackgrounds,
+  themePageBackgroundDefaults,
+  themePageBackgroundImage,
   validatePageBackgroundUpdate,
 } from "../lib/page-backgrounds";
 
@@ -117,4 +119,24 @@ test("admin Theme page + wiring + settings refusal", () => {
   const slug = readFileSync(
     path.join(process.cwd(), "app/[...slug]/route.ts"), "utf8");
   assert.match(slug, /applyPageBackgroundToHtml/);
+});
+
+test("theme preview defaults: per page, depending on theme", () => {
+  const civil = themePageBackgroundDefaults("civil-government");
+  const nonprofit = themePageBackgroundDefaults("non-profit");
+  const dflt = themePageBackgroundDefaults("default");
+  for (const p of PAGE_BACKGROUND_PAGES) {
+    assert.match(civil[p.file], /^\/images\/civil\//, p.file);
+    assert.match(nonprofit[p.file], /^\/images\/nonprofit\//, p.file);
+    assert.equal(dflt[p.file],
+      "/images/uploaded/Index/hero-background-large.png");
+  }
+  // Different pages rotate to different theme images.
+  assert.ok(new Set(Object.values(civil)).size > 1);
+  assert.equal(themePageBackgroundImage("education", "about-us.html"),
+    civil["about-us.html"].replace("/images/civil/civil-", "/images/education/education-")
+      .replace("audience-meeting", "meeting").replace("townhall", "community")
+      .replace("ballot-box", "ballot").replace("meetings", "meetings")
+      .replace("residents", "members").replace("projects", "projects")
+      .replace("budget-analytics", "impact"));
 });

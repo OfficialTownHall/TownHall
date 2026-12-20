@@ -259,13 +259,14 @@ footer.site-footer a *,footer.footer-bg a *{font-weight:400 !important}
   <section class="text-center" data-about-section="intro">
     <h2 class="text-4xl font-bold text-brand md:text-5xl" data-about-field="intro.heading">Cooperative Web Hosting</h2>
     <p class="mt-3 text-2xl font-light text-brand md:text-3xl" data-about-field="intro.subheading">Web Hosting Built by Members, Powered by Community</p>
-    <!-- The mockup's video player is replaced by the YouTube video below.
-         Video: https://youtu.be/YUddTrEyuXk?si=PJT9iXY38zdxd7A1 — standard
-         16:9 YouTube iframe embed (video ID YUddTrEyuXk; the share
-         parameter is not part of the embed URL). Verified: the embed URL
-         returns HTTP 200. -->
+    <!-- Per-theme example explainer video (Brian 2026-12-20): Cooperative
+         ships in markup; public/js/vertical-theme.js swaps the active
+         theme's video. Admin YouTube/upload/none replaces it
+         (lib/about-page.ts). -->
     <div class="mx-auto mt-8 aspect-video max-w-5xl overflow-hidden rounded-lg bg-black shadow-lg" data-about-video="player">
-      <iframe src="https://www.youtube-nocookie.com/embed/YUddTrEyuXk" title="TownHall — About Us video" class="h-full w-full" frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-presentation" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <video data-about-theme-video controls playsinline preload="metadata" poster="videos/about-cooperative.jpg" class="h-full w-full" title="TownHall — About Us video" aria-label="TownHall — About Us video" src="videos/about-cooperative.mp4">
+        <track kind="captions" src="videos/about-cooperative.vtt" srclang="en" label="English" default>
+      </video>
     </div>
   </section>
 

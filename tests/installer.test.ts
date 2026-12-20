@@ -536,6 +536,13 @@ test("apply: DATABASE_URL parsed from .env text, last wins, quotes stripped", ()
 // validate() must reject seeded demo emails when seeding (unique
 // constraint mid-seed), require the wipe confirmation, and reject
 // decimal/out-of-range ports.
+test("CLI installers pass effective DATABASE_URL explicitly (graphical parity)", () => {
+  const sh = readFileSync("install.sh", "utf8");
+  const ps1 = readFileSync("install.ps1", "utf8");
+  assert.match(sh, /export DATABASE_URL="\$DATABASE_URL_EFFECTIVE"/);
+  assert.match(ps1, /\$env:DATABASE_URL = \$databaseUrlEffective/);
+});
+
 test("validate: demo email, wipe confirmation, port shape", () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const p: any = validPayload();

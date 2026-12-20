@@ -9,6 +9,7 @@ import {
   themeDefaultScheme,
 } from "@/lib/styles";
 import {
+  VERTICAL_THEMES,
   VERTICAL_THEME_SETTING_KEY,
   sanitizeVerticalTheme,
 } from "@/lib/vertical-theme";
@@ -54,7 +55,7 @@ const ALLOWED_SETTINGS = new Set([
   "session_timeout_minutes", "login_alerts", "trusted_devices",
   "account_recovery",
   // Site-wide vertical theme (Admin > Template > Theme thumbnail
-  // selector): "default" | "civil-government", validated below.
+  // selector): one of VERTICAL_THEMES, validated below.
   // Presentation overlay only — no demo records are rewritten.
   // Switching theme applies that theme's default colour scheme
   // (see the PATCH transaction below).
@@ -144,8 +145,10 @@ export const PATCH = handle(async (req: Request) => {
       }
       v = value === true || ["true", "1", "on"].includes(String(value).toLowerCase()) ? "true" : "false";
     }
-    if (key === "vertical_theme" && v !== "default" && v !== "civil-government") {
-      throw new ApiError(400, 'vertical_theme must be "default" or "civil-government"');
+    if (key === "vertical_theme" &&
+        !(VERTICAL_THEMES as readonly string[]).includes(v)) {
+      throw new ApiError(400,
+        `vertical_theme must be one of ${VERTICAL_THEMES.map((t) => `"${t}"`).join(", ")}`);
     }
     if (key === GITHUB_URL_SETTING_KEY) {
       // Blank is valid and hides the top-bar GitHub link; anything
@@ -182,8 +185,8 @@ export const PATCH = handle(async (req: Request) => {
     validated.push([key, v]);
   }
   // Each theme has its own default colour scheme (shown on its
-  // selector card): TownHall Blue #2e7cc0/#f59e0b for Current /
-  // Default, Civil & Local Government #1b5e43/#b9975b for Civil.
+  // selector card; lib/styles.ts themeDefaultScheme) — no two
+  // themes share a scheme.
   // Actually switching theme therefore resets any preset/custom
   // colours saved under Styles, server-side in the same
   // transaction, so the new theme's default scheme is what the

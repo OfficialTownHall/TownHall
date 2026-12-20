@@ -650,7 +650,9 @@ if ($keepEnv) {
     $dbUrl = "mysql://${encUser}:${enc}@${DbHost}:${DbPort}/$DbName"
     if ($DbSsl) { $dbUrl = "$dbUrl`?sslaccept=strict" }
     Queue-Backfill 'DATABASE_URL' $dbUrl
+    $databaseUrlEffective = $dbUrl
   } else {
+    $databaseUrlEffective = Old 'DATABASE_URL'
     # Database parameters cannot change a kept DATABASE_URL; say so plainly.
     $dbUri = $null
     [void][uri]::TryCreate((Old 'DATABASE_URL'), [uriKind]::Absolute, [ref]$dbUri)
@@ -701,6 +703,7 @@ if ($keepEnv) {
   $encUser = [uri]::EscapeDataString($DbUser)
   $dbUrl = "mysql://${encUser}:${enc}@${DbHost}:${DbPort}/$DbName"
   if ($DbSsl) { $dbUrl = "$dbUrl`?sslaccept=strict" }
+  $databaseUrlEffective = $dbUrl
   Say 'Writing .env'
   if ($DryRun) {
     Write-Host "[dry-run] would write .env (DATABASE_URL=mysql://${DbUser}:****@${DbHost}:${DbPort}/$DbName, PORT=$Port, APP_URL=$AppUrl, SMTP_HOST=$SmtpHost, MAIL_FROM=$MailFrom, generated/preserved Zoom+TOTP keys)"
@@ -748,6 +751,11 @@ if ($keepEnv) {
     } catch { Warn 'Could not restrict .env permissions; restrict it manually.' }
   }
 }
+
+# Pass the effective DATABASE_URL explicitly to migrate/seed/settings
+# (graphical parity): a stale inherited DATABASE_URL or a Prisma
+# client resolving .env elsewhere must not redirect the install.
+if ($databaseUrlEffective) { $env:DATABASE_URL = $databaseUrlEffective }
 
 # ------------------------------------------------------- install + migrate
 Say 'Installing dependencies'
