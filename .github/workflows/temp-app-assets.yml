@@ -1,0 +1,90 @@
+name: temp-app-assets
+on:
+  push:
+    branches: [main]
+    paths: [".temp-app-assets/**", ".github/workflows/temp-app-assets.yml"]
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode TownHall theme assets, remove temp
+        run: |
+          find .temp-app-assets -name '*.b64' -print0 | while IFS= read -r -d '' f; do out="${f#.temp-app-assets/}"; out="${out%.b64}"; mkdir -p "$(dirname "$out")"; base64 -d "$f" > "$out"; done
+          echo "404b9c774b66f0dab6ff024ef6749b64ab87038726313e095041cc14e135ffe5  public/images/default-theme-thumbnail.jpg" | sha256sum -c -
+          echo "a784721c182265f1264201943b303e600254180f5d1774c9c4149e36b534e668  public/images/credit-unions/credit-unions-ballot.jpg" | sha256sum -c -
+          echo "2c307224893d4a0e5f626b695fb833c0181ced8da404df56cee48ff8d5752476  public/images/credit-unions/credit-unions-community.jpg" | sha256sum -c -
+          echo "4a1603f2effbccde62e772af4c4526c135df407aefae82f6bea9a9ecf5175ea9  public/images/credit-unions/credit-unions-impact.jpg" | sha256sum -c -
+          echo "266a6f4884729eb1d90fc09bd66020f37412ee02f8f7ea2e39e31dc91b391f37  public/images/credit-unions/credit-unions-meeting.jpg" | sha256sum -c -
+          echo "dbd4008cef06c8cdac85c018ae54e07e14d9f5c8e5cba92772519ec4e668a38e  public/images/credit-unions/credit-unions-meetings.jpg" | sha256sum -c -
+          echo "1af138040b6503663ebc735fc340c5164c56d173666042c5acc6d2076f9357ba  public/images/credit-unions/credit-unions-members.jpg" | sha256sum -c -
+          echo "3c2bc81d58700b751a562f122876b4b7996e4fbc32e7f4330a781e269ab99c31  public/images/credit-unions/credit-unions-projects.jpg" | sha256sum -c -
+          echo "f8cbe84abb49b7251002e47ad95e7fd65863f30046414327c9f6eb4e01a90458  public/images/education/education-ballot.jpg" | sha256sum -c -
+          echo "7215a73835e80169651e6d0dbb3e515a2cb7fcb9fdaf522cf60f1a040a8a540d  public/images/education/education-community.jpg" | sha256sum -c -
+          echo "4d1d4adc0419447ae0c52a5adc93fff2b4341456cbd27d462134b968c819b52f  public/images/education/education-impact.jpg" | sha256sum -c -
+          echo "5c0cf44112d238c5af70494e789e7de1199209d37116c1f15dba678b4617e2f4  public/images/education/education-meeting.jpg" | sha256sum -c -
+          echo "867f613d062842ac3e5473c4edadb2f151d14d5bc935f937f260f402b507e1ea  public/images/education/education-meetings.jpg" | sha256sum -c -
+          echo "f6b79aceec4efcceb591d874f8019b6725347727fb2dc74745aab7fdc2841b8a  public/images/education/education-members.jpg" | sha256sum -c -
+          echo "b8ad47685d66c2aff22aafff4d209c088105dbeeb6df557b52d1435a221e8d47  public/images/education/education-projects.jpg" | sha256sum -c -
+          echo "7af7d96fcf7f9f9f7d4d28653db0e67432c24ba3656a5749915d8bb03f31949f  public/images/healthcare/healthcare-ballot.jpg" | sha256sum -c -
+          echo "b58a9e2cf43c961f9ebd184cf0c85603a7fa09f15afc04e7a4df8762e04de1ca  public/images/healthcare/healthcare-community.jpg" | sha256sum -c -
+          echo "11e8ba53fe0268f9ac9812eafc11ec9e7d303099a9ff83872d1589b8e8c7f786  public/images/healthcare/healthcare-impact.jpg" | sha256sum -c -
+          echo "9625ed5d7cc0c2c64c69d41c468df1364e2868d88c80b7fbeeda086d521c5988  public/images/healthcare/healthcare-meeting.jpg" | sha256sum -c -
+          echo "12418a5679153c1387ba854a7908c332db13723ac742f78221fb456fbf27e49a  public/images/healthcare/healthcare-meetings.jpg" | sha256sum -c -
+          echo "62b6059c6c9f41ec5cbac821421b0425d02742d64356a767ec7cfb45c6f9a942  public/images/healthcare/healthcare-members.jpg" | sha256sum -c -
+          echo "64c278ca896f36caa78470d0622ba770bfcf7eeec4af96bd02a31afced9a701c  public/images/healthcare/healthcare-projects.jpg" | sha256sum -c -
+          echo "436e1c939b616290ddef157d733e30b80180b8c901e0be4f26b8636edb1b1d18  public/images/homeowners-associations/homeowners-associations-ballot.jpg" | sha256sum -c -
+          echo "100ad06af341e9b63f45217d9b1ed72227539afa0b1387d701d6c64bd0247842  public/images/homeowners-associations/homeowners-associations-community.jpg" | sha256sum -c -
+          echo "77d00fea36af80821be3953d29843258b60e4405d428887481fd41eeda653634  public/images/homeowners-associations/homeowners-associations-impact.jpg" | sha256sum -c -
+          echo "7fbe449bbb67a493d394c450d4544777828d2541a67650a1616a11e2724490f2  public/images/homeowners-associations/homeowners-associations-meeting.jpg" | sha256sum -c -
+          echo "dfb79cb5620af06f9a21e3a86992341466edd1b47decee153ebbb68b401b46d7  public/images/homeowners-associations/homeowners-associations-meetings.jpg" | sha256sum -c -
+          echo "0d87301a099fa5696eb3a8b70d22894216dc0fba7f40240d5b92ebbb69c1d040  public/images/homeowners-associations/homeowners-associations-members.jpg" | sha256sum -c -
+          echo "b7ce9e631a22c8e3ef7cfad145a2495911df5b871ba19b0fe68def66c8973bd8  public/images/homeowners-associations/homeowners-associations-projects.jpg" | sha256sum -c -
+          echo "a23ddd9f4bae2bb7e5873523d9ae34f2b5ac5860556ddb07d526c2d70d633302  public/images/nonprofit/nonprofit-community.jpg" | sha256sum -c -
+          echo "ba0e3d39ce73d3aef36e2a51443ee5c1a3ef0b165dbd42278bd6e37704bdd294  public/images/nonprofit/nonprofit-food-pantry.jpg" | sha256sum -c -
+          echo "f34f4379e1d99e9d97f87738cc15930498cde7692ee6b954affb934bb5fe01ea  public/images/nonprofit/nonprofit-impact.jpg" | sha256sum -c -
+          echo "e4ccd52b877d4cb874658ba7891a1ef90829c96fe7472b2918c37f7678393971  public/images/nonprofit/nonprofit-mentoring.jpg" | sha256sum -c -
+          echo "d819ba55d8998424de5bb69c732124237ee18df716186d29f58157cd7a1f1197  public/images/nonprofit/nonprofit-programs.jpg" | sha256sum -c -
+          echo "7a66cab265a573bd1cd741c61626430dd86b75ed4c52cd2b59ec6a3d83416a45  public/images/nonprofit/nonprofit-supporters.jpg" | sha256sum -c -
+          echo "b12d8c957ee8b4f83b315ecc0b5f40ac5302168ee7ae873853b6989188567aec  public/images/nonprofit/nonprofit-volunteers.jpg" | sha256sum -c -
+          echo "b69a7d4b4481739edda4601d1bb25c1a27b9a35be87db714a30bd4d1457c4ab8  public/images/technology/technology-ballot.jpg" | sha256sum -c -
+          echo "e4bb27466c55080ad27c74f595a9c9f7c7bad0ff4b3b628324155d36b8d1e770  public/images/technology/technology-community.jpg" | sha256sum -c -
+          echo "3a35d6a8f0dcb1e642c87de07b0203cc6c0e3c3d26b93e4affc4b9a12347a777  public/images/technology/technology-impact.jpg" | sha256sum -c -
+          echo "de55683e15a8ed8bc46aa2553f2992b6f2b3b2795899816bd1a83b6121265093  public/images/technology/technology-meeting.jpg" | sha256sum -c -
+          echo "e0ce5e3b541cbb7da3cda91f7f053405939e6076397675e30754020e973ca891  public/images/technology/technology-meetings.jpg" | sha256sum -c -
+          echo "76b1493c70d2bfcef344f468592595acf5e96feafc5dae13b67394263170355e  public/images/technology/technology-members.jpg" | sha256sum -c -
+          echo "1d63ac2ed0931e155323169ceaac1855c126a2fe1266fb44f4778db9b4d746af  public/images/technology/technology-projects.jpg" | sha256sum -c -
+          echo "0520a25b160420393c19f00a70ca3ac4e688f6d48a0c3d7af5b981b31061ec88  public/images/technology/technology-servers.jpg" | sha256sum -c -
+          echo "82ed4adfc929e3defc0c01a8f08520e8d4b31a55eac452423c54104cd80db727  public/images/trade-associations/trade-associations-ballot.jpg" | sha256sum -c -
+          echo "58210464044705bdc4e438d485aeb38c7566105f23272ea78fb5fd4aa20d6eaa  public/images/trade-associations/trade-associations-community.jpg" | sha256sum -c -
+          echo "f4863d9e9c93207eeab4342fa96ea4411418534da9a616050f891d5680fd5648  public/images/trade-associations/trade-associations-impact.jpg" | sha256sum -c -
+          echo "7ce455c4e140d42d04848bfa692c008cc072ec3d08c5de219b21a8d3cb591b5d  public/images/trade-associations/trade-associations-meeting.jpg" | sha256sum -c -
+          echo "39f27ef4d08c4814be226944608a96a8f2de5e93352f4f4e5e546f0a3df34ed0  public/images/trade-associations/trade-associations-meetings.jpg" | sha256sum -c -
+          echo "7af096d449aeefb248322c798a08b25b6f3e809254b9b08431665ece4d209291  public/images/trade-associations/trade-associations-members.jpg" | sha256sum -c -
+          echo "ed962e1a37fe5a5fdb1d2c77e2cb54a824672664aa862c4f1976db8b4ee62625  public/images/trade-associations/trade-associations-projects.jpg" | sha256sum -c -
+          echo "a04d75d4f12aef52c293c2ff8b86e64d39c3cfd108398c87e94fd3d54e1969fa  public/videos/about-civil-government.jpg" | sha256sum -c -
+          echo "8c2738bd9f9bb26f4f4fa1ccd866c964745ee8a3cbcdd569a0ff852081e2874e  public/videos/about-civil-government.mp4" | sha256sum -c -
+          echo "c95a7d51755e0b781e01db05751e54d4a1a2eb529709877ad86ebaef8eeef5e2  public/videos/about-cooperative.jpg" | sha256sum -c -
+          echo "2c49a825cdc185c1dcedeb931ad9c6ea38ea9e8accd22e7130f040324f3ffeb2  public/videos/about-cooperative.mp4" | sha256sum -c -
+          echo "a3e9bdbb776539cdc52a8867d79aa2666e2beccc2fd5987235fd53e1990960e5  public/videos/about-credit-unions.jpg" | sha256sum -c -
+          echo "1b7cb922356c6e9e356a4b0e595f6f3251e204fb84e86a06113ced736e9a4e3e  public/videos/about-credit-unions.mp4" | sha256sum -c -
+          echo "511ceb404d86cbfeee4f8ef3345389913880ab928f8c5e8bf4df60a43838d1df  public/videos/about-education.jpg" | sha256sum -c -
+          echo "7a061d4ee8c63cf742f4c81ef71861cf6f52e07c090c087456b0fc300f2efb1a  public/videos/about-education.mp4" | sha256sum -c -
+          echo "11bd21738c758271fc47bc3d190c31d96ab09d8d943329bc2dd7a10606fd4ef0  public/videos/about-healthcare.jpg" | sha256sum -c -
+          echo "ce6af7364ada1f2f6c34f484a856da9d40940fd4ea40d7d2fb9b05c4e4323b6d  public/videos/about-healthcare.mp4" | sha256sum -c -
+          echo "164504f57aae8aadad8c8c5e889cd9c2dbbc8e6ffe0db4b6e82307250588eabe  public/videos/about-homeowners-associations.jpg" | sha256sum -c -
+          echo "310f2a8d9d10429fc4d91186bc6e4cd81eb62fed0b956f93f643d6273db69643  public/videos/about-homeowners-associations.mp4" | sha256sum -c -
+          echo "d4ac4c122b63deb9e34497ae7988c56ab9cf8eb50152fa6e7af7d67369b1b084  public/videos/about-non-profit.jpg" | sha256sum -c -
+          echo "8f90026a3a7ca2d4c0b9d8989e9a2638da3c973b9e8d62bed83a30908c4331d4  public/videos/about-non-profit.mp4" | sha256sum -c -
+          echo "9dfa6990491dc24bfa3b719586519fdeb4f7c453c3c1063ffeb3bd2f0b9da343  public/videos/about-technology.jpg" | sha256sum -c -
+          echo "cbf8c03cfb35ae15df51acf81620f40acb9583bc3e21d3c9a1090ba47a8d7578  public/videos/about-technology.mp4" | sha256sum -c -
+          echo "833589c177ae1d908ae6a483d5e4d82cdc588046acda9479961a9f98b09ce449  public/videos/about-trade-associations.jpg" | sha256sum -c -
+          echo "f6d0fab38f12d8230a4dbc834f0f38cc709b155db424bb9d4f0b104128514544  public/videos/about-trade-associations.mp4" | sha256sum -c -
+          rm -rf .temp-app-assets .github
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add TownHall theme images and About explainer videos"
+          git push
