@@ -473,6 +473,13 @@ validate_logo_url --footer-logo-url "$FOOTER_LOGO_URL"
 [ -f package.json ] && [ -f prisma/schema.prisma ] \
   || die "Run install.sh from inside the TownHall project folder (package.json not found)."
 
+# TownHall banner in townhall.software colours (navy/blue/amber), TTY only.
+if [ -t 1 ]; then
+  printf '\033[1;38;2;46;124;192mTownHall\033[0m \033[38;2;245;158;11mInstaller\033[0m — democratic governance for member organizations (townhall.software)\n'
+else
+  echo "TownHall Installer — democratic governance for member organizations (townhall.software)"
+fi
+
 say "Server requirements"
 cat <<'REQ'
   * Node.js 18.18+ or 19.8+ or 20+ (19.0-19.7 excluded; 20 LTS recommended) with npm

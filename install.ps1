@@ -384,6 +384,11 @@ if (-not (Test-Path package.json) -or -not (Test-Path prisma\schema.prisma)) {
   throw 'Run install.ps1 from inside the TownHall project folder.'
 }
 
+# TownHall banner in townhall.software colours (brand blue/amber).
+Write-Host 'TownHall ' -ForegroundColor Blue -NoNewline
+Write-Host 'Installer' -ForegroundColor DarkYellow -NoNewline
+Write-Host ' - democratic governance for member organizations (townhall.software)'
+
 Say 'Server requirements'
 Write-Host '  * Node.js 18.18+ or 19.8+ or 20+ (19.0-19.7 excluded; 20 LTS recommended) with npm'
 Write-Host '  * MySQL 8 or MariaDB 10.4+ database server + database/user that can create/alter tables'
