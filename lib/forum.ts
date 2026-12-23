@@ -26,7 +26,7 @@ export type ForumCategoryRow = {
   basePostCount: number; lastPostAuthorName: string | null;
   lastPostAt: Date | null; createdAt: Date;
   _count: { threads: number };
-  threads: { id: number; title: string; pinned: boolean; locked: boolean; createdAt: Date; author: { name: string }; _count: { replies: number } }[];
+  threads: { id: number; title: string; pinned: boolean; locked: boolean; createdAt: Date; author: { name: string; settings?: { showRealName: boolean } | null }; _count: { replies: number } }[];
 };
 
 // Public listing: hidden (moderated-away) threads never count or show;
@@ -36,7 +36,7 @@ const categoryInclude = {
   _count: { select: { threads: { where: { hidden: false } } } },
   threads: {
     where: { hidden: false },
-    select: { id: true, title: true, pinned: true, locked: true, createdAt: true, author: { select: { name: true } }, _count: { select: { replies: { where: { status: "APPROVED" as const } } } } },
+    select: { id: true, title: true, pinned: true, locked: true, createdAt: true, author: { select: { name: true, settings: { select: { showRealName: true } } } }, _count: { select: { replies: { where: { status: "APPROVED" as const } } } } },
     orderBy: [{ pinned: "desc" }, { createdAt: "desc" }, { id: "desc" }] as never,
   },
 };
@@ -56,13 +56,13 @@ export function forumCategoryOut(c: ForumCategoryRow) {
     threads: c.threads.map((t) => ({ id: t.id, title: t.title })),
     latestThread: c.threads.length ? {
       id: c.threads[0].id, title: c.threads[0].title,
-      authorName: c.threads[0].author.name,
+      authorName: c.threads[0].author.settings?.showRealName === false ? "TownHall Member" : c.threads[0].author.name,
       replies: c.threads[0]._count.replies,
       pinned: c.threads[0].pinned,
       locked: c.threads[0].locked,
       createdAt: c.threads[0].createdAt.toISOString(),
     } : null,
-    lastPostAuthorName: c.lastPostAuthorName,
+    lastPostAuthorName: c.threads.length ? (c.threads[0].author.settings?.showRealName === false ? "TownHall Member" : c.threads[0].author.name) : c.lastPostAuthorName,
     lastPostAt: c.lastPostAt ? c.lastPostAt.toISOString() : null,
     createdAt: c.createdAt.toISOString(),
   };
@@ -98,11 +98,11 @@ export async function forumThreadDetail(threadId: number, userId: number | null)
     where: { id: threadId },
     include: {
       category: { select: { id: true, name: true, slug: true } },
-      author: { select: { id: true, name: true, avatar: true } },
+      author: { select: { id: true, name: true, avatar: true, settings: { select: { showRealName: true } } } },
       replies: {
         where: { status: "APPROVED" },
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        include: { author: { select: { id: true, name: true, avatar: true } } },
+        include: { author: { select: { id: true, name: true, avatar: true, settings: { select: { showRealName: true } } } } },
       },
       ratings: { select: { userId: true, value: true } },
       helpfulVotes: { select: { userId: true } },
@@ -125,7 +125,7 @@ export async function forumThreadDetail(threadId: number, userId: number | null)
       categoryName: thread.category.name,
       categorySlug: thread.category.slug,
       authorId: thread.authorId,
-      authorName: thread.author.name,
+      authorName: thread.author.settings?.showRealName === false ? "TownHall Member" : thread.author.name,
       authorAvatar: thread.author.avatar ?? null,
       createdAt: thread.createdAt.toISOString(),
       pinned: thread.pinned,
@@ -140,7 +140,7 @@ export async function forumThreadDetail(threadId: number, userId: number | null)
       body: r.body,
       parentId: r.parentId,
       authorId: r.authorId,
-      authorName: r.author?.name ?? r.authorName ?? "Member",
+      authorName: r.author ? (r.author.settings?.showRealName === false ? "TownHall Member" : r.author.name) : (r.authorName ?? "Member"),
       authorAvatar: r.author?.avatar ?? null,
       createdAt: r.createdAt.toISOString(),
     })),

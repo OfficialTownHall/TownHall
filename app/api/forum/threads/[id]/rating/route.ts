@@ -17,8 +17,10 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
   if (!value || !Number.isInteger(value) || value < 1 || value > 5) {
     throw new ApiError(400, "Rating must be a whole number from 1 to 5");
   }
-  const thread = await prisma.forumThread.findUnique({ where: { id: threadId }, select: { id: true, hidden: true } });
+  const thread = await prisma.forumThread.findUnique({ where: { id: threadId }, select: { id: true, hidden: true, locked: true, authorId: true } });
   if (!thread || thread.hidden) throw new ApiError(404, "Thread not found");
+  if (thread.locked) throw new ApiError(403, "This thread is locked by a moderator.");
+  if (thread.authorId === me.id) throw new ApiError(400, "You cannot rate or mark your own thread helpful.");
   await prisma.forumThreadRating.upsert({
     where: { threadId_userId: { threadId, userId: me.id } },
     create: { threadId, userId: me.id, value },

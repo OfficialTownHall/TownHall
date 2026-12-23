@@ -1,3 +1,4 @@
+import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/api";
 import { clientIp } from "@/lib/rate-limit";
@@ -515,6 +516,45 @@ export function ticketReference(prefix: string, id: number): string {
   return `${prefix}${String(id).padStart(4, "0")}`;
 }
 
+/**
+ * Anonymous ticket-reply token (security audit 2026-12-22). The
+ * reference is sequential and the requester email is often known,
+ * so reference+email alone let anyone inject replies impersonating
+ * the requester. Each ticket now carries an unguessable token
+ * (sha256 at rest) delivered in the requester emails; the public
+ * reply form requires it. Signed-in owners reply via My Tickets
+ * and do not need it. Staff replies/status emails rotate it, which
+ * also gives legacy tickets (null hash) a token.
+ */
+export function newTicketReplyToken(): { token: string; hash: string } {
+  const token = randomBytes(24).toString("base64url");
+  return { token, hash: createHash("sha256").update(token).digest("hex") };
+}
+
+export function ticketReplyTokenMatches(
+  storedHash: string | null | undefined, presented: string,
+): boolean {
+  if (!storedHash || !presented || presented.length > 200) return false;
+  const hash = createHash("sha256").update(presented).digest("hex");
+  const a = Buffer.from(hash), b = Buffer.from(storedHash);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+export async function rotateTicketReplyToken(ticketId: number): Promise<string> {
+  const { token, hash } = newTicketReplyToken();
+  await prisma.supportTicket.update({
+    where: { id: ticketId }, data: { replyTokenHash: hash } as never,
+  }).catch(() => undefined);
+  return token;
+}
+
+export function ticketReplyUrl(
+  req: Request | null | undefined, reference: string, token: string,
+): string {
+  const path = `/support.html#ticket-reply&reference=${encodeURIComponent(reference)}&token=${encodeURIComponent(token)}`;
+  return siteUrl(req ?? null, path) || `${BASE_PATH}${path}`;
+}
+
 export interface TicketInput {
   requesterName: string;
   requesterEmail: string;
@@ -544,7 +584,7 @@ export function validateTicketInput(
 } {
   const requesterName = cleanLine(body.requesterName ?? body.name, 120);
   const requesterEmail = cleanLine(
-    body.requesterEmail ?? body.email, 254).toLowerCase();
+    body.requesterEmail ?? body.email, 191).toLowerCase();
   const subject = cleanLine(body.subject, 191);
   const description = cleanTicketText(body.description ?? body.message);
   if (!requesterName) throw new ApiError(400, "Your name is required");
@@ -674,6 +714,7 @@ export function ticketTemplateVars(
   opts: {
     siteName?: string; ticketUrl?: string; message?: string;
     previousStatus?: string; assigneeName?: string; assignedBy?: string;
+    replyToken?: string; replyUrl?: string;
   } = {},
 ): TicketTemplateVars {
   const formData = ticketFormLines(ticket).join("\n");
@@ -702,6 +743,8 @@ export function ticketTemplateVars(
     reply: opts.message ?? "",
     assignee: opts.assigneeName ?? "",
     assigned_by: opts.assignedBy ?? "",
+    reply_token: opts.replyToken ?? "",
+    reply_url: opts.replyUrl ?? "",
   };
 }
 
@@ -798,6 +841,7 @@ async function sendTicketTemplateEmail(opts: {
   assigneeName?: string;
   assignedBy?: string;
   linkLabel?: string;
+  replyToken?: string;
 }): Promise<SendResult | null> {
   const template = opts.settings.emailTemplates[opts.type];
   if (!template.enabled) return null;
@@ -808,9 +852,23 @@ async function sendTicketTemplateEmail(opts: {
     previousStatus: opts.previousStatus,
     assigneeName: opts.assigneeName,
     assignedBy: opts.assignedBy,
+    replyToken: opts.replyToken,
+    replyUrl: opts.replyToken
+      ? ticketReplyUrl(opts.req, opts.ticket.reference, opts.replyToken)
+      : undefined,
   });
-  const rendered = appendTicketSignature(
+  let rendered = appendTicketSignature(
     renderTicketTemplate(template, vars), opts.settings, vars);
+  if (opts.replyToken && vars.reply_url &&
+      !rendered.text.includes(opts.replyToken)) {
+    // Always deliver the reply link to the requester, even when an
+    // admin-edited template does not use {reply_url}.
+    rendered = {
+      ...rendered,
+      text: `${rendered.text}\n\nTo reply to this ticket, use this private link (keep it to yourself): ${vars.reply_url}`,
+      html: `${rendered.html}<p>To reply to this ticket, use this private link (keep it to yourself): <a href="${vars.reply_url}">${vars.reply_url}</a></p>`,
+    };
+  }
   const { from } = await effectiveTicketFrom(opts.settings);
   if (!from) {
     return {
@@ -855,7 +913,7 @@ export async function emailNewTicket(
   ticket: TicketRow,
   settings: TicketSettings,
   req?: Request | null,
-  opts: { emailRequester?: boolean } = {},
+  opts: { emailRequester?: boolean; replyToken?: string } = {},
 ): Promise<TicketMailOutcome> {
   const problems: string[] = [];
   const { email: adminEmail } = await effectiveAdminEmail(settings);
@@ -871,6 +929,7 @@ export async function emailNewTicket(
       type: "requesterConfirmation", ticket, settings,
       to: ticket.requesterEmail, replyTo: adminEmail || null, req,
       ticketUrl: requesterTicketUrl(req), linkLabel: "Contact Support",
+      replyToken: opts.replyToken,
     }).catch((e: unknown) => {
       problems.push(`Member email failed: ${e instanceof Error ? e.message : String(e)}`);
       return null;
@@ -916,11 +975,12 @@ export async function emailTicketReply(
 ): Promise<SendResult | null> {
   if (!settings.emailTemplates.requesterReply.enabled) return null;
   const { email: adminEmail } = await effectiveAdminEmail(settings);
+  const replyToken = await rotateTicketReplyToken(ticket.id);
   const result = await sendTicketTemplateEmail({
     type: "requesterReply", ticket, settings,
     to: ticket.requesterEmail, replyTo: adminEmail || null, req,
     ticketUrl: requesterTicketUrl(req), message: replyBody,
-    linkLabel: "Contact Support",
+    linkLabel: "Contact Support", replyToken,
   }).catch((e: unknown) => {
     console.error(`[tickets] ${ticket.reference} reply email failed:`,
       e instanceof Error ? e.message : e);
@@ -944,11 +1004,12 @@ export async function emailTicketStatusChange(
   if (!settings.emailTemplates.statusChange.enabled) return null;
   if (previousStatus === ticket.status) return null;
   const { email: adminEmail } = await effectiveAdminEmail(settings);
+  const replyToken = await rotateTicketReplyToken(ticket.id);
   const result = await sendTicketTemplateEmail({
     type: "statusChange", ticket, settings,
     to: ticket.requesterEmail, replyTo: adminEmail || null, req,
     ticketUrl: requesterTicketUrl(req), previousStatus,
-    linkLabel: "Contact Support",
+    linkLabel: "Contact Support", replyToken,
   }).catch((e: unknown) => {
     console.error(`[tickets] ${ticket.reference} status email failed:`,
       e instanceof Error ? e.message : e);
@@ -1084,6 +1145,7 @@ export async function createTicket(opts: {
     }
   }
   const now = new Date();
+  const reply = newTicketReplyToken();
   const created = await prisma.supportTicket.create({
     data: {
       // Temporary unique reference; replaced with prefix+id below in
@@ -1100,6 +1162,7 @@ export async function createTicket(opts: {
       requesterEmail: input.requesterEmail,
       requesterPhone: input.requesterPhone || null,
       requesterUserId: opts.requesterUserId ?? null,
+      replyTokenHash: reply.hash,
       assigneeId: input.assigneeId,
       createdById: opts.createdById ?? null,
       formData: Object.keys(input.formData).length ? input.formData : undefined,
@@ -1125,7 +1188,7 @@ export async function createTicket(opts: {
           }] : []),
         ],
       },
-    },
+    } as never,
   });
   const reference = ticketReference(settings.referencePrefix, created.id);
   const ticket = await prisma.supportTicket.update({
@@ -1138,7 +1201,7 @@ export async function createTicket(opts: {
     },
   });
   const mail = await emailNewTicket(ticket, settings, opts.req,
-    { emailRequester: opts.emailRequester });
+    { emailRequester: opts.emailRequester, replyToken: reply.token });
   return { ticket: ticket as never, mail };
 }
 
@@ -1257,14 +1320,25 @@ export const TICKET_DETAIL_INCLUDE = {
 /* internals, IP/page data or the emailed flags.                      */
 /* ------------------------------------------------------------------ */
 
-export interface MemberTicketUser { id: number; email: string }
+export interface MemberTicketUser {
+  id: number; email: string;
+  emailVerifiedAt?: Date | string | null;
+}
 
-/** Prisma where fragment scoping a query to the member's own tickets. */
+/**
+ * Prisma where fragment scoping a query to the member's own tickets.
+ * Email matching requires a VERIFIED address: registration/email
+ * change accept an address before ownership is proven, so an
+ * unverified account must not claim guest tickets submitted under
+ * someone else's email (security audit 2026-12-22).
+ */
 export function memberTicketWhere(user: MemberTicketUser) {
   return {
     OR: [
       { requesterUserId: user.id },
-      { requesterEmail: user.email.trim().toLowerCase() },
+      ...(user.emailVerifiedAt
+        ? [{ requesterEmail: user.email.trim().toLowerCase() }]
+        : []),
     ],
   };
 }
@@ -1276,7 +1350,8 @@ export function isMemberTicketOwner(
 ): boolean {
   if (ticket.requesterUserId != null &&
       Number(ticket.requesterUserId) === user.id) return true;
-  return typeof ticket.requesterEmail === "string" &&
+  return Boolean(user.emailVerifiedAt) &&
+    typeof ticket.requesterEmail === "string" &&
     ticket.requesterEmail.trim().toLowerCase() ===
       user.email.trim().toLowerCase();
 }

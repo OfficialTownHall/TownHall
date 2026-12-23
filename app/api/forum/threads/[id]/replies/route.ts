@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { rateLimitIp } from "@/lib/rate-limit";
 import { handle, json, readBody, str, num, idParam, ApiError } from "@/lib/api";
-import { requireActiveUser, assertNotMaintenance } from "@/lib/auth";
+import { requireActiveUser, assertNotMaintenance, siteSettingOn } from "@/lib/auth";
 
 /** POST /api/forum/threads/:id/replies {body, parentId?} (auth).
  * A reply with parentId nests under that comment; without one it is a
@@ -26,13 +26,15 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
   if (parentId !== undefined) {
     const parent = await prisma.forumReply.findUnique({
       where: { id: parentId },
-      select: { id: true, threadId: true },
+      select: { id: true, threadId: true, status: true },
     });
-    if (!parent || parent.threadId !== threadId) {
+    if (!parent || parent.threadId !== threadId || parent.status !== "APPROVED") {
       throw new ApiError(400, "That comment is not part of this thread");
     }
   }
   const now = new Date();
+  // Comment Moderation toggle applies to forum replies too.
+  const moderated = await siteSettingOn("comment_moderation", true);
   const reply = await prisma.$transaction(async (tx) => {
     const created = await tx.forumReply.create({
       data: {
@@ -40,6 +42,7 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
         threadId,
         authorId: me.id,
         parentId: parentId ?? null,
+        status: moderated ? "PENDING" as const : "APPROVED" as const,
         createdAt: now,
       },
     });

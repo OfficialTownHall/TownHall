@@ -325,7 +325,7 @@ export function applyHeaderFooterToHtml(html: string, s: HeaderFooterLayout): st
   }
   const style = `<style id="th-header-footer">\n${headerFooterCss(s)}\n</style>`;
   let out = /<\/head>/i.test(html)
-    ? html.replace(/<\/head>/i, `${style}</head>`)
+    ? html.replace(/<\/head>/i, () => `${style}</head>`)
     : style + html;
   // Machine-readable record of the active layout (debugging/tests).
   out = out.replace(

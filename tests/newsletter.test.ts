@@ -273,7 +273,7 @@ test("signup: subscriber + ticket + admin mail + reply; duplicate is a no-op", a
   const dup = await subscribeToNewsletter({ email: "emily@example.com" });
   assert.equal(dup.alreadySubscribed, true);
   assert.equal(tickets.length, 1, "no duplicate ticket");
-  assert.equal(capturedMessages().length, 2, "no duplicate mail");
+  assert.equal(capturedMessages().length, 3, "duplicate signup resends confirmation (Brian 2026-12-19)");
 
   await assert.rejects(
     () => subscribeToNewsletter({ email: "nope" }), /valid email/);
@@ -281,7 +281,7 @@ test("signup: subscriber + ticket + admin mail + reply; duplicate is a no-op", a
 
 test("unsubscribe: token, idempotent, invalid rejected, resubscribe works", async () => {
   const reply = capturedMessages()
-    .find((m) => /^To: <emily@example\.com>/m.test(m))!;
+    .filter((m) => /^To: <emily@example\.com>/m.test(m)).at(-1)!;
   const token = reply.match(/token=([a-f0-9]{64})/)![1];
   const out = await unsubscribeFromNewsletter(token);
   assert.equal(out.email, "emily@example.com");

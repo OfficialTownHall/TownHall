@@ -1,3 +1,5 @@
+import { unlink } from "fs/promises";
+import path from "path";
 import { prisma } from "@/lib/prisma";
 import { handle, json, readBody, optStr, str, ApiError } from "@/lib/api";
 import { requireUser, getSession, publicUser, audit, verifyPassword } from "@/lib/auth";
@@ -10,6 +12,7 @@ import { rateLimitIp } from "@/lib/rate-limit";
 import {
   PROFILE_SLUG_RE, isReservedProfileSlug,
 } from "@/lib/profile-url";
+import { sendEmailVerification } from "@/lib/email-verification";
 
 // RecoveryCode is migration 11; the generated client in some sandboxes
 // predates it (prisma generate needs network), so reach it via a cast.
@@ -122,7 +125,7 @@ export const PATCH = handle(async (req: Request) => {
   if (body.email !== undefined) {
     const email = str(body.email).toLowerCase();
     if (!email) throw new ApiError(400, "Email address is required.");
-    if (!EMAIL_RE.test(email)) throw new ApiError(400, "Enter a valid email address.");
+    if (!EMAIL_RE.test(email) || email.length > 191) throw new ApiError(400, "Enter a valid email address.");
     const taken = await prisma.user.findUnique({
       where: { email }, select: { id: true },
     }).catch(() => null);
@@ -216,6 +219,27 @@ export const PATCH = handle(async (req: Request) => {
     if ((e as { code?: string })?.code === "P2002")
       throw new ApiError(409, "That username, email address or profile URL is already in use.");
     throw e;
+  }
+  if (typeof data.email === "string" && data.email !== me.email) {
+    // New address is unverified until its emailed link is used; it
+    // cannot claim guest tickets under that address meanwhile.
+    await prisma.user.update({ where: { id: me.id }, data: { emailVerifiedAt: null } as never })
+      .catch(() => undefined);
+    void sendEmailVerification(req, { id: me.id, email: data.email });
+  }
+  // Delete gallery uploads removed by this save, so clearing the
+  // gallery cannot orphan files on disk repeatedly (audit 2026-12-22).
+  if (Array.isArray(data.galleryPhotos)) {
+    const before = Array.isArray((me as { galleryPhotos?: unknown }).galleryPhotos)
+      ? ((me as unknown as { galleryPhotos: unknown[] }).galleryPhotos) : [];
+    const keep = new Set(data.galleryPhotos as string[]);
+    for (const old of before) {
+      if (typeof old === "string" && !keep.has(old) &&
+          new RegExp(`^/uploads/profile/gallery-${me.id}-`).test(old)) {
+        await unlink(path.join(process.cwd(), "public", "uploads", "profile",
+          path.basename(old))).catch(() => undefined);
+      }
+    }
   }
   await audit(me.id, "account.profile_update", `user:${me.id}`,
     { fields: Object.keys(data) }, req);

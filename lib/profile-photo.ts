@@ -92,9 +92,9 @@ export function applyProfileMainPhotoToHtml(
     `<link rel="preload" as="image" href="${escAttr(src)}" ` +
     `fetchpriority="high" data-profile-photo-preload />`;
   if (/<link[^>]*data-profile-photo-preload[^>]*>/.test(out)) {
-    out = out.replace(/<link[^>]*data-profile-photo-preload[^>]*>/, preload);
+    out = out.replace(/<link[^>]*data-profile-photo-preload[^>]*>/, () => preload);
   } else if (/<\/head>/i.test(out)) {
-    out = out.replace(/<\/head>/i, `  ${preload}\n</head>`);
+    out = out.replace(/<\/head>/i, () => `  ${preload}\n</head>`);
   }
   return out;
 }

@@ -475,7 +475,7 @@ export function applyStylesToHtml(html: string, s: StyleSettings): string {
   // Only a Logo-page upload overrides the authored promo logo; the promo
   // default is already in the templates, in both themes.
   if (isCustomLogoUrl(s.logoUrl)) {
-    out = out.replace(LOGO_SRC_RE, `src="${withBasePath(s.logoUrl)}"`);
+    out = out.replace(LOGO_SRC_RE, () => `src="${withBasePath(s.logoUrl)}"`);
   }
   // Footer: its own uploaded logo when set, otherwise an uploaded
   // primary logo (pre-footer-logo behaviour), otherwise the authored
@@ -486,7 +486,7 @@ export function applyStylesToHtml(html: string, s: StyleSettings): string {
       ? s.logoUrl
       : null;
   if (footerLogoUrl) {
-    out = out.replace(FOOTER_LOGO_SRC_RE, `src="${withBasePath(footerLogoUrl)}"`);
+    out = out.replace(FOOTER_LOGO_SRC_RE, () => `src="${withBasePath(footerLogoUrl)}"`);
   }
   if (coloursApply(s) || s.font !== DEFAULT_FONT_ID) {
     const css = coloursApply(s) ? styleCss(s) : fontCss(s);
@@ -495,7 +495,7 @@ export function applyStylesToHtml(html: string, s: StyleSettings): string {
       : `<link id="th-font-css" rel="stylesheet" href="${fontCssUrl(siteFontById(s.font))}">`;
     const style = `${fontLink}<style id="th-styles">\n${css}\n</style>`;
     out = /<\/head>/i.test(out)
-      ? out.replace(/<\/head>/i, `${style}</head>`)
+      ? out.replace(/<\/head>/i, () => `${style}</head>`)
       : style + out;
   }
   return out;

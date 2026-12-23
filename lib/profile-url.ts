@@ -195,7 +195,7 @@ export function applyProfileIdentityToHtml(
   const title = `${name} — Member Profile | TownHall`;
   const description = `View ${name}'s TownHall member profile, votes, and contributions.`;
   let out = html;
-  out = out.replace(/<title>[^<]*<\/title>/i, `<title>${escHtml(title)}</title>`);
+  out = out.replace(/<title>[^<]*<\/title>/i, () => `<title>${escHtml(title)}</title>`);
   out = out.replace(
     /(<meta name="description" content=")[^"]*(")/i,
     (_m, a: string, b: string) => `${a}${escHtml(description)}${b}`,
@@ -220,8 +220,8 @@ export function applyProfileIdentityToHtml(
     const canonical =
       `<link rel="canonical" href="${escHtml(identity.profileHref)}" />`;
     out = /<link rel="canonical"[^>]*>/i.test(out)
-      ? out.replace(/<link rel="canonical"[^>]*>/i, canonical)
-      : out.replace(/<\/head>/i, `  ${canonical}\n</head>`);
+      ? out.replace(/<link rel="canonical"[^>]*>/i, () => canonical)
+      : out.replace(/<\/head>/i, () => `  ${canonical}\n</head>`);
   }
   // The profile <h1> (authored with the demo member's name).
   out = out.replace(

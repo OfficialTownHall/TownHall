@@ -20,11 +20,12 @@ export function checkSvg(buf: Buffer): boolean {
     })
     .replace(/&colon;/gi, ":").replace(/&sol;/gi, "/")
     .replace(/&tab;/gi, "\t").replace(/&newline;/gi, "\n");
-  if (/<\s*(script|style|foreignObject|iframe|object|embed|form|a[\s>]|animate|set|handler|listener)/i.test(text)) return false;
+  if (/<\s*(?:[A-Za-z_][\w.-]*:)?(script|style|foreignObject|iframe|object|embed|form|a[\s>]|animate|set|handler|listener)/i.test(text)) return false;
   if (/\son\w+\s*=/i.test(text)) return false;
   if (/(javascript|vbscript|data)\s*:/i.test(text)) return false;
   if (/@import|url\s*\(/i.test(text)) return false;
-  if (/<!ENTITY|<!DOCTYPE[^>]*\[/i.test(text)) return false;
+  if (/<!ENTITY|<!DOCTYPE|<!\[CDATA|<!ATTLIST|<!ELEMENT/i.test(text)) return false;
+  if (/<\?xml-stylesheet/i.test(text)) return false;
   // href/src (image/use/feImage/…): fragment references only.
   for (const m of text.matchAll(/(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
     const v = (m[1] ?? m[2] ?? m[3] ?? "").trim();

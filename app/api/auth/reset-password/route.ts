@@ -47,8 +47,17 @@ export const POST = handle(async (req: Request) => {
 
   await prisma.user.update({
     where: { id: row.userId },
-    data: { passwordHash: await hashPassword(password) },
+    // Using the emailed link also proves ownership of the address.
+    data: { passwordHash: await hashPassword(password), emailVerifiedAt: new Date() } as never,
   });
+  // No other outstanding reset link survives, and recovery codes
+  // minted before the reset stop working: a reset must fully evict
+  // anyone who obtained a backup code.
+  await prisma.passwordResetToken.updateMany({
+    where: { userId: row.userId, usedAt: null }, data: { usedAt: new Date() },
+  }).catch(() => undefined);
+  await prisma.recoveryCode.deleteMany({ where: { userId: row.userId } })
+    .catch(() => undefined);
   // Anyone signed in with the old password is signed out everywhere.
   await prisma.loginSession.updateMany({
     where: { userId: row.userId, revokedAt: null },

@@ -30,6 +30,10 @@ export function configuredOrigin(): string | null {
 export function siteOrigin(req?: Request | null): string | null {
   const configured = configuredOrigin();
   if (configured) return configured;
+  // Fail closed in production: an unconfigured deployment must not
+  // mint reset/verification links on an attacker-supplied Host.
+  // The installer always writes APP_URL; dev/test keep the fallback.
+  if (process.env.NODE_ENV === "production") return null;
   if (!req) return null;
   try { return new URL(req.url).origin; } catch { return null; }
 }

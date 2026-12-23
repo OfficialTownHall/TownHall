@@ -12,6 +12,9 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
   const meeting = await prisma.meeting.findUnique({ where: { id } });
   if (!meeting) throw new ApiError(404, "Meeting not found");
   if (meeting.status === "CANCELLED") throw new ApiError(409, "This meeting has been cancelled");
+  if (meeting.status === "COMPLETED" ||
+      (meeting.endsAt && meeting.endsAt.getTime() < Date.now()))
+    throw new ApiError(409, "This meeting has already ended");
   await prisma.rsvp.upsert({
     where: { meetingId_userId: { meetingId: id, userId: me.id } },
     create: { meetingId: id, userId: me.id, status: status as never },

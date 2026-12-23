@@ -100,6 +100,7 @@ footer a:hover{color:var(--amber)}
 <div><label>Database name</label><input id="dbName" value="townhall" autocomplete="off"></div>
 <div><label>Database username</label><input id="dbUser" value="townhall" autocomplete="off"></div>
 <div class="full"><label>Database password</label><input id="dbPass" type="password" autocomplete="new-password"></div>
+<div class="full"><label class="check"><input type="checkbox" id="dbSsl" checked> Require TLS (SSL) to the database — recommended, especially when the database is on another server. Untick only if your database server does not offer TLS.</label></div>
 </div>
 <p style="margin-top:18px"><button class="btn secondary" id="testDb" type="button">Test connection</button></p>
 <div class="msg" id="dbMsg"></div></section>
@@ -208,7 +209,7 @@ document.querySelectorAll('[name=logoMode]').forEach(r=>r.onchange=()=>$('logoUp
 document.querySelectorAll('[name=demoData]').forEach(r=>r.onchange=()=>$('demoWipeWrap').classList.toggle('hidden',document.querySelector('[name=demoData]:checked')?.value!=='yes'));
 $('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){showMsg('Logo is larger than 5 MB.');return}
 const rd=new FileReader();rd.onload=()=>{logoData=rd.result;$('logoPrev').src=logoData};rd.readAsDataURL(f)};
-function collect(){return{database:{mode:'external',host:$('dbHost').value.trim(),port:+$('dbPort').value,name:$('dbName').value.trim(),user:$('dbUser').value.trim(),password:$('dbPass').value},
+function collect(){return{database:{mode:'external',host:$('dbHost').value.trim(),port:+$('dbPort').value,name:$('dbName').value.trim(),user:$('dbUser').value.trim(),password:$('dbPass').value,ssl:$('dbSsl').checked},
 site:{siteName:$('siteName').value.trim(),companyName:$('companyName').value.trim(),domain:$('domain').value.trim(),basePath:$('basePath').value.trim(),port:+$('port').value,adminName:$('adminName').value.trim(),adminEmail:$('adminEmail').value.trim(),adminPassword:$('adminPass').value,memberPassword:$('memberPass').value,notificationFromEmail:$('notificationFromEmail').value.trim(),notificationFromName:$('notificationFromName').value.trim()},
 logo:{mode:document.querySelector('[name=logoMode]:checked').value,dataUrl:logoData},
 layout:{header:document.querySelector('[name=headerLayout]:checked').value,footer:document.querySelector('[name=footerLayout]:checked').value},

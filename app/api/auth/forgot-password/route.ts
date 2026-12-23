@@ -41,9 +41,11 @@ export const POST = handle(async (req: Request) => {
       const token = await issuePasswordResetToken(user.id).catch(() => null);
       if (token) {
         const url = passwordResetUrl(req, token);
-        await deliverPasswordResetEmail(user.email, url).catch(() => undefined);
-        await audit(user.id, "auth.password_reset_requested",
-          `user:${user.id}`, undefined, req);
+        // Fire-and-forget: awaiting SMTP only for real accounts made
+        // response timing an account-existence oracle.
+        void deliverPasswordResetEmail(user.email, url).catch(() => undefined);
+        void audit(user.id, "auth.password_reset_requested",
+          `user:${user.id}`, undefined, req).catch(() => undefined);
         if (devResetTokenEnabled()) devResetUrl = url;
       }
     }

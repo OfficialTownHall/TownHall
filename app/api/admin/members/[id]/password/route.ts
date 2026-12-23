@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { handle, json, readBody, idParam, ApiError } from "@/lib/api";
 import { rateLimitIp } from "@/lib/rate-limit";
 import {
-  requireAdmin, audit, hashPassword, verifyPassword, cookieToken, hashToken,
+  requireAdmin, audit, hashPassword, verifyPassword, cookieToken, hashToken, ADMIN_ROLES,
 } from "@/lib/auth";
 
 /**
@@ -39,8 +39,8 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
 
   const target = await prisma.user.findUnique({ where: { id } });
   if (!target) throw new ApiError(404, "Member not found");
-  if (target.role === "ADMIN" && me.role !== "ADMIN" && target.id !== me.id)
-    throw new ApiError(403, "Only an admin can change another admin's password");
+  if ((ADMIN_ROLES as readonly string[]).includes(target.role) && me.role !== "ADMIN" && target.id !== me.id)
+    throw new ApiError(403, "Only an admin can change another admin-panel account's password");
   if (await verifyPassword(next, target.passwordHash))
     throw new ApiError(400, "New password must be different from the current password");
 
@@ -61,6 +61,8 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
     data: { revokedAt: new Date() },
   });
 
+  await prisma.recoveryCode.deleteMany({ where: { userId: id } })
+    .catch(() => undefined);
   await prisma.passwordResetToken.updateMany({
     where: { userId: id, usedAt: null }, data: { usedAt: new Date() },
   }).catch(() => undefined);

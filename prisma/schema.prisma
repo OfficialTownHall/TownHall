@@ -145,6 +145,7 @@ model User {
   portfolioUrl        String?
   companyLogo         String?
   employmentHistory   Json?
+  emailVerifiedAt  DateTime?
   twoFactorEnabled Boolean               @default(false)
   twoFactorSecret  String?               @db.Text
   lastLoginAt      DateTime?
@@ -152,6 +153,7 @@ model User {
   updatedAt        DateTime              @updatedAt
   sessions         LoginSession[]
   passwordResets   PasswordResetToken[]
+  emailVerifications EmailVerificationToken[]
   recoveryCodes    RecoveryCode[]
   settings         UserSettings?
   petitions        Petition[]
@@ -200,6 +202,22 @@ model LoginSession {
 /// Only sha256(token) is stored; tokens are single-use (usedAt) and
 /// expire 1 hour after issue. See lib/password-reset.ts.
 model PasswordResetToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Email-ownership verification tokens. Only sha256(token) is stored;
+/// single-use, 24-hour expiry. An unverified address cannot claim
+/// guest support tickets submitted under that email.
+model EmailVerificationToken {
   id        Int       @id @default(autoincrement())
   userId    Int
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -823,6 +841,11 @@ model SupportTicket {
   requesterEmail  String
   requesterPhone  String?
   requesterUserId Int?
+  // sha256 of the unguessable token an anonymous requester must
+  // present (with reference + email) to reply. Null on legacy rows:
+  // those accept signed-in-owner replies only until staff reply
+  // rotates a fresh token into the notification email.
+  replyTokenHash  String?
   requesterUser   User?          @relation("TicketRequester", fields: [requesterUserId], references: [id], onDelete: SetNull)
   assigneeId      Int?
   assignee        User?          @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)

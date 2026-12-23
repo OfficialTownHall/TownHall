@@ -269,7 +269,7 @@ export function applyPageBackgroundToHtml(
   if (!css) return html;
   const style = `<style id="th-page-background">\n${css}\n</style>`;
   let out = /<\/head>/i.test(html)
-    ? html.replace(/<\/head>/i, `${style}</head>`)
+    ? html.replace(/<\/head>/i, () => `${style}</head>`)
     : style + html;
   out = out.replace(/<html\b([^>]*)>/i,
     (_m, attrs: string) => `<html${attrs} data-th-page-bg="custom">`);

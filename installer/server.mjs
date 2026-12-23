@@ -32,7 +32,11 @@ const STUB = DEV_OR_TEST && process.env.INSTALLER_STUB === "1"; // test mode: no
 const TOKEN = process.env.INSTALLER_TOKEN && process.env.INSTALLER_TOKEN.length >= 32
   ? process.env.INSTALLER_TOKEN
   : crypto.randomBytes(24).toString("hex");
-const HOST = process.env.INSTALLER_HOST || "0.0.0.0";
+// Standalone installer is plain HTTP: loopback by default so the
+// token/secrets are never exposed on the network. Panels that proxy
+// to it on the same host keep working; exposing it requires an
+// explicit INSTALLER_HOST=0.0.0.0 behind an HTTPS proxy.
+const HOST = process.env.INSTALLER_HOST || "127.0.0.1";
 const PORT = Number(process.env.INSTALLER_PORT || process.env.PORT || 3000);
 const LOCK = path.join(ROOT, "install.lock");
 const CLI_LOCK = path.join(ROOT, ".townhall-installed");
@@ -44,11 +48,13 @@ const CLI_LOCK = path.join(ROOT, ".townhall-installed");
 // and replaced. Not an install marker: it never locks the wizard
 // by itself once removed.
 const INSTALLING_LOCK = path.join(ROOT, ".townhall-installing");
+let installLockOwner = "";
 export function acquireInstallLock() {
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const fd = fs.openSync(INSTALLING_LOCK, "wx");
-      fs.writeSync(fd, `${process.pid} ${new Date().toISOString()}\n`);
+      installLockOwner = crypto.randomBytes(16).toString("hex");
+      fs.writeSync(fd, `${process.pid} ${installLockOwner} ${new Date().toISOString()}\n`);
       fs.closeSync(fd);
       return true;
     } catch (e) {
@@ -57,13 +63,26 @@ export function acquireInstallLock() {
       try { stale = Date.now() - fs.statSync(INSTALLING_LOCK).mtimeMs > 2 * 60 * 60 * 1000; }
       catch { stale = true; }
       if (!stale) return false;
-      try { fs.unlinkSync(INSTALLING_LOCK); } catch { return false; }
+      // Atomically claim the stale lock by renaming it: only one
+      // contender wins the rename, the loser sees ENOENT and retries
+      // against the winner's fresh lock instead of deleting it.
+      const graveyard = `${INSTALLING_LOCK}.stale-${process.pid}-${crypto.randomBytes(6).toString("hex")}`;
+      try { fs.renameSync(INSTALLING_LOCK, graveyard); }
+      catch { continue; }
+      try { fs.unlinkSync(graveyard); } catch { /* ignore */ }
     }
   }
   return false;
 }
 export function releaseInstallLock() {
-  try { fs.unlinkSync(INSTALLING_LOCK); } catch { /* already gone */ }
+  // Only remove the lock we own: a >2h install whose lock was
+  // replaced as stale must not delete its successor's lock.
+  try {
+    const content = fs.readFileSync(INSTALLING_LOCK, "utf8");
+    if (installLockOwner && content.includes(installLockOwner))
+      fs.unlinkSync(INSTALLING_LOCK);
+  } catch { /* already gone */ }
+  installLockOwner = "";
 }
 /** Installed = either marker exists (graphical install.lock or the
  *  CLI installers' .townhall-installed). */
@@ -88,8 +107,22 @@ const job = { state: "idle", percent: 0, current: "", log: [], error: "", warnin
 let secrets = [];
 function redact(s) {
   let out = String(s);
-  for (const secret of secrets) if (secret && secret.length > 2) out = out.split(secret).join("••••••");
+  for (const secret of secrets) {
+    if (!secret) continue;
+    // Exact, URL-encoded and JSON-quoted forms: child-process errors
+    // may echo any of them.
+    for (const variant of [secret, encodeURIComponent(secret),
+      JSON.stringify(secret).slice(1, -1)]) {
+      if (variant) out = out.split(variant).join("••••••");
+    }
+  }
   return out;
+}
+function registerSecret(value) {
+  if (value && !secrets.includes(value)) {
+    secrets.push(value);
+    if (secrets.length > 100) secrets.splice(0, secrets.length - 100);
+  }
 }
 function log(line) {
   for (const part of redact(line).split(/\r?\n/)) if (part.trim()) job.log.push(part.slice(0, 500));
@@ -109,18 +142,43 @@ function run(cmd, args, opts = {}) {
   return new Promise((resolve, reject) => {
     if (STUB) { log(`[stub] ${cmd} ${args.join(" ")}`); return resolve(""); }
     log(`$ ${cmd} ${args.join(" ")}`);
+    // Dependency lifecycle scripts must not inherit installer/panel
+    // secrets: strip known secret variables from the child env;
+    // steps that need one receive it explicitly via opts.env.
+    const childEnv = { ...process.env };
+    for (const k of Object.keys(childEnv)) {
+      if (/^(INSTALLER_TOKEN|DATABASE_URL|SMTP_PASS|SEED_.*_PASSWORD|INSTALL_.*(PASSWORD|SECRET)|.*_ENCRYPTION_KEY|TOWNHALL_.*(PASSWORD|SECRET|TOKEN))$/.test(k))
+        delete childEnv[k];
+    }
     const child = spawn(cmd, args, {
       cwd: ROOT, shell: process.platform === "win32",
-      env: { ...process.env, ...(opts.env || {}) },
+      detached: process.platform !== "win32",
+      env: { ...childEnv, ...(opts.env || {}) },
     });
     let out = ""; const capOut = (t) => { out = (out + t).slice(-200_000); };
-    const timer = setTimeout(() => { child.kill("SIGTERM"); reject(new Error(`${cmd} timed out`)); }, opts.timeout || 15 * 60 * 1000);
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      // Kill the whole tree, not just npm: grandchildren (prisma,
+      // build workers) must not keep writing after we report failure.
+      try {
+        if (process.platform === "win32")
+          spawn("taskkill", ["/pid", String(child.pid), "/T", "/F"]);
+        else process.kill(-child.pid, "SIGTERM");
+      } catch { try { child.kill("SIGTERM"); } catch { /* gone */ } }
+      setTimeout(() => {
+        try {
+          if (process.platform !== "win32") process.kill(-child.pid, "SIGKILL");
+        } catch { /* gone */ }
+      }, 5000).unref?.();
+    }, opts.timeout || 15 * 60 * 1000);
     child.stdout.on("data", (d) => { capOut(d); log(d.toString()); });
     child.stderr.on("data", (d) => { capOut(d); log(d.toString()); });
     child.on("error", (e) => { clearTimeout(timer); reject(e); });
     child.on("close", (code) => {
       clearTimeout(timer);
-      if (code === 0 || opts.allowFail) resolve(out);
+      if (timedOut) reject(new Error(`${cmd} timed out`));
+      else if (code === 0 || opts.allowFail) resolve(out);
       else reject(new Error(`${cmd} ${args[0] || ""} failed (exit ${code}). See the log above.`));
     });
   });
@@ -211,7 +269,8 @@ export async function testDatabase(db) {
   if (which("mysql")) {
     // Password goes via MYSQL_PWD, never on the command line / in logs.
     const env = { MYSQL_PWD: db.password };
-    const args = ["-h", db.host, "-P", String(port), "-u", db.user, "-e",
+    const args = ["-h", db.host, "-P", String(port), "-u", db.user,
+      ...(db.ssl ? ["--ssl-mode=REQUIRED"] : []), "-e",
       `CREATE DATABASE IF NOT EXISTS \`${db.name}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; SELECT 1;`];
     const r = spawnSync("mysql", args, { encoding: "utf8", env: { ...process.env, ...env }, timeout: 15000 });
     if (r.status !== 0) {
@@ -503,10 +562,14 @@ async function install(c) {
   const preservedLines = PRESERVED_ENV_KEYS
     .filter((name) => existingEnv.has(name))
     .map((name) => existingEnv.get(name).line);
-  const dbUrl = `mysql://${encodeURIComponent(db.user)}:${encodeURIComponent(db.password)}@${db.host}:${Number(db.port) || 3306}/${db.name}`;
-  secrets.push(site.adminPassword, memberPassword, db.password, options.zoomClientSecret, zoomKey, totpKey, dbUrl,
+  const dbUrl = `mysql://${encodeURIComponent(db.user)}:${encodeURIComponent(db.password)}@${db.host}:${Number(db.port) || 3306}/${db.name}` +
+    (db.ssl ? "?sslaccept=strict" : "");
+  for (const s of [site.adminPassword, memberPassword, db.password,
+    options.zoomClientSecret, zoomKey, totpKey, dbUrl,
+    encodeURIComponent(db.password),
     existingEnv.get("SMTP_PASS")?.value,
-    existingEnv.get("MAILCHIMP_CONFIG_ENCRYPTION_KEY")?.value);
+    existingEnv.get("MAILCHIMP_CONFIG_ENCRYPTION_KEY")?.value])
+    registerSecret(s);
   job.warnings = (site.domain || existingEnv.get("APP_URL")?.value) ? [] : [
     "No domain was entered, so APP_URL was not written to .env. " +
     "Until you set APP_URL=https://yourdomain.com (plus your application path, if any) in .env and restart, " +
@@ -516,15 +579,13 @@ async function install(c) {
 
   const step = (percent, current) => { job.percent = percent; job.current = current; log(`— ${current}`); };
 
-  step(5, "Writing configuration (.env)");
+  step(5, "Preparing configuration (.env is written after packages install)");
   // Zoom keys are NOT written to .env (the secret would sit there in
   // plaintext and nothing reads it): applySettings stores them in
   // ZoomConfig with the secret AES-256-GCM encrypted, like the
   // Admin > Settings > Zoom form.
-  fs.writeFileSync(path.join(ROOT, ".env"),
-    buildEnvLines({ dbUrl, site, memberPassword, zoomKey, totpKey, preservedLines }).join("\n") + "\n",
-    { mode: 0o600 });
-  try { fs.chmodSync(path.join(ROOT, ".env"), 0o600); } catch { /* windows */ }
+  const envContent =
+    buildEnvLines({ dbUrl, site, memberPassword, zoomKey, totpKey, preservedLines }).join("\n") + "\n";
 
   try {
     step(12, logo.mode === "upload" ? "Saving your logo" : "Using the TownHall logo");
@@ -538,8 +599,13 @@ async function install(c) {
     // --include=dev: prisma, tsx and typescript are devDependencies
     // and the migration/seed/build steps below need them, even when
     // the panel runs this process with NODE_ENV=production.
-    await run("npm", fs.existsSync(path.join(ROOT, "package-lock.json"))
-      ? ["ci", "--include=dev"] : ["install", "--include=dev"]);
+    if (!fs.existsSync(path.join(ROOT, "package-lock.json")))
+      throw new Error("package-lock.json is missing, so packages cannot be installed exactly as tested. Restore it from the TownHall download and run the installer again.");
+    await run("npm", ["ci", "--include=dev"]);
+    // .env is written only now: dependency lifecycle scripts during
+    // npm ci must not be able to read the secrets it contains.
+    fs.writeFileSync(path.join(ROOT, ".env"), envContent, { mode: 0o600 });
+    try { fs.chmodSync(path.join(ROOT, ".env"), 0o600); } catch { /* windows */ }
 
     step(55, "Creating database tables (Prisma migrations)");
     // Existing databases recorded migrations 0-9 under unpadded names;
@@ -630,18 +696,29 @@ export function writeDeploy(site) {
   // systemd needs an absolute ExecStart; npm is not always in
   // /usr/bin (nvm, panel Node installs), so resolve it from PATH.
   const npmPath = which("npm") || "/usr/bin/npm";
+  // systemd escaping: % is a specifier, spaces split arguments,
+  // newlines would inject directives. Never emit User=root.
+  const sd = (v) => String(v).replace(/[%\r\n]/g, (c) => c === "%" ? "%%" : " ");
+  const serviceUser = /^[A-Za-z0-9._-]+$/.test(process.env.USER || "") &&
+    process.env.USER !== "root" ? process.env.USER : "www-data";
   fs.writeFileSync(path.join(dir, "townhall.service"), `[Unit]
 Description=TownHall
 After=network.target
 
 [Service]
 Type=simple
-WorkingDirectory=${ROOT}
-ExecStart=${npmPath} start
+WorkingDirectory=${sd(ROOT)}
+ExecStart="${sd(npmPath)}" start
 Environment=NODE_ENV=production
 Environment=PORT=${port}
+Environment=HOSTNAME=127.0.0.1
 ${basePath ? `Environment=TOWNHALL_BASE_PATH=${basePath}\n` : ""}Restart=on-failure
-User=${/^[A-Za-z0-9._-]+$/.test(process.env.USER || "") ? process.env.USER : "www-data"}
+User=${serviceUser}
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=${sd(ROOT)}
 
 [Install]
 WantedBy=multi-user.target
@@ -726,15 +803,20 @@ function cookieToken(req) {
 }
 
 function installerCookieHeader(req) {
-  const secure = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim() === "https";
+  const secure = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim() === "https" ||
+    Boolean(process.env.TOWNHALL_DOMAIN);
   return `th_installer=${encodeURIComponent(TOKEN)}; Path=${BASE_PATH}/install; HttpOnly; SameSite=Strict; Max-Age=86400${secure ? "; Secure" : ""}`;
 }
 
 export async function installerHandler(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
   const queryToken = url.searchParams.get("token");
+  // Query token is only for the initial /install exchange into a
+  // cookie; APIs require the cookie/header so the token does not
+  // ride in API URLs (proxy/browser logs).
+  const isApi = url.pathname.startsWith("/install/api/") || url.pathname.startsWith("/api/");
   const authed = tokenMatches(req.headers["x-installer-token"]) ||
-    tokenMatches(cookieToken(req)) || tokenMatches(queryToken);
+    tokenMatches(cookieToken(req)) || (!isApi && tokenMatches(queryToken));
   if (authAttempts.size > 1000) {
     const now = Date.now();
     for (const [ip, rec] of authAttempts) if (rec.resetAt <= now) authAttempts.delete(ip);
@@ -800,6 +882,11 @@ export async function installerHandler(req, res) {
     if (!authed) return send(res, 401, { error: "Invalid installer token. Open the full private link: https://yourdomain.com/install?token=… with your own domain." });
     if ((url.pathname === "/install/api/requirements" || url.pathname === "/api/requirements")) return send(res, 200, requirements());
     if ((url.pathname === "/install/api/status" || url.pathname === "/api/status")) {
+      // After a restart on an installed site there is no finish
+      // screen to show: do not disclose log/admin email to a holder
+      // of a stale token.
+      if (isInstalled() && job.state === "idle")
+        return send(res, 200, { state: "installed", percent: 100, current: "Installed", log: [], error: "", warnings: [], adminEmail: "", port: job.port, domain: "", basePath: job.basePath });
       return send(res, 200, { state: job.state, percent: job.percent, current: job.current, log: job.log, error: job.error, warnings: job.warnings, adminEmail: job.adminEmail, port: job.port, domain: job.domain, basePath: job.basePath });
     }
     if (req.method === "POST") {
@@ -826,7 +913,7 @@ export async function installerHandler(req, res) {
     }
     if (req.method === "POST" && (url.pathname === "/install/api/test-db" || url.pathname === "/api/test-db")) {
       const body = await readBody(req);
-      secrets.push(body.password);
+      registerSecret(body.password);
       return send(res, 200, await testDatabase(body));
     }
     if (req.method === "POST" && (url.pathname === "/install/api/install" || url.pathname === "/api/install")) {

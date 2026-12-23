@@ -15,9 +15,11 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
   const body = await readBody(req);
   const thread = await prisma.forumThread.findUnique({
     where: { id: threadId },
-    select: { id: true, baseHelpfulCount: true, hidden: true },
+    select: { id: true, baseHelpfulCount: true, hidden: true, locked: true, authorId: true },
   });
   if (!thread || thread.hidden) throw new ApiError(404, "Thread not found");
+  if (thread.locked) throw new ApiError(403, "This thread is locked by a moderator.");
+  if (thread.authorId === me.id) throw new ApiError(400, "You cannot rate or mark your own thread helpful.");
   const existing = await prisma.forumHelpfulVote.findUnique({
     where: { threadId_userId: { threadId, userId: me.id } },
   });

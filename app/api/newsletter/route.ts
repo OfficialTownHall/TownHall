@@ -56,7 +56,7 @@ export const POST = handle(async (req: Request) => {
     mail: {
       replySent: result.email.replySent,
       adminSent: result.email.adminSent,
-      problems: result.email.problems,
+      problems: result.email.problems.length ? ["Email could not be sent. Your submission was saved."] : [],
     },
     mailchimp: { status: result.mailchimp.status },
   }, result.alreadySubscribed ? 200 : 201);

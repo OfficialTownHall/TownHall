@@ -472,7 +472,7 @@ test("apply: Zoom upsert failure propagates (never swallowed)", async () => {
 test("installer sources: mandatory build, dev deps, shim env, scrub, panel", () => {
   const srv = read("installer/server.mjs");
   assert.match(srv, /\["ci", "--include=dev"\]/);
-  assert.match(srv, /\["install", "--include=dev"\]/);
+  assert.match(srv, /package-lock\.json is missing/, "lockfile required, no npm install fallback");
   assert.match(srv, /rename-legacy-migrations\.mjs"\], \{ env: \{ DATABASE_URL: dbUrl \} \}/);
   assert.match(srv, /finally \{\s*scrubSeedPasswords\(\);/);
   assert.ok(!/if \(options\.build\)/.test(srv), "no build opt-out path");

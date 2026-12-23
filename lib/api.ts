@@ -42,7 +42,7 @@ export function assertSameOrigin(req: Request): void {
   try { sourceHost = new URL(source).host.toLowerCase(); } catch { throw new ApiError(403, "Cross-origin request rejected"); }
   const hosts = new Set<string>();
   try { hosts.add(new URL(req.url).host.toLowerCase()); } catch { /* ignore */ }
-  for (const h of [req.headers.get("host"), req.headers.get("x-forwarded-host")?.split(",")[0]]) {
+  for (const h of [req.headers.get("host")]) {
     if (h?.trim()) hosts.add(h.trim().toLowerCase());
   }
   if (sourceHost && hosts.size && !hosts.has(sourceHost)) {
@@ -125,7 +125,7 @@ export function optStr(v: unknown): string | undefined {
 }
 export function num(v: unknown): number | undefined {
   const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
-  return Number.isFinite(n) ? n : undefined;
+  return Number.isSafeInteger(n) ? n : undefined;
 }
 export function bool(v: unknown): boolean | undefined {
   return typeof v === "boolean" ? v : undefined;

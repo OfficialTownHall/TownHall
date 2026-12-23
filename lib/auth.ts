@@ -21,6 +21,7 @@ export type SessionUser = {
   // Account-settings fields (migration 11); optional so older rows /
   // test fixtures without them still type-check.
   username?: string | null; phone?: string | null;
+  emailVerifiedAt?: Date | null;
   country?: string | null; language?: string | null; githubUrl?: string | null;
   createdAt: Date;
 };
@@ -276,6 +277,7 @@ export function publicUser(u: SessionUser | Record<string, unknown>) {
     galleryPhotos: Array.isArray(x.galleryPhotos) ? x.galleryPhotos : [],
     employmentHistory: Array.isArray(x.employmentHistory) ? x.employmentHistory : [],
     twoFactorEnabled: Boolean(x.twoFactorEnabled), createdAt: x.createdAt,
+    emailVerified: Boolean(x.emailVerifiedAt),
   };
 }
 
@@ -387,7 +389,7 @@ export async function notifyAdmins(type: string, title: string, body?: string, l
 // (Multi-process deployments: each process has its own guard, like
 // the rate limiter — a backstop, noted in the security docs.)
 const usedTotpCodes = new Map<string, number>();
-function claimTotpCode(userId: number, code: string): boolean {
+export function claimTotpCode(userId: number, code: string): boolean {
   const now = Date.now();
   if (usedTotpCodes.size > 5000) {
     for (const [k, exp] of usedTotpCodes) if (exp <= now) usedTotpCodes.delete(k);

@@ -654,15 +654,15 @@ function replaceImage(
     const isFirst = first; first = false;
     let out = tag;
     if (image) {
-      out = out.replace(/\bsrc="[^"]*"/i, `src="${withBasePath(image)}"`);
+      out = out.replace(/\bsrc="[^"]*"/i, () => `src="${withBasePath(image)}"`);
       if (!/\bdata-about-custom-image\b/.test(out))
         out = out.replace(/\s*\/?>$/, ` data-about-custom-image />`);
     }
     // The marquee's repeat copies are decorative (aria-hidden, alt="").
     if (isFirst && altCustom)
       out = /\balt="[^"]*"/i.test(out)
-        ? out.replace(/\balt="[^"]*"/i, `alt="${esc(alt)}"`)
-        : out.replace(/\s*\/?>$/, ` alt="${esc(alt)}" />`);
+        ? out.replace(/\balt="[^"]*"/i, () => `alt="${esc(alt)}"`)
+        : out.replace(/\s*\/?>$/, () => ` alt="${esc(alt)}" />`);
     if ((image || altCustom) && isFirst && !/\bdata-vertical-keep\b/.test(out))
       out = out.replace(/\s*\/?>$/, ` data-vertical-keep />`);
     return out;
@@ -676,7 +676,7 @@ function setMetaTag(
     `<meta\\b[^>]*\\b${attr}="${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*>`,
     "i");
   const tag = `<meta ${attr}="${name}" content="${esc(value)}" />`;
-  return re.test(html) ? html.replace(re, tag) : html;
+  return re.test(html) ? html.replace(re, () => tag) : html;
 }
 
 /**
@@ -698,7 +698,7 @@ export function applyAboutPageToHtml(
   if (content.meta.title !== d.meta.title) {
     flags.push("data-about-meta-title");
     out = out.replace(/<title>[^<]*<\/title>/i,
-      `<title>${esc(content.meta.title)}</title>`);
+      () => `<title>${esc(content.meta.title)}</title>`);
     out = setMetaTag(out, "property", "og:title", content.meta.title);
     out = setMetaTag(out, "name", "twitter:title", content.meta.title);
   }
@@ -859,7 +859,7 @@ export function applyAboutPageToHtml(
         /<a\b([^>]*\bdata-about-cta="button"[^>]*)>[\s\S]*?<\/a>/i,
         (_m, attrs: string) => {
           const next = /\bhref="[^"]*"/i.test(attrs)
-            ? attrs.replace(/\bhref="[^"]*"/i, `href="${esc(c.ctaUrl)}"`)
+            ? attrs.replace(/\bhref="[^"]*"/i, () => `href="${esc(c.ctaUrl)}"`)
             : `${attrs} href="${esc(c.ctaUrl)}"`;
           return `<a${addKeep(next)}>${esc(c.ctaLabel)}</a>`;
         });

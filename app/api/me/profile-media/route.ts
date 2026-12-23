@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { rateLimitIp } from "@/lib/rate-limit";
 import { handle, json, ApiError, assertUploadSize, readFormDataCapped } from "@/lib/api";
 import { requireUser, publicUser, audit } from "@/lib/auth";
+import { stripImageMetadata } from "@/lib/strip-image-metadata";
 
 /**
  * Complete Profile media uploads (member-profile.html checklist):
@@ -58,7 +59,7 @@ export const POST = handle(async (req: Request) => {
 
   const name = `${kind}-${me.id}-${Date.now().toString(36)}-${randomUUID()}.${found.ext}`;
   await mkdir(DIR(), { recursive: true });
-  await writeFile(path.join(DIR(), name), buf);
+  await writeFile(path.join(DIR(), name), isVideo ? buf : stripImageMetadata(buf, found.ext));
   const url = `/uploads/profile/${name}`;
 
   const current = me as unknown as {

@@ -4,6 +4,7 @@ import { rateLimitIp } from "@/lib/rate-limit";
 import { hashPassword, assertPasswordPolicy, createSession, sessionCookieHeader, publicUser, audit, destroySession } from "@/lib/auth";
 import { usernameBaseFromEmail } from "@/lib/account-settings";
 import { isReservedProfileSlug } from "@/lib/profile-url";
+import { sendEmailVerification } from "@/lib/email-verification";
 
 /**
  * POST /api/auth/register { name, email, password, confirmPassword? }
@@ -23,7 +24,7 @@ export const POST = handle(async (req: Request) => {
   rateLimitIp(req, "register", 10, 60 * 60_000, email);
   if (!name || !email || !password) throw new ApiError(400, "Name, email and password are required");
   if (name.length > 120) throw new ApiError(400, "Name must be 120 characters or fewer");
-  if (email.length > 254) throw new ApiError(400, "Enter a valid email address");
+  if (email.length > 191) throw new ApiError(400, "Enter a valid email address");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new ApiError(400, "Enter a valid email address");
   assertPasswordPolicy(password);
   if (confirm && confirm !== password) throw new ApiError(400, "Passwords do not match");
@@ -72,8 +73,12 @@ export const POST = handle(async (req: Request) => {
     }
     throw e;
   }
+  // Prove ownership before this address can claim guest tickets
+  // submitted under it (My Tickets email matching). Fire-and-forget:
+  // registration/sign-in work even while mail is being configured.
+  void sendEmailVerification(req, user);
   await destroySession(req).catch(() => undefined);
   const token = await createSession(user.id, req);
   await audit(user.id, "auth.register", `user:${user.id}`, undefined, req);
-  return json({ user: publicUser(user) }, 201, { "Set-Cookie": sessionCookieHeader(token, req) });
+  return json({ user: publicUser(user), emailVerificationSent: true }, 201, { "Set-Cookie": sessionCookieHeader(token, req) });
 });

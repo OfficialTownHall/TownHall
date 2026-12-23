@@ -31,7 +31,7 @@ export const RESET_REQUEST_COOLDOWN_MS = 60 * 1000; // 1 minute
 
 export function devResetTokenEnabled(): boolean {
   return (
-    process.env.NODE_ENV !== "production" &&
+    (process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test") &&
     process.env.PASSWORD_RESET_DEV_TOKEN === "1"
   );
 }

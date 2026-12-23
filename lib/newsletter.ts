@@ -133,7 +133,7 @@ export async function saveNewsletterSettings(
 
 /** Normalise + validate a signup email. Throws ApiError(400). */
 export function validateNewsletterEmail(v: unknown): string {
-  const email = cleanLine(v, 254).toLowerCase();
+  const email = cleanLine(v, 191).toLowerCase();
   if (!email) throw new ApiError(400, "Please enter your email address");
   if (!isValidEmail(email)) {
     throw new ApiError(400, "Please enter a valid email address");

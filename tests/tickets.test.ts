@@ -648,7 +648,7 @@ test("ticket pagination padding matches the other admin pages", () => {
 });
 
 test("My Tickets: ownership is account id or account email, others 404", () => {
-  const emily = { id: 6, email: "Emily@TownHall.local" };
+  const emily = { id: 6, email: "Emily@TownHall.local", emailVerifiedAt: new Date() };
   assert.deepEqual(memberTicketWhere(emily), {
     OR: [
       { requesterUserId: 6 },
@@ -668,6 +668,12 @@ test("My Tickets: ownership is account id or account email, others 404", () => {
   assert.equal(isMemberTicketOwner(other, emily), false);
   assert.throws(() => assertMemberOwnsTicket(other, emily),
     (e: unknown) => (e as { status?: number }).status === 404);
+  // Unverified address cannot claim guest tickets by email.
+  const unverified = { id: 6, email: "emily@townhall.local", emailVerifiedAt: null };
+  assert.deepEqual(memberTicketWhere(unverified), { OR: [{ requesterUserId: 6 }] });
+  assert.equal(isMemberTicketOwner(
+    { requesterUserId: null, requesterEmail: "emily@townhall.local" },
+    unverified), false);
   assert.throws(() => assertMemberOwnsTicket(null, emily),
     (e: unknown) => (e as { status?: number }).status === 404);
 });
@@ -722,6 +728,7 @@ test("My Tickets API routes: own tickets only, reply/close/reopen, admin emailed
     role: "MEMBER", status: "ACTIVE", avatar: "/images/avatars/emily.chen.png",
     phone: null, title: null, bio: null, experience: null,
     location: null, website: null, twoFactorEnabled: false,
+    emailVerifiedAt: new Date(),
     createdAt: new Date(),
   };
   const priya = { ...emily, id: 7, name: "Priya Nair",

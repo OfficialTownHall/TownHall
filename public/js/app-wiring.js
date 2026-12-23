@@ -5071,6 +5071,15 @@
     if (!form || form._ticketBound) return;
     form._ticketBound = true;
     var emailEl = document.getElementById("support-reply-email");
+    // Private reply link: #ticket-reply&reference=TH-0001&token=…
+    try {
+      var hashParams = new URLSearchParams(
+        String(window.location.hash || "").replace(/^#ticket-reply&?/, ""));
+      var refEl = document.getElementById("support-reply-reference");
+      var tokenEl = document.getElementById("support-reply-token");
+      if (refEl && hashParams.get("reference")) refEl.value = hashParams.get("reference");
+      if (tokenEl && hashParams.get("token")) tokenEl.value = hashParams.get("token");
+    } catch (e) { /* manual entry still works */ }
     if (user && emailEl && !emailEl.value) emailEl.value = user.email || "";
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -5089,6 +5098,7 @@
         body: {
           reference: val("support-reply-reference"),
           email: val("support-reply-email"),
+          token: val("support-reply-token"),
           message: val("support-reply-message"),
           website: val("support-reply-website")
         }
@@ -5845,10 +5855,7 @@
         })
           .then(function () {
             var next = params.get("next");
-            window.location.href =
-              next && next.charAt(0) === "/" && next.indexOf("//") !== 0
-                ? next
-                : "/member-profile.html";
+            window.location.href = safeNext(next, "/member-profile.html");
           })
           .catch(function (err) {
             // 409 = duplicate e-mail; the API message points at login /

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { handle, json, readBody, str, idParam, ApiError } from "@/lib/api";
-import { requireAdmin, audit, publicUser } from "@/lib/auth";
+import { requireAdmin, audit, publicUser, ADMIN_ROLES } from "@/lib/auth";
+import { sendEmailVerification } from "@/lib/email-verification";
 
 const ROLES = ["ADMIN", "BOARD", "MODERATOR", "MEMBER"];
 const STATUSES = ["ACTIVE", "SUSPENDED", "DEACTIVATED"];
@@ -59,7 +60,7 @@ export const PATCH = handle(async (req: Request, ctx: { params: Promise<{ id: st
   }
   if (body.email !== undefined) {
     const email = str(body.email).toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 191)
       throw new ApiError(400, "Enter a valid email address");
     if (target.role === "ADMIN" && me.role !== "ADMIN" && target.id !== me.id)
       throw new ApiError(403, "Only an admin can change another admin's email");
@@ -75,9 +76,9 @@ export const PATCH = handle(async (req: Request, ctx: { params: Promise<{ id: st
   if (data.role && data.role !== "MEMBER" && target.role !== data.role && me.role !== "ADMIN") {
     throw new ApiError(403, "Only an admin can grant an admin-panel role");
   }
-  if (target.role === "ADMIN" && me.role !== "ADMIN" && target.id !== me.id &&
-      (data.role !== undefined || data.status !== undefined || data.name !== undefined || data.email !== undefined)) {
-    throw new ApiError(403, "Only an admin can modify another admin account");
+  if ((ADMIN_ROLES as readonly string[]).includes(target.role) && me.role !== "ADMIN" && target.id !== me.id &&
+      Object.keys(data).length > 0) {
+    throw new ApiError(403, "Only an admin can modify another admin-panel account");
   }
   if (id === me.id && (data.role && data.role !== me.role || data.status && data.status !== "ACTIVE")) {
     throw new ApiError(400, "You cannot change your own role or suspend yourself");
@@ -99,6 +100,10 @@ export const PATCH = handle(async (req: Request, ctx: { params: Promise<{ id: st
     await prisma.loginSession.updateMany({
       where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() },
     });
+  }
+  if (typeof data.email === "string" && data.email !== target.email) {
+    await prisma.user.update({ where: { id }, data: { emailVerifiedAt: null } as never }).catch(() => undefined);
+    void sendEmailVerification(req, { id, email: data.email });
   }
   await audit(me.id, "admin.member.update", `user:${id}`, data, req);
   return json({ member: publicUser(user) });

@@ -85,7 +85,7 @@ function encryptionKey(): Buffer {
     }
     return createHash("sha256").update(raw).digest();
   }
-  if (process.env.NODE_ENV === "production") {
+  if (process.env.NODE_ENV !== "development" && process.env.NODE_ENV !== "test") {
     throw new Error("TOTP_ENCRYPTION_KEY (or ZOOM_CONFIG_ENCRYPTION_KEY) must be set in production");
   }
   return createHash("sha256")

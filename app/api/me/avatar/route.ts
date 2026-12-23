@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { rateLimitIp } from "@/lib/rate-limit";
 import { handle, json, ApiError, assertUploadSize, readFormDataCapped } from "@/lib/api";
 import { requireUser, publicUser, audit } from "@/lib/auth";
+import { stripImageMetadata } from "@/lib/strip-image-metadata";
 
 /**
  * Profile photo upload (account-settings.html Change Photo modal).
@@ -53,7 +54,7 @@ export const POST = handle(async (req: Request) => {
 
   const name = `avatar-${me.id}-${Date.now().toString(36)}-${randomUUID()}.${raster.ext}`;
   await mkdir(AVATAR_DIR(), { recursive: true });
-  await writeFile(path.join(AVATAR_DIR(), name), buf);
+  await writeFile(path.join(AVATAR_DIR(), name), stripImageMetadata(buf, raster.ext));
   const url = `/uploads/avatar/${name}`;
 
   const previous = me.avatar;

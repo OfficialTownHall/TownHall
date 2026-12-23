@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { handle, json, readBody, str, rawStr, ApiError } from "@/lib/api";
-import { rateLimitIp } from "@/lib/rate-limit";
+import { rateLimitIp, checkIdentityLimit, recordIdentityFailure, clearIdentityLimit } from "@/lib/rate-limit";
 import {
   verifyPasswordOrDummy, createSession, sessionCookieHeader, publicUser,
   audit, siteSettingOn, siteSetting, ADMIN_ROLES, findUserByIdentity, assertSecondFactor, destroySession,
@@ -20,12 +20,14 @@ import {
  */
 export const POST = handle(async (req: Request) => {
   const body = await readBody(req);
-  const identity = str(body.identity || body.email || body.username).toLowerCase();
+  const identity = str(body.identity || body.email || body.username).toLowerCase().slice(0, 254);
   const password = rawStr(body.password);
-  rateLimitIp(req, "admin-login", 20, 15 * 60_000, identity);
+  rateLimitIp(req, "admin-login", 20, 15 * 60_000);
+  if (identity) checkIdentityLimit("login", identity, 15, 15 * 60_000);
   if (!identity || !password) throw new ApiError(400, "Email/username and password are required");
   const user = await findUserByIdentity(identity); // email OR username
   if (!(await verifyPasswordOrDummy(password, user?.passwordHash)) || !user) {
+    if (identity) recordIdentityFailure("login", identity, 15 * 60_000);
     throw new ApiError(401, "Invalid email/username or password");
   }
   if (user.status === "SUSPENDED") throw new ApiError(403, "Your account is suspended");
@@ -47,13 +49,19 @@ export const POST = handle(async (req: Request) => {
       "Two-factor authentication is required for admins — sign in via the " +
       "member login and enable it on the Security page, then return here.");
   }
-  await assertSecondFactor(user as never, typeof body.totpCode === "string" ? body.totpCode : typeof body.twoFactorCode === "string" ? body.twoFactorCode : "");
+  try {
+    await assertSecondFactor(user as never, typeof body.totpCode === "string" ? body.totpCode : typeof body.twoFactorCode === "string" ? body.twoFactorCode : "");
+  } catch (e) {
+    if (identity && (body.totpCode || body.twoFactorCode)) recordIdentityFailure("login", identity, 15 * 60_000);
+    throw e;
+  }
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   const remember = body.remember !== false && body.rememberMe !== false;
   // Admin Settings > Session Timeout caps admin sessions (15 min–8 hrs).
   const timeoutMin = Number(await siteSetting("session_timeout_minutes").catch(() => null));
-  const maxAgeSeconds = Number.isFinite(timeoutMin) && timeoutMin >= 15
-    ? Math.min(timeoutMin, 480) * 60 : undefined;
+  const maxAgeSeconds = (Number.isFinite(timeoutMin) && timeoutMin >= 15
+    ? Math.min(timeoutMin, 480) : 480) * 60;
+  clearIdentityLimit("login", identity);
   await destroySession(req).catch(() => undefined); // rotate: kill any presented session
   const token = await createSession(user.id, req, remember, maxAgeSeconds);
   const settings = await prisma.userSettings.findUnique({ where: { userId: user.id } }).catch(() => null);

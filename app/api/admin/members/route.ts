@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { rateLimitIp } from "@/lib/rate-limit";
+import { sendEmailVerification } from "@/lib/email-verification";
 import { handle, json, readBody, str, rawStr, ApiError, enumVal, searchTerm } from "@/lib/api";
 import { requireAdmin, audit, hashPassword, assertPasswordPolicy, publicUser } from "@/lib/auth";
 
@@ -70,7 +71,7 @@ export const POST = handle(async (req: Request) => {
   if (str(body.avatar) && !/^(\/(?!\/)|https:\/\/)/.test(str(body.avatar))) throw new ApiError(400, "Avatar must be a site path or https URL");
   if (!name || !email) throw new ApiError(400, "Name and email are required");
   if (name.length > 120) throw new ApiError(400, "Name must be 120 characters or fewer");
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 254) throw new ApiError(400, "Enter a valid email address");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 191) throw new ApiError(400, "Enter a valid email address");
   if (await prisma.user.findUnique({ where: { email } })) {
     throw new ApiError(409, "An account with that email already exists");
   }
@@ -80,6 +81,7 @@ export const POST = handle(async (req: Request) => {
       role: role as never, settings: { create: {} },
     },
   });
+  void sendEmailVerification(req, user);
   await audit(me.id, "admin.member.create", `user:${user.id}`, { email, role: user.role }, req);
   return json({ member: publicUser(user), ...(generated ? { temporaryPassword: password } : {}) }, 201);
 });

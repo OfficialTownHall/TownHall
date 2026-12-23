@@ -24,6 +24,22 @@ export const GET = handle(async (req: Request) => {
      shows below the composer for its author instead of vanishing
      until approval. Other members never see pending comments. */
   const me = await getSessionUser(req).catch(() => null);
+  const isAdmin = !!(me && (ADMIN_ROLES as readonly string[]).includes(me.role));
+  // Hidden targets stay hidden: comments on pending/rejected/flagged
+  // petitions or draft/scheduled/future blog posts are not readable
+  // by id (mirrors the POST visibility checks).
+  if (petitionId) {
+    const p = await prisma.petition.findUnique({ where: { id: petitionId } });
+    if (!p || (!isAdmin && me?.id !== p.authorId &&
+        !["ACTIVE", "APPROVED", "CLOSED"].includes(p.status)))
+      throw new ApiError(404, "Petition not found");
+  } else if (blogPostId) {
+    const p = await prisma.blogPost.findUnique({ where: { id: blogPostId } });
+    if (!p || (!isAdmin && me?.id !== p.authorId &&
+        (p.status !== "PUBLISHED" ||
+          (p.publishedAt && p.publishedAt.getTime() > Date.now()))))
+      throw new ApiError(404, "Blog post not found");
+  }
   const where = {
     OR: [
       { status: "APPROVED" as const },
@@ -100,7 +116,8 @@ export const POST = handle(async (req: Request) => {
   const parentId = num(body.parentId);
   if (parentId !== undefined) {
     const parent = await prisma.comment.findUnique({ where: { id: parentId } });
-    if (!parent || parent.petitionId !== (petitionId ?? null) ||
+    if (!parent || parent.status !== "APPROVED" ||
+        parent.petitionId !== (petitionId ?? null) ||
         parent.blogPostId !== (blogPostId ?? null) ||
         parent.projectId !== (projectId ?? null)) {
       throw new ApiError(400, "That comment is not part of this discussion");
@@ -111,7 +128,7 @@ export const POST = handle(async (req: Request) => {
     data: { body: text, authorId: me.id, petitionId, blogPostId, projectId, parentId: parentId ?? null, status: moderated ? "PENDING" : "APPROVED" },
     include: commentInclude,
   });
-  if (notifyUserId && notifyUserId !== me.id) {
+  if (notifyUserId && notifyUserId !== me.id && comment.status === "APPROVED") {
     await notify(notifyUserId, "comment", "New comment", text.slice(0, 140), link);
   }
   return json({ comment: commentOut(comment) }, 201);

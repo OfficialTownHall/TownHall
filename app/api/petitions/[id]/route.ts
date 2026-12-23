@@ -9,12 +9,12 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ id: stri
   const p = await prisma.petition.findUnique({ where: { id }, include: petitionInclude });
   if (!p) throw new ApiError(404, "Petition not found");
   const privileged = me && (me.id === p.authorId || (ADMIN_ROLES as readonly string[]).includes(me.role));
-  if ((p.status === "PENDING" || p.status === "REJECTED") && !privileged) {
+  if ((p.status === "PENDING" || p.status === "REJECTED" || p.status === "FLAGGED") && !privileged) {
     throw new ApiError(404, "Petition not found");
   }
   const comments = await prisma.comment.findMany({
     where: { petitionId: id, status: "APPROVED" },
-    include: commentInclude, orderBy: [{ pinned: "desc" }, { createdAt: "asc" }],
+    include: commentInclude, orderBy: [{ pinned: "desc" }, { createdAt: "asc" }], take: 500,
   });
   return json({ petition: petitionOut(p, me?.id), comments: comments.map(commentOut) });
 });

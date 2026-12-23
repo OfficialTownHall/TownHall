@@ -36,14 +36,14 @@ export const GET = handle(async (req: Request) => {
     (url.searchParams.get("featured") ?? "").toLowerCase(),
   );
   const q = (url.searchParams.get("q") ?? "").trim();
-  const where: Record<string, unknown> = { status: "PUBLISHED" };
+  const where: Record<string, unknown> = { status: "PUBLISHED", OR: [{ publishedAt: null }, { publishedAt: { lte: new Date() } }] };
   if (featured) where.featured = true;
   if (q) {
-    where.OR = [
+    where.AND = [{ OR: [
       { title: { contains: searchTerm(q) } },
       { excerpt: { contains: searchTerm(q) } },
       { category: { contains: searchTerm(q) } },
-    ];
+    ] }];
   }
   // Descending order everywhere (newest first): listings, sidebars,
   // related posts and the featured slider.
@@ -52,7 +52,7 @@ export const GET = handle(async (req: Request) => {
     { createdAt: "desc" as const },
     { id: "desc" as const },
   ];
-  const include = { author: { select: { id: true, name: true, avatar: true, username: true, profileUrl: true } }, _count: { select: { comments: true } } };
+  const include = { author: { select: { id: true, name: true, avatar: true, username: true, profileUrl: true, settings: { select: { showRealName: true } } } }, _count: { select: { comments: { where: { status: "APPROVED" as const } } } } };
   const perPage = await blogPerPage();
   // limit=setting: the blog listing asks the server for the admin-set
   // page size so the first paint already uses it.

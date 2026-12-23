@@ -85,7 +85,7 @@ export const POST = handle(async (req: Request) => {
   const body = await readBody(req);
   const title = str(body.title), description = str(body.description);
   const categorySlug = str(body.categorySlug || body.category);
-  if (title.length > 300 || description.length > 20000) throw new ApiError(400, "Petition title must be 300 characters or fewer and description 20,000 or fewer");
+  if (title.length > 191 || description.length > 20000) throw new ApiError(400, "Petition title must be 191 characters or fewer and description 20,000 or fewer");
   if (!title || !description) throw new ApiError(400, "Title and description are required");
   const category = categorySlug
     ? await prisma.category.findUnique({ where: { slug: categorySlug } })

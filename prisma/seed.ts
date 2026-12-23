@@ -142,6 +142,7 @@ async function main() {
         passwordHash: u.hash,
         role: u.role as never, status: u.status as never,
         title: u.title, location: u.location, bio: u.bio, experience: u.experience,
+        emailVerifiedAt: new Date(),
         twoFactorEnabled: false, // enrolled via Security page; flag alone is not 2FA
         createdAt: d(u.joined),
         settings: { create: { twoFactorEnabled: false, showWebsite: true, showLocation: true } },

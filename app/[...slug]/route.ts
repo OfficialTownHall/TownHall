@@ -239,7 +239,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
     const escHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     if (siteName && siteName.trim() && siteName.trim() !== "TownHall") {
       html = html.replace(/<title>([^<]*)<\/title>/i,
-        (_m, inner: string) => `<title>${inner.replace(/TownHall/g, escHtml(siteName.trim()))}</title>`);
+        (_m, inner: string) => `<title>${inner.replace(/TownHall/g, () => escHtml(siteName.trim()))}</title>`);
     }
     const DEFAULT_TAGLINE = "Your Voice, Your Vote — Shape TownHall Together.";
     if (tagline && tagline.trim() && tagline.trim() !== DEFAULT_TAGLINE) {
@@ -532,7 +532,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
     ? html.replace(/<body[^>]*>/i, (m) => `${m}${thScript}${switchOverlay}`)
     : thScript + switchOverlay + html;
   html = /<\/body>/i.test(html)
-    ? html.replace(/<\/body>/i, `${wiringScript}</body>`)
+    ? html.replace(/<\/body>/i, () => `${wiringScript}</body>`)
     : html + wiringScript;
 
   // Vertical-theme overlay/selector script: deferred in <head> so it
@@ -568,7 +568,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
         `<script>setTimeout(function(){var s=document.getElementById("vertical-theme-hide");if(s)s.remove();},3000);</script>`
       : "";
     html = /<\/head>/i.test(html)
-      ? html.replace(/<\/head>/i, `${hide}${verticalScript}</head>`)
+      ? html.replace(/<\/head>/i, () => `${hide}${verticalScript}</head>`)
       : hide + verticalScript + html;
   }
 

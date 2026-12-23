@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { handle, json, readBody, ApiError } from "@/lib/api";
-import { requireUser, verifyPassword, audit } from "@/lib/auth";
+import { requireUser, verifyPassword, audit, claimTotpCode, getSession } from "@/lib/auth";
 import { rateLimitIp } from "@/lib/rate-limit";
 import {
   generateTotpSecret, encryptTotpSecret, decryptTotpSecret,
@@ -64,6 +64,8 @@ export const POST = handle(async (req: Request) => {
     if (!verifyTotp(secret, code)) {
       throw new ApiError(401, "That code is incorrect. Enter the current 6-digit code from your authenticator app.");
     }
+    // Claim it so the enrollment code cannot be replayed at login.
+    claimTotpCode(me.id, code.replace(/\s/g, ""));
     await prisma.user.update({
       where: { id: me.id }, data: { twoFactorEnabled: true },
     });
@@ -82,6 +84,7 @@ export const POST = handle(async (req: Request) => {
     if (found.twoFactorEnabled && secret && !verifyTotp(secret, code)) {
       throw new ApiError(401, "Enter a current two-factor code to disable two-factor authentication.");
     }
+    if (code) claimTotpCode(me.id, code.replace(/\s/g, ""));
     await prisma.user.update({
       where: { id: me.id },
       data: { twoFactorEnabled: false, twoFactorSecret: null },
@@ -90,6 +93,13 @@ export const POST = handle(async (req: Request) => {
       where: { userId: me.id },
       create: { userId: me.id, twoFactorEnabled: false },
       update: { twoFactorEnabled: false },
+    }).catch(() => undefined);
+    // Other sessions do not survive losing the second factor.
+    const current = await getSession(req).catch(() => null);
+    await prisma.loginSession.updateMany({
+      where: { userId: me.id, revokedAt: null,
+        ...(current ? { id: { not: current.id } } : {}) },
+      data: { revokedAt: new Date() },
     }).catch(() => undefined);
     await audit(me.id, "account.totp_disabled", `user:${me.id}`, undefined, req);
     return json({ ok: true, twoFactorEnabled: false });

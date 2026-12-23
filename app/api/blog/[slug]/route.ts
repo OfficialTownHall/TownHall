@@ -8,8 +8,8 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ slug: st
   const { slug } = await ctx.params;
   const numeric = /^\d+$/.test(slug) ? Number(slug) : undefined;
   const post = await prisma.blogPost.findFirst({
-    where: { status: "PUBLISHED", OR: [{ slug }, ...(numeric ? [{ id: numeric }] : [])] },
-    include: { author: { select: { id: true, name: true, avatar: true, username: true, profileUrl: true } } },
+    where: { status: "PUBLISHED", AND: [{ OR: [{ publishedAt: null }, { publishedAt: { lte: new Date() } }] }], OR: [{ slug }, ...(numeric ? [{ id: numeric }] : [])] },
+    include: { author: { select: { id: true, name: true, avatar: true, username: true, profileUrl: true, settings: { select: { showRealName: true } } } } },
   });
   if (!post) throw new ApiError(404, "Blog post not found");
   // View-count integrity: at most ~30 counted views/IP/hour/post;
@@ -18,7 +18,7 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ slug: st
     `blog-view:${post.id}:${clientIp(req)}`, 30, 60 * 60_000).allowed;
   const updated = counted ? await prisma.blogPost.update({
     where: { id: post.id }, data: { views: { increment: 1 } },
-    include: { author: { select: { id: true, name: true, avatar: true, username: true, profileUrl: true } } },
+    include: { author: { select: { id: true, name: true, avatar: true, username: true, profileUrl: true, settings: { select: { showRealName: true } } } } },
   }) : post;
   const me = await getSessionUser(req).catch(() => null);
   const comments = await prisma.comment.findMany({

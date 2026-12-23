@@ -1,6 +1,11 @@
 node_modules/
 .next/
 .env
+.env.*
+!.env.example
+.env.tmp.*
+townhall.err.log
+.townhall-installing.stale-*
 *.tsbuildinfo
 
 # Uploaded featured images (runtime)

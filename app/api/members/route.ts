@@ -42,7 +42,7 @@ export const GET = handle(async (req: Request) => {
       profileUrl: string | null;
       expertTags: string | null;
     };
-    const expertTags = parseSkills(extra.expertTags, user.experience);
+    const expertTags = privileged || (s?.showExperience !== false && s?.showBiography !== false) ? parseSkills(extra.expertTags, user.experience) : [];
     const displayName =
       privileged || s?.showRealName !== false ? user.name : "TownHall Member";
     if (needle) {

@@ -51,7 +51,7 @@ export const GET = handle(async (req: Request) => {
     });
     const slice = paged ? filtered.slice(offset, offset + limit) : filtered;
     return json({
-      meetings: slice.map((m) => meetingOut(m, me?.id)),
+      meetings: slice.map((m) => meetingOut(m, me?.id, { viewerVerified: Boolean(me?.emailVerifiedAt) })),
       total: filtered.length,
       ...(paged
         ? {
@@ -68,7 +68,7 @@ export const GET = handle(async (req: Request) => {
       prisma.meeting.findMany({ where, include: { rsvps: true }, orderBy: { startsAt: "asc" }, take: 500 }),
       prisma.meeting.count({ where }),
     ]);
-    return json({ meetings: rows.map((m) => meetingOut(m, me?.id)), total });
+    return json({ meetings: rows.map((m) => meetingOut(m, me?.id, { viewerVerified: Boolean(me?.emailVerifiedAt) })), total });
   }
   const [total, rows] = await Promise.all([
     prisma.meeting.count({ where }),
@@ -81,7 +81,7 @@ export const GET = handle(async (req: Request) => {
     }),
   ]);
   return json({
-    meetings: rows.map((m) => meetingOut(m, me?.id)),
+    meetings: rows.map((m) => meetingOut(m, me?.id, { viewerVerified: Boolean(me?.emailVerifiedAt) })),
     total,
     page: Math.floor(offset / limit) + 1,
     pages: Math.max(1, Math.ceil(total / limit)),

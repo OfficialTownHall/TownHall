@@ -253,7 +253,7 @@ export function applyThemeBackgroundsToHtml(html: string, b: ThemeBackgrounds, c
   if (!css) return html;
   const style = `<style id="th-theme-backgrounds">\n${css}\n</style>`;
   let out = /<\/head>/i.test(html)
-    ? html.replace(/<\/head>/i, `${style}</head>`)
+    ? html.replace(/<\/head>/i, () => `${style}</head>`)
     : style + html;
   out = out.replace(
     /<html\b([^>]*)>/i,

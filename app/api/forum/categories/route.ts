@@ -25,14 +25,16 @@ export const POST = handle(async (req: Request) => {
   const description = str(body.description);
   const section = str(body.section) || "announcements";
   if (!name) throw new ApiError(400, "Category title is required");
+  if (name.length > 191 || description.length > 1000)
+    throw new ApiError(400, "Category title must be 191 characters or fewer and description 1,000 or fewer");
   if (!(FORUM_SECTIONS as readonly string[]).includes(section)) {
     throw new ApiError(400, "Unknown forum section");
   }
   // Unique slug: suffix -2, -3, ... if the name is already taken.
   const base = slugify(name);
   let slug = base;
-  for (let n = 2; await prisma.forumCategory.findUnique({ where: { slug } }); n++) {
-    slug = `${base}-${n}`;
+  for (let n = 2; n < 100 && await prisma.forumCategory.findUnique({ where: { slug } }); n++) {
+    slug = `${base}-${n}`.slice(0, 191);
   }
   const last = await prisma.forumCategory.findFirst({
     where: { section },

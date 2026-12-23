@@ -74,7 +74,7 @@ export function applyLoginImageToHtml(html: string, url: string | null): string 
   if (!url || !isLoginImageUrl(url)) return html;
   return html.replace(LOGIN_HERO_IMG_RE, (tag) => {
     const next = tag
-      .replace(/\bsrc="[^"]*"/i, `src="${withBasePath(url)}"`)
+      .replace(/\bsrc="[^"]*"/i, () => `src="${withBasePath(url)}"`)
       .replace(/\balt="[^"]*"/i, `alt="Login and registration illustration"`);
     return /\/>$/.test(next)
       ? next.replace(/\/>$/, ` data-login-image="custom" />`)

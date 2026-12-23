@@ -8,7 +8,7 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ id: stri
   const id = idParam((await ctx.params).id);
   const me = await getSessionUser(req);
   const user = await prisma.user.findUnique({ where: { id }, include: { settings: true } });
-  if (!user || user.status === "DEACTIVATED") throw new ApiError(404, "Member not found");
+  if (!user || user.status === "DEACTIVATED" || (user.status === "SUSPENDED" && !(me && (me.id === id || (ADMIN_ROLES as readonly string[]).includes(me.role))))) throw new ApiError(404, "Member not found");
   const s = user.settings;
   const privileged = !!(me && (me.id === id || (ADMIN_ROLES as readonly string[]).includes(me.role)));
   // Privacy toggles/radios (privacy-settings.html) enforced per field.
@@ -27,7 +27,8 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ id: stri
     aboutVideo: string | null; experienceParagraph: string | null;
     expertTags: string | null; galleryPhotos: unknown; portfolioUrl: string | null; employmentHistory: unknown;
   };
-  const expertTags = parseSkills(extra.expertTags, user.experience);
+  const showExperience = privileged || (s?.showExperience !== false && s?.showBiography !== false);
+  const expertTags = showExperience ? parseSkills(extra.expertTags, user.experience) : [];
   const member = canSeeProfile
     ? {
         id: user.id, name: displayName, username: extra.username ?? null,
@@ -45,14 +46,14 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ id: stri
         redditUrl: privileged || s?.showWebsite ? user.redditUrl : null,
         avatar: user.avatar, createdAt: user.createdAt,
         profileUrl: extra.profileUrl ?? null,
-        coverPhoto: extra.coverPhoto ?? null,
-        aboutVideo: extra.aboutVideo ?? null,
+        coverPhoto: privileged || s?.showBiography !== false ? extra.coverPhoto ?? null : null,
+        aboutVideo: privileged || s?.showBiography !== false ? extra.aboutVideo ?? null : null,
         experienceParagraph: privileged ||
           (s?.showExperience !== false && s?.showBiography !== false)
           ? extra.experienceParagraph ?? null : null,
         expertTags,
         skills: expertTags,
-        galleryPhotos: Array.isArray(extra.galleryPhotos) ? extra.galleryPhotos : [],
+        galleryPhotos: privileged || s?.showBiography !== false ? (Array.isArray(extra.galleryPhotos) ? extra.galleryPhotos : []) : [],
         employmentHistory: privileged || (s?.showExperience !== false && s?.showBiography !== false)
           ? (Array.isArray(extra.employmentHistory) ? extra.employmentHistory : []) : [],
         portfolioUrl: privileged || s?.showWebsite ? extra.portfolioUrl ?? null : null,
@@ -96,12 +97,12 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ id: stri
   );
   const petitionsWhere: {
     authorId: number;
-    status?: { in: ("ACTIVE" | "APPROVED" | "CLOSED" | "FLAGGED")[] };
+    status?: { in: ("ACTIVE" | "APPROVED" | "CLOSED")[] };
   } = {
     authorId: id,
     ...(privileged
       ? {}
-      : { status: { in: ["ACTIVE", "APPROVED", "CLOSED", "FLAGGED"] } }),
+      : { status: { in: ["ACTIVE", "APPROVED", "CLOSED"] } }),
   };
   const [votes, votingHistoryTotal, petitions, petitionsTotal] = await Promise.all([
     showVotes

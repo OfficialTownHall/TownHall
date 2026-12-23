@@ -20,7 +20,7 @@ export const POST = handle(async (req: Request) => {
   const title = str(body.title);
   const text = sanitizeBlogHtml(str(body.body));
   const categorySlug = str(body.categorySlug || body.category);
-  if (title.length > 300 || text.length > 20000) throw new ApiError(400, "Thread title must be 300 characters or fewer and body 20,000 or fewer");
+  if (title.length > 191 || text.length > 20000) throw new ApiError(400, "Thread title must be 191 characters or fewer and body 20,000 or fewer");
   if (!title || !blogHtmlToText(text)) throw new ApiError(400, "Thread title and body are required");
   if (!categorySlug) throw new ApiError(400, "Category is required");
   const category = await prisma.forumCategory.findUnique({ where: { slug: categorySlug } });

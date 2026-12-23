@@ -112,7 +112,7 @@ function themedTitle(spec: TitleSpec, authored: string): string {
   title = title.trim();
   if (!title.includes(spec.branded)) {
     title = /TownHall/.test(title)
-      ? title.replace(/TownHall/, `${spec.companyName} TownHall`)
+      ? title.replace(/TownHall/, () => `${spec.companyName} TownHall`)
       : `${title} — ${spec.companyName} TownHall`;
   }
   return title;
@@ -320,7 +320,7 @@ function setMeta(html: string, attr: string, name: string, value: string): strin
   const tag = `<meta ${attr}="${name}" content="${escapeAttr(value)}">`;
   if (re.test(html)) return html.replace(re, tag);
   return /<\/head>/i.test(html)
-    ? html.replace(/<\/head>/i, `  ${tag}\n</head>`)
+    ? html.replace(/<\/head>/i, () => `  ${tag}\n</head>`)
     : tag + html;
 }
 

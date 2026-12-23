@@ -81,9 +81,9 @@ export function applyProfileCoverToHtml(
     `<link rel="preload" as="image" href="${escAttr(src)}" ` +
     `fetchpriority="high" data-profile-cover-preload />`;
   if (/<link[^>]*data-profile-cover-preload[^>]*>/.test(out)) {
-    out = out.replace(/<link[^>]*data-profile-cover-preload[^>]*>/, preload);
+    out = out.replace(/<link[^>]*data-profile-cover-preload[^>]*>/, () => preload);
   } else if (/<\/head>/i.test(out)) {
-    out = out.replace(/<\/head>/i, `  ${preload}\n</head>`);
+    out = out.replace(/<\/head>/i, () => `  ${preload}\n</head>`);
   }
   return out;
 }

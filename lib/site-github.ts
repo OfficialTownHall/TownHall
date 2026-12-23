@@ -68,7 +68,7 @@ export function applyGithubUrlToHtml(
   return html.replace(TOPBAR_GITHUB_RE, (anchor) => {
     const link = anchor.replace(
       /href="[^"]*"/,
-      `href="${escapeAttr(url)}" data-github-topbar="1" data-vertical-keep`,
+      () => `href="${escapeAttr(url)}" data-github-topbar="1" data-vertical-keep`,
     );
     return link;
   });

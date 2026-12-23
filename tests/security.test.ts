@@ -112,3 +112,73 @@ test("session cookie is Secure when configured origin is https", async () => {
     if (prev === undefined) delete process.env.APP_URL; else process.env.APP_URL = prev;
   }
 });
+
+/* Deep security audit 2026-12-22 regression tests. */
+test("CSRF check does not trust x-forwarded-host", () => {
+  const req = new Request("https://example.com/api/me/profile", {
+    method: "PATCH",
+    headers: { origin: "https://evil.example", "x-forwarded-host": "evil.example" },
+  });
+  assert.throws(() => assertSameOrigin(req), /Cross-origin/);
+});
+test("SVG screening blocks namespace-prefixed script and external DTD", () => {
+  assert.equal(checkSvg(Buffer.from('<svg xmlns:x="urn:x"><x:script>alert(1)</x:script></svg>')), false);
+  assert.equal(checkSvg(Buffer.from('<!DOCTYPE svg SYSTEM "https://evil.example/x.dtd"><svg></svg>')), false);
+  assert.equal(checkSvg(Buffer.from('<svg><foreignObject><body xmlns="http://www.w3.org/1999/xhtml"><script>alert(1)</script></body></foreignObject></svg>')), false);
+});
+test("identity rate limit counts failures only and clears on success", async () => {
+  const { checkIdentityLimit, recordIdentityFailure, clearIdentityLimit } =
+    await import("../lib/rate-limit");
+  const id = `victim-${Date.now()}@example.com`;
+  // Successful sign-ins never record, so they cannot lock the account.
+  for (let i = 0; i < 30; i++) checkIdentityLimit("login", id, 15, 60000);
+  for (let i = 0; i < 15; i++) recordIdentityFailure("login", id, 60000);
+  assert.throws(() => checkIdentityLimit("login", id, 15, 60000), /Too many failed/);
+  clearIdentityLimit("login", id);
+  assert.doesNotThrow(() => checkIdentityLimit("login", id, 15, 60000));
+});
+test("ticket reply token matches only the issued token", async () => {
+  const { newTicketReplyToken, ticketReplyTokenMatches } = await import("../lib/tickets");
+  const { token, hash } = newTicketReplyToken();
+  assert.equal(ticketReplyTokenMatches(hash, token), true);
+  assert.equal(ticketReplyTokenMatches(hash, token + "x"), false);
+  assert.equal(ticketReplyTokenMatches(hash, ""), false);
+  assert.equal(ticketReplyTokenMatches(null, token), false);
+});
+test("image metadata strip removes EXIF APP1 and PNG text chunks", async () => {
+  const { stripImageMetadata } = await import("../lib/strip-image-metadata");
+  const app1 = Buffer.concat([Buffer.from([0xff, 0xe1, 0x00, 0x13]),
+    Buffer.from("Exif\0\0GPSDATA1234")]);
+  const sos = Buffer.from([0xff, 0xda, 0x00, 0x08, 1, 2, 3, 4, 5, 6]);
+  const jpg = Buffer.concat([Buffer.from([0xff, 0xd8]), app1, sos]);
+  const out = stripImageMetadata(jpg, "jpg");
+  assert.equal(out.includes(Buffer.from("GPSDATA")), false);
+  assert.equal(out.includes(sos), true);
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    return Buffer.concat([len, Buffer.from(type), data, Buffer.alloc(4)]);
+  };
+  const png = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", Buffer.alloc(13)),
+    chunk("tEXt", Buffer.from("GPS\0secret-location")),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+  const pngOut = stripImageMetadata(png, "png");
+  assert.equal(pngOut.includes(Buffer.from("secret-location")), false);
+  assert.equal(pngOut.includes(Buffer.from("IHDR")), true);
+});
+test("displayAuthor honours Display Real Name off", async () => {
+  const { displayAuthor } = await import("../lib/serialize");
+  assert.equal(displayAuthor({ id: 1, name: "Real Name", settings: { showRealName: false } }).name,
+    "TownHall Member");
+  assert.equal(displayAuthor({ id: 1, name: "Real Name", settings: { showRealName: true } }).name,
+    "Real Name");
+});
+test("voting closes at admin override and deadline", async () => {
+  const { isVotingOpen } = await import("../lib/voting");
+  const past = new Date(Date.now() - 60000);
+  assert.equal(isVotingOpen({ status: "ACTIVE", votingClosesAt: past }), false);
+  assert.equal(isVotingOpen({ status: "ACTIVE", deadline: past }), false);
+  assert.equal(isVotingOpen({ status: "ACTIVE", deadline: new Date(Date.now() + 60000) }), true);
+});

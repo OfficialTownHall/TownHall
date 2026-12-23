@@ -28,6 +28,7 @@ type PetitionTiming = {
   createdAt?: Date | string | null;
   votingWindowMinutes?: number | null;
   votingClosesAt?: Date | string | null;
+  deadline?: Date | string | null;
 };
 
 function toDate(raw?: Date | string | null): Date | null {
@@ -66,6 +67,10 @@ export function isVotingOpen(
   now = new Date(),
 ): boolean {
   if (p.status !== "ACTIVE" && p.status !== "APPROVED") return false;
+  // An admin-set close override or petition deadline closes voting for
+  // everyone, including members who have not voted yet.
+  const hardClose = toDate(p.votingClosesAt) ?? toDate(p.deadline);
+  if (hardClose && now.getTime() >= hardClose.getTime()) return false;
   const closes = userVotingClosesAt(p, myVoteAt);
   return closes === null || now.getTime() < closes.getTime();
 }

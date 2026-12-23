@@ -60,6 +60,9 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $boundParams = $PSBoundParameters
+if ($boundParams.ContainsKey('DbPassword')) {
+  throw '-DbPassword is not accepted - pass the database password via the TOWNHALL_DB_PASSWORD environment variable or the prompt, never as a parameter (parameters leak into shell history and transcripts).'
+}
 
 # Normalize nulls from unset environment variables.
 foreach ($name in @('Domain','BasePath','AppUrl','HeaderLayout','FooterLayout','DemoData',
@@ -228,8 +231,18 @@ function Resolve-Kept($Flag, $IsExplicit, $ExplicitValue, $OldValue, $EnvKey, $F
 }
 function Queue-Backfill($Key, $Value) { $script:backfill[$Key] = "$Value" }
 function Write-EnvFile($Content) {
-  # UTF-8 without BOM; writing to the existing path preserves its ACL.
-  [IO.File]::WriteAllText((Join-Path $PWD '.env'), $Content, (New-Object Text.UTF8Encoding($false)))
+  # UTF-8 without BOM. Restrict the ACL on EVERY write (fresh,
+  # backfill, scrub): a pre-existing permissive .env must not stay
+  # readable by other local users after secrets are added.
+  $envPath = Join-Path $PWD '.env'
+  [IO.File]::WriteAllText($envPath, $Content, (New-Object Text.UTF8Encoding($false)))
+  try {
+    $acl = Get-Acl $envPath
+    $acl.SetAccessRuleProtection($true, $false)
+    $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+    $acl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule($me,'FullControl','Allow')))
+    Set-Acl $envPath $acl
+  } catch { Warn 'Could not restrict .env permissions; restrict it manually.' }
 }
 function Apply-Backfill {
   if ($script:backfill.Count -eq 0) { return }
@@ -259,16 +272,20 @@ function Acquire-InstallLock {
   # replaced. Dry-run changes nothing, so it takes no lock.
   if ($DryRun) { return }
   $lockPath = Join-Path $PWD '.townhall-installing'
+  $script:installLockOwner = [Guid]::NewGuid().ToString('N')
   if (Test-Path $lockPath) {
     if ((Get-Item $lockPath).LastWriteTime -lt (Get-Date).AddHours(-2)) {
-      Remove-Item $lockPath -Force
+      # Atomic claim of the stale lock: only one contender's move wins.
+      try { Move-Item $lockPath "$lockPath.stale-$PID" -ErrorAction Stop
+            Remove-Item "$lockPath.stale-$PID" -Force -ErrorAction SilentlyContinue }
+      catch { }
     } else {
       throw 'Another TownHall installation is already running (.townhall-installing exists). Wait for it to finish; if it crashed, delete .townhall-installing and re-run (a lock older than 2 hours is treated as stale automatically).'
     }
   }
   try {
     $fs = [IO.File]::Open($lockPath, [IO.FileMode]::CreateNew)
-    $bytes = [Text.Encoding]::UTF8.GetBytes("$PID $([DateTime]::UtcNow.ToString('o'))`n")
+    $bytes = [Text.Encoding]::UTF8.GetBytes("$PID $script:installLockOwner $([DateTime]::UtcNow.ToString('o'))`n")
     $fs.Write($bytes, 0, $bytes.Length); $fs.Close()
   } catch {
     throw 'Another TownHall installation is already running (.townhall-installing exists). Wait for it to finish, then re-run.'
@@ -277,7 +294,12 @@ function Acquire-InstallLock {
 }
 function Release-InstallLock {
   if ($script:installLockHeld) {
-    Remove-Item (Join-Path $PWD '.townhall-installing') -Force -ErrorAction SilentlyContinue
+    $lockPath = Join-Path $PWD '.townhall-installing'
+    try {
+      if ((Get-Content $lockPath -Raw) -match $script:installLockOwner) {
+        Remove-Item $lockPath -Force -ErrorAction SilentlyContinue
+      }
+    } catch { }
     $script:installLockHeld = $false
   }
 }
@@ -648,7 +670,7 @@ if ($keepEnv) {
     $DbPort = Assert-Port '-DbPort' $DbPort
     if (-not $DbPassword) { $DbPassword = Prompt-Secret 'Database password' '(required - the existing .env has no DATABASE_URL)' }
     if (-not $DbPassword) {
-      throw 'The existing .env has no DATABASE_URL and no database password was supplied, so DATABASE_URL cannot be backfilled. Supply it via TOWNHALL_DB_PASSWORD (or -DbPassword), together with any -DbHost/-DbPort/-DbName/-DbUser settings, and re-run.'
+      throw 'The existing .env has no DATABASE_URL and no database password was supplied, so DATABASE_URL cannot be backfilled. Supply it via TOWNHALL_DB_PASSWORD together with any -DbHost/-DbPort/-DbName/-DbUser settings, and re-run.'
     }
     $enc = [uri]::EscapeDataString($DbPassword)
     $encUser = [uri]::EscapeDataString($DbUser)
@@ -747,13 +769,6 @@ if ($keepEnv) {
       'NODE_ENV=production'
     )
     Write-EnvFile (($lines -join "`n") + "`n")
-    try {
-      $acl = Get-Acl .env
-      $acl.SetAccessRuleProtection($true, $false)
-      $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-      $acl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule($me,'FullControl','Allow')))
-      Set-Acl .env $acl
-    } catch { Warn 'Could not restrict .env permissions; restrict it manually.' }
   }
 }
 
@@ -764,7 +779,19 @@ if ($databaseUrlEffective) { $env:DATABASE_URL = $databaseUrlEffective }
 
 # ------------------------------------------------------- install + migrate
 Say 'Installing dependencies'
-if (Test-Path package-lock.json) { Run @('npm','ci','--include=dev') } else { Run @('npm','install','--include=dev') }
+if (-not (Test-Path package-lock.json)) { throw 'package-lock.json is missing, so packages cannot be installed exactly as tested. Restore it from the TownHall download and re-run.' }
+# Dependency lifecycle scripts must not inherit installer secrets.
+$savedSecretEnv = @{}
+foreach ($k in @('DATABASE_URL','TOWNHALL_DB_PASSWORD','SMTP_PASS','SEED_ADMIN_PASSWORD','SEED_MEMBER_PASSWORD','INSTALLER_TOKEN','ZOOM_CONFIG_ENCRYPTION_KEY','TOTP_ENCRYPTION_KEY','MAILCHIMP_CONFIG_ENCRYPTION_KEY')) {
+  $savedSecretEnv[$k] = [Environment]::GetEnvironmentVariable($k)
+  [Environment]::SetEnvironmentVariable($k, $null)
+}
+try { Run @('npm','ci','--include=dev') }
+finally {
+  foreach ($k in $savedSecretEnv.Keys) {
+    if ($savedSecretEnv[$k]) { [Environment]::SetEnvironmentVariable($k, $savedSecretEnv[$k]) }
+  }
+}
 
 Say 'Applying database migrations (prisma migrate deploy)'
 Run @('node','scripts/rename-legacy-migrations.mjs')
@@ -859,7 +886,20 @@ if ($DryRun) {
   finally { [Environment]::SetEnvironmentVariable('INSTALL_ADMIN_PASSWORD', $null) }
 }
 
-if (-not $SkipBuild) { Say 'Building for production'; Run @('npm','run','build') }
+if (-not $SkipBuild) {
+  Say 'Building for production'
+  $savedSecretEnv = @{}
+  foreach ($k in @('DATABASE_URL','TOWNHALL_DB_PASSWORD','SMTP_PASS','SEED_ADMIN_PASSWORD','SEED_MEMBER_PASSWORD','INSTALLER_TOKEN','ZOOM_CONFIG_ENCRYPTION_KEY','TOTP_ENCRYPTION_KEY','MAILCHIMP_CONFIG_ENCRYPTION_KEY')) {
+    $savedSecretEnv[$k] = [Environment]::GetEnvironmentVariable($k)
+    [Environment]::SetEnvironmentVariable($k, $null)
+  }
+  try { Run @('npm','run','build') }
+  finally {
+    foreach ($k in $savedSecretEnv.Keys) {
+      if ($savedSecretEnv[$k]) { [Environment]::SetEnvironmentVariable($k, $savedSecretEnv[$k]) }
+    }
+  }
+}
 
 # Success: scrub seed passwords from .env (seeded or not), then write
 # both install markers.
@@ -908,6 +948,11 @@ if ($Start) {
 }
 
 $publicBase = $(if ($AppUrl) { $AppUrl } else { "https://$(if ($Domain) { $Domain } else { 'yourdomain.com' })$BasePath" })
+if (-not $AppUrl) {
+  Warn "APP_URL is blank: password-reset and notification email links cannot be built safely until you set APP_URL=https://yourdomain.com$BasePath in .env and restart. Set it before inviting members."
+} elseif ($AppUrl -like 'http://*') {
+  Warn 'APP_URL uses http:// - email links (including password reset) will be sent over plain HTTP. Use https:// before going live.'
+}
 Say 'TownHall install complete'
 Write-Host "  Your site  : $publicBase/"
 Write-Host "  Sign in    : $publicBase/login.html"

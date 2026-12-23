@@ -136,7 +136,7 @@ export const POST = handle(async (req: Request) => {
     email: {
       memberSent: Boolean(mail.requester?.sent),
       adminSent: Boolean(mail.admin?.sent),
-      problems: mail.problems,
+      problems: mail.problems.length ? ["Email could not be sent. Your submission was saved."] : [],
     },
   }, 201);
 });

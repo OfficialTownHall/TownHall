@@ -4,6 +4,7 @@ import { rateLimitIp } from "@/lib/rate-limit";
 import { getSessionUser, audit, assertNotMaintenance } from "@/lib/auth";
 import {
   cleanTicketText, emailAdminRequesterReply, getTicketSettings,
+  ticketReplyTokenMatches,
 } from "@/lib/tickets";
 
 /**
@@ -36,14 +37,22 @@ export const POST = handle(async (req: Request) => {
   });
   // Same response whether the reference or the email is wrong, so
   // the endpoint cannot be used to probe for tickets.
+  // Reference + email is not proof (references are sequential):
+  // anonymous replies need the private reply token from the
+  // confirmation/staff-reply email. A signed-in owner (linked
+  // account, or verified matching email) does not.
+  const token = str(body.token ?? body.replyToken);
   const owner = ticket && (
-    ticket.requesterEmail.toLowerCase() === email ||
+    (ticket.requesterEmail.toLowerCase() === email &&
+      ticketReplyTokenMatches((ticket as { replyTokenHash?: string | null }).replyTokenHash, token)) ||
     (user && (ticket.requesterUserId === user.id ||
-      ticket.requesterEmail.toLowerCase() === user.email.toLowerCase()))
+      (user.emailVerifiedAt &&
+        ticket.requesterEmail.toLowerCase() === user.email.toLowerCase())))
   );
   if (!ticket || !owner) {
     throw new ApiError(404,
-      "We could not find a ticket with that reference and email address");
+      "We could not find a ticket with that reference, email address and reply token. " +
+      "Use the private reply link from your ticket email, or sign in and use My Tickets.");
   }
   const now = new Date();
   const reopen = ["WAITING_ON_REQUESTER", "RESOLVED", "CLOSED"]
@@ -73,7 +82,7 @@ export const POST = handle(async (req: Request) => {
     ok: true, reference: ticket.reference, status: updated.status,
     email: {
       adminSent: Boolean(mail.result?.sent),
-      problems: mail.problems,
+      problems: mail.problems.length ? ["Email could not be sent. Your submission was saved."] : [],
     },
   }, 201);
 });

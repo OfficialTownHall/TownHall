@@ -60,10 +60,10 @@ MariaDB 10.4+ (no Docker option), creating the database if it is
 missing and the database user has permission to (otherwise create
 it in your hosting panel first), run the migration rename shim
 (`scripts/rename-legacy-migrations.mjs`, for legacy unpadded
-migration records), `npm ci`, `prisma migrate deploy` (24
-migrations, `00_init` through `23_reset_voting_polls`; newest
+migration records), `npm ci`, `prisma migrate deploy` (25
+migrations, `00_init` through `24_email_verification_ticket_reply_token`; newest
 `17_employment_history`, `18_promo_logo_default`,
-`19_company_name_townhall`, `20_support_tickets`, `21_newsletter`, `22_newsletter_contact_name_tags`, `23_reset_voting_polls`), the optional seed and the production
+`19_company_name_townhall`, `20_support_tickets`, `21_newsletter`, `22_newsletter_contact_name_tags`, `23_reset_voting_polls`, `24_email_verification_ticket_reply_token`), the optional seed and the production
 build, scrub seed passwords from `.env`, write both `install.lock`
 and `.townhall-installed` (either one locks the installer), and
 write subpath-aware deploy snippets — graphical:
@@ -1057,3 +1057,37 @@ back to bio/seeded experience when a paragraph is saved. No migration.
   `APP_URL` written from the domain; graphical build mandatory;
   MySQL 8 / MariaDB 10.4+; separate Zoom/TOTP keys; seed passwords
   scrubbed from `.env` after install.
+
+### Deep security audit 2026-12-22
+
+- Email verification: new registrations, admin-created members and
+  email changes send a single-use 24-hour verification link
+  (link redirects to the login page); sign-in still works immediately, but an
+  unverified address no longer claims support tickets by email match
+  (account-linked tickets are unaffected; existing accounts are
+  grandfathered as verified by migration 24).
+- Anonymous support-ticket replies require the private reply token
+  from the ticket email (`{reply_url}` / `{reply_token}` template
+  variables); signed-in owners reply as before.
+- Admin-panel hierarchy: a non-ADMIN with member management can no
+  longer modify, reset the password of, deactivate or revoke the
+  sessions of another ADMIN/BOARD/MODERATOR account, and the last
+  active ADMIN cannot be deactivated.
+- Login rate limiting counts failed attempts per identity (shared by
+  member/admin sign-in, cleared on success); successful sign-ins can
+  no longer lock an account.
+- Password reset verifies the email, invalidates other reset links
+  and deletes recovery codes; TOTP enroll/disable codes are
+  replay-guarded and disabling 2FA revokes other sessions.
+- Voting honours the admin close override and petition deadline for
+  first-time voters too; Display Real Name off is honoured in public
+  author names; hidden/suspended profile data, flagged petitions and
+  future-dated posts are no longer exposed by direct API reads.
+- Avatar/profile image uploads strip EXIF/XMP/text metadata.
+- Installer: standalone wizard binds loopback by default, database
+  TLS is on by default in the wizard, `package-lock.json` is
+  required (no `npm install` fallback), secrets are kept out of
+  package-install/build child environments, `.env` is written after
+  `npm ci`, install locks are owner-tokened, and the generated
+  systemd unit binds loopback, never runs as root, and is sandboxed.
+  CLI installers reject database passwords passed as parameters.

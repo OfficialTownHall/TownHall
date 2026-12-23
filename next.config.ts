@@ -37,7 +37,18 @@ const nextConfig: NextConfig = {
     return [{ source: "/", destination: "/index.html" }];
   },
   async headers() {
-    return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      // Uploaded files (incl. SVG logos) must never execute as
+      // documents on direct navigation, whatever screening missed.
+      {
+        source: "/uploads/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "default-src 'none'; sandbox" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+        ],
+      },
+    ];
   },
 };
 export default nextConfig;

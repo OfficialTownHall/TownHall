@@ -93,7 +93,6 @@ Usage: ./install.sh [options]
   --db-port <n>          Database port (default 3306)
   --db-name <name>       Database name (default townhall)
   --db-user <user>       Database user (default townhall)
-  --db-password <pw>     Database password (prefer the env var below)
   --db-ssl               Require TLS to the database (?sslaccept=strict)
   --header-layout <id>   logo-left|centered-logo|stacked|logo-right
   --footer-layout <id>   standard|columns|centered|minimal
@@ -171,8 +170,7 @@ while [ $# -gt 0 ]; do
     --db-port) DB_PORT="$2"; DB_PORT_EXPLICIT=1; shift 2;;
     --db-name) DB_NAME="$2"; DB_NAME_EXPLICIT=1; shift 2;;
     --db-user) DB_USER="$2"; DB_USER_EXPLICIT=1; shift 2;;
-    --db-password) DB_PASSWORD="$2"; shift 2;;
-    --db-ssl) DB_SSL=1; shift;;
+        --db-ssl) DB_SSL=1; shift;;
     --admin-email) ADMIN_EMAIL="$2"; ADMIN_EMAIL_EXPLICIT=1; shift 2;;
     --admin-name) ADMIN_NAME="$2"; ADMIN_NAME_EXPLICIT=1; shift 2;;
     --site-name) SITE_NAME="$2"; shift 2;;
@@ -183,8 +181,8 @@ while [ $# -gt 0 ]; do
     --smtp-port) SMTP_PORT="$2"; SMTP_PORT_EXPLICIT=1; shift 2;;
     --smtp-user) SMTP_USER="$2"; SMTP_USER_EXPLICIT=1; shift 2;;
     --smtp-secure) SMTP_SECURE=1; SMTP_SECURE_EXPLICIT=1; shift;;
-    --smtp-pass|--admin-password|--member-password)
-      echo "ERROR: $1 is not accepted — pass secrets via environment variables (SMTP_PASS / SEED_ADMIN_PASSWORD / SEED_MEMBER_PASSWORD) or the prompt, never as flags." >&2; exit 2;;
+    --smtp-pass|--admin-password|--member-password|--db-password)
+      echo "ERROR: $1 is not accepted — pass secrets via environment variables (TOWNHALL_DB_PASSWORD / SMTP_PASS / SEED_ADMIN_PASSWORD / SEED_MEMBER_PASSWORD) or the prompt, never as flags (flags leak into shell history and process lists)." >&2; exit 2;;
     --mail-from) MAIL_FROM="$2"; MAIL_FROM_EXPLICIT=1; shift 2;;
     --mail-from-name) MAIL_FROM_NAME="$2"; MAIL_FROM_NAME_EXPLICIT=1; shift 2;;
     --start) START=1; shift;;
@@ -406,19 +404,28 @@ acquire_install_lock() {
   # A lock older than 2 hours is stale (crashed install) and is
   # replaced. Dry-run changes nothing, so it takes no lock.
   [ "$DRY_RUN" = 1 ] && return 0
+  INSTALL_LOCK_OWNER="$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
   if [ -e .townhall-installing ]; then
     if [ -n "$(find .townhall-installing -mmin +120 2>/dev/null)" ]; then
-      rm -f .townhall-installing
+      # Atomic claim of the stale lock: only one contender's mv wins.
+      mv .townhall-installing ".townhall-installing.stale-$$" 2>/dev/null \
+        && rm -f ".townhall-installing.stale-$$" || true
     else
       die "Another TownHall installation is already running (.townhall-installing exists). Wait for it to finish; if it crashed, delete .townhall-installing and re-run (a lock older than 2 hours is treated as stale automatically)."
     fi
   fi
-  ( set -C; printf '%s %s\n' "$$" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > .townhall-installing ) 2>/dev/null \
+  ( set -C; printf '%s %s %s\n' "$$" "$INSTALL_LOCK_OWNER" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > .townhall-installing ) 2>/dev/null \
     || die "Another TownHall installation is already running (.townhall-installing exists). Wait for it to finish, then re-run."
   INSTALL_LOCK_HELD=1
 }
 release_install_lock() {
-  if [ "$INSTALL_LOCK_HELD" = 1 ]; then rm -f .townhall-installing; INSTALL_LOCK_HELD=0; fi
+  # Only remove our own lock (a stale-replaced successor keeps theirs).
+  if [ "$INSTALL_LOCK_HELD" = 1 ]; then
+    if grep -q "${INSTALL_LOCK_OWNER:-none}" .townhall-installing 2>/dev/null; then
+      rm -f .townhall-installing
+    fi
+    INSTALL_LOCK_HELD=0
+  fi
 }
 scrub_seed_passwords_on_exit() {
   # EXIT trap: scrub on failure too, preserving the exit code. A
@@ -887,7 +894,14 @@ fi
 
 # ------------------------------------------------------- install + migrate
 say "Installing dependencies"
-if [ -f package-lock.json ]; then run npm ci --include=dev; else run npm install --include=dev; fi
+if [ ! -f package-lock.json ]; then
+  die "package-lock.json is missing, so packages cannot be installed exactly as tested. Restore it from the TownHall download and re-run."
+fi
+# Dependency lifecycle scripts must not inherit installer secrets.
+run env -u DATABASE_URL -u TOWNHALL_DB_PASSWORD -u SMTP_PASS \
+  -u SEED_ADMIN_PASSWORD -u SEED_MEMBER_PASSWORD -u INSTALLER_TOKEN \
+  -u ZOOM_CONFIG_ENCRYPTION_KEY -u TOTP_ENCRYPTION_KEY \
+  -u MAILCHIMP_CONFIG_ENCRYPTION_KEY npm ci --include=dev
 
 say "Applying database migrations (prisma migrate deploy)"
 # Existing databases recorded migrations 0-9 under unpadded names;
@@ -969,7 +983,10 @@ fi
 
 if [ "$SKIP_BUILD" = 0 ]; then
   say "Building for production (npm run build)"
-  run npm run build
+  run env -u DATABASE_URL -u TOWNHALL_DB_PASSWORD -u SMTP_PASS \
+    -u SEED_ADMIN_PASSWORD -u SEED_MEMBER_PASSWORD -u INSTALLER_TOKEN \
+    -u ZOOM_CONFIG_ENCRYPTION_KEY -u TOTP_ENCRYPTION_KEY \
+    -u MAILCHIMP_CONFIG_ENCRYPTION_KEY npm run build
 fi
 
 # Success: scrub seed passwords from .env (seeded or not), then write
@@ -985,6 +1002,11 @@ if [ "$DRY_RUN" = 1 ]; then
   echo "[dry-run] would write deploy/townhall.service, deploy/nginx-townhall.conf, deploy/Caddyfile.example"
 else
   mkdir -p deploy public/uploads
+  SERVICE_USER="${SUDO_USER:-$(id -un)}"
+  if [ "$SERVICE_USER" = root ]; then
+    SERVICE_USER=www-data
+    warn "Installer is running as root; the systemd unit uses User=www-data instead of root. Create that user (or edit deploy/townhall.service) and make sure it can read/write $APP_DIR before enabling the service."
+  fi
   cat > deploy/townhall.service <<EOF
 [Unit]
 Description=TownHall (Next.js)
@@ -995,10 +1017,11 @@ Type=simple
 WorkingDirectory=$APP_DIR
 Environment=NODE_ENV=production
 Environment=PORT=$PORT
+Environment=HOSTNAME=127.0.0.1
 ExecStart=$NODE_BIN $APP_DIR/server.js
 Restart=on-failure
 RestartSec=5
-User=${SUDO_USER:-$(id -un)}
+User=${SERVICE_USER}
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
@@ -1107,6 +1130,11 @@ fi
 
 # ------------------------------------------------------------------ finish
 PUBLIC_BASE="${APP_URL:-https://${DOMAIN:-yourdomain.com}$BASE_PATH}"
+if [ -z "$APP_URL" ]; then
+  warn "APP_URL is blank: password-reset and notification email links cannot be built safely until you set APP_URL=https://yourdomain.com$BASE_PATH in .env and restart. Set it before inviting members."
+elif case "$APP_URL" in http://*) true;; *) false;; esac; then
+  warn "APP_URL uses http:// — email links (including password reset) will be sent over plain HTTP. Use https:// before going live."
+fi
 say "TownHall install complete"
 cat <<EOF
   App folder : $APP_DIR
