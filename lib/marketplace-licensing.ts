@@ -2,6 +2,7 @@ import { createHash } from "crypto";
 import { inflateRawSync } from "zlib";
 import path from "path";
 import { ApiError } from "./api";
+import { validatePluginDefinition, type PluginDefinition } from "./plugin-runtime";
 
 /**
  * Premium Marketplace template/plugin licensing (Brian 2026-12-25).
@@ -57,6 +58,7 @@ export type ProductManifest = {
 
 export type ParsedPackage = {
   manifest: ProductManifest;
+  pluginDefinition: PluginDefinition | null;
   entryCount: number;
   uncompressedBytes: number;
   sha256: string;
@@ -260,6 +262,7 @@ export function parsePackageZip(buf: Buffer): ParsedPackage {
   const entries = parseCentralDirectory(buf);
   let uncompressedBytes = 0;
   const manifests: ZipEntry[] = [];
+  const pluginDefs: ZipEntry[] = [];
   for (const entry of entries) {
     assertSafeEntryPath(entry.name);
     if (entry.flags & 0x1) {
@@ -290,6 +293,9 @@ export function parsePackageZip(buf: Buffer): ParsedPackage {
     if (!entry.isDirectory && base === "product.json" && parts.length <= 2) {
       manifests.push(entry);
     }
+    if (!entry.isDirectory && base === "plugin.json" && parts.length <= 2) {
+      pluginDefs.push(entry);
+    }
   }
   if (manifests.length === 0) {
     throw new ApiError(400,
@@ -311,8 +317,31 @@ export function parsePackageZip(buf: Buffer): ParsedPackage {
     if (e instanceof ApiError) throw e;
     throw new ApiError(400, "product.json is not valid JSON");
   }
+  const manifest = validateManifest(manifestJson);
+  let pluginDefinition: PluginDefinition | null = null;
+  if (pluginDefs.length > 1) {
+    throw new ApiError(400, "Package ZIP contains more than one plugin.json definition");
+  }
+  if (pluginDefs.length === 1) {
+    if (manifest.kind !== "plugin") {
+      throw new ApiError(400, "Only plugin packages may contain plugin.json");
+    }
+    if (pluginDefs[0].uncompressedSize > MAX_MANIFEST_BYTES) {
+      throw new ApiError(400, "plugin.json is too large");
+    }
+    let defJson: unknown;
+    try {
+      defJson = JSON.parse(
+        extractEntry(buf, pluginDefs[0], MAX_MANIFEST_BYTES).toString("utf8"));
+    } catch (e) {
+      if (e instanceof ApiError) throw e;
+      throw new ApiError(400, "plugin.json is not valid JSON");
+    }
+    pluginDefinition = validatePluginDefinition(defJson, manifest.slug);
+  }
   return {
-    manifest: validateManifest(manifestJson),
+    manifest,
+    pluginDefinition,
     entryCount: entries.filter((e) => !e.isDirectory).length,
     uncompressedBytes,
     sha256: createHash("sha256").update(buf).digest("hex"),

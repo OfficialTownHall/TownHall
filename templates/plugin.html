@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plugin — TownHall</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  /* Inherit the active TownHall theme (injected --color-brand etc.
+     by the app route); vertical palette is fallback/preview only. */
+  body{font-family:var(--font-sans,Poppins,system-ui,sans-serif)}
+  .plugin-eyebrow{color:var(--color-brand,var(--plugin-primary,#2e7cc0))}
+  .plugin-btn{background:var(--color-brand,var(--plugin-primary,#2e7cc0))}
+  .plugin-btn:hover{background:var(--color-button-hover,var(--plugin-primary,#155282))}
+  .plugin-accent{border-top:4px solid var(--color-accent,var(--plugin-accent,#f59e0b))}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+<main class="mx-auto max-w-5xl px-4 py-10">
+  <p class="plugin-eyebrow text-sm font-bold uppercase tracking-wider">TownHall Plugin</p>
+  <h1 id="plugin-name" class="mt-2 text-3xl font-extrabold">Loading…</h1>
+  <p id="plugin-purpose" class="mt-2 max-w-3xl text-slate-600"></p>
+  <p id="plugin-error" class="mt-4 hidden rounded-lg bg-red-50 p-3 text-sm font-medium text-red-700" role="alert"></p>
+  <section class="plugin-accent mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <h2 id="plugin-records-title" class="text-lg font-bold">Records</h2>
+    <div id="plugin-records" class="mt-4 grid gap-3 sm:grid-cols-2"></div>
+  </section>
+  <section id="plugin-submit" class="mt-6 hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <h2 id="plugin-cta" class="text-lg font-bold">Submit</h2>
+    <form id="plugin-form" class="mt-4 grid gap-3 sm:grid-cols-2"></form>
+    <button id="plugin-submit-btn" type="button" class="plugin-btn mt-4 rounded-lg px-4 py-2 text-sm font-semibold text-white">Submit</button>
+    <p id="plugin-submit-msg" class="mt-2 text-sm" role="status"></p>
+  </section>
+</main>
+<script>
+(function () {
+  var slug = new URLSearchParams(location.search).get("slug") || "";
+  var base = location.pathname.replace(/\/plugin\.html$/, "");
+  function esc(x) { return String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
+  function fieldInput(f) {
+    var cls = 'class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"';
+    var label = '<label class="block text-sm font-semibold" for="pf-' + f.key + '">' + esc(f.label) + (f.required ? " *" : "") + "</label>";
+    if (f.type === "checkbox") return '<label class="flex items-center gap-2 text-sm font-semibold"><input id="pf-' + f.key + '" data-field="' + f.key + '" type="checkbox"> ' + esc(f.label) + "</label>";
+    if (f.type === "select") return "<div>" + label + '<select id="pf-' + f.key + '" data-field="' + f.key + '" ' + cls + ">" + (f.options || []).map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + "</option>"; }).join("") + "</select></div>";
+    if (f.type === "textarea") return "<div>" + label + '<textarea id="pf-' + f.key + '" data-field="' + f.key + '" rows="3" ' + cls + "></textarea></div>";
+    var type = f.type === "date" ? "date" : f.type === "email" ? "email" : f.type === "url" ? "url" : (f.type === "number" || f.type === "money") ? "number" : "text";
+    return "<div>" + label + '<input id="pf-' + f.key + '" data-field="' + f.key + '" type="' + type + '" ' + cls + "></div>";
+  }
+  function load() {
+    fetch(base + "/api/plugins/" + encodeURIComponent(slug), { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "Plugin not available"); return d; }); })
+      .then(function (d) {
+        document.title = d.name + " — TownHall";
+        if (d.palette) {
+          document.documentElement.style.setProperty("--plugin-primary", d.palette.primary);
+          document.documentElement.style.setProperty("--plugin-accent", d.palette.accent);
+        }
+        document.getElementById("plugin-name").textContent = d.name;
+        document.getElementById("plugin-purpose").textContent = d.purpose || "";
+        document.getElementById("plugin-records-title").textContent = d.recordLabel + " records";
+        document.getElementById("plugin-records").innerHTML = (d.records || []).map(function (r) {
+          return '<article class="rounded-xl border border-slate-200 p-4">' + d.fields.map(function (f) {
+            var v = r.data ? r.data[f.key] : "";
+            if (v === "" || v == null) return "";
+            return '<p class="text-sm"><span class="font-semibold">' + esc(f.label) + ":</span> " + esc(v === true ? "Yes" : v === false ? "No" : v) + "</p>";
+          }).join("") + (r.source === "sample" ? '<p class="mt-2 text-xs font-semibold uppercase tracking-wide text-amber-600">Sample data</p>' : "") + "</article>";
+        }).join("") || '<p class="text-sm text-slate-500">No records yet.</p>';
+        if (d.publicSubmit) {
+          document.getElementById("plugin-submit").classList.remove("hidden");
+          document.getElementById("plugin-cta").textContent = d.cta || "Submit";
+          document.getElementById("plugin-form").innerHTML = d.fields.map(fieldInput).join("");
+        }
+      })
+      .catch(function (e) {
+        document.getElementById("plugin-name").textContent = "Plugin unavailable";
+        var err = document.getElementById("plugin-error");
+        err.textContent = e.message; err.classList.remove("hidden");
+      });
+  }
+  document.getElementById("plugin-submit-btn").addEventListener("click", function () {
+    var data = {};
+    document.querySelectorAll("[data-field]").forEach(function (el) {
+      data[el.getAttribute("data-field")] = el.type === "checkbox" ? el.checked : el.value;
+    });
+    fetch(base + "/api/plugins/" + encodeURIComponent(slug), {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data: data })
+    }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "Submission failed"); return d; }); })
+      .then(function () {
+        document.getElementById("plugin-submit-msg").textContent = "Thank you — your submission was received.";
+        load();
+      })
+      .catch(function (e) { document.getElementById("plugin-submit-msg").textContent = e.message; });
+  });
+  load();
+})();
+</script>
+</body>
+</html>

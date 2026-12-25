@@ -6656,6 +6656,321 @@
       });
   }
 
+
+  /* ---------------- Marketplace templates/plugins ----------------
+     Admin > Templates / Admin > Plugins (2026-12-25). Traditional
+     licensing: purchase on the central Marketplace, copy the API
+     key shown there, download the package ZIP alone, upload it here
+     (only here), paste the API key, click Activate. */
+  function loadMarketplaceProducts(kind) {
+    var root = document.getElementById("marketplace-products");
+    if (!root) return Promise.resolve();
+    var label = kind === "template" ? "template" : "plugin";
+    var Label = kind === "template" ? "Template" : "Plugin";
+    var listEl = document.getElementById("mp-list");
+    var statusEl = document.getElementById("mp-status");
+    var errorEl = document.getElementById("mp-error");
+    var successEl = document.getElementById("mp-success");
+    var demoEl = document.getElementById("mp-demo-banner");
+    function showError(msg) {
+      if (!errorEl) return;
+      errorEl.textContent = msg || "";
+      errorEl.classList.toggle("hidden", !msg);
+    }
+    function showSuccess(msg) {
+      if (!successEl) return;
+      successEl.textContent = msg || "";
+      successEl.classList.toggle("hidden", !msg);
+    }
+    function statusBadge(product) {
+      var styles = {
+        ACTIVE: "background:#dcfce7;color:#166534",
+        INACTIVE: "background:#fef3c7;color:#92400e",
+        INSTALLED: "background:#e2e8f0;color:#334155"
+      };
+      var text = product.status === "ACTIVE" ? "Active"
+        : product.status === "INACTIVE" ? "Inactive" : "Installed — not activated";
+      if (product.status === "ACTIVE" && product.verificationSource === "demo") {
+        text = "Active (demo verification)";
+      }
+      return '<span style="display:inline-block;border-radius:9999px;padding:2px 10px;' +
+        'font-size:12px;font-weight:600;' + (styles[product.status] || styles.INSTALLED) +
+        '">' + esc(text) + "</span>";
+    }
+    function render(data) {
+      var products = (data && data.products) || [];
+      if (demoEl) demoEl.classList.toggle("hidden", !data || data.verificationMode !== "demo");
+      $$("[data-mp-purchase]").forEach(function (a) {
+        if (data && data.marketplaceUrl) a.href = data.marketplaceUrl;
+      });
+      if (statusEl) {
+        statusEl.textContent = products.length
+          ? products.length + " installed " + label + (products.length === 1 ? "" : "s") + "."
+          : "No premium " + label + "s installed yet. Purchase one on the Marketplace, " +
+            "download its package ZIP, then upload it below.";
+      }
+      if (!listEl) return;
+      if (!products.length) { listEl.innerHTML = ""; return; }
+      listEl.innerHTML = products.map(function (product) {
+        var active = product.status === "ACTIVE";
+        var meta = [product.slug, "v" + product.version];
+        if (product.author) meta.push("by " + product.author);
+        var apiKeyLine = product.hasApiKey
+          ? '<p class="mt-1 text-sm text-slate-500">API key: ' +
+            esc(product.apiKeyMasked || "••••") +
+            (product.verificationSource === "demo"
+              ? " (demo verification)" : " (verified with the Marketplace)") + "</p>"
+          : '<p class="mt-1 text-sm text-slate-500">No API key bound yet.</p>';
+        var errorLine = product.lastVerificationError && !active
+          ? '<p class="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">' +
+            esc(product.lastVerificationError) + "</p>" : "";
+        var controls = active
+          ? '<button type="button" data-mp-deactivate="' + product.id + '" ' +
+            'class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Deactivate</button>'
+          : '<label class="block text-sm font-semibold text-slate-700" for="mp-api-key-' +
+            product.id + '">API key</label>' +
+            '<div class="mt-1 flex flex-wrap gap-2">' +
+            '<input id="mp-api-key-' + product.id + '" data-mp-api-key="' + product.id + '" ' +
+            'type="password" autocomplete="off" spellcheck="false" ' +
+            'placeholder="Paste your API key from the Marketplace" ' +
+            'class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" ' +
+            'style="min-width:220px">' +
+            '<button type="button" data-mp-toggle-key="' + product.id + '" ' +
+            'class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Show API key</button>' +
+            '<button type="button" data-mp-activate="' + product.id + '" ' +
+            'class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Activate</button>' +
+            "</div>" +
+            '<p class="mt-1 text-sm text-slate-500">Copy the API key from your Marketplace ' +
+            "purchase and paste it here. A " + (kind === "template" ? "plugin" : "template") +
+            " API key cannot activate this " + label + ".</p>";
+        return '<article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">' +
+          '<div class="flex flex-wrap items-start justify-between gap-3">' +
+          '<div class="min-w-0"><h3 class="text-base font-semibold text-navy">' +
+          esc(product.name) + '</h3><p class="mt-1 text-sm text-slate-500">' +
+          esc(meta.join(" · ")) + "</p></div>" + statusBadge(product) + "</div>" +
+          (product.description
+            ? '<p class="mt-2 text-sm text-slate-600">' + esc(product.description) + "</p>" : "") +
+          apiKeyLine + errorLine +
+          '<div class="mt-4">' + controls + "</div></article>";
+      }).join("");
+    }
+    function refresh() {
+      return api("GET", bp("/api/admin/marketplace-products?kind=" + kind)).then(render);
+    }
+    if (!root.dataset.mpBound) {
+      root.dataset.mpBound = "1";
+      var uploadForm = document.getElementById("mp-upload-form");
+      if (uploadForm) uploadForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        showError(""); showSuccess("");
+        var fileInput = document.getElementById("mp-upload-file");
+        var btn = document.getElementById("mp-upload-btn");
+        var file = fileInput && fileInput.files && fileInput.files[0];
+        if (!file) { showError("Choose the " + label + " package ZIP you downloaded from the Marketplace."); return; }
+        var form = new FormData();
+        form.append("kind", kind);
+        form.append("file", file);
+        if (btn) { btn.disabled = true; btn.textContent = "Uploading…"; }
+        fetch(bp("/api/admin/marketplace-products/upload"), {
+          method: "POST", credentials: "same-origin",
+          headers: { Accept: "application/json" }, body: form
+        }).then(function (res) {
+          return res.text().then(function (text) {
+            var data = null;
+            try { data = text ? JSON.parse(text) : null; } catch (err) { data = null; }
+            if (!res.ok) throw new Error((data && data.error) || ("Upload failed (" + res.status + ")"));
+            return data;
+          });
+        }).then(function (data) {
+          if (fileInput) fileInput.value = "";
+          showSuccess((data && data.message) || (Label + " uploaded."));
+          toast(Label + " uploaded");
+          return refresh();
+        }).catch(function (err) {
+          showError(err.message || "Upload failed");
+        }).then(function () {
+          if (btn) { btn.disabled = false; btn.textContent = "Upload " + Label; }
+        });
+      });
+      root.addEventListener("click", function (e) {
+        var toggle = e.target.closest("[data-mp-toggle-key]");
+        if (toggle) {
+          var input = document.getElementById("mp-api-key-" + toggle.getAttribute("data-mp-toggle-key"));
+          if (input) {
+            var showing = input.type === "text";
+            input.type = showing ? "password" : "text";
+            toggle.textContent = showing ? "Show API key" : "Hide API key";
+          }
+          return;
+        }
+        var activate = e.target.closest("[data-mp-activate]");
+        if (activate) {
+          var id = activate.getAttribute("data-mp-activate");
+          var keyInput = document.getElementById("mp-api-key-" + id);
+          var apiKey = keyInput ? keyInput.value.trim() : "";
+          showError(""); showSuccess("");
+          if (!apiKey) {
+            showError("Paste your API key from the Marketplace first, then click Activate.");
+            if (keyInput) keyInput.focus();
+            return;
+          }
+          activate.disabled = true;
+          activate.textContent = "Verifying API key…";
+          api("POST", bp("/api/admin/marketplace-products/" + id + "/activate"), { apiKey: apiKey })
+            .then(function (data) {
+              if (keyInput) keyInput.value = "";
+              showSuccess((data && data.message) || (Label + " activated."));
+              toast(Label + " activated");
+              return refresh();
+            }).catch(function (err) {
+              showError(err.message || "Activation failed");
+              return refresh().catch(function () {});
+            }).then(function () {
+              activate.disabled = false;
+              activate.textContent = "Activate";
+            });
+          return;
+        }
+        var deactivate = e.target.closest("[data-mp-deactivate]");
+        if (deactivate) {
+          if (!window.confirm("Deactivate this " + label + "? You can activate it again by pasting your API key.")) return;
+          showError(""); showSuccess("");
+          deactivate.disabled = true;
+          api("POST", bp("/api/admin/marketplace-products/" +
+            deactivate.getAttribute("data-mp-deactivate") + "/deactivate"), {})
+            .then(function (data) {
+              showSuccess((data && data.message) || (Label + " deactivated."));
+              toast(Label + " deactivated");
+              return refresh();
+            }).catch(function (err) {
+              showError(err.message || "Deactivation failed");
+            }).then(function () { deactivate.disabled = false; });
+        }
+      });
+    }
+    return refresh().catch(function (err) {
+      if (statusEl) statusEl.textContent = "";
+      showError(err.message || ("Could not load installed " + label + "s"));
+    });
+  }
+  function loadTemplates() { return loadMarketplaceProducts("template"); }
+
+  /* Activated plugin settings/records (declarative plugin.json). */
+  function pluginFieldInput(field, value, prefix) {
+    var id = prefix + "-" + field.key;
+    var label = '<label class="block text-sm font-semibold text-slate-700" for="' + id + '">' +
+      esc(field.label) + (field.required ? " *" : "") + "</label>";
+    var cls = 'class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"';
+    if (field.type === "checkbox") {
+      return '<label class="flex items-center gap-2 text-sm font-semibold text-slate-700">' +
+        '<input id="' + id + '" data-plugin-field="' + esc(field.key) + '" type="checkbox"' +
+        (value ? " checked" : "") + "> " + esc(field.label) + "</label>";
+    }
+    if (field.type === "select") {
+      return "<div>" + label + '<select id="' + id + '" data-plugin-field="' + esc(field.key) + '" ' + cls + ">" +
+        (field.options || []).map(function (o) {
+          return '<option value="' + esc(o) + '"' + (o === value ? " selected" : "") + ">" + esc(o) + "</option>";
+        }).join("") + "</select></div>";
+    }
+    if (field.type === "textarea") {
+      return "<div>" + label + '<textarea id="' + id + '" data-plugin-field="' + esc(field.key) +
+        '" rows="3" ' + cls + ">" + esc(value == null ? "" : value) + "</textarea></div>";
+    }
+    var type = field.type === "date" ? "date" : field.type === "email" ? "email"
+      : field.type === "url" ? "url" : (field.type === "number" || field.type === "money") ? "number" : "text";
+    return "<div>" + label + '<input id="' + id + '" data-plugin-field="' + esc(field.key) +
+      '" type="' + type + '" value="' + esc(value == null ? "" : value) + '" ' + cls + "></div>";
+  }
+  function readPluginFields(container) {
+    var data = {};
+    container.querySelectorAll("[data-plugin-field]").forEach(function (el) {
+      data[el.getAttribute("data-plugin-field")] =
+        el.type === "checkbox" ? el.checked : el.value;
+    });
+    return data;
+  }
+  function renderPluginAdmin(product, data) {
+    var def = data.definition;
+    var settings = def.settings.map(function (s) {
+      return pluginFieldInput(s, data.settings[s.key], "ps-" + product.id);
+    }).join("");
+    var head = def.fields.map(function (f) {
+      return '<th class="px-3 py-2 text-left font-semibold">' + esc(f.label) + "</th>";
+    }).join("");
+    var rows = (data.records || []).map(function (r) {
+      return '<tr class="border-t border-slate-100">' + def.fields.map(function (f) {
+        var v = r.data ? r.data[f.key] : "";
+        return '<td class="px-3 py-2">' + esc(v === true ? "Yes" : v === false ? "No" : v == null ? "" : v) + "</td>";
+      }).join("") + '<td class="px-3 py-2 text-slate-500">' + esc(r.source) +
+        '</td><td class="px-3 py-2"><button type="button" data-plugin-delete="' + r.id +
+        '" class="font-semibold text-red-600 hover:underline">Delete</button></td></tr>';
+    }).join("");
+    var addFields = def.fields.map(function (f) {
+      return pluginFieldInput(f, "", "pr-" + product.id);
+    }).join("");
+    return '<article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" data-plugin-admin="' + product.id + '">' +
+      '<h3 class="text-base font-semibold text-navy">' + esc(product.name) + " settings</h3>" +
+      '<p class="mt-1 text-sm text-slate-500">' + esc(def.purpose) +
+      ' Front-end page: <a class="font-semibold text-brand" href="../plugin.html?slug=' +
+      encodeURIComponent(product.slug) + '">plugin.html?slug=' + esc(product.slug) + "</a></p>" +
+      '<div class="mt-4 grid gap-3 sm:grid-cols-2" data-plugin-settings>' + settings + "</div>" +
+      '<button type="button" data-plugin-save-settings class="mt-3 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Save settings</button>' +
+      '<h4 class="mt-6 text-sm font-semibold text-navy">' + esc(def.recordLabel) + " records</h4>" +
+      '<div class="mt-2 overflow-x-auto"><table class="min-w-full text-sm"><thead><tr>' + head +
+      '<th class="px-3 py-2 text-left font-semibold">Source</th><th></th></tr></thead><tbody>' +
+      (rows || '<tr><td class="px-3 py-2 text-slate-500">No records yet.</td></tr>') +
+      "</tbody></table></div>" +
+      '<h4 class="mt-6 text-sm font-semibold text-navy">Add ' + esc(def.recordLabel.toLowerCase()) + "</h4>" +
+      '<div class="mt-2 grid gap-3 sm:grid-cols-2" data-plugin-new-record>' + addFields + "</div>" +
+      '<button type="button" data-plugin-add-record class="mt-3 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Add record</button>' +
+      "</article>";
+  }
+  function loadPluginAdmin() {
+    var host = document.getElementById("mp-plugin-admin");
+    if (!host) return Promise.resolve();
+    if (!host.dataset.bound) {
+      host.dataset.bound = "1";
+      host.addEventListener("click", function (e) {
+        var article = e.target.closest("[data-plugin-admin]");
+        if (!article) return;
+        var id = article.getAttribute("data-plugin-admin");
+        var save = e.target.closest("[data-plugin-save-settings]");
+        var add = e.target.closest("[data-plugin-add-record]");
+        var del = e.target.closest("[data-plugin-delete]");
+        var done = function (msg) { toast(msg); return loadPluginAdmin(); };
+        if (save) {
+          api("POST", bp("/api/admin/marketplace-products/" + id + "/plugin"),
+            { action: "saveSettings", values: readPluginFields(article.querySelector("[data-plugin-settings]")) })
+            .then(function () { return done("Plugin settings saved"); })
+            .catch(function (err) { toast(err.message || "Save failed"); });
+        } else if (add) {
+          api("POST", bp("/api/admin/marketplace-products/" + id + "/plugin"),
+            { action: "createRecord", data: readPluginFields(article.querySelector("[data-plugin-new-record]")) })
+            .then(function () { return done("Record added"); })
+            .catch(function (err) { toast(err.message || "Add failed"); });
+        } else if (del) {
+          api("POST", bp("/api/admin/marketplace-products/" + id + "/plugin"),
+            { action: "deleteRecord", recordId: Number(del.getAttribute("data-plugin-delete")) })
+            .then(function () { return done("Record deleted"); })
+            .catch(function (err) { toast(err.message || "Delete failed"); });
+        }
+      });
+    }
+    return api("GET", bp("/api/admin/marketplace-products?kind=plugin")).then(function (data) {
+      var active = ((data && data.products) || []).filter(function (p) { return p.status === "ACTIVE"; });
+      if (!active.length) {
+        host.innerHTML = '<p class="text-sm text-slate-500">No activated plugins yet. Upload a plugin package and activate it with your API key above; its settings and records will appear here.</p>';
+        return;
+      }
+      return Promise.all(active.map(function (p) {
+        return api("GET", bp("/api/admin/marketplace-products/" + p.id + "/plugin"))
+          .then(function (d) { return renderPluginAdmin(p, d); })
+          .catch(function () { return ""; });
+      })).then(function (html) { host.innerHTML = html.join(""); });
+    }).catch(function () {});
+  }
+  function loadPlugins() { return loadMarketplaceProducts("plugin").then(loadPluginAdmin); }
+
   /* ---------------- page dispatch ---------------- */
   var LOADERS = {
     "index.html": loadOverview,
@@ -6685,7 +7000,9 @@
     "tickets.html": loadTickets,
     "ticket-settings.html": loadTicketSettings,
     "newsletter.html": loadNewsletterList,
-    "newsletter-settings.html": loadNewsletterSettings
+    "newsletter-settings.html": loadNewsletterSettings,
+    "templates.html": loadTemplates,
+    "plugins.html": loadPlugins
   };
   function loadPage() {
     var loader = LOADERS[page];
@@ -8118,6 +8435,9 @@
       var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       var node;
       while ((node = walker.nextNode())) {
+        /* Marketplace demo-verification labelling must stay explicit. */
+        if (node.parentElement && node.parentElement.closest &&
+            node.parentElement.closest("[data-keep-demo-wording]")) continue;
         if (/\bdemo\b/i.test(node.nodeValue))
           node.nodeValue = node.nodeValue.replace(/\s*\(?demo( data)?\)?/gi, "");
       }

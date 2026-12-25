@@ -177,6 +177,7 @@ model User {
   ticketsCreated   SupportTicket[]       @relation("TicketCreator")
   ticketMessages   TicketMessage[]
   newsletterSubscriptions NewsletterSubscriber[]
+  installedProducts InstalledProduct[] @relation("InstalledProductInstaller")
 
   @@index([role])
   @@index([status])
@@ -961,4 +962,87 @@ model MailchimpConfig {
   lastSyncError     String?   @db.Text
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
+}
+
+enum MarketplaceProductKind {
+  TEMPLATE
+  PLUGIN
+}
+
+enum InstalledProductStatus {
+  INSTALLED
+  ACTIVE
+  INACTIVE
+}
+
+/// Premium template/plugin bought on the central Marketplace
+/// (marketplace.townhall.software) and uploaded here in the TownHall
+/// admin (Admin > Templates / Admin > Plugins, 2026-12-25).
+/// Traditional licensing: package ZIP alone uploaded here, API key
+/// copied from the Marketplace and pasted here, then Activate.
+/// Only sha256(API key) + its last 4 characters are stored — never
+/// the plaintext API key. The package ZIP lives in private storage
+/// (storage/marketplace-packages/, outside public/); its code is
+/// never extracted or executed by the licensing layer.
+/// See lib/marketplace-licensing.ts.
+model InstalledProduct {
+  id                    Int                      @id @default(autoincrement())
+  slug                  String
+  kind                  MarketplaceProductKind
+  name                  String
+  version               String
+  description           String?                  @db.Text
+  author                String?
+  status                InstalledProductStatus   @default(INSTALLED)
+  // Private storage file name (basename only) + integrity data.
+  packageFile           String
+  packageSha256         String
+  packageSize           Int
+  entryCount            Int                      @default(0)
+  manifest              Json?
+  // API key binding: hash only, unique so one API key cannot be
+  // bound to two installed products (e.g. a template API key reused
+  // on a plugin). Cleared when a new package version is uploaded.
+  apiKeyHash            String?                  @unique
+  apiKeyLast4           String?
+  // "marketplace" (central verification) or "demo" (opt-in local
+  // demo mode, MARKETPLACE_LICENSE_MODE=demo — labelled in admin).
+  verificationSource    String?
+  verifiedAt            DateTime?
+  activatedAt           DateTime?
+  deactivatedAt         DateTime?
+  lastVerificationAt    DateTime?
+  lastVerificationError String?                  @db.Text
+  installedById         Int?
+  installedBy           User?                    @relation("InstalledProductInstaller", fields: [installedById], references: [id], onDelete: SetNull)
+  createdAt             DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
+
+  @@unique([kind, slug])
+  @@index([kind, status])
+  @@index([installedById])
+  pluginRecords PluginRecord[]
+  pluginSetting PluginSetting?
+}
+
+/// Declarative plugin runtime data (plugin.json definition rendered
+/// by TownHall; no package code is executed).
+model PluginRecord {
+  id                 Int              @id @default(autoincrement())
+  installedProductId Int
+  installedProduct   InstalledProduct @relation(fields: [installedProductId], references: [id], onDelete: Cascade)
+  data               Json
+  source             String           @default("admin")
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@index([installedProductId, createdAt])
+}
+
+model PluginSetting {
+  id                 Int              @id @default(autoincrement())
+  installedProductId Int              @unique
+  installedProduct   InstalledProduct @relation(fields: [installedProductId], references: [id], onDelete: Cascade)
+  values             Json
+  updatedAt          DateTime         @updatedAt
 }
