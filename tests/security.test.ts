@@ -170,9 +170,9 @@ test("image metadata strip removes EXIF APP1 and PNG text chunks", async () => {
 });
 test("displayAuthor honours Display Real Name off", async () => {
   const { displayAuthor } = await import("../lib/serialize");
-  assert.equal(displayAuthor({ id: 1, name: "Real Name", settings: { showRealName: false } }).name,
+  assert.equal(displayAuthor({ id: 1, name: "Real Name", settings: { showRealName: false } })?.name,
     "TownHall Member");
-  assert.equal(displayAuthor({ id: 1, name: "Real Name", settings: { showRealName: true } }).name,
+  assert.equal(displayAuthor({ id: 1, name: "Real Name", settings: { showRealName: true } })?.name,
     "Real Name");
 });
 test("voting closes at admin override and deadline", async () => {

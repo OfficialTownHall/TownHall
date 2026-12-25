@@ -601,6 +601,7 @@ OLD_MAIL_FROM=""; OLD_MAIL_FROM_NAME=""; OLD_ADMIN_EMAIL=""
 OLD_ADMIN_PASSWORD=""; OLD_MEMBER_PASSWORD=""; OLD_ZOOM_KEY=""; OLD_TOTP_KEY=""
 OLD_NODE_ENV=""; OLD_DATABASE_URL=""; OLD_HOSTNAME=""; OLD_SENDMAIL_PATH=""
 OLD_ZOOM_KEY=""; OLD_TOTP_KEY=""; OLD_MAILCHIMP_KEY=""
+OLD_MARKETPLACE_API_URL=""; OLD_MARKETPLACE_API_TIMEOUT_MS=""; OLD_PACKAGE_STORAGE_DIR=""
 if [ "$ENV_EXISTS" = 1 ]; then
   OLD_DOMAIN="$(env_get TOWNHALL_DOMAIN)"
   OLD_BASE_PATH="$(env_get TOWNHALL_BASE_PATH)"
@@ -616,6 +617,9 @@ if [ "$ENV_EXISTS" = 1 ]; then
   OLD_ZOOM_KEY="$(env_get ZOOM_CONFIG_ENCRYPTION_KEY)"
   OLD_TOTP_KEY="$(env_get TOTP_ENCRYPTION_KEY)"
   OLD_MAILCHIMP_KEY="$(env_get MAILCHIMP_CONFIG_ENCRYPTION_KEY)"
+  OLD_MARKETPLACE_API_URL="$(env_get MARKETPLACE_API_URL)"
+  OLD_MARKETPLACE_API_TIMEOUT_MS="$(env_get MARKETPLACE_API_TIMEOUT_MS)"
+  OLD_PACKAGE_STORAGE_DIR="$(env_get TOWNHALL_PACKAGE_STORAGE_DIR)"
   OLD_NODE_ENV="$(env_get NODE_ENV)"
   OLD_DATABASE_URL="$(env_get DATABASE_URL)"
   OLD_HOSTNAME="$(env_get HOSTNAME)"
@@ -881,6 +885,11 @@ else
       # it orphans the stored Mailchimp API key); never generate one
       # here, or a key stored under the Zoom/TOTP fallback breaks.
       if [ -n "$OLD_MAILCHIMP_KEY" ]; then echo "MAILCHIMP_CONFIG_ENCRYPTION_KEY=$(env_quote "$OLD_MAILCHIMP_KEY")"; fi
+      # Marketplace API key verification overrides (default URL needs
+      # no setting). Demo mode is not preserved: reinstall = live.
+      if [ -n "$OLD_MARKETPLACE_API_URL" ]; then echo "MARKETPLACE_API_URL=$(env_quote "$OLD_MARKETPLACE_API_URL")"; fi
+      if [ -n "$OLD_MARKETPLACE_API_TIMEOUT_MS" ]; then echo "MARKETPLACE_API_TIMEOUT_MS=$(env_quote "$OLD_MARKETPLACE_API_TIMEOUT_MS")"; fi
+      if [ -n "$OLD_PACKAGE_STORAGE_DIR" ]; then echo "TOWNHALL_PACKAGE_STORAGE_DIR=$(env_quote "$OLD_PACKAGE_STORAGE_DIR")"; fi
       echo "NODE_ENV=production"
     } > .env
     chmod 600 .env

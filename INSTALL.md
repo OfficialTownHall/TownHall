@@ -120,8 +120,8 @@ Open the full private link in your browser and follow the wizard:
    deleted.
 7. **Review and install** — passwords are never shown. The installer
    then writes `.env` (mode `600`), saves the logo, connects to the
-   database, runs `npm ci`, the 24 Prisma migrations (`00_init`
-   through `23_reset_voting_polls`), the demo-data seed if you
+   database, runs `npm ci`, the 27 Prisma migrations (`00_init`
+   through `26_plugin_runtime`), the demo-data seed if you
    said yes, applies the site/company/logo/layout choices, creates
    your administrator account (with or without demo data), writes
    `APP_URL` from your domain, runs the production build (mandatory),
@@ -303,25 +303,25 @@ internet — only the app server needs to reach it.
 ## Updating an existing installation
 
 > **Keep these files from the old install:** `.env`,
-> `public/uploads/`, `install.lock` and `.townhall-installed`. If the
+> `public/uploads/`, `storage/` (Marketplace package ZIPs), `install.lock` and `.townhall-installed`. If the
 > marker files (`install.lock` / `.townhall-installed`) are lost, the
 > installer will offer to run again — and re-running it / re-seeding
 > **wipes existing data**. Never delete them during an update.
 
-1. Back up: database dump + `public/uploads/` + `.env` +
+1. Back up: database dump + `public/uploads/` + `storage/` + `.env` +
    `install.lock` + `.townhall-installed`.
 2. Replace the code with the new version, keeping `.env`,
-   `public/uploads/`, `install.lock` and `.townhall-installed`.
+   `public/uploads/`, `storage/`, `install.lock` and `.townhall-installed`.
 3. Re-run `./install.sh` — it keeps your `.env`, reinstalls, applies
    new migrations, rebuilds, and does **not** re-seed.
 4. Restart the service (`sudo systemctl restart townhall`) and
    spot-check home, login and `/admin`.
 
-Migrations are 24 in total, `00_init` through
-`23_reset_voting_polls`; the newest are `17_employment_history`
+Migrations are 27 in total, `00_init` through
+`26_plugin_runtime`; the newest are `17_employment_history`
 (Complete Profile employment history), `18_promo_logo_default`
 (default TownHall logo) `19_company_name_townhall` (company name TownHall) and
-`20_support_tickets` (support ticket system), `21_newsletter` (newsletter email list, settings and Mailchimp sync) and `22_newsletter_contact_name_tags` (contact name/tags) and `23_reset_voting_polls` (resets all petition votes to 0 and reactivates petitions). Existing databases must run `npx prisma migrate deploy`
+`20_support_tickets` (support ticket system), `21_newsletter` (newsletter email list, settings and Mailchimp sync) and `22_newsletter_contact_name_tags` (contact name/tags) and `23_reset_voting_polls` (resets all petition votes to 0 and reactivates petitions), `24_email_verification_ticket_reply_token`, `25_marketplace_licensing` (InstalledProduct/API-key activation) and `26_plugin_runtime` (plugin records/settings). Existing databases must run `npx prisma migrate deploy`
 and restart. The installers first run the legacy-migration rename shim
 (`scripts/rename-legacy-migrations.mjs`), which renames any legacy
 unpadded migration records in `_prisma_migrations` to the current
@@ -419,7 +419,7 @@ Email **is** wired: **by default, all TownHall email is delivered from the syste
     deletes all content and all users except the signed-in
     administrator, keeps settings, policies, categories, roles and the
     audit log; uploaded files are not deleted).
-12. **Back up:** database + `public/uploads/` + `.env` + `install.lock`
+12. **Back up:** database + `public/uploads/` + `storage/` + `.env` + `install.lock`
     + `.townhall-installed`. Keep all of them when you
     update — losing the marker files lets the installer run again and
     re-seeding wipes existing data.

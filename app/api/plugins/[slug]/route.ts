@@ -30,7 +30,7 @@ export const GET = handle(async (_req: Request, ctx: { params: Promise<{ slug: s
   const { row, def } = await loadActive((await ctx.params).slug);
   const [records, setting] = await Promise.all([
     db.pluginRecord.findMany({
-      where: { installedProductId: row.id }, orderBy: { createdAt: "desc" }, take: 100,
+      where: { installedProductId: row.id, source: "sample" }, orderBy: { createdAt: "desc" }, take: 100,
     }),
     db.pluginSetting.findUnique({ where: { installedProductId: row.id } }),
   ]);
@@ -38,8 +38,14 @@ export const GET = handle(async (_req: Request, ctx: { params: Promise<{ slug: s
     slug: row.slug, name: row.name, purpose: def.purpose, cta: def.cta,
     recordLabel: def.recordLabel, fields: def.fields,
     publicSubmit: def.publicSubmit, palette: def.palette,
-    settings: setting?.values ?? defaultSettings(def),
-    records,
+    settings: Object.fromEntries(Object.entries(
+      (setting?.values as Record<string, unknown>) ?? defaultSettings(def))
+      .filter(([k]) => !/(key|secret|token|password|email)/i.test(k))),
+    records: (records as Record<string, unknown>[]).map((r) => ({
+      ...r,
+      data: Object.fromEntries(Object.entries((r.data || {}) as Record<string, unknown>)
+        .filter(([k]) => !def.fields.some((f) => f.key === k && f.type === "email"))),
+    })),
   });
 });
 

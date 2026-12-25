@@ -63,7 +63,7 @@ it in your hosting panel first), run the migration rename shim
 migration records), `npm ci`, `prisma migrate deploy` (25
 migrations, `00_init` through `24_email_verification_ticket_reply_token`; newest
 `17_employment_history`, `18_promo_logo_default`,
-`19_company_name_townhall`, `20_support_tickets`, `21_newsletter`, `22_newsletter_contact_name_tags`, `23_reset_voting_polls`, `24_email_verification_ticket_reply_token`), the optional seed and the production
+`19_company_name_townhall`, `20_support_tickets`, `21_newsletter`, `22_newsletter_contact_name_tags`, `23_reset_voting_polls`, `24_email_verification_ticket_reply_token`, `25_marketplace_licensing`, `26_plugin_runtime`), the optional seed and the production
 build, scrub seed passwords from `.env`, write both `install.lock`
 and `.townhall-installed` (either one locks the installer), and
 write subpath-aware deploy snippets — graphical:
@@ -75,7 +75,7 @@ password reset; same-domain From + Send test in Admin →
 Notifications). Relevant env vars: `APP_URL`/`SITE_URL`,
 `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`, `MAIL_FROM`/
 `MAIL_FROM_NAME`, `TOWNHALL_SENDMAIL_PATH`, `NODE_ENV`. Updating:
-keep `.env`, `public/uploads/`, `install.lock` and
+keep `.env`, `public/uploads/`, `storage/` (Marketplace packages), `install.lock` and
 `.townhall-installed` — losing the markers lets the installer run
 again and re-seeding wipes data. See INSTALL.md for the full
 after-installing checklist.
@@ -1091,3 +1091,42 @@ back to bio/seeded experience when a paragraph is saved. No migration.
   `npm ci`, install locks are owner-tokened, and the generated
   systemd unit binds loopback, never runs as root, and is sandboxed.
   CLI installers reject database passwords passed as parameters.
+
+## Marketplace templates/plugins + API key activation (2026-12-25)
+
+Admin sidebar **TEMPLATES** (All Templates / Upload Template /
+Purchase Templates) and **PLUGINS** (All Plugins / Upload Plugin /
+Purchase Plugins); Purchase opens https://marketplace.townhall.software
+in a new window. Traditional licensing only:
+
+1. Purchase the template/plugin on the central Marketplace.
+2. Copy the **API key** shown for the purchase and download the
+   package ZIP alone. The API key is never inside the ZIP (a package
+   containing `API-KEY.txt` is rejected), and there is no
+   download/print/upload API key flow.
+3. Upload the package ZIP here in the TownHall admin — uploads exist
+   only here, never in the Marketplace. The ZIP (50 MB max) is
+   validated (zip-slip paths, symlinks, encryption, entry/unpacked
+   size, `product.json` manifest `slug`/`kind`/`version`; manifest
+   kind must match the Templates/Plugins section) and stored in
+   private `storage/marketplace-packages/` (outside `public/`,
+   `TOWNHALL_PACKAGE_STORAGE_DIR` overrides). Package code is not
+   extracted or executed by the licensing layer.
+4. Paste the API key into the product's **API key** field and click
+   **Activate**. The API key is verified with the central Marketplace
+   (`POST {MARKETPLACE_API_URL}/api/licenses/verify`, default
+   `https://marketplace.townhall.software`, 8s timeout) with the
+   product slug + kind, so a template API key cannot activate a
+   plugin and vice versa; an API key already bound to another
+   installed product is also rejected. Only `sha256(API key)` + its
+   last 4 characters are stored. If the Marketplace is unreachable,
+   nothing is activated and the admin sees an honest error — success
+   is never faked. **Deactivate** switches a product off; paste the
+   API key again to re-activate (re-verified). Re-uploading a product
+   replaces the package and requires activation again.
+
+Existing databases need migrations `25_marketplace_licensing` and `26_plugin_runtime`
+(`npx prisma migrate deploy`, then `npx prisma generate` and rebuild/restart). Demo verification is opt-in only
+(`MARKETPLACE_LICENSE_MODE=demo`, demo API keys
+`TH-DEMO-TEMPLATE-<slug>-...` / `TH-DEMO-PLUGIN-<slug>-...`) and is
+labelled as demo in the admin; never enable it on a live site.

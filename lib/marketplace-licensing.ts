@@ -502,19 +502,19 @@ export async function verifyApiKey(args: {
       signal: controller.signal,
     });
   } catch {
+    clearTimeout(timer);
     return {
       outcome: "unreachable", source: "marketplace",
       message: "Could not reach the Marketplace to verify your API key, so " +
         "nothing was activated. Check this server's internet connection and " +
         "try Activate again.",
     };
-  } finally {
-    clearTimeout(timer);
   }
 
   let data: Record<string, unknown> | null = null;
   try {
     const text = (await res.text()).slice(0, 64 * 1024);
+    clearTimeout(timer);
     const parsed = text ? JSON.parse(text) : null;
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       data = parsed as Record<string, unknown>;

@@ -34,7 +34,9 @@
     "test:migrations": "NODE_ENV=test tsx --test tests/migrations.test.ts",
     "test:installer": "NODE_ENV=test tsx --test tests/installer.test.ts",
     "test:tickets": "NODE_ENV=test tsx --test tests/tickets.test.ts",
-    "test:newsletter": "NODE_ENV=test tsx --test tests/newsletter.test.ts"
+    "test:newsletter": "NODE_ENV=test tsx --test tests/newsletter.test.ts",
+    "test:marketplace-licensing": "NODE_ENV=test tsx --test tests/marketplace-licensing.test.ts",
+    "test:plugin-runtime": "NODE_ENV=test tsx --test tests/plugin-runtime.test.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

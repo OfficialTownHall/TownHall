@@ -6724,9 +6724,14 @@
         var errorLine = product.lastVerificationError && !active
           ? '<p class="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">' +
             esc(product.lastVerificationError) + "</p>" : "";
+        var extraButtons =
+          (kind === "plugin"
+            ? '<button type="button" data-mp-view-settings="' + product.id + '" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">View Settings</button>'
+            : "") +
+          '<button type="button" data-mp-delete="' + product.id + '" data-mp-delete-name="' + esc(product.name) + '" class="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Delete</button>';
         var controls = active
-          ? '<button type="button" data-mp-deactivate="' + product.id + '" ' +
-            'class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Deactivate</button>'
+          ? '<div class="flex flex-wrap gap-2"><button type="button" data-mp-deactivate="' + product.id + '" ' +
+            'class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Deactivate</button>' + extraButtons + "</div>"
           : '<label class="block text-sm font-semibold text-slate-700" for="mp-api-key-' +
             product.id + '">API key</label>' +
             '<div class="mt-1 flex flex-wrap gap-2">' +

@@ -1,7 +1,9 @@
 import { handle, json, ApiError, idParam } from "@/lib/api";
 import { requireAdmin, audit } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { normalizeKind } from "@/lib/marketplace-licensing";
+import { normalizeKind, packageStorageDir } from "@/lib/marketplace-licensing";
+import { unlink } from "node:fs/promises";
+import path from "node:path";
 
 /**
  * Delete an installed premium template/plugin altogether.
@@ -16,6 +18,8 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
   const product = await prisma.installedProduct.findUnique({ where: { id } });
   if (!product) throw new ApiError(404, "That installed product was not found");
   await prisma.installedProduct.delete({ where: { id } });
+  if (product.packageFile)
+    await unlink(path.join(packageStorageDir(), path.basename(product.packageFile))).catch(() => {});
   const kind = normalizeKind(product.kind) || "product";
   await audit(me.id, "admin.marketplace_product.delete",
     `${kind}:${product.slug}`, { version: product.version }, req);
