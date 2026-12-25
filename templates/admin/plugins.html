@@ -411,6 +411,7 @@ footer [data-newsletter-block] a,footer [data-newsletter-block] a *,[data-newsle
           <a href="https://marketplace.townhall.software" target="_blank" rel="noopener noreferrer" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg><span>Purchase Templates</span></a>
 <p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Plugins</p>
           <a href="plugins.html" aria-current="page" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white bg-brand text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v3a2 2 0 1 0 4 0V3h5a2 2 0 0 1 2 2v5h-3a2 2 0 1 0 0 4h3v5a2 2 0 0 1-2 2h-5v-3a2 2 0 1 0-4 0v3H4a2 2 0 0 1-2-2v-5h3a2 2 0 1 0 0-4H2V5a2 2 0 0 1 2-2h5Z"/></svg><span>All Plugins</span></a>
+          <a href="plugins.html#installed" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg><span>Installed Plugins</span></a>
           <a href="plugins.html#upload" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg><span>Upload Plugin</span></a>
           <a href="https://marketplace.townhall.software" target="_blank" rel="noopener noreferrer" class="admin-nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg><span>Purchase Plugins</span></a>
 <p class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Support</p>
@@ -445,7 +446,8 @@ footer [data-newsletter-block] a,footer [data-newsletter-block] a *,[data-newsle
       <p class="text-sm text-slate-600">Premium plugins are bought on the central TownHall Marketplace. Copy the <strong>API key</strong> shown for your purchase, download the plugin package ZIP, upload that ZIP here in your TownHall admin, paste your API key, and click <strong>Activate</strong>. The package ZIP contains the plugin alone &mdash; your API key is never inside the ZIP, and packages are only ever uploaded here, never in the Marketplace.</p>
 
       <nav class="flex flex-wrap gap-2" aria-label="Plugins">
-        <a href="#all" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">All Plugins</a>
+        <a href="#installed" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Installed Plugins</a>
+        <a href="#upload" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Install Plugin</a>
         <a href="#upload" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Upload Plugin</a>
         <a href="https://marketplace.townhall.software" target="_blank" rel="noopener noreferrer" data-mp-purchase class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Purchase Plugins &#8599;</a>
       </nav>
@@ -454,8 +456,9 @@ footer [data-newsletter-block] a,footer [data-newsletter-block] a *,[data-newsle
       <p id="mp-success" data-keep-demo-wording class="hidden rounded-lg p-3 text-sm font-medium" style="background:#dcfce7;color:#166534" role="status" aria-live="polite"></p>
       <p id="mp-error" class="hidden rounded-lg bg-red-50 p-3 text-sm font-medium text-red-700" role="alert"></p>
 
-      <section id="all" class="space-y-4">
-        <h2 class="text-base font-semibold text-navy">All Plugins</h2>
+      <section id="installed" class="space-y-4">
+        <h2 class="text-base font-semibold text-navy">Installed Plugins</h2>
+        <p class="text-sm text-slate-500">Every plugin installed on this TownHall. Install a plugin from its package ZIP below, then paste your API key and click Activate. View Settings opens its settings and records; Deactivate switches it off; Delete removes it altogether.</p>
         <p id="mp-status" class="text-sm text-slate-500" role="status" aria-live="polite">Loading installed plugins&hellip;</p>
         <div id="mp-list" data-keep-demo-wording class="space-y-4"></div>
       </section>

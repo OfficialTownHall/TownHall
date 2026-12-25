@@ -6742,7 +6742,8 @@
             "</div>" +
             '<p class="mt-1 text-sm text-slate-500">Copy the API key from your Marketplace ' +
             "purchase and paste it here. A " + (kind === "template" ? "plugin" : "template") +
-            " API key cannot activate this " + label + ".</p>";
+            " API key cannot activate this " + label + ".</p>" +
+            '<div class="mt-3 flex flex-wrap gap-2">' + extraButtons + "</div>";
         return '<article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">' +
           '<div class="flex flex-wrap items-start justify-between gap-3">' +
           '<div class="min-w-0"><h3 class="text-base font-semibold text-navy">' +
@@ -6829,6 +6830,38 @@
               activate.disabled = false;
               activate.textContent = "Activate";
             });
+          return;
+        }
+        var viewSettings = e.target.closest("[data-mp-view-settings]");
+        if (viewSettings) {
+          var target = document.querySelector(
+            '[data-plugin-admin="' + viewSettings.getAttribute("data-mp-view-settings") + '"]');
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+            target.setAttribute("tabindex", "-1");
+            target.focus({ preventScroll: true });
+          } else {
+            showError("Activate this plugin first — its settings appear under Plugin Settings & Records once it is Active.");
+            var section = document.getElementById("plugin-admin");
+            if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+          return;
+        }
+        var del = e.target.closest("[data-mp-delete]");
+        if (del) {
+          var delName = del.getAttribute("data-mp-delete-name") || ("this " + label);
+          if (!window.confirm("Delete " + delName + " altogether? Its settings and records on this TownHall will be removed. Your Marketplace purchase and API key remain valid.")) return;
+          showError(""); showSuccess("");
+          del.disabled = true;
+          api("POST", bp("/api/admin/marketplace-products/" +
+            del.getAttribute("data-mp-delete") + "/delete"), {})
+            .then(function (data) {
+              showSuccess((data && data.message) || (Label + " deleted."));
+              toast(Label + " deleted");
+              return refresh();
+            }).catch(function (err) {
+              showError(err.message || "Delete failed");
+            }).then(function () { del.disabled = false; });
           return;
         }
         var deactivate = e.target.closest("[data-mp-deactivate]");
