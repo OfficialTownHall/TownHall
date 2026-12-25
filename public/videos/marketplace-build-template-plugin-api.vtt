@@ -1,0 +1,17 @@
+WEBVTT
+
+00:07.200 --> 00:17.640
+Build a TownHall template or plugin with the Template and Plugin API. Your package is a ZIP file with one product dot json manifest.
+
+00:17.640 --> 00:33.640
+The manifest names your slug, whether it is a template or a plugin, your version, and the API version. The slug must match your Marketplace product, because the buyer API key is issued for that exact product and kind.
+
+00:33.640 --> 00:48.800
+Never put the API key inside the package. The buyer copies the key shown at checkout or in My Downloads, downloads the package ZIP on its own, uploads it in their TownHall admin, pastes the key, and chooses Activate.
+
+00:48.800 --> 01:02.400
+TownHall then verifies the key with the Marketplace. A template key cannot activate a plugin, one key activates one site, and test keys from sandbox purchases verify as test activations.
+
+01:02.400 --> 01:20.440
+Today, activation records the verified state and package code is never extracted or executed, so declare entrypoint and hooks for the future, but do not rely on them yet. Download the sample template and plugin packages from this page and test the full flow in sandbox mode.
+

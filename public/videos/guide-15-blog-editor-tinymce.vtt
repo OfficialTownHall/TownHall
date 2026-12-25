@@ -1,16 +1,16 @@
 WEBVTT
 
-00:02.200 --> 00:11.055
+00:09.400 --> 00:18.255
 In Admin, Blog Posts, choose New Post or Edit. The Body field is the TinyMCE rich-text editor: click in the Body area and start typing.
 
-00:11.055 --> 00:19.451
+00:18.255 --> 00:26.651
 The toolbar formats headings, bold and italic text, colours, alignment, and lists, and inserts links, images, tables, and media.
 
-00:19.451 --> 00:27.125
+00:26.651 --> 00:34.325
 The menubar adds File, Edit, View, Insert, Format, Tools, Table, and Help, and quickbars appear when you select text.
 
-00:27.125 --> 00:35.324
+00:34.325 --> 00:42.524
 Drag the corner to resize the editor, or use full screen for a taller writing area. The word count updates in the status bar.
 
-00:35.324 --> 00:45.360
+00:42.524 --> 00:52.560
 When you save, unsafe scripts and links are removed automatically. If the editor ever fails to load, a plain-text fallback still lets you write and save.

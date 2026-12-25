@@ -1,16 +1,16 @@
 WEBVTT
 
-00:02.200 --> 00:12.448
+00:09.400 --> 00:19.648
 TownHall installs on your own domain with a graphical wizard. You need Node.js eighteen point eighteen or newer, MySQL eight, and a writable app folder.
 
-00:12.448 --> 00:23.168
+00:19.648 --> 00:30.368
 Upload and unzip the app, start the Node.js application with server.js as the startup file, then open your installation link. No port is needed in the address.
 
-00:23.168 --> 00:32.877
+00:30.368 --> 00:40.077
 The wizard checks server requirements, connects your database, and asks for your site name, domain, application path, and administrator account.
 
-00:32.877 --> 00:43.935
+00:40.077 --> 00:51.135
 Choose a logo or use the temporary one, pick header and footer layouts, and decide whether to install the demo data. Passwords are never shown on the review screen.
 
-00:43.935 --> 00:54.520
+00:51.135 --> 01:01.720
 The wizard builds and seeds TownHall for you. Afterwards, sign in at the admin login, change any temporary details, and use the built-in Documentation guide.

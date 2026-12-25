@@ -1,16 +1,16 @@
 WEBVTT
 
-00:02.200 --> 00:10.065
+00:09.400 --> 00:17.265
 TownHall has five roles. Visitors read public pages, and members vote, comment, submit petitions, and manage their own profile.
 
-00:10.065 --> 00:17.125
+00:17.265 --> 00:24.325
 Moderators and board members also get dashboard access, and administrators have full access to run the whole site.
 
-00:17.125 --> 00:25.672
+00:24.325 --> 00:32.872
 In Admin, Roles and Permissions edits the permission matrix: which roles may moderate comments, manage members, change settings, and more.
 
-00:25.672 --> 00:33.723
+00:32.872 --> 00:40.923
 Only administrators can create admin accounts or change the matrix, and nobody can demote or suspend themselves or the last admin.
 
-00:33.723 --> 00:40.040
+00:40.923 --> 00:47.240
 Every admin change is written to the audit log, so role and permission changes are always accountable.

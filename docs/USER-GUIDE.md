@@ -38,34 +38,34 @@ administrators and the person installing TownHall.
 
 Every numbered section of this guide starts with its own short narrated video tutorial, with captions and a transcript. Press play at the start of a section, then follow the written steps below it. The video files live in the `videos/` folder (static site) or `public/videos/` (Next.js app):
 
-- **1. What TownHall Is** (0:43) — `../public/videos/guide-01-what-townhall-is.mp4` (captions `../public/videos/guide-01-what-townhall-is.vtt`, transcript `../public/videos/guide-01-what-townhall-is.txt`)
-- **2. Installing TownHall with the Wizard** (0:54) — `../public/videos/10-installation-wizard.mp4` (captions `../public/videos/10-installation-wizard.vtt`, transcript `../public/videos/10-installation-wizard.txt`)
-- **3. Getting Started** (0:44) — `../public/videos/guide-03-getting-started.mp4` (captions `../public/videos/guide-03-getting-started.vtt`, transcript `../public/videos/guide-03-getting-started.txt`)
-- **4. Your Profile and Complete Profile** (0:47) — `../public/videos/guide-04-profile-complete-profile.mp4` (captions `../public/videos/guide-04-profile-complete-profile.vtt`, transcript `../public/videos/guide-04-profile-complete-profile.txt`)
-- **5. Petitions and Voting** (0:41) — `../public/videos/02-petitions-voting.mp4` (captions `../public/videos/02-petitions-voting.vtt`, transcript `../public/videos/02-petitions-voting.txt`)
-- **6. Blog and Comments** (0:43) — `../public/videos/03-blog-comments.mp4` (captions `../public/videos/03-blog-comments.vtt`, transcript `../public/videos/03-blog-comments.txt`)
-- **7. Meetings, Zoom, and Roberts Rules** (0:39) — `../public/videos/04-meetings-zoom.mp4` (captions `../public/videos/04-meetings-zoom.vtt`, transcript `../public/videos/04-meetings-zoom.txt`)
-- **8. Forums and Discussion Threads** (0:40) — `../public/videos/05-forums.mp4` (captions `../public/videos/05-forums.vtt`, transcript `../public/videos/05-forums.txt`)
-- **9. Projects, Sprints, and Backlog** (0:40) — `../public/videos/06-projects-sprints-backlog.mp4` (captions `../public/videos/06-projects-sprints-backlog.vtt`, transcript `../public/videos/06-projects-sprints-backlog.txt`)
-- **10. Notifications** (0:41) — `../public/videos/guide-10-notifications.mp4` (captions `../public/videos/guide-10-notifications.vtt`, transcript `../public/videos/guide-10-notifications.txt`)
-- **11. Account Settings** (0:45) — `../public/videos/guide-11-account-settings.mp4` (captions `../public/videos/guide-11-account-settings.vtt`, transcript `../public/videos/guide-11-account-settings.txt`)
-- **12. Roles and Permissions** (0:40) — `../public/videos/guide-12-roles-permissions.mp4` (captions `../public/videos/guide-12-roles-permissions.vtt`, transcript `../public/videos/guide-12-roles-permissions.txt`)
-- **13. The Admin Dashboard** (0:47) — `../public/videos/guide-13-admin-dashboard.mp4` (captions `../public/videos/guide-13-admin-dashboard.vtt`, transcript `../public/videos/guide-13-admin-dashboard.txt`)
-- **14. Template: Logo, Theme, Styles, Navigation, Header and Footer, Login and Register** (0:44) — `../public/videos/guide-14-template.mp4` (captions `../public/videos/guide-14-template.vtt`, transcript `../public/videos/guide-14-template.txt`)
-- **15. The Blog Editor (TinyMCE)** (0:45) — `../public/videos/guide-15-blog-editor-tinymce.mp4` (captions `../public/videos/guide-15-blog-editor-tinymce.vtt`, transcript `../public/videos/guide-15-blog-editor-tinymce.txt`)
-- **16. Troubleshooting** (0:42) — `../public/videos/guide-16-troubleshooting.mp4` (captions `../public/videos/guide-16-troubleshooting.vtt`, transcript `../public/videos/guide-16-troubleshooting.txt`)
-- **18. Newsletter and Mailchimp** (0:52) — `../public/videos/guide-18-newsletter.mp4` (captions `../public/videos/guide-18-newsletter.vtt`, transcript `../public/videos/guide-18-newsletter.txt`)
-- **17. Support Tickets** (0:58) — `../public/videos/guide-17-support-tickets.mp4` (captions `../public/videos/guide-17-support-tickets.vtt`, transcript `../public/videos/guide-17-support-tickets.txt`)
+- **1. What TownHall Is** (0:43) — `../public/videos/guide-01-what-townhall-is.mp4?v=intro-v7` (captions `../public/videos/guide-01-what-townhall-is.vtt?v=intro-v7`, transcript `../public/videos/guide-01-what-townhall-is.txt`)
+- **2. Installing TownHall with the Wizard** (0:54) — `../public/videos/10-installation-wizard.mp4?v=intro-v7` (captions `../public/videos/10-installation-wizard.vtt?v=intro-v7`, transcript `../public/videos/10-installation-wizard.txt`)
+- **3. Getting Started** (0:44) — `../public/videos/guide-03-getting-started.mp4?v=intro-v7` (captions `../public/videos/guide-03-getting-started.vtt?v=intro-v7`, transcript `../public/videos/guide-03-getting-started.txt`)
+- **4. Your Profile and Complete Profile** (0:47) — `../public/videos/guide-04-profile-complete-profile.mp4?v=intro-v7` (captions `../public/videos/guide-04-profile-complete-profile.vtt?v=intro-v7`, transcript `../public/videos/guide-04-profile-complete-profile.txt`)
+- **5. Petitions and Voting** (0:41) — `../public/videos/02-petitions-voting.mp4?v=intro-v7` (captions `../public/videos/02-petitions-voting.vtt?v=intro-v7`, transcript `../public/videos/02-petitions-voting.txt`)
+- **6. Blog and Comments** (0:49) — `../public/videos/03-blog-comments.mp4?v=intro-v7` (captions `../public/videos/03-blog-comments.vtt?v=intro-v7`, transcript `../public/videos/03-blog-comments.txt`)
+- **7. Meetings, Zoom, and Roberts Rules** (0:39) — `../public/videos/04-meetings-zoom.mp4?v=intro-v7` (captions `../public/videos/04-meetings-zoom.vtt?v=intro-v7`, transcript `../public/videos/04-meetings-zoom.txt`)
+- **8. Forums and Discussion Threads** (0:47) — `../public/videos/05-forums.mp4?v=intro-v7` (captions `../public/videos/05-forums.vtt?v=intro-v7`, transcript `../public/videos/05-forums.txt`)
+- **9. Projects, Sprints, and Backlog** (0:47) — `../public/videos/06-projects-sprints-backlog.mp4?v=intro-v7` (captions `../public/videos/06-projects-sprints-backlog.vtt?v=intro-v7`, transcript `../public/videos/06-projects-sprints-backlog.txt`)
+- **10. Notifications** (0:47) — `../public/videos/guide-10-notifications.mp4?v=intro-v7` (captions `../public/videos/guide-10-notifications.vtt?v=intro-v7`, transcript `../public/videos/guide-10-notifications.txt`)
+- **11. Account Settings** (0:45) — `../public/videos/guide-11-account-settings.mp4?v=intro-v7` (captions `../public/videos/guide-11-account-settings.vtt?v=intro-v7`, transcript `../public/videos/guide-11-account-settings.txt`)
+- **12. Roles and Permissions** (0:40) — `../public/videos/guide-12-roles-permissions.mp4?v=intro-v7` (captions `../public/videos/guide-12-roles-permissions.vtt?v=intro-v7`, transcript `../public/videos/guide-12-roles-permissions.txt`)
+- **13. The Admin Dashboard** (0:47) — `../public/videos/guide-13-admin-dashboard.mp4?v=intro-v7` (captions `../public/videos/guide-13-admin-dashboard.vtt?v=intro-v7`, transcript `../public/videos/guide-13-admin-dashboard.txt`)
+- **14. Template: Logo, Theme, Styles, Navigation, Header and Footer, Login and Register** (0:44) — `../public/videos/guide-14-template.mp4?v=intro-v7` (captions `../public/videos/guide-14-template.vtt?v=intro-v7`, transcript `../public/videos/guide-14-template.txt`)
+- **15. The Blog Editor (TinyMCE)** (0:52) — `../public/videos/guide-15-blog-editor-tinymce.mp4?v=intro-v7` (captions `../public/videos/guide-15-blog-editor-tinymce.vtt?v=intro-v7`, transcript `../public/videos/guide-15-blog-editor-tinymce.txt`)
+- **16. Troubleshooting** (0:42) — `../public/videos/guide-16-troubleshooting.mp4?v=intro-v7` (captions `../public/videos/guide-16-troubleshooting.vtt?v=intro-v7`, transcript `../public/videos/guide-16-troubleshooting.txt`)
+- **18. Newsletter and Mailchimp** (0:52) — `../public/videos/guide-18-newsletter.mp4?v=intro-v7` (captions `../public/videos/guide-18-newsletter.vtt?v=intro-v7`, transcript `../public/videos/guide-18-newsletter.txt`)
+- **17. Support Tickets** (0:58) — `../public/videos/guide-17-support-tickets.mp4?v=intro-v7` (captions `../public/videos/guide-17-support-tickets.vtt?v=intro-v7`, transcript `../public/videos/guide-17-support-tickets.txt`)
 
 ## 1. What TownHall is
 
 <figure class="tutorial-video" data-guide-section="1" style="margin:1rem 0 1.4rem">
-<video controls preload="none" playsinline poster="../public/videos/guide-01-what-townhall-is.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: What TownHall Is">
-<source src="../public/videos/guide-01-what-townhall-is.mp4" type="video/mp4">
-<track kind="captions" src="../public/videos/guide-01-what-townhall-is.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="../public/videos/guide-01-what-townhall-is.mp4">Download the What TownHall Is tutorial (MP4)</a>.
+<video controls preload="none" playsinline poster="../public/videos/guide-01-what-townhall-is.jpg?v=intro-v7" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: What TownHall Is">
+<source src="../public/videos/guide-01-what-townhall-is.mp4?v=intro-v7" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-01-what-townhall-is.vtt?v=intro-v7" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-01-what-townhall-is.mp4?v=intro-v7">Download the What TownHall Is tutorial (MP4)</a>.
 </video>
-<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> What TownHall Is (0:43). Captions are burned in and available as a caption track. <a href="../public/videos/guide-01-what-townhall-is.txt">Read the transcript</a>.</figcaption>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> What TownHall Is (0:51). Captions are burned in and available as a caption track. <a href="../public/videos/guide-01-what-townhall-is.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 
@@ -92,12 +92,12 @@ TownHall is for:
 ## 2. Installing and running TownHall
 
 <figure class="tutorial-video" data-guide-section="2" style="margin:1rem 0 1.4rem">
-<video controls preload="none" playsinline poster="../public/videos/10-installation-wizard.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Installing TownHall with the Wizard">
-<source src="../public/videos/10-installation-wizard.mp4" type="video/mp4">
-<track kind="captions" src="../public/videos/10-installation-wizard.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="../public/videos/10-installation-wizard.mp4">Download the Installing TownHall with the Wizard tutorial (MP4)</a>.
+<video controls preload="none" playsinline poster="../public/videos/10-installation-wizard.jpg?v=intro-v7" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Installing TownHall with the Wizard">
+<source src="../public/videos/10-installation-wizard.mp4?v=intro-v7" type="video/mp4">
+<track kind="captions" src="../public/videos/10-installation-wizard.vtt?v=intro-v7" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/10-installation-wizard.mp4?v=intro-v7">Download the Installing TownHall with the Wizard tutorial (MP4)</a>.
 </video>
-<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Installing TownHall with the Wizard (0:54). Captions are burned in and available as a caption track. <a href="../public/videos/10-installation-wizard.txt">Read the transcript</a>.</figcaption>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Installing TownHall with the Wizard (1:02). Captions are burned in and available as a caption track. <a href="../public/videos/10-installation-wizard.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 
@@ -672,12 +672,12 @@ Notes:
 ## 3. Getting started
 
 <figure class="tutorial-video" data-guide-section="3" style="margin:1rem 0 1.4rem">
-<video controls preload="none" playsinline poster="../public/videos/guide-03-getting-started.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Getting Started">
-<source src="../public/videos/guide-03-getting-started.mp4" type="video/mp4">
-<track kind="captions" src="../public/videos/guide-03-getting-started.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="../public/videos/guide-03-getting-started.mp4">Download the Getting Started tutorial (MP4)</a>.
+<video controls preload="none" playsinline poster="../public/videos/guide-03-getting-started.jpg?v=intro-v7" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Getting Started">
+<source src="../public/videos/guide-03-getting-started.mp4?v=intro-v7" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-03-getting-started.vtt?v=intro-v7" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-03-getting-started.mp4?v=intro-v7">Download the Getting Started tutorial (MP4)</a>.
 </video>
-<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Getting Started (0:44). Captions are burned in and available as a caption track. <a href="../public/videos/guide-03-getting-started.txt">Read the transcript</a>.</figcaption>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Getting Started (0:51). Captions are burned in and available as a caption track. <a href="../public/videos/guide-03-getting-started.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 
@@ -736,12 +736,12 @@ Click **Forgot Password?** on the login page.
 ## 4. Your profile and Complete Profile
 
 <figure class="tutorial-video" data-guide-section="4" style="margin:1rem 0 1.4rem">
-<video controls preload="none" playsinline poster="../public/videos/guide-04-profile-complete-profile.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Your Profile and Complete Profile">
-<source src="../public/videos/guide-04-profile-complete-profile.mp4" type="video/mp4">
-<track kind="captions" src="../public/videos/guide-04-profile-complete-profile.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="../public/videos/guide-04-profile-complete-profile.mp4">Download the Your Profile and Complete Profile tutorial (MP4)</a>.
+<video controls preload="none" playsinline poster="../public/videos/guide-04-profile-complete-profile.jpg?v=intro-v7" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Your Profile and Complete Profile">
+<source src="../public/videos/guide-04-profile-complete-profile.mp4?v=intro-v7" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-04-profile-complete-profile.vtt?v=intro-v7" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-04-profile-complete-profile.mp4?v=intro-v7">Download the Your Profile and Complete Profile tutorial (MP4)</a>.
 </video>
-<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Your Profile and Complete Profile (0:47). Captions are burned in and available as a caption track. <a href="../public/videos/guide-04-profile-complete-profile.txt">Read the transcript</a>.</figcaption>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Your Profile and Complete Profile (0:54). Captions are burned in and available as a caption track. <a href="../public/videos/guide-04-profile-complete-profile.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 
@@ -838,12 +838,12 @@ photos of any format are accepted and resized/converted on save.
 ## 5. Petitions and voting
 
 <figure class="tutorial-video" data-guide-section="5" style="margin:1rem 0 1.4rem">
-<video controls preload="none" playsinline poster="../public/videos/02-petitions-voting.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Petitions and Voting">
-<source src="../public/videos/02-petitions-voting.mp4" type="video/mp4">
-<track kind="captions" src="../public/videos/02-petitions-voting.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="../public/videos/02-petitions-voting.mp4">Download the Petitions and Voting tutorial (MP4)</a>.
+<video controls preload="none" playsinline poster="../public/videos/02-petitions-voting.jpg?v=intro-v7" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Petitions and Voting">
+<source src="../public/videos/02-petitions-voting.mp4?v=intro-v7" type="video/mp4">
+<track kind="captions" src="../public/videos/02-petitions-voting.vtt?v=intro-v7" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/02-petitions-voting.mp4?v=intro-v7">Download the Petitions and Voting tutorial (MP4)</a>.
 </video>
-<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Petitions and Voting (0:41). Captions are burned in and available as a caption track. <a href="../public/videos/02-petitions-voting.txt">Read the transcript</a>.</figcaption>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Petitions and Voting (0:49). Captions are burned in and available as a caption track. <a href="../public/videos/02-petitions-voting.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 
@@ -879,12 +879,12 @@ feature, close out or delete petitions from the dashboard (see
 ## 6. Blog and comments
 
 <figure class="tutorial-video" data-guide-section="6" style="margin:1rem 0 1.4rem">
-<video controls preload="none" playsinline poster="../public/videos/03-blog-comments.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Blog and Comments">
-<source src="../public/videos/03-blog-comments.mp4" type="video/mp4">
-<track kind="captions" src="../public/videos/03-blog-comments.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="../public/videos/03-blog-comments.mp4">Download the Blog and Comments tutorial (MP4)</a>.
+<video controls preload="none" playsinline poster="../public/videos/03-blog-comments.jpg?v=intro-v7" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Blog and Comments">
+<source src="../public/videos/03-blog-comments.mp4?v=intro-v7" type="video/mp4">
+<track kind="captions" src="../public/videos/03-blog-comments.vtt?v=intro-v7" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/03-blog-comments.mp4?v=intro-v7">Download the Blog and Comments tutorial (MP4)</a>.
 </video>
-<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Blog and Comments (0:43). Captions are burned in and available as a caption track. <a href="../public/videos/03-blog-comments.txt">Read the transcript</a>.</figcaption>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Blog and Comments (0:50). Captions are burned in and available as a caption track. <a href="../public/videos/03-blog-comments.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 
@@ -931,12 +931,12 @@ Writing and editing posts is an admin task — see
 ## 7. Meetings and Zoom
 
 <figure class="tutorial-video" data-guide-section="7" style="margin:1rem 0 1.4rem">
-<video controls preload="none" playsinline poster="../public/videos/04-meetings-zoom.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Meetings, Zoom, and Roberts Rules">
-<source src="../public/videos/04-meetings-zoom.mp4" type="video/mp4">
-<track kind="captions" src="../public/videos/04-meetings-zoom.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="../public/videos/04-meetings-zoom.mp4">Download the Meetings, Zoom, and Roberts Rules tutorial (MP4)</a>.
+<video controls preload="none" playsinline poster="../public/videos/04-meetings-zoom.jpg?v=intro-v7" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Meetings, Zoom, and Roberts Rules">
+<source src="../public/videos/04-meetings-zoom.mp4?v=intro-v7" type="video/mp4">
+<track kind="captions" src="../public/videos/04-meetings-zoom.vtt?v=intro-v7" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/04-meetings-zoom.mp4?v=intro-v7">Download the Meetings, Zoom, and Roberts Rules tutorial (MP4)</a>.
 </video>
-<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Meetings, Zoom, and Roberts Rules (0:39). Captions are burned in and available as a caption track. <a href="../public/videos/04-meetings-zoom.txt">Read the transcript</a>.</figcaption>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Meetings, Zoom, and Roberts Rules (0:47). Captions are burned in and available as a caption track. <a href="../public/videos/04-meetings-zoom.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 
@@ -965,12 +965,12 @@ account; there is no update/delete sync, recording or webhook support.
 ## 8. Forums
 
 <figure class="tutorial-video" data-guide-section="8" style="margin:1rem 0 1.4rem">
-<video controls preload="none" playsinline poster="../public/videos/05-forums.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Forums and Discussion Threads">
-<source src="../public/videos/05-forums.mp4" type="video/mp4">
-<track kind="captions" src="../public/videos/05-forums.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="../public/videos/05-forums.mp4">Download the Forums and Discussion Threads tutorial (MP4)</a>.
+<video controls preload="none" playsinline poster="../public/videos/05-forums.jpg?v=intro-v7" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Forums and Discussion Threads">
+<source src="../public/videos/05-forums.mp4?v=intro-v7" type="video/mp4">
+<track kind="captions" src="../public/videos/05-forums.vtt?v=intro-v7" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/05-forums.mp4?v=intro-v7">Download the Forums and Discussion Threads tutorial (MP4)</a>.
 </video>
-<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Forums and Discussion Threads (0:40). Captions are burned in and available as a caption track. <a href="../public/videos/05-forums.txt">Read the transcript</a>.</figcaption>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Forums and Discussion Threads (0:47). Captions are burned in and available as a caption track. <a href="../public/videos/05-forums.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 
@@ -1015,12 +1015,12 @@ in the Moderation queue.
 ## 9. Projects, roadmap and releases
 
 <figure class="tutorial-video" data-guide-section="9" style="margin:1rem 0 1.4rem">
-<video controls preload="none" playsinline poster="../public/videos/06-projects-sprints-backlog.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Projects, Sprints, and Backlog">
-<source src="../public/videos/06-projects-sprints-backlog.mp4" type="video/mp4">
-<track kind="captions" src="../public/videos/06-projects-sprints-backlog.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="../public/videos/06-projects-sprints-backlog.mp4">Download the Projects, Sprints, and Backlog tutorial (MP4)</a>.
+<video controls preload="none" playsinline poster="../public/videos/06-projects-sprints-backlog.jpg?v=intro-v7" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Projects, Sprints, and Backlog">
+<source src="../public/videos/06-projects-sprints-backlog.mp4?v=intro-v7" type="video/mp4">
+<track kind="captions" src="../public/videos/06-projects-sprints-backlog.vtt?v=intro-v7" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/06-projects-sprints-backlog.mp4?v=intro-v7">Download the Projects, Sprints, and Backlog tutorial (MP4)</a>.
 </video>
-<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Projects, Sprints, and Backlog (0:40). Captions are burned in and available as a caption track. <a href="../public/videos/06-projects-sprints-backlog.txt">Read the transcript</a>.</figcaption>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Projects, Sprints, and Backlog (0:47). Captions are burned in and available as a caption track. <a href="../public/videos/06-projects-sprints-backlog.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 
@@ -1044,12 +1044,12 @@ Your browser does not support embedded video. <a href="../public/videos/06-proje
 ## 10. Notifications
 
 <figure class="tutorial-video" data-guide-section="10" style="margin:1rem 0 1.4rem">
-<video controls preload="none" playsinline poster="../public/videos/guide-10-notifications.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Notifications">
-<source src="../public/videos/guide-10-notifications.mp4" type="video/mp4">
-<track kind="captions" src="../public/videos/guide-10-notifications.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="../public/videos/guide-10-notifications.mp4">Download the Notifications tutorial (MP4)</a>.
+<video controls preload="none" playsinline poster="../public/videos/guide-10-notifications.jpg?v=intro-v7" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Notifications">
+<source src="../public/videos/guide-10-notifications.mp4?v=intro-v7" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-10-notifications.vtt?v=intro-v7" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-10-notifications.mp4?v=intro-v7">Download the Notifications tutorial (MP4)</a>.
 </video>
-<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Notifications (0:41). Captions are burned in and available as a caption track. <a href="../public/videos/guide-10-notifications.txt">Read the transcript</a>.</figcaption>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Notifications (0:49). Captions are burned in and available as a caption track. <a href="../public/videos/guide-10-notifications.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 
@@ -1064,12 +1064,12 @@ address in Admin > Notifications.
 ## 11. Account settings
 
 <figure class="tutorial-video" data-guide-section="11" style="margin:1rem 0 1.4rem">
-<video controls preload="none" playsinline poster="../public/videos/guide-11-account-settings.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Account Settings">
-<source src="../public/videos/guide-11-account-settings.mp4" type="video/mp4">
-<track kind="captions" src="../public/videos/guide-11-account-settings.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="../public/videos/guide-11-account-settings.mp4">Download the Account Settings tutorial (MP4)</a>.
+<video controls preload="none" playsinline poster="../public/videos/guide-11-account-settings.jpg?v=intro-v7" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Account Settings">
+<source src="../public/videos/guide-11-account-settings.mp4?v=intro-v7" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-11-account-settings.vtt?v=intro-v7" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-11-account-settings.mp4?v=intro-v7">Download the Account Settings tutorial (MP4)</a>.
 </video>
-<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Account Settings (0:45). Captions are burned in and available as a caption track. <a href="../public/videos/guide-11-account-settings.txt">Read the transcript</a>.</figcaption>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Account Settings (0:52). Captions are burned in and available as a caption track. <a href="../public/videos/guide-11-account-settings.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 
@@ -1320,12 +1320,12 @@ in that browser only.
 ## 12. Roles and permissions
 
 <figure class="tutorial-video" data-guide-section="12" style="margin:1rem 0 1.4rem">
-<video controls preload="none" playsinline poster="../public/videos/guide-12-roles-permissions.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Roles and Permissions">
-<source src="../public/videos/guide-12-roles-permissions.mp4" type="video/mp4">
-<track kind="captions" src="../public/videos/guide-12-roles-permissions.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="../public/videos/guide-12-roles-permissions.mp4">Download the Roles and Permissions tutorial (MP4)</a>.
+<video controls preload="none" playsinline poster="../public/videos/guide-12-roles-permissions.jpg?v=intro-v7" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Roles and Permissions">
+<source src="../public/videos/guide-12-roles-permissions.mp4?v=intro-v7" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-12-roles-permissions.vtt?v=intro-v7" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-12-roles-permissions.mp4?v=intro-v7">Download the Roles and Permissions tutorial (MP4)</a>.
 </video>
-<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Roles and Permissions (0:40). Captions are burned in and available as a caption track. <a href="../public/videos/guide-12-roles-permissions.txt">Read the transcript</a>.</figcaption>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Roles and Permissions (0:47). Captions are burned in and available as a caption track. <a href="../public/videos/guide-12-roles-permissions.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 
@@ -1346,12 +1346,12 @@ admin. Every admin change is written to the audit log.
 ## 13. Admin dashboard
 
 <figure class="tutorial-video" data-guide-section="13" style="margin:1rem 0 1.4rem">
-<video controls preload="none" playsinline poster="../public/videos/guide-13-admin-dashboard.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: The Admin Dashboard">
-<source src="../public/videos/guide-13-admin-dashboard.mp4" type="video/mp4">
-<track kind="captions" src="../public/videos/guide-13-admin-dashboard.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="../public/videos/guide-13-admin-dashboard.mp4">Download the The Admin Dashboard tutorial (MP4)</a>.
+<video controls preload="none" playsinline poster="../public/videos/guide-13-admin-dashboard.jpg?v=intro-v7" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: The Admin Dashboard">
+<source src="../public/videos/guide-13-admin-dashboard.mp4?v=intro-v7" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-13-admin-dashboard.vtt?v=intro-v7" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-13-admin-dashboard.mp4?v=intro-v7">Download the The Admin Dashboard tutorial (MP4)</a>.
 </video>
-<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> The Admin Dashboard (0:47). Captions are burned in and available as a caption track. <a href="../public/videos/guide-13-admin-dashboard.txt">Read the transcript</a>.</figcaption>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> The Admin Dashboard (0:54). Captions are burned in and available as a caption track. <a href="../public/videos/guide-13-admin-dashboard.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 
@@ -1796,7 +1796,7 @@ last 6 months); there is no date-range picker.
 
 ## 14. Support tickets (SUPPORT: Create Ticket, List Tickets, Ticket System Settings)
 
-**Watch:** [Support Tickets tutorial (0:58)](../public/videos/guide-17-support-tickets.mp4) — captions `../public/videos/guide-17-support-tickets.vtt`, [transcript](../public/videos/guide-17-support-tickets.txt).
+**Watch:** [Support Tickets tutorial (0:58)](../public/videos/guide-17-support-tickets.mp4?v=intro-v7) — captions `../public/videos/guide-17-support-tickets.vtt?v=intro-v7`, [transcript](../public/videos/guide-17-support-tickets.txt).
 
 The admin sidebar **SUPPORT** section (between Projects and Template)
 runs the built-in support ticket system. Access is the **Manage
@@ -1927,7 +1927,7 @@ tickets only come with the demo-data seed.
 
 ## 15. Newsletter (NEWSLETTER: View Email List, Newsletter Settings)
 
-**Watch:** [Newsletter and Mailchimp tutorial (0:52)](../public/videos/guide-18-newsletter.mp4) — captions `../public/videos/guide-18-newsletter.vtt`, [transcript](../public/videos/guide-18-newsletter.txt).
+**Watch:** [Newsletter and Mailchimp tutorial (0:52)](../public/videos/guide-18-newsletter.mp4?v=intro-v7) — captions `../public/videos/guide-18-newsletter.vtt?v=intro-v7`, [transcript](../public/videos/guide-18-newsletter.txt).
 
 The admin sidebar **NEWSLETTER** section (between Support and
 Template) runs the website newsletter. Access is the **Manage
@@ -2119,12 +2119,12 @@ section).
 ## 16. Template: Logo, Theme, Styles, Navigation, Header & Footer
 
 <figure class="tutorial-video" data-guide-section="14" style="margin:1rem 0 1.4rem">
-<video controls preload="none" playsinline poster="../public/videos/guide-14-template.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Template: Logo, Theme, Styles, Navigation, Header and Footer, Login and Register">
-<source src="../public/videos/guide-14-template.mp4" type="video/mp4">
-<track kind="captions" src="../public/videos/guide-14-template.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="../public/videos/guide-14-template.mp4">Download the Template: Logo, Theme, Styles, Navigation, Header and Footer, Login and Register tutorial (MP4)</a>.
+<video controls preload="none" playsinline poster="../public/videos/guide-14-template.jpg?v=intro-v7" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Template: Logo, Theme, Styles, Navigation, Header and Footer, Login and Register">
+<source src="../public/videos/guide-14-template.mp4?v=intro-v7" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-14-template.vtt?v=intro-v7" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-14-template.mp4?v=intro-v7">Download the Template: Logo, Theme, Styles, Navigation, Header and Footer, Login and Register tutorial (MP4)</a>.
 </video>
-<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Template: Logo, Theme, Styles, Navigation, Header and Footer, Login and Register (0:44). Captions are burned in and available as a caption track. <a href="../public/videos/guide-14-template.txt">Read the transcript</a>.</figcaption>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Template: Logo, Theme, Styles, Navigation, Header and Footer, Login and Register (0:52). Captions are burned in and available as a caption track. <a href="../public/videos/guide-14-template.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 
@@ -2333,12 +2333,12 @@ only. Use the filter box to find a page quickly.
 ## 17. The blog editor (TinyMCE)
 
 <figure class="tutorial-video" data-guide-section="15" style="margin:1rem 0 1.4rem">
-<video controls preload="none" playsinline poster="../public/videos/guide-15-blog-editor-tinymce.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: The Blog Editor (TinyMCE)">
-<source src="../public/videos/guide-15-blog-editor-tinymce.mp4" type="video/mp4">
-<track kind="captions" src="../public/videos/guide-15-blog-editor-tinymce.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="../public/videos/guide-15-blog-editor-tinymce.mp4">Download the The Blog Editor (TinyMCE) tutorial (MP4)</a>.
+<video controls preload="none" playsinline poster="../public/videos/guide-15-blog-editor-tinymce.jpg?v=intro-v7" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: The Blog Editor (TinyMCE)">
+<source src="../public/videos/guide-15-blog-editor-tinymce.mp4?v=intro-v7" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-15-blog-editor-tinymce.vtt?v=intro-v7" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-15-blog-editor-tinymce.mp4?v=intro-v7">Download the The Blog Editor (TinyMCE) tutorial (MP4)</a>.
 </video>
-<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> The Blog Editor (TinyMCE) (0:45). Captions are burned in and available as a caption track. <a href="../public/videos/guide-15-blog-editor-tinymce.txt">Read the transcript</a>.</figcaption>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> The Blog Editor (TinyMCE) (0:53). Captions are burned in and available as a caption track. <a href="../public/videos/guide-15-blog-editor-tinymce.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 
@@ -2367,15 +2367,46 @@ or CDN) in the static/app builds.
 - If the editor ever fails to load, a plain-text fallback is provided so
   the post can still be written and saved.
 
+### Premium templates and plugins (TEMPLATES / PLUGINS)
+
+The admin sidebar has **TEMPLATES** (All Templates, Upload Template,
+Purchase Templates) and **PLUGINS** (All Plugins, Upload Plugin,
+Purchase Plugins). Purchase opens the central Marketplace at
+marketplace.townhall.software in a new window.
+
+1. Purchase the template or plugin on the Marketplace.
+2. Copy the **API key** shown for your purchase, and download the
+   package ZIP. The ZIP contains the template/plugin alone — your
+   API key is never inside the ZIP.
+3. In your TownHall admin, open **Templates** or **Plugins** and
+   upload the package ZIP there. Packages are only ever uploaded in
+   your TownHall admin, never in the Marketplace.
+4. Paste your API key into the **API key** field on the uploaded
+   template/plugin and click **Activate**. TownHall verifies the
+   API key with the Marketplace for that exact template/plugin, so a
+   template API key cannot activate a plugin and a plugin API key
+   cannot activate a template.
+5. The status shows **Active** once verified. **Deactivate** switches
+   it off; paste your API key again to re-activate.
+
+If the Marketplace cannot be reached, nothing is activated and you
+will see an error asking you to try again — check this server's
+internet connection. Only a scrambled (hashed) copy of your API key
+is stored, never the API key itself. Uploading a newer package ZIP
+replaces the old one and you activate again with your API key.
+
+
+Watch: [Marketplace: How It Works](../public/videos/marketplace-how-it-works.mp4?v=intro-v7) (1:02, [transcript](../public/videos/marketplace-how-it-works.txt)) · [Install a Marketplace Template](../public/videos/marketplace-install-template.mp4?v=intro-v7) (0:48, [transcript](../public/videos/marketplace-install-template.txt)) · [Install a Marketplace Plugin](../public/videos/marketplace-install-plugin.mp4?v=intro-v7) (0:48, [transcript](../public/videos/marketplace-install-plugin.txt)). Building your own? See the Template & Plugin API in the Marketplace Documentation Admin and [watch the API build tutorial](../public/videos/marketplace-build-template-plugin-api.mp4?v=intro-v7) (1:13, [transcript](../public/videos/marketplace-build-template-plugin-api.txt)).
+
 ## 18. Troubleshooting
 
 <figure class="tutorial-video" data-guide-section="16" style="margin:1rem 0 1.4rem">
-<video controls preload="none" playsinline poster="../public/videos/guide-16-troubleshooting.jpg" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Troubleshooting">
-<source src="../public/videos/guide-16-troubleshooting.mp4" type="video/mp4">
-<track kind="captions" src="../public/videos/guide-16-troubleshooting.vtt" srclang="en" label="English captions" default>
-Your browser does not support embedded video. <a href="../public/videos/guide-16-troubleshooting.mp4">Download the Troubleshooting tutorial (MP4)</a>.
+<video controls preload="none" playsinline poster="../public/videos/guide-16-troubleshooting.jpg?v=intro-v7" style="width:100%;max-width:100%;aspect-ratio:16/9;background:#0d1b2e;border-radius:.9rem" aria-label="Video tutorial: Troubleshooting">
+<source src="../public/videos/guide-16-troubleshooting.mp4?v=intro-v7" type="video/mp4">
+<track kind="captions" src="../public/videos/guide-16-troubleshooting.vtt?v=intro-v7" srclang="en" label="English captions" default>
+Your browser does not support embedded video. <a href="../public/videos/guide-16-troubleshooting.mp4?v=intro-v7">Download the Troubleshooting tutorial (MP4)</a>.
 </video>
-<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Troubleshooting (0:42). Captions are burned in and available as a caption track. <a href="../public/videos/guide-16-troubleshooting.txt">Read the transcript</a>.</figcaption>
+<figcaption style="font-size:.9rem;color:#475569;margin-top:.45rem"><strong>Watch:</strong> Troubleshooting (0:49). Captions are burned in and available as a caption track. <a href="../public/videos/guide-16-troubleshooting.txt">Read the transcript</a>.</figcaption>
 </figure>
 
 

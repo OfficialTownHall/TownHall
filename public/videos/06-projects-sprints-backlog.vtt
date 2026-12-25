@@ -1,16 +1,16 @@
 WEBVTT
 
-00:02.200 --> 00:10.382
+00:09.400 --> 00:17.582
 Projects shows what the organisation is building, current sprint progress, and live statistics drawn from the real project data.
 
-00:10.382 --> 00:18.052
+00:17.582 --> 00:25.252
 Active Sprints opens the current sprint, with its projects grouped by status: to do, in progress, code review, and done.
 
-00:18.052 --> 00:24.891
+00:25.252 --> 00:32.091
 Click any project to see its detail page: description, status, tasks, milestones, and updates in one place.
 
-00:24.891 --> 00:32.242
+00:32.091 --> 00:39.442
 The Backlog lists projects waiting to be scheduled. Each backlogged project has its own page, so nothing gets lost.
 
-00:32.242 --> 00:39.720
+00:39.442 --> 00:46.920
 Roadmap and Priorities shows what is planned next, and Releases lists finished work with ticket links to the details.
