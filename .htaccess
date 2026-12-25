@@ -1,0 +1,5 @@
+# TownHall: never serve secrets/packages statically if placed in docroot.
+<FilesMatch "(^\.env|install\.lock$|\.townhall-installed$)">
+  Require all denied
+</FilesMatch>
+RedirectMatch 403 ^/(storage|installer|prisma|lib|app|scripts|tests)(/|$)

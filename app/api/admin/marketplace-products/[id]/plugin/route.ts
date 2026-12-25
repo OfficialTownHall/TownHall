@@ -1,4 +1,4 @@
-import { handle, json, ApiError } from "@/lib/api";
+import { handle, json, ApiError, readBody } from "@/lib/api";
 import { requireAdmin, audit } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
@@ -51,7 +51,7 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ id: stri
 export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const me = await requireAdmin(req, "manage_settings");
   const { row, def, id } = await load((await ctx.params).id);
-  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const body = await readBody(req);
   if (body.action === "saveSettings") {
     const values = validateSettings(def, body.values);
     await db.pluginSetting.upsert({
