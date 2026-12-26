@@ -2386,8 +2386,20 @@ marketplace.townhall.software in a new window.
    API key with the Marketplace for that exact template/plugin, so a
    template API key cannot activate a plugin and a plugin API key
    cannot activate a template.
-5. The status shows **Active** once verified. **Deactivate** switches
-   it off; paste your API key again to re-activate.
+5. The status shows **Active** once verified. An activated
+   template's palette, layout and content settings apply to the
+   public site (the admin panel always keeps its original blue, and
+   only one template can be Active at a time — activating another
+   deactivates the previous one). An activated plugin's front-end
+   page inherits the active theme.
+6. **View Settings** opens each installed template's palette, layout
+   and content settings, or each plugin's settings and records.
+   Settings can be edited before activation and apply while the
+   template/plugin is Active.
+7. **Deactivate** switches it off; paste your API key again to
+   re-activate. **Delete** removes it altogether (with a
+   confirmation); your Marketplace purchase and API key remain
+   valid.
 
 If the Marketplace cannot be reached, nothing is activated and you
 will see an error asking you to try again — check this server's
