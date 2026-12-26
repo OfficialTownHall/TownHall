@@ -55,10 +55,35 @@ export function validatePluginDefinition(raw: unknown, slug: string): PluginDefi
     const type = str(o.type, 20);
     if (!KEY_RE.test(key) || !FIELD_TYPES.has(type))
       throw new ApiError(400, `plugin.json has an unsupported setting (${key || type})`);
-    return { key, label: str(o.label, 80) || key, type, default: o.default ?? null };
+    const def: PluginSettingDef = { key, label: str(o.label, 80) || key, type, default: null };
+    // Coerce the package-supplied default by declared type; an
+    // invalid default becomes null rather than being stored/served
+    // verbatim (2026-12-26 audit).
+    try { def.default = o.default == null || o.default === "" ? null : coerce(def, o.default); }
+    catch { def.default = null; }
+    return def;
   });
-  const sampleData = (Array.isArray(d.sampleData) ? d.sampleData.slice(0, 10) : [])
-    .filter((x) => x && typeof x === "object") as Record<string, unknown>[];
+  // Sample rows go through the same allowlist/coercion as admin and
+  // public records: unknown keys are dropped, values are coerced by
+  // declared type, and rows that fail validation are skipped, so a
+  // package cannot smuggle arbitrary data onto the public endpoint.
+  const sampleData: Record<string, unknown>[] = [];
+  for (const row of (Array.isArray(d.sampleData) ? d.sampleData.slice(0, 10) : [])) {
+    if (!row || typeof row !== "object") continue;
+    const src = row as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    let ok = true;
+    for (const field of fields) {
+      const raw = src[field.key];
+      if (raw === undefined || raw === null || raw === "") {
+        if (field.required) { ok = false; break; }
+        continue;
+      }
+      try { out[field.key] = coerce(field, raw); }
+      catch { ok = false; break; }
+    }
+    if (ok) sampleData.push(out);
+  }
   return {
     apiVersion: str(d.apiVersion, 10) || "1.0",
     slug,

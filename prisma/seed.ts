@@ -517,7 +517,13 @@ async function main() {
   ];
   const roleAllowed: Record<string, string[]> = {
     ADMIN: permissions,
-    BOARD: permissions.filter((p) => p !== "manage_roles"),
+    // Least privilege by default (2026-12-26 audit): BOARD does not
+    // get manage_members / manage_newsletter / manage_settings /
+    // manage_roles on a fresh install; an ADMIN can grant them in
+    // Admin > Roles. Existing installs keep their stored matrix.
+    BOARD: ["vote", "submit_petitions", "comment", "approve_petitions",
+      "moderate_comments", "publish_blog_posts", "manage_meetings",
+      "manage_projects", "view_reports", "manage_tickets"],
     MODERATOR: ["vote", "submit_petitions", "comment", "approve_petitions", "moderate_comments", "view_reports", "manage_tickets"],
     MEMBER: ["vote", "submit_petitions", "comment"],
   };

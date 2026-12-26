@@ -2,6 +2,7 @@ import {
   createCipheriv, createDecipheriv, createHash, randomBytes,
 } from "crypto";
 import { isValidEmail } from "@/lib/mail";
+import { readTextCapped } from "@/lib/fetch-body";
 
 /**
  * Mailchimp integration (Admin > Newsletter > Newsletter Settings).
@@ -307,7 +308,9 @@ async function mailchimpFetch(
       `Could not reach Mailchimp: ${e instanceof Error ? e.message : String(e)}`,
       creds.apiKey));
   }
-  const data = await res.json().catch(() => ({})) as Record<string, unknown>;
+  const data = await readTextCapped(res, 256 * 1024)
+    .then((t) => { try { return JSON.parse(t); } catch { return {}; } })
+    .catch(() => ({})) as Record<string, unknown>;
   if (!res.ok) {
     const title = typeof data.title === "string" ? data.title : "";
     const detail = typeof data.detail === "string" ? data.detail : "";

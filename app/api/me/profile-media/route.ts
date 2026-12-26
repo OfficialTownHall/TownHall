@@ -35,8 +35,27 @@ const VIDEO: { ext: string; mime: string; test: (b: Buffer) => boolean }[] = [
   { ext: "webm", mime: "video/webm", test: (b) => b.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3])) },
 ];
 
+// Serialize uploads per user (in-process) so concurrent cover/video/
+// gallery uploads cannot orphan each other's files or lose gallery
+// appends; combined with cleanup-on-failure below (2026-12-26 audit).
+const uploadLocks = new Map<number, Promise<unknown>>();
+function withUserLock<T>(userId: number, fn: () => Promise<T>): Promise<T> {
+  const prior = uploadLocks.get(userId) ?? Promise.resolve();
+  const run = prior.catch(() => {}).then(fn);
+  uploadLocks.set(userId, run);
+  return run.finally(() => {
+    if (uploadLocks.get(userId) === run) uploadLocks.delete(userId);
+  });
+}
+
 export const POST = handle(async (req: Request) => {
   const me = await requireUser(req);
+  return withUserLock(me.id, () => uploadProfileMedia(req, me));
+});
+
+async function uploadProfileMedia(
+  req: Request, me: Awaited<ReturnType<typeof requireUser>>,
+) {
   assertUploadSize(req, 50*1024*1024);
   rateLimitIp(req, "profile-media", 60, 60*60_000, String(me.id));
   const form = await readFormDataCapped(req, 50*1024*1024);
@@ -62,7 +81,13 @@ export const POST = handle(async (req: Request) => {
   await writeFile(path.join(DIR(), name), isVideo ? buf : stripImageMetadata(buf, found.ext));
   const url = `/uploads/profile/${name}`;
 
-  const current = me as unknown as {
+  // Fresh row (not the session snapshot) so a just-replaced file is
+  // the one deleted, even after an earlier upload in this session.
+  const fresh = await prisma.user.findUnique({
+    where: { id: me.id },
+    select: { coverPhoto: true, aboutVideo: true, galleryPhotos: true, companyLogo: true },
+  }).catch(() => null);
+  const current = (fresh ?? me) as unknown as {
     coverPhoto: string | null; aboutVideo: string | null; galleryPhotos: unknown; companyLogo: string | null;
   };
   const data: Record<string, unknown> = {};
@@ -78,11 +103,17 @@ export const POST = handle(async (req: Request) => {
     }
     data.galleryPhotos = [...gallery, url];
   }
-  const user = await prisma.user.update({ where: { id: me.id }, data: data as never });
+  let user;
+  try {
+    user = await prisma.user.update({ where: { id: me.id }, data: data as never });
+  } catch (e) {
+    await unlink(path.join(DIR(), name)).catch(() => {});
+    throw e;
+  }
   if (previous && previous !== url && new RegExp(`^/uploads/profile/(cover|video|companyLogo)-${me.id}-`).test(previous)) {
     await unlink(path.join(DIR(), path.basename(previous))).catch(() => {});
   }
   await audit(me.id, "account.profile_media_upload", `upload:${name}`,
     { kind, size: file.size, type: found.mime }, req);
   return json({ user: publicUser(user), url, kind }, 201);
-});
+}

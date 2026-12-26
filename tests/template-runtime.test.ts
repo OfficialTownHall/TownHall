@@ -36,11 +36,11 @@ test("all 45 template packages parse with a template.json definition", () => {
 
 test("one package per build variant (a/b/c) normalises layout + settings", () => {
   const a = parsePackageZip(readFileSync(
-    path.join(zipDir, "cooperative-commons-1.0.0.zip"))).templateDefinition!;
-  assert.equal(a.layout.variant, "editorial-split");
-  assert.equal(a.layout.navigation, "dark");
-  assert.equal(a.layout.radius, "14px");
-  assert.equal(a.palette.primary, "#14532d");
+    path.join(zipDir, "cooperative-commons-3.0.0.zip"))).templateDefinition!;
+  assert.equal(a.layout.variant, "glass-pill-split-left");
+  assert.equal(a.layout.navigation, "glass-pill");
+  assert.equal(a.layout.radius, "28px");
+  assert.equal(a.palette.primary, "#6d351d");
   assert.equal(a.settings.petitionsPerPage, 4);
 
   const b = parsePackageZip(readFileSync(path.join(
@@ -59,7 +59,7 @@ test("one package per build variant (a/b/c) normalises layout + settings", () =>
 
 test("activated template applies palette/layout/typography/content to public HTML", () => {
   const def = parsePackageZip(readFileSync(
-    path.join(zipDir, "cooperative-commons-1.0.0.zip"))).templateDefinition!;
+    path.join(zipDir, "cooperative-commons-3.0.0.zip"))).templateDefinition!;
   const html = "<html><head><title>TownHall</title></head><body>" +
     "<p>Your Voice, Your Vote — Shape TownHall Together.</p>" +
     '<section data-newsletter-block>news</section></body></html>';
@@ -71,12 +71,12 @@ test("activated template applies palette/layout/typography/content to public HTM
   };
   const out = applyTemplateToHtml(html, def, settings);
   assert.match(out, /data-marketplace-template="cooperative-commons"/);
-  assert.match(out, /data-template-layout="editorial-split"/);
+  assert.match(out, /data-template-layout="glass-pill-split-left"/);
   assert.match(out, /id="th-marketplace-template"/);
-  assert.match(out, /--color-brand:#14532d/); // palette primary recolours brand
-  assert.match(out, /background-color:#f7f5ee/); // palette background
+  assert.match(out, /--color-brand:#6d351d/); // palette primary recolours brand
+  assert.match(out, /background-color:#faf4f2/); // palette background
   assert.match(out, /Georgia/); // heading typography
-  assert.match(out, /border-radius:14px/); // layout radius
+  assert.match(out, /border-radius:28px/); // layout radius
   assert.match(out, /\[data-newsletter-block\][^{]*\{display:none/);
   assert.match(out, /<title>Cooperative Commons<\/title>/);
   assert.match(out, /The commons, governed in the open\./);
@@ -90,7 +90,7 @@ test("activated template applies palette/layout/typography/content to public HTM
 
 test("settings validation rejects unknown keys and bad colours, clamps per-page", () => {
   const def = parsePackageZip(readFileSync(
-    path.join(zipDir, "cooperative-commons-1.0.0.zip"))).templateDefinition!;
+    path.join(zipDir, "cooperative-commons-3.0.0.zip"))).templateDefinition!;
   assert.throws(
     () => validateTemplateSettings(def, { nope: 1 }), /Unknown setting/);
   assert.equal(

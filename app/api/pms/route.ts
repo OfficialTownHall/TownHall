@@ -36,17 +36,17 @@ export const GET = handle(async (req: Request) => {
 
   const [sprints, backlog, backlogTotal, releases, releaseTotal, tasks, projects] =
     await Promise.all([
-      prisma.sprint.findMany({ orderBy: { startsAt: "asc" } }),
+      prisma.sprint.findMany({ orderBy: { startsAt: "asc" }, take: 500 }),
       prisma.backlogItem.findMany({
         where: backlogWhere,
         include: { project: { select: { id: true, name: true } }, sprint: { select: { id: true, name: true } } },
         orderBy: [{ priority: "desc" }, { createdAt: "asc" }, { id: "asc" }],
-        ...(backlogPg ? { skip: backlogPg.offset, take: backlogPg.limit } : {}),
+        ...(backlogPg ? { skip: backlogPg.offset, take: backlogPg.limit } : { skip: 0, take: 500 }),
       }),
       prisma.backlogItem.count({ where: backlogWhere }),
       prisma.release.findMany({
         orderBy: { releasedAt: "desc" },
-        ...(releasePg ? { skip: releasePg.offset, take: releasePg.limit } : {}),
+        ...(releasePg ? { skip: releasePg.offset, take: releasePg.limit } : { skip: 0, take: 500 }),
       }),
       prisma.release.count(),
       prisma.task.groupBy({ by: ["status"], _count: { _all: true } }),

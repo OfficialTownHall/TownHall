@@ -110,7 +110,7 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ id: stri
           where: votesWhere,
           include: { petition: { select: { id: true, title: true, status: true } } },
           orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-          ...(votesLimit !== null ? { skip: votesOffset, take: votesLimit } : {}),
+          ...(votesLimit !== null ? { skip: votesOffset, take: votesLimit } : { skip: 0, take: 500 }),
         })
       : Promise.resolve([]),
     showVotes ? prisma.vote.count({ where: votesWhere }) : Promise.resolve(0),
@@ -121,7 +121,7 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ id: stri
           orderBy: { createdAt: "desc" },
           ...(petitionsLimit !== null
             ? { skip: petitionsOffset, take: petitionsLimit }
-            : {}),
+            : { skip: 0, take: 500 }),
         })
       : Promise.resolve([]),
     canSeeProfile

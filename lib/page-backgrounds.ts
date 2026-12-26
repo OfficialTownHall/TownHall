@@ -73,6 +73,7 @@ export const PAGE_BACKGROUND_PAGES: { file: string; label: string }[] = [
   { file: "terms-of-service-public.html", label: "Terms of Service (public)" },
   { file: "cookie-policy-public.html", label: "Cookie Policy (public)" },
   { file: "newsletter-unsubscribe.html", label: "Newsletter Unsubscribe" },
+  { file: "plugin.html", label: "Plugin" },
 ];
 export const PAGE_BACKGROUND_FILES = new Set(
   PAGE_BACKGROUND_PAGES.map((p) => p.file));

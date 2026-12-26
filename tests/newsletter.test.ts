@@ -520,7 +520,7 @@ test("templates: NEWSLETTER nav everywhere, footer form, pages, migration", () =
   const root = process.cwd();
   const adminDir = join(root, "templates/admin");
   const adminPages = readdirSync(adminDir).filter((f) => f.endsWith(".html"));
-  assert.equal(adminPages.length, 29);
+  assert.equal(adminPages.length, 31);
   for (const page of adminPages) {
     const html = readFileSync(join(adminDir, page), "utf8");
     assert.match(html, />Newsletter<\/p>/, page);

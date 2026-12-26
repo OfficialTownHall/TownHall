@@ -1,4 +1,5 @@
 import { spawn } from "child_process";
+import { randomUUID } from "crypto";
 import { existsSync } from "fs";
 import net from "net";
 import tls from "tls";
@@ -280,7 +281,7 @@ export function buildMessage(opts: {
       "",
     ].join("\r\n");
   }
-  const boundary = `townhall-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+  const boundary = `townhall-${randomUUID()}`;
   const html = opts.html.replace(/\r?\n/g, "\r\n").replace(/^\./gm, "..");
   return [
     ...headers,

@@ -8,7 +8,7 @@ export const GET = handle(async (_req: Request, ctx: { params: Promise<{ id: str
   if (!project) throw new ApiError(404, "Project not found");
   const comments = await prisma.comment.findMany({
     where: { projectId: id, status: "APPROVED" },
-    include: commentInclude, orderBy: [{ pinned: "desc" }, { createdAt: "asc" }],
+    include: commentInclude, orderBy: [{ pinned: "desc" }, { createdAt: "asc" }], take: 500,
   });
   return json({ project: projectOut(project), comments: comments.map(commentOut) });
 });

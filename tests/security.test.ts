@@ -182,3 +182,34 @@ test("voting closes at admin override and deadline", async () => {
   assert.equal(isVotingOpen({ status: "ACTIVE", deadline: past }), false);
   assert.equal(isVotingOpen({ status: "ACTIVE", deadline: new Date(Date.now() + 60000) }), true);
 });
+test("plugin sample data/defaults are allowlisted and coerced (2026-12-26 audit)", async () => {
+  const { validatePluginDefinition } = await import("../lib/plugin-runtime");
+  const def = validatePluginDefinition({
+    slug: "demo", name: "Demo",
+    fields: [
+      { key: "title", label: "Title", type: "text", required: true },
+      { key: "amount", label: "Amount", type: "money" },
+      { key: "contact", label: "Contact", type: "email" },
+    ],
+    settings: [
+      { key: "note", label: "Note", type: "text", default: { nested: "secret" } },
+      { key: "limit", label: "Limit", type: "number", default: "12" },
+    ],
+    sampleData: [
+      { title: "Ok", amount: "$1,200", contact: "a@example.com", evil: "x", nested: { y: 1 } },
+      { amount: 5 },
+      { title: "Bad email", contact: "not-an-email" },
+    ],
+  }, "demo");
+  assert.deepEqual(def.sampleData, [
+    { title: "Ok", amount: 1200, contact: "a@example.com" },
+  ]);
+  assert.equal(def.settings[0].default, "");
+  assert.equal(def.settings[1].default, 12);
+});
+test("readTextCapped caps outbound bodies while streaming", async () => {
+  const { readTextCapped } = await import("../lib/fetch-body");
+  const res = new Response("x".repeat(100000));
+  const out = await readTextCapped(res, 1024);
+  assert.equal(out.length, 1024);
+});

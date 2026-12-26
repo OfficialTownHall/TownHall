@@ -2,6 +2,7 @@ import { createHash } from "crypto";
 import { inflateRawSync } from "zlib";
 import path from "path";
 import { ApiError } from "./api";
+import { readTextCapped } from "./fetch-body";
 import { validatePluginDefinition, type PluginDefinition } from "./plugin-runtime";
 import {
   validateTemplateDefinition, type TemplateDefinition,
@@ -547,7 +548,7 @@ export async function verifyApiKey(args: {
 
   let data: Record<string, unknown> | null = null;
   try {
-    const text = (await res.text()).slice(0, 64 * 1024);
+    const text = await readTextCapped(res, 64 * 1024);
     clearTimeout(timer);
     const parsed = text ? JSON.parse(text) : null;
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {

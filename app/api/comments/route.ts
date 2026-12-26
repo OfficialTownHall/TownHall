@@ -104,7 +104,7 @@ export const POST = handle(async (req: Request) => {
     notifyUserId = p.authorId; link = `/individual-petition-page.html?id=${petitionId}`;
   } else if (blogPostId) {
     const p = await prisma.blogPost.findUnique({ where: { id: blogPostId } });
-    if (!p || (!isAdmin && me.id !== p.authorId && p.status !== "PUBLISHED")) throw new ApiError(404, "Blog post not found");
+    if (!p || (!isAdmin && me.id !== p.authorId && (p.status !== "PUBLISHED" || (p.publishedAt && p.publishedAt > new Date())))) throw new ApiError(404, "Blog post not found");
     notifyUserId = p.authorId; link = `/blog-post.html?slug=${p.slug}`;
   } else if (projectId) {
     const p = await prisma.project.findUnique({ where: { id: projectId } });

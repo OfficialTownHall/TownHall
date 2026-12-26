@@ -61,6 +61,13 @@ test("every admin sidebar TEMPLATE order is Logo, Theme, Styles, Navigation, Hea
         ["Navigation", "navigation.html"],
         ["Header &amp; Footer", "header-footer.html"],
         ["Login / Register", "theme.html#login-register-section"],
+        ["All Templates", "templates.html"],
+        ["Upload Template", "templates.html#upload"],
+        ["Purchase Templates", "https://marketplace.townhall.software"],
+        ["All Plugins", "plugins.html"],
+        ["Installed Plugins", "plugins.html#installed"],
+        ["Upload Plugin", "plugins.html#upload"],
+        ["Purchase Plugins", "https://marketplace.townhall.software"],
       ],
       page,
     );

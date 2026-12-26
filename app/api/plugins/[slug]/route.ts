@@ -41,15 +41,20 @@ export const GET = handle(async (_req: Request, ctx: { params: Promise<{ slug: s
     slug: row.slug, name: row.name, purpose: def.purpose, cta: def.cta,
     recordLabel: def.recordLabel, fields: def.fields,
     publicSubmit: def.publicSubmit, palette: def.palette,
-    settings: Object.fromEntries(Object.entries({
-      ...defaultSettings(def),
-      ...((setting?.values as Record<string, unknown>) ?? {}),
-    })
-      .filter(([k]) => !/(key|secret|token|password|email)/i.test(k))),
+    // Allowlist, not denylist: only declared settings (minus
+    // sensitive-looking keys) and declared non-email record fields
+    // are served publicly, whatever is stored.
+    settings: Object.fromEntries(def.settings
+      .filter((s) => !/(key|secret|token|password|email)/i.test(s.key))
+      .map((s) => [s.key,
+        ((setting?.values as Record<string, unknown>) ?? {})[s.key] ??
+        defaultSettings(def)[s.key]])),
     records: (records as Record<string, unknown>[]).map((r) => ({
       ...r,
-      data: Object.fromEntries(Object.entries((r.data || {}) as Record<string, unknown>)
-        .filter(([k]) => !def.fields.some((f) => f.key === k && f.type === "email"))),
+      data: Object.fromEntries(def.fields
+        .filter((f) => f.type !== "email")
+        .filter((f) => ((r.data || {}) as Record<string, unknown>)[f.key] !== undefined)
+        .map((f) => [f.key, ((r.data || {}) as Record<string, unknown>)[f.key]])),
     })),
   });
 });

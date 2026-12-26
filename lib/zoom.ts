@@ -25,6 +25,7 @@
  * - GET  https://api.zoom.us/v2/users/me               (best-effort check)
  */
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypto";
+import { readTextCapped } from "./fetch-body";
 
 export type ZoomConfigRow = {
   enabled: boolean;
@@ -190,22 +191,20 @@ function apiBase(): string {
 }
 
 async function zoomFetch(fetchFn: FetchFn, url: string, init: RequestInit): Promise<Response> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 10_000);
   try {
-    return await fetchFn(url, { ...init, signal: controller.signal, redirect: "error" });
+    // AbortSignal.timeout stays armed while the body is consumed,
+    // so a slow-drip body cannot hang past 10 seconds.
+    return await fetchFn(url, { ...init, signal: AbortSignal.timeout(10_000), redirect: "error" });
   } catch (e) {
-    if ((e as Error)?.name === "AbortError")
+    if (["AbortError", "TimeoutError"].includes((e as Error)?.name))
       throw new ZoomError("Zoom API request timed out after 10 seconds.");
     throw new ZoomError("Could not reach Zoom: " + ((e as Error)?.message || "network error"));
-  } finally {
-    clearTimeout(timer);
   }
 }
 
 async function readJson(res: Response): Promise<Record<string, unknown>> {
   try {
-    const text = (await res.text()).slice(0, 256 * 1024);
+    const text = await readTextCapped(res, 256 * 1024);
     const data = JSON.parse(text);
     return data && typeof data === "object" ? (data as Record<string, unknown>) : {};
   } catch {
