@@ -24,7 +24,8 @@ import { withBasePath } from "@/lib/base-path";
  * to the promo site's assets) in BOTH vertical themes — theme
  * switching never swaps the logo. A Logo upload overrides the
  * public header/footer only; the admin panel logo is permanently
- * the promo logo (the template route never applies styles/civil
+ * the promo logo (dedicated /images/admin-logo.svg, byte-identical
+ * to townhall.software's assets/app-logo.svg) (the template route never applies styles/civil
  * branding to admin pages, and admin-wiring.js never rewrites the
  * sidebar logo).
  * When settings are the defaults, nothing is injected and pages are

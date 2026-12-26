@@ -192,7 +192,7 @@ test("every admin sidebar has the Login / Register icon left of its label", () =
       `${page} Login / Register sidebar icon`,
     );
     // Admin logo is permanently the promo logo.
-    assert.match(html, /src="\.\.\/images\/app-logo\.svg"/, `${page} admin promo logo`);
+    assert.match(html, /src="\.\.\/images\/admin-logo\.svg\?v=20261226d"/, `${page} admin promo logo`);
     assert.doesNotMatch(html, /civil\/logo|uploaded\/logo\.svg|logo-header/, page);
   }
 });

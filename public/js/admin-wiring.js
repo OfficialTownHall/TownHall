@@ -1032,6 +1032,48 @@
               "with none are omitted" : ""));
         var vSub = document.getElementById("chart-votes-subtitle");
         if (vSub) vSub.textContent = overviewSubtitle(tf, series);
+        /* Summary statistics for the main graph (Brian
+           2026-12-26, synced from static): derived only from
+           the same per-period values plotted above. */
+        (function () {
+          var vals = series.values || [], labels = series.labels || [];
+          var total = vals.reduce(function (s, v) { return s + num(v); }, 0);
+          var peakIndex = vals.reduce(function (best, v, i) {
+            return num(v) > num(vals[best]) ? i : best;
+          }, 0);
+          var active = vals.filter(function (v) { return num(v) > 0; }).length;
+          var average = vals.length ? total / vals.length : 0;
+          var averageText = average % 1 === 0 ? String(average)
+            : average.toFixed(1);
+          var setStat = function (id, value, detailId, detail) {
+            var el = document.getElementById(id);
+            if (el) el.textContent = value;
+            var d = document.getElementById(detailId);
+            if (d) d.textContent = detail;
+          };
+          setStat("chart-stat-total", fmtNum(total),
+            "chart-stat-total-detail", unit + " " + windowLabel);
+          setStat("chart-stat-average", averageText,
+            "chart-stat-average-detail", unit + " per graph period");
+          setStat("chart-stat-peak", fmtNum(vals[peakIndex] || 0),
+            "chart-stat-peak-detail",
+            (labels[peakIndex] || "No period") + " \u00b7 " + unit);
+          setStat("chart-stat-latest",
+            fmtNum(vals[vals.length - 1] || 0),
+            "chart-stat-latest-detail",
+            (labels[labels.length - 1] || "No period") +
+              " \u00b7 " + unit);
+          setStat("chart-stat-active", active + " / " + vals.length,
+            "chart-stat-active-detail", "periods with " + unit);
+          var strip = document.getElementById("chart-votes-statistics");
+          if (strip) strip.setAttribute("aria-label",
+            "Main graph statistics for " + statLabel + ": " + total +
+            " total " + windowLabel + ", average " + averageText +
+            " per period, peak " + (vals[peakIndex] || 0) + " in " +
+            (labels[peakIndex] || "no period") + ", latest " +
+            (vals[vals.length - 1] || 0) + ", " + active + " of " +
+            vals.length + " active periods");
+        })();
         var vEmpty = document.getElementById("chart-votes-empty");
         if (vEmpty) {
           /* Empty in-window is honest per-period data, not a bug:
@@ -1192,7 +1234,24 @@
                   row([cell("No date shown"), cell(rec.undated, true)]),
                   row([cell("Reconciled total (stat card total)"),
                     cell(rec.inWindow + rec.beforeWindow +
-                      rec.afterWindow + rec.undated, true)])
+                      rec.afterWindow + rec.undated, true)]),
+                  row([cell("Average per period"),
+                    cell(series.values.length
+                      ? Math.round((rec.inWindow /
+                          series.values.length) * 10) / 10 : 0, true)]),
+                  row([cell("Peak period"),
+                    cell(series.labels[series.values.indexOf(
+                      Math.max.apply(null, series.values.concat([0])))] ||
+                      "No period")]),
+                  row([cell("Peak period value"),
+                    cell(Math.max.apply(null,
+                      series.values.concat([0])), true)]),
+                  row([cell("Latest period value"),
+                    cell(series.values[series.values.length - 1] || 0,
+                      true)]),
+                  row([cell("Active periods"),
+                    cell(series.values.filter(function (v) {
+                      return v > 0; }).length, true)])
                 ].concat(tf.newsletterTotals ? [
                   row([cell("Newsletter subscribed (stat card)"),
                     cell(num(tf.newsletterTotals.subscribed), true)]),

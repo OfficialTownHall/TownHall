@@ -15,6 +15,26 @@ The **command-line installers** instead print any generated passwords
 once when they finish; save them then, because they are scrubbed from
 `.env` after install.
 
+## This package (updated December 26, 2026)
+
+This `townhall-nextjs.zip` includes the graphical installer
+(`installer/`, served at `/install`), the command-line installers
+(`install.sh`, `install.ps1`, `install-web.sh`), and the current
+TownHall application with all 27 Prisma migrations (`00_init`
+through `26_plugin_runtime`). It includes the December 26, 2026
+audit and security fixes (plugin trust-boundary allowlisting,
+least-privilege BOARD defaults on fresh installs, capped list and
+outbound-response sizes, and the styled plugin page), the Full User
+Guide with a video tutorial for each of its 18 sections in Admin →
+**Documentation**, create-a-template / create-a-plugin documentation,
+and the Marketplace flow: copy the API key shown on screen or in
+My Downloads, download the package ZIP alone, upload it in Admin →
+Templates/Plugins, paste the key, and choose **Activate**. The admin
+panel logo is permanently the TownHall logo from townhall.software;
+only the public-site logo can be changed (Admin → Template → Logo).
+Existing databases keep their stored role permissions — review
+Admin → Roles after upgrading if you want the new BOARD defaults.
+
 ## Requirements
 
 | Requirement | Notes |

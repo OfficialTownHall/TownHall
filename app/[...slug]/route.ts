@@ -545,7 +545,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
       `o.id="th-theme-switch-overlay";o.setAttribute("role","status");` +
       `o.setAttribute("aria-live","polite");o.setAttribute("aria-label","Switching theme, please wait");` +
       `o.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.25rem;background:#ffffff;transition:opacity .25s ease";` +
-      `o.innerHTML='<img src="${withBasePath("/images/app-logo.svg")}" alt="TownHall" style="width:220px;max-width:70vw;height:auto">' +` +
+      `o.innerHTML='<img src="${withBasePath("/images/admin-logo.svg?v=20261226d")}" alt="TownHall" style="width:220px;max-width:70vw;height:auto">' +` +
       `'<div class="th-theme-spinner" aria-hidden="true" style="width:44px;height:44px;border-radius:9999px;border:5px solid #dbe9f3;border-top-color:#2e7cc0"></div>' +` +
       `'<p data-th-switch-text style="margin:0;font:600 1rem/1.4 system-ui,sans-serif;color:#0d1b2e">' +` +
       `(({"civil-government":"Switching to Civil &amp; Local Government…","non-profit":"Switching to Non-Profit…",` +

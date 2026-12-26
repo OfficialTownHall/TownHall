@@ -31,7 +31,7 @@ test("Template > Logo page owns the primary + footer logo uploaders", () => {
   // Inline status line for upload/remove feedback.
   assert.match(logo, /id="style-status-msg"/);
   // Admin sidebar logo stays the permanent promo logo.
-  assert.match(logo, /<img src="\.\.\/images\/app-logo\.svg" alt="TownHall logo"/);
+  assert.match(logo, /<img src="\.\.\/images\/admin-logo\.svg\?v=20261226d" alt="TownHall logo"/);
 });
 
 test("Settings > Styles no longer carries the logo uploaders", () => {

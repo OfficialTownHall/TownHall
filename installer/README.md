@@ -2,6 +2,16 @@
 
 A no-dependency Node wizard that installs TownHall on a server.
 
+Updated December 26, 2026: this installer ships inside
+`townhall-nextjs.zip` with the current TownHall application (27
+migrations, `00_init` through `26_plugin_runtime`), the December 26
+audit/security fixes, the 18-section Full User Guide with video
+tutorials in Admin → Documentation, create-a-template/plugin docs,
+and Marketplace copy-key → upload ZIP alone → paste key →
+**Activate**. The admin panel logo is permanently the TownHall logo
+from townhall.software; the wizard's logo choice changes only the
+public-site logo.
+
 ## Install on your own domain
 
 1. Unzip `townhall-nextjs.zip` on your computer.

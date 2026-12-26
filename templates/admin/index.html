@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Overview — TownHall Admin</title>
   <link rel="icon" type="image/svg+xml" href="../images/favicon.svg" />
-  <link rel="preload" as="image" href="../images/app-logo.svg" />
+  <link rel="preload" as="image" href="../images/admin-logo.svg?v=20261226d" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -378,7 +378,7 @@ footer [data-newsletter-block] a,footer [data-newsletter-block] a *,[data-newsle
   <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-navy text-white transition-transform duration-300 lg:translate-x-0">
     <div class="admin-sidebar-head flex flex-col items-start gap-2 px-5 py-5">
       <div class="admin-sidebar-logo-row">
-        <span class="admin-sidebar-logo flex shrink-0 items-center justify-center rounded-lg bg-white px-2 py-1.5"><img src="../images/app-logo.svg" alt="TownHall logo" class="h-10 w-auto" /></span>
+        <span class="admin-sidebar-logo flex shrink-0 items-center justify-center rounded-lg bg-white px-2 py-1.5"><img src="../images/admin-logo.svg?v=20261226d" alt="TownHall logo" class="h-10 w-auto" /></span>
         <button type="button" data-admin-collapse-btn class="admin-collapse-btn" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar"><svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       </div>
       <span class="admin-sidebar-title min-w-0">
@@ -679,6 +679,13 @@ footer [data-newsletter-block] a,footer [data-newsletter-block] a *,[data-newsle
           <div class="relative mt-4 h-72">
             <canvas id="chart-votes" aria-label="Line chart of the selected statistic in the selected timeframe" role="img"></canvas>
             <p id="chart-votes-empty" class="absolute inset-0 hidden items-center justify-center text-center text-sm text-slate-500" role="status">No records yet.</p>
+          </div>
+          <div id="chart-votes-statistics" aria-label="Main graph statistics" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:.625rem;margin-top:1rem">
+            <div style="border:1px solid #dbeafe;border-radius:.75rem;background:#eff6ff;padding:.75rem"><div style="font-size:.6875rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#155282">Total in timeframe</div><div id="chart-stat-total" style="margin-top:.2rem;font-size:1.25rem;font-weight:800;line-height:1.15;color:#0d3a5c">—</div><div id="chart-stat-total-detail" style="margin-top:.15rem;font-size:.75rem;color:#64748b">Selected statistic</div></div>
+            <div style="border:1px solid #e2e8f0;border-radius:.75rem;background:#f8fafc;padding:.75rem"><div style="font-size:.6875rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#64748b">Average / period</div><div id="chart-stat-average" style="margin-top:.2rem;font-size:1.25rem;font-weight:800;line-height:1.15;color:#0d3a5c">—</div><div id="chart-stat-average-detail" style="margin-top:.15rem;font-size:.75rem;color:#64748b">Across graph periods</div></div>
+            <div style="border:1px solid #fde68a;border-radius:.75rem;background:#fffbeb;padding:.75rem"><div style="font-size:.6875rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#92400e">Peak period</div><div id="chart-stat-peak" style="margin-top:.2rem;font-size:1.25rem;font-weight:800;line-height:1.15;color:#0d3a5c">—</div><div id="chart-stat-peak-detail" style="margin-top:.15rem;font-size:.75rem;color:#64748b">Highest graph point</div></div>
+            <div style="border:1px solid #bbf7d0;border-radius:.75rem;background:#f0fdf4;padding:.75rem"><div style="font-size:.6875rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#166534">Latest period</div><div id="chart-stat-latest" style="margin-top:.2rem;font-size:1.25rem;font-weight:800;line-height:1.15;color:#0d3a5c">—</div><div id="chart-stat-latest-detail" style="margin-top:.15rem;font-size:.75rem;color:#64748b">Most recent graph point</div></div>
+            <div style="border:1px solid #ddd6fe;border-radius:.75rem;background:#f5f3ff;padding:.75rem"><div style="font-size:.6875rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5b21b6">Active periods</div><div id="chart-stat-active" style="margin-top:.2rem;font-size:1.25rem;font-weight:800;line-height:1.15;color:#0d3a5c">—</div><div id="chart-stat-active-detail" style="margin-top:.15rem;font-size:.75rem;color:#64748b">Periods with activity</div></div>
           </div>
         </div>
 

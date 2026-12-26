@@ -24,6 +24,8 @@ test("default logos are the promotional townhall.software logos", () => {
   assert.equal(md5("public/images/app-logo.svg"), "98d8acba10fa224214b7c3ec1adddf35");
   assert.equal(md5("public/images/app-logo-footer.svg"), "8c67c7b6ee503c1c1c39da2b2aee51d5");
   assert.equal(md5("public/images/favicon.svg"), "98d8acba10fa224214b7c3ec1adddf35");
+  // Dedicated admin-panel logo: same townhall.software promo logo.
+  assert.equal(md5("public/images/admin-logo.svg"), "98d8acba10fa224214b7c3ec1adddf35");
   assert.ok(isDefaultStyles(DEFAULT_STYLES));
   assert.ok(isDefaultStyles(sanitizeStyles(null)));
   assert.ok(isDefaultStyles(sanitizeStyles({ logoUrl: null, footerLogoUrl: null })));
@@ -53,7 +55,7 @@ test("every template header/footer/auth logo is the promo logo", () => {
     const html = readFileSync(file, "utf8");
     assert.doesNotMatch(html, /uploaded\/logo\.svg|Header-Footer\/logo-footer|logo-header\.jpg|civil\/logo/, file);
   }
-  for (const page of ["index.html", "login.html", "register.html", "forgot-password.html", "admin-login.html"]) {
+  for (const page of ["index.html", "login.html", "register.html", "forgot-password.html"]) {
     const html = readFileSync(path.join(process.cwd(), "templates", page), "utf8");
     assert.match(html, /src="images\/app-logo\.svg"/, page);
   }
@@ -75,12 +77,12 @@ test("admin logo is promo in server-rendered markup (first paint, no JS swap)", 
   const dir = path.join(process.cwd(), "templates/admin");
   for (const page of readdirSync(dir).filter((f) => f.endsWith(".html"))) {
     const html = readFileSync(path.join(dir, page), "utf8");
-    assert.match(html, /<link rel="preload" as="image" href="\.\.\/images\/app-logo\.svg" \/>/, page);
-    assert.match(html, /<img src="\.\.\/images\/app-logo\.svg" alt="TownHall logo"/, page);
+    assert.match(html, /<link rel="preload" as="image" href="\.\.\/images\/admin-logo\.svg\?v=20261226d" \/>/, page);
+    assert.match(html, /<img src="\.\.\/images\/admin-logo\.svg\?v=20261226d" alt="TownHall logo"/, page);
   }
   const login = readFileSync(path.join(process.cwd(), "templates/admin-login.html"), "utf8");
-  assert.match(login, /<link rel="preload" as="image" href="images\/app-logo\.svg" \/>/);
-  assert.match(login, /<img src="images\/app-logo\.svg" alt="TownHall"/);
+  assert.match(login, /<link rel="preload" as="image" href="images\/admin-logo\.svg\?v=20261226d" \/>/);
+  assert.match(login, /<img src="images\/admin-logo\.svg\?v=20261226d" alt="TownHall"/);
 });
 
 test("colour scheme: explicit choice overrides the theme default, untouched defaults inject nothing", async () => {
