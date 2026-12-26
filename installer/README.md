@@ -104,7 +104,11 @@ domain, with no port number. `INSTALLER_TOKEN` sets your own token (at least 32 
    email, unless Ticket System Settings defines its own From.
 5. **Overview**: Statistic/Timeframe dropdowns, Download XLS, Print;
    hamburger collapses the sidebar to an icon rail.
-6. Footer **Support** + Admin **Documentation**: 18 video tutorials.
+6. Footer **Support** + Admin **Documentation**: Full User Guide
+   (18 sections, each with a video tutorial), including how to
+   create a template or a plugin. Marketplace: copy the API key
+   shown on screen/My Downloads, upload the package ZIP alone in
+   Admin → Templates/Plugins, paste the key, **Activate**.
 7. Replace the demo data (or Delete All Demo Data), then back up
    database + `public/uploads/` + `.env` + `install.lock` +
    `.townhall-installed`. Full checklist: `../INSTALL.md`.

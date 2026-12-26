@@ -493,6 +493,12 @@ const PRESERVED_ENV_KEYS = [
   // a fresh dedicated key would likewise orphan a key stored
   // under the fallback.
   "MAILCHIMP_CONFIG_ENCRYPTION_KEY",
+  // Marketplace API key verification settings (Admin > Templates /
+  // Plugins). The default Marketplace URL needs no setting; preserve
+  // operator overrides across reinstalls. Demo mode is deliberately
+  // NOT preserved: a reinstall returns to live verification.
+  "MARKETPLACE_API_URL", "MARKETPLACE_API_TIMEOUT_MS",
+  "TOWNHALL_PACKAGE_STORAGE_DIR",
 ];
 
 /** .env lines for a graphical install. APP_URL (the trusted origin

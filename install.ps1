@@ -766,6 +766,11 @@ if ($keepEnv) {
       # Preserve a dedicated Mailchimp key if set; never generate
       # one here (would orphan a fallback-encrypted stored key).
       $(if (Old 'MAILCHIMP_CONFIG_ENCRYPTION_KEY') { "MAILCHIMP_CONFIG_ENCRYPTION_KEY=$(Env-Quote (Old 'MAILCHIMP_CONFIG_ENCRYPTION_KEY'))" })
+      # Marketplace API key verification overrides (default URL needs
+      # no setting). Demo mode is not preserved: reinstall = live.
+      $(if (Old 'MARKETPLACE_API_URL') { "MARKETPLACE_API_URL=$(Env-Quote (Old 'MARKETPLACE_API_URL'))" })
+      $(if (Old 'MARKETPLACE_API_TIMEOUT_MS') { "MARKETPLACE_API_TIMEOUT_MS=$(Env-Quote (Old 'MARKETPLACE_API_TIMEOUT_MS'))" })
+      $(if (Old 'TOWNHALL_PACKAGE_STORAGE_DIR') { "TOWNHALL_PACKAGE_STORAGE_DIR=$(Env-Quote (Old 'TOWNHALL_PACKAGE_STORAGE_DIR'))" })
       'NODE_ENV=production'
     )
     Write-EnvFile (($lines -join "`n") + "`n")

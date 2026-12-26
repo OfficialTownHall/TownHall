@@ -411,8 +411,13 @@ Email **is** wired: **by default, all TownHall email is delivered from the syste
    sidebar collapses it to an icon rail (hover for labels); click again
    to expand. On phones it opens the sidebar as a slide-in menu.
 10. **Help:** the public footer **Support** page is the novice feature
-    guide, and Admin → **Documentation** holds the full guide; both
-    include the 18 narrated, captioned video tutorials.
+    guide, and Admin → **Documentation** holds the Full User Guide
+    (18 sections, each with its own narrated, captioned video
+    tutorial), including how to create a template or a plugin.
+    Marketplace templates/plugins: buy at the Marketplace, copy the
+    API key shown on screen (or in My Downloads), download the
+    package ZIP alone, upload it in Admin → Templates/Plugins,
+    paste the key and choose **Activate**.
 11. **Replace the demo data:** edit or delete the sample petitions,
     blog posts, meetings, forums and projects, or use Admin →
     General Settings → Danger Zone → **Delete All Demo Data** (type DELETE;
