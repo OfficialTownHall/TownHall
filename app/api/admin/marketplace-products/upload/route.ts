@@ -80,14 +80,14 @@ export const POST = handle(async (req: Request) => {
         author: manifest.author, status: "INSTALLED",
         packageFile, packageSha256: parsed.sha256,
         packageSize: buf.length, entryCount: parsed.entryCount,
-        manifest: { ...manifest, pluginDefinition: parsed.pluginDefinition } as never, installedById: me.id,
+        manifest: { ...manifest, pluginDefinition: parsed.pluginDefinition, templateDefinition: parsed.templateDefinition } as never, installedById: me.id,
       },
       update: {
         name: manifest.name, version: manifest.version,
         description: manifest.description, author: manifest.author,
         status: "INSTALLED", packageFile, packageSha256: parsed.sha256,
         packageSize: buf.length, entryCount: parsed.entryCount,
-        manifest: { ...manifest, pluginDefinition: parsed.pluginDefinition } as never, installedById: me.id,
+        manifest: { ...manifest, pluginDefinition: parsed.pluginDefinition, templateDefinition: parsed.templateDefinition } as never, installedById: me.id,
         // New package = new activation: the previously bound API key
         // hash is cleared; paste the API key again to Activate.
         apiKeyHash: null, apiKeyLast4: null, verificationSource: null,
@@ -99,31 +99,44 @@ export const POST = handle(async (req: Request) => {
     await unlink(packagePath).catch(() => {});
     throw e;
   }
-  // Seed the declarative plugin runtime (sample records + default
-  // settings) the first time a plugin with plugin.json is uploaded.
-  if (parsed.pluginDefinition) {
-    const def = parsed.pluginDefinition;
-    const existingRecords = await (prisma as never as {
-      pluginRecord: { count: (a: unknown) => Promise<number> };
-    }).pluginRecord.count({ where: { installedProductId: row.id } }).catch(() => 0);
-    if (!existingRecords && def.sampleData.length) {
-      await (prisma as never as {
-        pluginRecord: { createMany: (a: unknown) => Promise<unknown> };
-      }).pluginRecord.createMany({
-        data: def.sampleData.map((data) => ({
-          installedProductId: row.id, data, source: "sample",
-        })),
-      }).catch(() => undefined);
-    }
+  // Seed the declarative runtime. Plugin: sample records on first
+  // install only (an update must not resurrect samples the admin
+  // deleted). Settings (plugin + template): defaults on first
+  // install; on re-upload/update saved values are kept and any
+  // settings the new package adds get their defaults.
+  const settingDefaults: Record<string, unknown> | null =
+    parsed.pluginDefinition
+      ? Object.fromEntries(
+          parsed.pluginDefinition.settings.map((x) => [x.key, x.default]))
+      : parsed.templateDefinition
+        ? { ...parsed.templateDefinition.settings }
+        : null;
+  if (parsed.pluginDefinition && !existing &&
+      parsed.pluginDefinition.sampleData.length) {
     await (prisma as never as {
-      pluginSetting: { upsert: (a: unknown) => Promise<unknown> };
-    }).pluginSetting.upsert({
+      pluginRecord: { createMany: (a: unknown) => Promise<unknown> };
+    }).pluginRecord.createMany({
+      data: parsed.pluginDefinition.sampleData.map((data) => ({
+        installedProductId: row.id, data, source: "sample",
+      })),
+    }).catch(() => undefined);
+  }
+  if (settingDefaults) {
+    const settingsDb = (prisma as never as {
+      pluginSetting: {
+        findUnique: (a: unknown) => Promise<{ values: unknown } | null>;
+        upsert: (a: unknown) => Promise<unknown>;
+      };
+    }).pluginSetting;
+    const saved = await settingsDb.findUnique({
       where: { installedProductId: row.id },
-      create: {
-        installedProductId: row.id,
-        values: Object.fromEntries(def.settings.map((x) => [x.key, x.default])),
-      },
-      update: {},
+    }).catch(() => null);
+    const savedValues = (saved?.values && typeof saved.values === "object"
+      ? saved.values : {}) as Record<string, unknown>;
+    await settingsDb.upsert({
+      where: { installedProductId: row.id },
+      create: { installedProductId: row.id, values: settingDefaults },
+      update: { values: { ...settingDefaults, ...savedValues } },
     }).catch(() => undefined);
   }
   // Remove the replaced package file (basename only, inside storage).
@@ -136,7 +149,14 @@ export const POST = handle(async (req: Request) => {
     { version: manifest.version, size: buf.length, entries: parsed.entryCount }, req);
   return json({
     product: publicProduct(row as unknown as Record<string, unknown>),
-    message: `${manifest.name} ${manifest.version} uploaded. Now paste your ` +
-      `API key from the Marketplace and click Activate.`,
+    message: `${manifest.name} ${manifest.version} uploaded.` +
+      (existing
+        ? " This replaced the previous package, so it must be activated again: "
+        : " Now ") +
+      `paste your API key from the Marketplace and click Activate.` +
+      (manifest.kind === "template" && !parsed.templateDefinition
+        ? " Note: this package has no template.json, so activating it will" +
+          " not restyle the public site."
+        : ""),
   }, existing ? 200 : 201);
 });

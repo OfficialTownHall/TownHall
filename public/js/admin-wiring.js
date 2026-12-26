@@ -6725,9 +6725,7 @@
           ? '<p class="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">' +
             esc(product.lastVerificationError) + "</p>" : "";
         var extraButtons =
-          (kind === "plugin"
-            ? '<button type="button" data-mp-view-settings="' + product.id + '" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">View Settings</button>'
-            : "") +
+          '<button type="button" data-mp-view-settings="' + product.id + '" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">View Settings</button>' +
           '<button type="button" data-mp-delete="' + product.id + '" data-mp-delete-name="' + esc(product.name) + '" class="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Delete</button>';
         var controls = active
           ? '<div class="flex flex-wrap gap-2"><button type="button" data-mp-deactivate="' + product.id + '" ' +
@@ -6761,7 +6759,11 @@
       }).join("");
     }
     function refresh() {
-      return api("GET", bp("/api/admin/marketplace-products?kind=" + kind)).then(render);
+      return api("GET", bp("/api/admin/marketplace-products?kind=" + kind)).then(render)
+        .then(function () {
+          return (kind === "plugin" ? loadPluginAdmin() : loadTemplateAdmin())
+            .catch(function () {});
+        });
     }
     if (!root.dataset.mpBound) {
       root.dataset.mpBound = "1";
@@ -6839,15 +6841,18 @@
         }
         var viewSettings = e.target.closest("[data-mp-view-settings]");
         if (viewSettings) {
+          var vsId = viewSettings.getAttribute("data-mp-view-settings");
           var target = document.querySelector(
-            '[data-plugin-admin="' + viewSettings.getAttribute("data-mp-view-settings") + '"]');
+            '[data-plugin-admin="' + vsId + '"],[data-template-admin="' + vsId + '"]');
           if (target) {
             target.scrollIntoView({ behavior: "smooth", block: "start" });
             target.setAttribute("tabindex", "-1");
             target.focus({ preventScroll: true });
           } else {
-            showError("Activate this plugin first — its settings appear under Plugin Settings & Records once it is Active.");
-            var section = document.getElementById("plugin-admin");
+            showError("This " + label + " package has no settings definition. " +
+              "Upload the current package ZIP from the Marketplace to replace it.");
+            var section = document.getElementById(
+              kind === "plugin" ? "plugin-admin" : "template-admin");
             if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
           }
           return;
@@ -6915,7 +6920,8 @@
         '" rows="3" ' + cls + ">" + esc(value == null ? "" : value) + "</textarea></div>";
     }
     var type = field.type === "date" ? "date" : field.type === "email" ? "email"
-      : field.type === "url" ? "url" : (field.type === "number" || field.type === "money") ? "number" : "text";
+      : field.type === "url" ? "url" : field.type === "color" ? "color"
+      : (field.type === "number" || field.type === "money") ? "number" : "text";
     return "<div>" + label + '<input id="' + id + '" data-plugin-field="' + esc(field.key) +
       '" type="' + type + '" value="' + esc(value == null ? "" : value) + '" ' + cls + "></div>";
   }
@@ -6949,8 +6955,11 @@
     return '<article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" data-plugin-admin="' + product.id + '">' +
       '<h3 class="text-base font-semibold text-navy">' + esc(product.name) + " settings</h3>" +
       '<p class="mt-1 text-sm text-slate-500">' + esc(def.purpose) +
-      ' Front-end page: <a class="font-semibold text-brand" href="../plugin.html?slug=' +
-      encodeURIComponent(product.slug) + '">plugin.html?slug=' + esc(product.slug) + "</a></p>" +
+      (product.status === "ACTIVE"
+        ? ' Front-end page: <a class="font-semibold text-brand" href="../plugin.html?slug=' +
+          encodeURIComponent(product.slug) + '">plugin.html?slug=' + esc(product.slug) + "</a>"
+        : " Not active yet — settings and records go live on its front-end page once you Activate it above.") +
+      "</p>" +
       '<div class="mt-4 grid gap-3 sm:grid-cols-2" data-plugin-settings>' + settings + "</div>" +
       '<button type="button" data-plugin-save-settings class="mt-3 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Save settings</button>' +
       '<h4 class="mt-6 text-sm font-semibold text-navy">' + esc(def.recordLabel) + " records</h4>" +
@@ -6995,19 +7004,106 @@
       });
     }
     return api("GET", bp("/api/admin/marketplace-products?kind=plugin")).then(function (data) {
-      var active = ((data && data.products) || []).filter(function (p) { return p.status === "ACTIVE"; });
-      if (!active.length) {
-        host.innerHTML = '<p class="text-sm text-slate-500">No activated plugins yet. Upload a plugin package and activate it with your API key above; its settings and records will appear here.</p>';
+      var installed = (data && data.products) || [];
+      if (!installed.length) {
+        host.innerHTML = '<p class="text-sm text-slate-500">No plugins installed yet. Upload a plugin package above; its settings and records will appear here, and go live once you activate it with your API key.</p>';
         return;
       }
-      return Promise.all(active.map(function (p) {
+      return Promise.all(installed.map(function (p) {
         return api("GET", bp("/api/admin/marketplace-products/" + p.id + "/plugin"))
           .then(function (d) { return renderPluginAdmin(p, d); })
           .catch(function () { return ""; });
       })).then(function (html) { host.innerHTML = html.join(""); });
     }).catch(function () {});
   }
-  function loadPlugins() { return loadMarketplaceProducts("plugin").then(loadPluginAdmin); }
+
+  /* Installed template palette/layout/content settings
+     (declarative template.json). Editable before activation;
+     applied to the public site while the template is Active. */
+  function renderTemplateAdmin(product, data) {
+    var def = data.definition;
+    var palette = data.palette || def.palette;
+    var swatches = ["primary", "accent", "background", "ink", "surface"].map(function (key) {
+      return '<div class="flex items-center gap-2"><span aria-hidden="true" style="display:inline-block;width:22px;height:22px;border-radius:6px;border:1px solid #cbd5e1;background:' +
+        esc(palette[key]) + '"></span><span class="text-sm text-slate-600">' +
+        esc(key) + " " + esc(palette[key]) + "</span></div>";
+    }).join("");
+    var layoutBits = [def.layout.variant];
+    if (def.layout.hero) layoutBits.push("hero: " + def.layout.hero);
+    if (def.layout.navigation) layoutBits.push("navigation: " + def.layout.navigation);
+    if (def.layout.radius) layoutBits.push("radius: " + def.layout.radius);
+    var settings = def.settingFields.map(function (f) {
+      return pluginFieldInput(f, data.settings[f.key], "ts-" + product.id);
+    }).join("");
+    return '<article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" data-template-admin="' + product.id + '">' +
+      '<h3 class="text-base font-semibold text-navy">' + esc(product.name) + " settings</h3>" +
+      '<p class="mt-1 text-sm text-slate-500">' +
+      (product.status === "ACTIVE"
+        ? "Active — this palette, layout and these content settings are applied to the public site. The admin panel keeps its original blue."
+        : "Not active yet — settings are saved here and apply to the public site once you Activate this template above. Only one template can be Active at a time.") +
+      "</p>" +
+      '<h4 class="mt-4 text-sm font-semibold text-navy">Palette</h4>' +
+      '<div class="mt-2 flex flex-wrap gap-x-5 gap-y-2">' + swatches + "</div>" +
+      '<h4 class="mt-4 text-sm font-semibold text-navy">Layout</h4>' +
+      '<p class="mt-1 text-sm text-slate-600">' + esc(layoutBits.join(" · ")) +
+      (def.layout.description ? " — " + esc(def.layout.description) : "") + "</p>" +
+      '<p class="mt-1 text-sm text-slate-600">Headings: ' + esc(def.typography.headings) +
+      "<br>Body: " + esc(def.typography.body) + "</p>" +
+      (def.sections.length
+        ? '<p class="mt-1 text-sm text-slate-600">Sections: ' + esc(def.sections.join(", ")) + "</p>" : "") +
+      (def.nav.length
+        ? '<p class="mt-1 text-sm text-slate-600">Navigation: ' +
+          esc(def.nav.map(function (n) { return n.label; }).join(", ")) + "</p>" : "") +
+      (settings
+        ? '<h4 class="mt-4 text-sm font-semibold text-navy">Content settings</h4>' +
+          '<div class="mt-2 grid gap-3 sm:grid-cols-2" data-template-settings>' + settings + "</div>" +
+          '<button type="button" data-template-save-settings class="mt-3 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark">Save settings</button>'
+        : '<p class="mt-4 text-sm text-slate-500">This template declares no editable content settings.</p>') +
+      "</article>";
+  }
+  function loadTemplateAdmin() {
+    var host = document.getElementById("mp-template-admin");
+    if (!host) return Promise.resolve();
+    if (!host.dataset.bound) {
+      host.dataset.bound = "1";
+      host.addEventListener("click", function (e) {
+        var article = e.target.closest("[data-template-admin]");
+        if (!article) return;
+        var save = e.target.closest("[data-template-save-settings]");
+        if (!save) return;
+        var id = article.getAttribute("data-template-admin");
+        save.disabled = true;
+        api("POST", bp("/api/admin/marketplace-products/" + id + "/template"),
+          { action: "saveSettings", values: readPluginFields(article.querySelector("[data-template-settings]")) })
+          .then(function (data) {
+            toast((data && data.message) || "Template settings saved");
+            return loadTemplateAdmin();
+          })
+          .catch(function (err) { toast(err.message || "Save failed"); })
+          .then(function () { save.disabled = false; });
+      });
+    }
+    return api("GET", bp("/api/admin/marketplace-products?kind=template")).then(function (data) {
+      var installed = (data && data.products) || [];
+      if (!installed.length) {
+        host.innerHTML = '<p class="text-sm text-slate-500">No templates installed yet. Upload a template package below; its palette, layout and content settings will appear here.</p>';
+        return;
+      }
+      return Promise.all(installed.map(function (p) {
+        return api("GET", bp("/api/admin/marketplace-products/" + p.id + "/template"))
+          .then(function (d) { return renderTemplateAdmin(p, d); })
+          .catch(function (err) {
+            return '<article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" data-template-admin="' + p.id + '">' +
+              '<h3 class="text-base font-semibold text-navy">' + esc(p.name) + " settings</h3>" +
+              '<p class="mt-1 text-sm text-slate-500">' +
+              esc(err.message || "This template package has no template.json definition.") +
+              "</p></article>";
+          });
+      })).then(function (html) { host.innerHTML = html.join(""); });
+    }).catch(function () {});
+  }
+
+  function loadPlugins() { return loadMarketplaceProducts("plugin"); }
 
   /* ---------------- page dispatch ---------------- */
   var LOADERS = {

@@ -1998,10 +1998,15 @@
     if (!list) return;
     var pattern = $(".petition", list);
     if (!pattern) return;
-    // Pagination numbers only after the vote list reaches 10:
-    // 10 petitions per page, and makePager hides the nav entirely
-    // while the list fits on one page (10 or fewer).
-    var pageSize = 10;
+    // Pagination numbers only after the vote list reaches the page
+    // size: 10 petitions per page by default, or the activated
+    // Marketplace template's petitionsPerPage content setting.
+    // makePager hides the nav entirely while the list fits on one
+    // page.
+    var templatePerPage = TH.template && TH.template.settings
+      ? Number(TH.template.settings.petitionsPerPage) : NaN;
+    var pageSize = Number.isFinite(templatePerPage) && templatePerPage >= 1
+      ? Math.min(50, Math.round(templatePerPage)) : 10;
     var patternClone = pattern.cloneNode(true);
     var state = { category: "all", featured: false, q: "", items: [], seq: 0 };
     var pager = makePager(

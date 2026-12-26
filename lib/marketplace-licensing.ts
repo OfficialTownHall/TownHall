@@ -3,6 +3,9 @@ import { inflateRawSync } from "zlib";
 import path from "path";
 import { ApiError } from "./api";
 import { validatePluginDefinition, type PluginDefinition } from "./plugin-runtime";
+import {
+  validateTemplateDefinition, type TemplateDefinition,
+} from "./template-runtime";
 
 /**
  * Premium Marketplace template/plugin licensing (Brian 2026-12-25).
@@ -59,6 +62,7 @@ export type ProductManifest = {
 export type ParsedPackage = {
   manifest: ProductManifest;
   pluginDefinition: PluginDefinition | null;
+  templateDefinition: TemplateDefinition | null;
   entryCount: number;
   uncompressedBytes: number;
   sha256: string;
@@ -263,6 +267,7 @@ export function parsePackageZip(buf: Buffer): ParsedPackage {
   let uncompressedBytes = 0;
   const manifests: ZipEntry[] = [];
   const pluginDefs: ZipEntry[] = [];
+  const templateDefs: ZipEntry[] = [];
   for (const entry of entries) {
     assertSafeEntryPath(entry.name);
     if (entry.flags & 0x1) {
@@ -295,6 +300,9 @@ export function parsePackageZip(buf: Buffer): ParsedPackage {
     }
     if (!entry.isDirectory && base === "plugin.json" && parts.length <= 2) {
       pluginDefs.push(entry);
+    }
+    if (!entry.isDirectory && base === "template.json" && parts.length <= 2) {
+      templateDefs.push(entry);
     }
   }
   if (manifests.length === 0) {
@@ -339,9 +347,35 @@ export function parsePackageZip(buf: Buffer): ParsedPackage {
     }
     pluginDefinition = validatePluginDefinition(defJson, manifest.slug);
   }
+  // Declarative template definition (palette/layout/typography/
+  // content settings). Templates without one still install (older
+  // packages), but only a package with template.json can restyle
+  // the public site when activated.
+  let templateDefinition: TemplateDefinition | null = null;
+  if (templateDefs.length > 1) {
+    throw new ApiError(400, "Package ZIP contains more than one template.json definition");
+  }
+  if (templateDefs.length === 1) {
+    if (manifest.kind !== "template") {
+      throw new ApiError(400, "Only template packages may contain template.json");
+    }
+    if (templateDefs[0].uncompressedSize > MAX_MANIFEST_BYTES) {
+      throw new ApiError(400, "template.json is too large");
+    }
+    let defJson: unknown;
+    try {
+      defJson = JSON.parse(
+        extractEntry(buf, templateDefs[0], MAX_MANIFEST_BYTES).toString("utf8"));
+    } catch (e) {
+      if (e instanceof ApiError) throw e;
+      throw new ApiError(400, "template.json is not valid JSON");
+    }
+    templateDefinition = validateTemplateDefinition(defJson, manifest.slug);
+  }
   return {
     manifest,
     pluginDefinition,
+    templateDefinition,
     entryCount: entries.filter((e) => !e.isDirectory).length,
     uncompressedBytes,
     sha256: createHash("sha256").update(buf).digest("hex"),

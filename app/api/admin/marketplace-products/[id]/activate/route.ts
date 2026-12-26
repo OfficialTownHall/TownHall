@@ -68,24 +68,65 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
     throw new ApiError(status, result.message);
   }
 
-  const row = await prisma.installedProduct.update({
-    where: { id },
-    data: {
-      status: "ACTIVE",
-      apiKeyHash: hashApiKey(apiKey),
-      apiKeyLast4: apiKeyLast4(apiKey),
-      verificationSource: result.source,
-      verifiedAt: now, activatedAt: now, deactivatedAt: null,
-      lastVerificationAt: now, lastVerificationError: null,
-    },
-  });
+  // One site, one template: activating a template deactivates any
+  // other ACTIVE template (its API key binding is kept, so it can
+  // be re-activated later by pasting its API key again).
+  let replacedTemplate: string | null = null;
+  let replacedIds: number[] = [];
+  if (kind === "template") {
+    const others = await prisma.installedProduct.findMany({
+      where: { kind: "TEMPLATE" as never, status: "ACTIVE" as never },
+      select: { id: true, name: true },
+    }).catch(() => []);
+    replacedIds = others.filter((o) => o.id !== product.id).map((o) => o.id);
+    if (replacedIds.length) {
+      replacedTemplate = others
+        .filter((o) => o.id !== product.id).map((o) => o.name).join(", ");
+    }
+  }
+
+  let row;
+  try {
+    row = await prisma.installedProduct.update({
+      where: { id },
+      data: {
+        status: "ACTIVE",
+        apiKeyHash: hashApiKey(apiKey),
+        apiKeyLast4: apiKeyLast4(apiKey),
+        verificationSource: result.source,
+        verifiedAt: now, activatedAt: now, deactivatedAt: null,
+        lastVerificationAt: now, lastVerificationError: null,
+      },
+    });
+  } catch (e) {
+    // Unique apiKeyHash raced with a concurrent activation.
+    if ((e as { code?: string })?.code === "P2002") {
+      throw new ApiError(409,
+        "That API key is already used by another installed product. " +
+        `Paste the API key shown for ${product.name} in your Marketplace purchase.`);
+    }
+    throw e;
+  }
+  if (replacedIds.length) {
+    await prisma.installedProduct.updateMany({
+      where: { id: { in: replacedIds } },
+      data: { status: "INACTIVE", deactivatedAt: now },
+    }).catch(() => undefined);
+  }
   await audit(me.id, "admin.marketplace_product.activate",
     `${kind}:${product.slug}`,
     { version: product.version, source: result.source }, req);
   return json({
     product: publicProduct(row as unknown as Record<string, unknown>),
-    message: result.source === "demo"
+    message: (result.source === "demo"
       ? `${product.name} is active (demo verification — no central Marketplace check).`
-      : `${product.name} is active. API key verified with the Marketplace.`,
+      : `${product.name} is active. API key verified with the Marketplace.`) +
+      (kind === "template"
+        ? " Its palette, layout and content settings now apply to the public" +
+          " site; the admin panel keeps its original blue."
+        : "") +
+      (replacedTemplate
+        ? ` ${replacedTemplate} was deactivated — only one template can be active.`
+        : ""),
   });
 });

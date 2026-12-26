@@ -6,6 +6,7 @@ import { getNavLinks, applyNavigationToHtml, getFooterLinks, applyFooterToHtml }
 import { getHeaderFooterLayout, applyHeaderFooterToHtml, applyCompanyNameToHtml, isDefaultHeaderFooter } from "@/lib/header-footer";
 import { getThemeBackgrounds, applyThemeBackgroundsToHtml, isDefaultThemeBackgrounds } from "@/lib/theme-backgrounds";
 import { getVerticalTheme, applyVerticalThemeToHtml, VERTICAL_THEME_BRANDING } from "@/lib/vertical-theme";
+import { getActiveTemplate, applyTemplateToHtml } from "@/lib/template-runtime";
 import { LOGIN_IMAGE_PAGES, getLoginImage, applyLoginImageToHtml } from "@/lib/login-image";
 import { ABOUT_PAGE_FILE, getAboutContent, applyAboutPageToHtml } from "@/lib/about-page";
 import { PAGE_BACKGROUND_FILES, getPageBackgrounds, applyPageBackgroundToHtml } from "@/lib/page-backgrounds";
@@ -310,6 +311,21 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
       headerFooter?.companyName, headerFooter?.companyNameExplicit);
   }
 
+  // Activated Marketplace template (Admin > Templates): palette,
+  // layout, typography and content settings applied server-side to
+  // public pages only, after Styles/vertical so the template the
+  // admin activated is the presentation in force. The admin panel
+  // and admin sign-in never get this pass — permanent original
+  // blue. No active template (or a package without template.json)
+  // injects nothing.
+  const activeTemplate = !isAdminSurface
+    ? await getActiveTemplate().catch(() => null)
+    : null;
+  if (activeTemplate) {
+    html = applyTemplateToHtml(
+      html, activeTemplate.definition, activeTemplate.settings);
+  }
+
   // Admin Settings > GitHub URL: controls the public top-bar GitHub
   // link in EVERY theme (applied after the vertical pass, and marked
   // data-vertical-keep, so the overlay cannot rewrite it). Unset or
@@ -495,6 +511,18 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
     // pages other than Admin > Theme are byte-identical to before.
     // Admin pages other than Theme never see the app theme at all.
     ...(themed || rel === "admin/theme.html" ? { verticalTheme } : {}),
+    // Active Marketplace template content settings for the wiring
+    // (petitions per page etc.); public pages only, like the CSS.
+    ...(activeTemplate
+      ? {
+          template: {
+            slug: activeTemplate.slug,
+            name: activeTemplate.name,
+            layout: activeTemplate.definition.layout.variant,
+            settings: activeTemplate.settings,
+          },
+        }
+      : {}),
   };
   const wiring = withBasePath(isAdmin ? "/js/admin-wiring.js" : "/js/app-wiring.js");
   const thScript =

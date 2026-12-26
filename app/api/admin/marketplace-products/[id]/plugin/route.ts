@@ -43,7 +43,10 @@ export const GET = handle(async (req: Request, ctx: { params: Promise<{ id: stri
   return json({
     product: { id, slug: row.slug, name: row.name, status: row.status },
     definition: def,
-    settings: setting?.values ?? defaultSettings(def),
+    settings: {
+      ...defaultSettings(def),
+      ...((setting?.values as Record<string, unknown>) ?? {}),
+    },
     records,
   });
 });

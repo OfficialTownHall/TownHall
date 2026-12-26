@@ -29,8 +29,11 @@ async function loadActive(slug: string) {
 export const GET = handle(async (_req: Request, ctx: { params: Promise<{ slug: string }> }) => {
   const { row, def } = await loadActive((await ctx.params).slug);
   const [records, setting] = await Promise.all([
+    // All records, not just seeded samples: records the admin adds
+    // (and accepted public submissions) are the front-end content.
+    // Sample rows stay labelled via their source.
     db.pluginRecord.findMany({
-      where: { installedProductId: row.id, source: "sample" }, orderBy: { createdAt: "desc" }, take: 100,
+      where: { installedProductId: row.id }, orderBy: { createdAt: "desc" }, take: 100,
     }),
     db.pluginSetting.findUnique({ where: { installedProductId: row.id } }),
   ]);
@@ -38,8 +41,10 @@ export const GET = handle(async (_req: Request, ctx: { params: Promise<{ slug: s
     slug: row.slug, name: row.name, purpose: def.purpose, cta: def.cta,
     recordLabel: def.recordLabel, fields: def.fields,
     publicSubmit: def.publicSubmit, palette: def.palette,
-    settings: Object.fromEntries(Object.entries(
-      (setting?.values as Record<string, unknown>) ?? defaultSettings(def))
+    settings: Object.fromEntries(Object.entries({
+      ...defaultSettings(def),
+      ...((setting?.values as Record<string, unknown>) ?? {}),
+    })
       .filter(([k]) => !/(key|secret|token|password|email)/i.test(k))),
     records: (records as Record<string, unknown>[]).map((r) => ({
       ...r,
