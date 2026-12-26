@@ -1,0 +1,14 @@
+Section 17: The Blog Editor, Plugins and Templates
+TownHall Full User Guide video tutorial
+
+The blog Body field is the TinyMCE rich-text editor, self-hosted with no API key. Every editor in TownHall uses the identical toolbar.
+
+Headings, quotes, code, fonts, colours, alignment, lists, links, tables, and preview: click in the Body area and type, then save.
+
+Existing styled content is preserved, and content is sanitised on save: scripts, event handlers, and unsafe links are stripped automatically.
+
+If the editor ever fails to load, a plain-text fallback is provided, so the post or thread can still be written and saved.
+
+Plugins are declarative packages: describe records, fields, settings, and sample data in JSON. Package code is never extracted or executed.
+
+Templates declare palette, layout, typography, and content. Zip, test with a test API key, submit for review, and keep seventy percent of every sale.

@@ -1,0 +1,14 @@
+Section 6: Blog and Comments
+TownHall Full User Guide video tutorial
+
+The TownHall Blog listing shows five posts at a time by default, with numbered pagination. Administrators can change that count in the admin panel.
+
+Every blog title, image, and Read link opens that post's own page, on the listing, in the sidebar, and in related posts, so shared links land correctly.
+
+The home hero slider shows featured posts only, newest first, each with one distinct image that stays the same in the hero, listing, and post page.
+
+A post page shows the featured image, the article, and a Blog Post Author section. When a skill matches the post, a Subject Expert link appears.
+
+Sign in to comment or reply. Replies are indented, comments carry thumbs up and down voting, and empty comments are rejected with a message.
+
+If moderation is on, your comment waits as Pending moderation, visible to you with an amber badge. Share buttons send posts to Facebook, X, Reddit, and LinkedIn.

@@ -1,11 +1,14 @@
-What TownHall Is
+Section 1: What TownHall Is
+TownHall Full User Guide video tutorial
 
-Welcome to TownHall, a member governance site for organizations that make decisions together, in one trusted place.
+Welcome to TownHall, a member governance site for organizations that make decisions together, on your own domain, in one trusted place.
 
-Instead of scattering decisions across email and chat, TownHall brings petitions and voting, a blog, meetings, forums, and projects together.
+Instead of scattering decisions across email and chat, TownHall brings petitions and voting, a blog, board meetings, forums, projects, and notifications together.
 
-Members read and discuss proposals, submit and vote on petitions, and follow meetings and projects as work moves forward.
+Members read and discuss proposals, submit and vote on petitions, comment on posts, and follow meetings and projects as the work moves forward.
 
-Every member has a profile with their background, occupation, and subject-matter expertise, so the community knows who is speaking.
+Every member has a profile with their background, occupation, and subject matter expertise, so the community knows who is speaking and what they know.
 
-TownHall is made for cooperatives, non-profits, credit unions, homeowners associations, local governments, schools, and member organizations of every kind.
+Administrators, board members, and moderators manage content, members, meetings, roles, and the site's appearance from one admin dashboard.
+
+TownHall is made for cooperatives, non-profits, credit unions, homeowners associations, local governments, schools, healthcare, and member organizations of every kind.

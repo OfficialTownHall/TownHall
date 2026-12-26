@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:05.200 --> 00:00:14.441
+Cannot vote or comment? You are probably signed out, or your account is suspended. Sign in and try again; both need a session.
+
+00:00:14.441 --> 00:00:24.782
+A locked vote means your personal window expired, by design. A missing comment is probably pending moderation, badged for you until approved.
+
+00:00:24.782 --> 00:00:33.290
+The admin login accepts only ADMIN, BOARD, and MODERATOR accounts. Members sign in at the normal login page instead.
+
+00:00:33.290 --> 00:00:43.998
+Cannot find Logo, Theme, Styles, or Navigation? They sit under the TEMPLATE heading in the admin sidebar, below Projects. Scroll the sidebar down.
+
+00:00:43.998 --> 00:00:53.679
+A rejected upload is usually format or size: images up to five megabytes. A blank editor toolbar usually clears with a hard refresh.
+
+00:00:53.679 --> 00:01:03.360
+Reset emails, Zoom buttons, database errors, and update problems each have a named fix in this section. Work the list top to bottom.

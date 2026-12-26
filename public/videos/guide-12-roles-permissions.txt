@@ -1,11 +1,14 @@
-Roles and Permissions
+Section 12: Roles and Permissions
+TownHall Full User Guide video tutorial
 
-TownHall has five roles. Visitors read public pages, and members vote, comment, submit petitions, and manage their own profile.
+Visitors read public pages. Members vote, comment, submit petitions, post in forums, and manage their own profile and settings.
 
-Moderators and board members also get dashboard access, and administrators have full access to run the whole site.
+Moderators add dashboard access and moderation. Board members add dashboard access too. What each may do is set by the permission matrix.
 
-In Admin, Roles and Permissions edits the permission matrix: which roles may moderate comments, manage members, change settings, and more.
+Administrators have full dashboard access, and the ADMIN row of the permission matrix is locked on, so full access can never be switched off.
 
-Only administrators can create admin accounts or change the matrix, and nobody can demote or suspend themselves or the last admin.
+Admin, Roles and Permissions edits the matrix: who may moderate comments, manage settings, manage members, tickets, the newsletter, and more.
 
-Every admin change is written to the audit log, so role and permission changes are always accountable.
+You cannot demote or suspend yourself, or the last admin. Those guard rails keep the site from locking everyone out by accident.
+
+Every admin change is written to the audit log, so there is always a record of who changed what, and when they changed it.

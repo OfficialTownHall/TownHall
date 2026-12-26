@@ -765,7 +765,7 @@ export function applyAboutPageToHtml(
            template; public/js/vertical-theme.js swaps the active
            theme's narrated/captioned video in. */
         inner =
-          `<video data-about-theme-video controls playsinline preload="metadata" poster="${withBasePath("/videos/about-cooperative.jpg")}" class="h-full w-full" title="${title}" aria-label="${title}" src="${withBasePath("/videos/about-cooperative.mp4")}"><track kind="captions" src="${withBasePath("/videos/about-cooperative.vtt")}" srclang="en" label="English" default></video>`;
+          `<video data-about-theme-video controls playsinline preload="metadata" poster="${withBasePath("/videos/about-cooperative.jpg?v=intro-v7")}" class="h-full w-full" title="${title}" aria-label="${title}" src="${withBasePath("/videos/about-cooperative.mp4?v=intro-v7")}"><track kind="captions" src="${withBasePath("/videos/about-cooperative.vtt?v=intro-v7")}" srclang="en" label="English" default></video>`;
       } else if (content.intro.videoType === "youtube") {
         const id = parseYouTubeId(content.intro.youtubeUrl);
         if (id) inner =

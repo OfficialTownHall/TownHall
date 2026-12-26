@@ -1,11 +1,14 @@
-Account Settings
+Section 11: Account Settings
+TownHall Full User Guide video tutorial
 
 Account Settings lives in your name menu. Six pages cover your account, vote history, notifications, security, privacy, and deactivation.
 
-On the main page, update your name, username, about text, website and social links, expert tags, and email, then press Save.
+Update your photo, name, username, about text, website and social links, expert tags, and email, then press Save. Your photo saves separately, at once.
 
-The Security page changes your password and turns on two-factor authentication with an authenticator app and backup recovery codes.
+Vote History shows how you voted, petition by petition, so you can always check your own record before a window closes.
 
-Privacy switches choose what other members can see, and notification switches choose what TownHall tells you about. Both save automatically.
+The Security page changes your password and turns on two-factor authentication with an authenticator app and backup recovery codes. Keep those codes safe.
 
-Vote History shows how you voted. Deactivation and deletion sit at the bottom of settings, so read those carefully before using them.
+Privacy switches choose what other members can see, including your email and links, and they save automatically the moment you flip them.
+
+Deactivation and deletion sit at the bottom of settings. Read those pages carefully first, because in the app they take effect immediately.

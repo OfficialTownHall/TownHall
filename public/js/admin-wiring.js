@@ -4511,7 +4511,7 @@
         return '<div class="about-video-preview"><iframe src="https://www.youtube-nocookie.com/embed/' +
           youtubeId(v.youtubeUrl) + '" title="About video preview" allowfullscreen loading="lazy"></iframe></div>';
       if (v.videoType === "theme")
-        return '<div class="about-video-preview"><video controls preload="metadata" poster="../videos/about-cooperative.jpg" src="../videos/about-cooperative.mp4"></video></div>' +
+        return '<div class="about-video-preview"><video controls preload="metadata" poster="../videos/about-cooperative.jpg?v=intro-v7" src="../videos/about-cooperative.mp4?v=intro-v7"><track kind="captions" src="../videos/about-cooperative.vtt?v=intro-v7" srclang="en" label="English captions" default></video></div>' +
           '<p class="mt-2 text-sm text-slate-500">The active theme\'s example explainer video shows on the About page (Cooperative preview above; each theme has its own).</p>';
       if (v.videoType === "upload" && v.videoUpload)
         return '<div class="about-video-preview"><video controls preload="metadata" src="' +

@@ -1,0 +1,14 @@
+Section 5: Petitions and Voting
+TownHall Full User Guide video tutorial
+
+The TownHall page and home page list petitions by category. Open a petition title, or its Read Full Vote link, to read the full proposal.
+
+The petition page shows the full text, the author section, vote counts, status, and member comments, so you can weigh the discussion first.
+
+You must be signed in to vote. Every petition starts at zero votes with status INCOMPLETE, and your vote changes your status to COMPLETE.
+
+Your voting window is personal: one hour by default from when you vote. Inside it you can change or withdraw; after it, the petition is CLOSED for you only.
+
+Members who have not voted can still vote at any time. There is no global close, and withdrawing your vote returns your status to INCOMPLETE.
+
+Use the Submit a Petition form while signed in. Your petition goes live immediately, administrators are notified, and you land on its own page.

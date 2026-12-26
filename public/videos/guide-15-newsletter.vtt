@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:05.200 --> 00:00:15.362
+The Subscribe to Our Newsletter form sits in the footer of the client pages. Every signup is stored, creates a support ticket, and gets a confirmation.
+
+00:00:15.362 --> 00:00:23.976
+View Email List shows every subscriber with counts, live search, a status filter, source page, ticket, and Mailchimp sync state.
+
+00:00:23.976 --> 00:00:33.533
+Add Email Contact adds someone by hand, with optional tags. Duplicates are refused, and an unsubscribed address is never reactivated silently.
+
+00:00:33.533 --> 00:00:42.820
+Export CSV downloads the filtered list, Print List prints every subscriber in a clean table, and Export to Mailchimp syncs when connected.
+
+00:00:42.820 --> 00:00:52.107
+Newsletter Settings controls the reply email: on and off switches, subject, rich-text body, preview with sample data, and Send Test Email.
+
+00:00:52.107 --> 00:01:02.000
+Variables personalise the reply, and if you remove the unsubscribe variable, an unsubscribe link is added automatically, so leaving is always easy.

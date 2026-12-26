@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:05.200 --> 00:00:15.443
+TownHall installs on your own domain. Start with the graphical website installer; the manual installation instructions in this section are the fallback.
+
+00:00:15.443 --> 00:00:24.675
+You need a web browser, Node.js twenty LTS, your own MySQL eight or MariaDB database, a writable app folder, and HTTPS for a public site.
+
+00:00:24.675 --> 00:00:34.581
+Download townhall-nextjs dot zip, unzip it on your computer, then upload the whole folder by FTP, keeping the folder structure exactly as unzipped.
+
+00:00:34.581 --> 00:00:44.352
+In your hosting panel, create a Node.js application for your domain. There is nothing to type into a command window; you use the panel's buttons.
+
+00:00:44.352 --> 00:00:54.730
+Open your installation address and follow the wizard: it checks the server, connects your database, and asks for your site name and administrator account.
+
+00:00:54.730 --> 00:01:05.040
+After installing, sign in at the admin login, work through the first-run checklist, and set your logo, colours, and navigation before you invite members.

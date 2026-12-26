@@ -1,0 +1,14 @@
+Section 16: Template, Marketplace Templates and Plugins
+TownHall Full User Guide video tutorial
+
+Under TEMPLATE in the admin sidebar, Logo sets your primary and footer logos with previews. Remove one to restore the default TownHall logo.
+
+Styles holds only Colour Scheme and Site Font. Pick a preset or custom colours, click a font card, and the public site updates immediately.
+
+Navigation edits primary and footer links: label and address per row, reorder with the arrows, remove with the cross, unsafe addresses rejected.
+
+Header and Footer chooses the layout and your copyright name. Theme sets backgrounds for the top bar, hero, footer, and page headers.
+
+Purchase a template on the Marketplace, copy the API key shown for your purchase, and download the package ZIP. The key is never inside the ZIP.
+
+Upload the ZIP in your TownHall admin, paste your API key, and click Activate. TownHall verifies it with the Marketplace; only one template is active at a time.

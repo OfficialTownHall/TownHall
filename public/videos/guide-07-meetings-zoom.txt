@@ -1,0 +1,14 @@
+Section 7: Meetings and Zoom
+TownHall Full User Guide video tutorial
+
+The Meetings page lists board meetings with their agenda, date and time, and join information. Online meetings are labelled Online, Video Call.
+
+There is no RSVP button. When a Zoom or manual join link exists, a Join Meeting button appears; click it at meeting time to join.
+
+New to formal procedure? The Roberts Rules assistant explains motions, seconds, debate, and voting in plain steps before you take your seat.
+
+After a meeting, published minutes open in a Minutes Published window with Download and Print, so the official record is easy to keep.
+
+Administrators add and edit meetings in the dashboard, publish minutes, and choose a Zoom meeting or paste a manual join link as a fallback.
+
+Zoom uses Server-to-Server OAuth: enter the account, client, and host details in Settings, then use Test Connection before your first live meeting.

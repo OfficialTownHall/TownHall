@@ -1,0 +1,15 @@
+How to Create a Plugin
+
+How to Create a Plugin. Build it, package it, test it, and sell it on the TownHall Marketplace.
+
+Plan your plugin. Decide the one job your plugin does, the records it keeps, and the settings an admin can change. Plugins are declarative: fields, settings and sample records, not uploaded code.
+
+Create the package folder. Make a folder named with your slug, for example my-plugin. Inside it put product.json, plugin.json, README.md, INSTALLATION.md, DOCUMENTATION.md and LICENSE.txt.
+
+Write product.json. Set slug, kind to plugin, name, version 1.0.0, apiVersion 1.0, author, category and a short description. The slug must match your Marketplace product exactly.
+
+Write plugin.json. Define purpose, recordLabel, fields with key, label, type and required, settings with defaults, and sampleData records so buyers see it working immediately.
+
+Zip and test. Zip the folder as my-plugin-1.0.0.zip. Never put an API key inside. Upload it in TownHall admin under PLUGINS, paste a test API key, and choose Activate.
+
+Submit and sell. Submit the package, screenshots, description, price and vertical for Marketplace review. You keep seventy percent of every sale, and buyers activate with their copied API key.

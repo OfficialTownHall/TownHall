@@ -1,16 +1,19 @@
 WEBVTT
 
-00:09.400 --> 00:19.906
-Administrators, board members, and moderators sign in at the admin login. The sidebar groups governance, content, community, projects, template, and system tools.
+00:00:05.200 --> 00:00:15.483
+Administrators, board members, and moderators sign in at slash admin. Member credentials are denied there; members use the normal login page.
 
-00:19.906 --> 00:29.116
-Governance covers petitions and voting, categories, roadmap and priorities, and board meetings, including Zoom settings and published minutes.
+00:00:15.483 --> 00:00:25.474
+The sidebar groups Overview, Governance, Content, Community, Projects, Template, and System, with Documentation and View Site at the end.
 
-00:29.116 --> 00:37.287
-Content covers blog posts, policy pages, and notifications. Community covers members, roles, comments, moderation, and forums.
+00:00:25.474 --> 00:00:35.611
+Overview summarises your site with stat cards and graphs drawn from the real records, with print and spreadsheet export when you need them.
 
-00:37.287 --> 00:45.394
-Projects covers projects, sprints, backlogs, and releases, while Reports shows live statistics with print and export options.
+00:00:35.611 --> 00:00:45.820
+Approve, flag, pass, or delete petitions, manage voting categories, meetings, blog posts, about pages, policies, and notification templates.
 
-00:45.394 --> 00:53.760
-Actions update in place without refreshing the page, and Documentation in the sidebar holds this full guide whenever you need it.
+00:00:45.820 --> 00:00:56.249
+Members, roles, comments, moderation, and forums sit beside projects, sprints, releases, and reports, all updating in place without refreshing.
+
+00:00:56.249 --> 00:01:06.240
+The Documentation page in the sidebar holds this full user guide in the admin theme, with a video tutorial at the start of every section.

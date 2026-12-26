@@ -1,0 +1,23 @@
+WEBVTT
+
+00:00:07.200 --> 00:00:13.675
+How to Create a Plugin. Build it, package it, test it, and sell it on the TownHall Marketplace.
+
+00:00:13.675 --> 00:00:26.450
+Plan your plugin. Decide the one job your plugin does, the records it keeps, and the settings an admin can change. Plugins are declarative: fields, settings and sample records, not uploaded code.
+
+00:00:26.450 --> 00:00:41.585
+Create the package folder. Make a folder named with your slug, for example my-plugin. Inside it put product.json, plugin.json, README.md, INSTALLATION.md, DOCUMENTATION.md and LICENSE.txt.
+
+00:00:41.585 --> 00:00:56.265
+Write product.json. Set slug, kind to plugin, name, version 1.0.0, apiVersion 1.0, author, category and a short description. The slug must match your Marketplace product exactly.
+
+00:00:56.265 --> 00:01:09.100
+Write plugin.json. Define purpose, recordLabel, fields with key, label, type and required, settings with defaults, and sampleData records so buyers see it working immediately.
+
+00:01:09.100 --> 00:01:20.970
+Zip and test. Zip the folder as my-plugin-1.0.0.zip. Never put an API key inside. Upload it in TownHall admin under PLUGINS, paste a test API key, and choose Activate.
+
+00:01:20.970 --> 00:01:34.005
+Submit and sell. Submit the package, screenshots, description, price and vertical for Marketplace review. You keep seventy percent of every sale, and buyers activate with their copied API key.
+

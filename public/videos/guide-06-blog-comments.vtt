@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:05.200 --> 00:00:15.297
+The TownHall Blog listing shows five posts at a time by default, with numbered pagination. Administrators can change that count in the admin panel.
+
+00:00:15.297 --> 00:00:25.737
+Every blog title, image, and Read link opens that post's own page, on the listing, in the sidebar, and in related posts, so shared links land correctly.
+
+00:00:25.737 --> 00:00:35.834
+The home hero slider shows featured posts only, newest first, each with one distinct image that stays the same in the hero, listing, and post page.
+
+00:00:35.834 --> 00:00:45.725
+A post page shows the featured image, the article, and a Blog Post Author section. When a skill matches the post, a Subject Expert link appears.
+
+00:00:45.725 --> 00:00:55.341
+Sign in to comment or reply. Replies are indented, comments carry thumbs up and down voting, and empty comments are rejected with a message.
+
+00:00:55.341 --> 00:01:06.400
+If moderation is on, your comment waits as Pending moderation, visible to you with an amber badge. Share buttons send posts to Facebook, X, Reddit, and LinkedIn.

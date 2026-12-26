@@ -1,16 +1,19 @@
 WEBVTT
 
-00:09.400 --> 00:17.265
-TownHall has five roles. Visitors read public pages, and members vote, comment, submit petitions, and manage their own profile.
+00:00:05.200 --> 00:00:13.918
+Visitors read public pages. Members vote, comment, submit petitions, post in forums, and manage their own profile and settings.
 
-00:17.265 --> 00:24.325
-Moderators and board members also get dashboard access, and administrators have full access to run the whole site.
+00:00:13.918 --> 00:00:23.322
+Moderators add dashboard access and moderation. Board members add dashboard access too. What each may do is set by the permission matrix.
 
-00:24.325 --> 00:32.872
-In Admin, Roles and Permissions edits the permission matrix: which roles may moderate comments, manage members, change settings, and more.
+00:00:23.322 --> 00:00:33.001
+Administrators have full dashboard access, and the ADMIN row of the permission matrix is locked on, so full access can never be switched off.
 
-00:32.872 --> 00:40.923
-Only administrators can create admin accounts or change the matrix, and nobody can demote or suspend themselves or the last admin.
+00:00:33.001 --> 00:00:42.679
+Admin, Roles and Permissions edits the matrix: who may moderate comments, manage settings, manage members, tickets, the newsletter, and more.
 
-00:40.923 --> 00:47.240
-Every admin change is written to the audit log, so role and permission changes are always accountable.
+00:00:42.679 --> 00:00:51.466
+You cannot demote or suspend yourself, or the last admin. Those guard rails keep the site from locking everyone out by accident.
+
+00:00:51.466 --> 00:00:59.840
+Every admin change is written to the audit log, so there is always a record of who changed what, and when they changed it.

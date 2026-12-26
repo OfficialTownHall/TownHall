@@ -1,11 +1,14 @@
-The Admin Dashboard
+Section 13: The Admin Dashboard
+TownHall Full User Guide video tutorial
 
-Administrators, board members, and moderators sign in at the admin login. The sidebar groups governance, content, community, projects, template, and system tools.
+Administrators, board members, and moderators sign in at slash admin. Member credentials are denied there; members use the normal login page.
 
-Governance covers petitions and voting, categories, roadmap and priorities, and board meetings, including Zoom settings and published minutes.
+The sidebar groups Overview, Governance, Content, Community, Projects, Template, and System, with Documentation and View Site at the end.
 
-Content covers blog posts, policy pages, and notifications. Community covers members, roles, comments, moderation, and forums.
+Overview summarises your site with stat cards and graphs drawn from the real records, with print and spreadsheet export when you need them.
 
-Projects covers projects, sprints, backlogs, and releases, while Reports shows live statistics with print and export options.
+Approve, flag, pass, or delete petitions, manage voting categories, meetings, blog posts, about pages, policies, and notification templates.
 
-Actions update in place without refreshing the page, and Documentation in the sidebar holds this full guide whenever you need it.
+Members, roles, comments, moderation, and forums sit beside projects, sprints, releases, and reports, all updating in place without refreshing.
+
+The Documentation page in the sidebar holds this full user guide in the admin theme, with a video tutorial at the start of every section.

@@ -1,0 +1,14 @@
+Section 14: Support Tickets
+TownHall Full User Guide video tutorial
+
+The admin sidebar SUPPORT section runs the built-in ticket system: Create Ticket, List Tickets, and Ticket System Settings, for staff roles.
+
+Create Ticket opens a ticket for someone: name, email, subject, department, category, priority, assignee, description, and a staff-only internal note.
+
+List Tickets searches and filters by status, priority, department, source, and assignee, with counts, sorting, and pagination. Overdue tickets are badged.
+
+Assign a ticket to an admin, board member, or moderator, and they are emailed. Public replies are emailed to the member; internal notes never are.
+
+Members follow their own tickets under My Tickets, where they can reply, close, and reopen. Forms on the site create tickets automatically too.
+
+Ticket System Settings controls the notification and From addresses, email logo and signature, and the templates. Send a test email before going live.

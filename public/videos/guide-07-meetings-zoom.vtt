@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:05.200 --> 00:00:15.370
+The Meetings page lists board meetings with their agenda, date and time, and join information. Online meetings are labelled Online, Video Call.
+
+00:00:15.370 --> 00:00:24.544
+There is no RSVP button. When a Zoom or manual join link exists, a Join Meeting button appears; click it at meeting time to join.
+
+00:00:24.544 --> 00:00:34.500
+New to formal procedure? The Roberts Rules assistant explains motions, seconds, debate, and voting in plain steps before you take your seat.
+
+00:00:34.500 --> 00:00:44.030
+After a meeting, published minutes open in a Minutes Published window with Download and Print, so the official record is easy to keep.
+
+00:00:44.030 --> 00:00:53.986
+Administrators add and edit meetings in the dashboard, publish minutes, and choose a Zoom meeting or paste a manual join link as a fallback.
+
+00:00:53.986 --> 00:01:04.440
+Zoom uses Server-to-Server OAuth: enter the account, client, and host details in Settings, then use Test Connection before your first live meeting.

@@ -1,0 +1,15 @@
+How to Create a Template
+
+How to Create a Template. Build it, package it, test it, and sell it on the TownHall Marketplace.
+
+Design your template. Choose a distinct layout, palette and typography for your vertical. Keep the primary navigation: Home, TownHall, Blog, Meetings, Forums and Projects. Avoid pink; make every color scheme unique.
+
+Build the six pages. Create index, townhall, blog, meetings, forums and projects pages, with assets for style, script and photos. Make it fully responsive, accessible, and dependency free.
+
+Write product.json. In your slug folder, set slug, kind to template, name, version 1.0.0, apiVersion 1.0, author, category, description, entrypoint index.html, design and palette.
+
+Write template.json. Declare palette, layout, typography, sections, settings and navigation so TownHall can apply your design to the public site while the admin panel stays blue.
+
+Zip and test. Add README, INSTALLATION, DOCUMENTATION, FAQ and LICENSE files, then zip as my-template-1.0.0.zip. Never include an API key. Upload under TEMPLATES, paste a test key, and Activate.
+
+Submit and sell. Submit screenshots, a demo, description, price and vertical for Marketplace review. You keep seventy percent of every sale, and only one template is active at a time.

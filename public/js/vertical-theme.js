@@ -76,13 +76,13 @@
   function applyAboutVideo() {
     var v = document.querySelector("[data-about-theme-video]");
     if (!v || inAdmin) return;
-    var slug = get();
+    var slug = get() === "default" ? "cooperative" : get();
     var base = prefix + "videos/about-" + slug;
-    if (v.getAttribute("src") !== base + ".mp4") {
-      v.setAttribute("src", base + ".mp4");
-      v.setAttribute("poster", base + ".jpg");
+    if (v.getAttribute("src") !== base + ".mp4?v=intro-v7") {
+      v.setAttribute("src", base + ".mp4?v=intro-v7");
+      v.setAttribute("poster", base + ".jpg?v=intro-v7");
       var track = v.querySelector("track");
-      if (track) track.setAttribute("src", base + ".vtt");
+      if (track) track.setAttribute("src", base + ".vtt?v=intro-v7");
       v.load();
     }
   }

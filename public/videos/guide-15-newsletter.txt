@@ -1,0 +1,14 @@
+Section 15: Newsletter and Mailchimp
+TownHall Full User Guide video tutorial
+
+The Subscribe to Our Newsletter form sits in the footer of the client pages. Every signup is stored, creates a support ticket, and gets a confirmation.
+
+View Email List shows every subscriber with counts, live search, a status filter, source page, ticket, and Mailchimp sync state.
+
+Add Email Contact adds someone by hand, with optional tags. Duplicates are refused, and an unsubscribed address is never reactivated silently.
+
+Export CSV downloads the filtered list, Print List prints every subscriber in a clean table, and Export to Mailchimp syncs when connected.
+
+Newsletter Settings controls the reply email: on and off switches, subject, rich-text body, preview with sample data, and Send Test Email.
+
+Variables personalise the reply, and if you remove the unsubscribe variable, an unsubscribe link is added automatically, so leaving is always easy.

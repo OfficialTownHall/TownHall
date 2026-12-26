@@ -1,0 +1,14 @@
+Section 18: Troubleshooting
+TownHall Full User Guide video tutorial
+
+Cannot vote or comment? You are probably signed out, or your account is suspended. Sign in and try again; both need a session.
+
+A locked vote means your personal window expired, by design. A missing comment is probably pending moderation, badged for you until approved.
+
+The admin login accepts only ADMIN, BOARD, and MODERATOR accounts. Members sign in at the normal login page instead.
+
+Cannot find Logo, Theme, Styles, or Navigation? They sit under the TEMPLATE heading in the admin sidebar, below Projects. Scroll the sidebar down.
+
+A rejected upload is usually format or size: images up to five megabytes. A blank editor toolbar usually clears with a hard refresh.
+
+Reset emails, Zoom buttons, database errors, and update problems each have a named fix in this section. Work the list top to bottom.

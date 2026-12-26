@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:05.200 --> 00:00:15.011
+The admin sidebar SUPPORT section runs the built-in ticket system: Create Ticket, List Tickets, and Ticket System Settings, for staff roles.
+
+00:00:15.011 --> 00:00:25.523
+Create Ticket opens a ticket for someone: name, email, subject, department, category, priority, assignee, description, and a staff-only internal note.
+
+00:00:25.523 --> 00:00:36.315
+List Tickets searches and filters by status, priority, department, source, and assignee, with counts, sorting, and pagination. Overdue tickets are badged.
+
+00:00:36.315 --> 00:00:46.547
+Assign a ticket to an admin, board member, or moderator, and they are emailed. Public replies are emailed to the member; internal notes never are.
+
+00:00:46.547 --> 00:00:56.568
+Members follow their own tickets under My Tickets, where they can reply, close, and reopen. Forms on the site create tickets automatically too.
+
+00:00:56.568 --> 00:01:07.080
+Ticket System Settings controls the notification and From addresses, email logo and signature, and the templates. Send a test email before going live.

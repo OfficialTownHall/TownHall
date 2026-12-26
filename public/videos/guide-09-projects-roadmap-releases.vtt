@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:05.200 --> 00:00:14.198
+Projects lists your organization's cooperative projects, so members can see what is being built and how the work is progressing.
+
+00:00:14.198 --> 00:00:24.251
+Every project page shows its description, tasks, milestones, and comments in one place, and ticket numbers link to the individual ticket pages.
+
+00:00:24.251 --> 00:00:34.726
+Active Sprints opens the current sprint. Its statistics are computed from that sprint's live projects and tasks, and every sprint lists its projects.
+
+00:00:34.726 --> 00:00:43.935
+The Backlog lists projects waiting to be scheduled, each linking to its own page, so planned work is visible and nothing gets lost.
+
+00:00:43.935 --> 00:00:52.653
+Roadmap and Priorities shows roadmap items in priority order, so members can see what is planned next and what matters most.
+
+00:00:52.653 --> 00:01:03.760
+Releases lists finished work from the admin project system. Administrators manage projects, sprints, backlogs, releases, and roadmap items from the dashboard.
