@@ -24,8 +24,9 @@ import {
  * must match that section, so a plugin package cannot be installed
  * from Templates or vice versa. The ZIP is validated (zip-slip,
  * symlinks, encryption, manifest slug/kind/version) and stored in
- * private storage outside public/; package code is not extracted
- * or executed. Re-uploading a product replaces the package, returns
+ * private storage outside public/; package code/JS is not
+ * extracted or executed (a template's sanitized pages/CSS/images
+ * are stored in the manifest for the IA pass). Re-uploading a product replaces the package, returns
  * it to INSTALLED and clears the bound API key hash, so the new
  * version must be activated again with the API key pasted afresh.
  */
@@ -80,14 +81,14 @@ export const POST = handle(async (req: Request) => {
         author: manifest.author, status: "INSTALLED",
         packageFile, packageSha256: parsed.sha256,
         packageSize: buf.length, entryCount: parsed.entryCount,
-        manifest: { ...manifest, pluginDefinition: parsed.pluginDefinition, templateDefinition: parsed.templateDefinition } as never, installedById: me.id,
+        manifest: { ...manifest, pluginDefinition: parsed.pluginDefinition, templateDefinition: parsed.templateDefinition, templatePages: parsed.templatePages } as never, installedById: me.id,
       },
       update: {
         name: manifest.name, version: manifest.version,
         description: manifest.description, author: manifest.author,
         status: "INSTALLED", packageFile, packageSha256: parsed.sha256,
         packageSize: buf.length, entryCount: parsed.entryCount,
-        manifest: { ...manifest, pluginDefinition: parsed.pluginDefinition, templateDefinition: parsed.templateDefinition } as never, installedById: me.id,
+        manifest: { ...manifest, pluginDefinition: parsed.pluginDefinition, templateDefinition: parsed.templateDefinition, templatePages: parsed.templatePages } as never, installedById: me.id,
         // New package = new activation: the previously bound API key
         // hash is cleared; paste the API key again to Activate.
         apiKeyHash: null, apiKeyLast4: null, verificationSource: null,
@@ -157,6 +158,9 @@ export const POST = handle(async (req: Request) => {
       (manifest.kind === "template" && !parsed.templateDefinition
         ? " Note: this package has no template.json, so activating it will" +
           " not restyle the public site."
-        : ""),
+        : manifest.kind === "template" && !parsed.templatePages
+          ? " Note: this package has no template pages, so activating it" +
+            " will only restyle the public site, not replace its layout."
+          : ""),
   }, existing ? 200 : 201);
 });

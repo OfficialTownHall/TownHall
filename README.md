@@ -60,8 +60,8 @@ MariaDB 10.4+ (no Docker option), creating the database if it is
 missing and the database user has permission to (otherwise create
 it in your hosting panel first), run the migration rename shim
 (`scripts/rename-legacy-migrations.mjs`, for legacy unpadded
-migration records), `npm ci`, `prisma migrate deploy` (25
-migrations, `00_init` through `24_email_verification_ticket_reply_token`; newest
+migration records), `npm ci`, `prisma migrate deploy` (27
+migrations, `00_init` through `26_plugin_runtime`; newest
 `17_employment_history`, `18_promo_logo_default`,
 `19_company_name_townhall`, `20_support_tickets`, `21_newsletter`, `22_newsletter_contact_name_tags`, `23_reset_voting_polls`, `24_email_verification_ticket_reply_token`, `25_marketplace_licensing`, `26_plugin_runtime`), the optional seed and the production
 build, scrub seed passwords from `.env`, write both `install.lock`
@@ -79,6 +79,8 @@ keep `.env`, `public/uploads/`, `storage/` (Marketplace packages), `install.lock
 `.townhall-installed` — losing the markers lets the installer run
 again and re-seeding wipes data. See INSTALL.md for the full
 after-installing checklist.
+
+December 27, 2026: activated Marketplace templates apply their full information architecture and own images on the six public pages (sanitized extraction; admin stays navy blue; pre-December 27 uploads palette-only until re-uploaded); session-aware top bar (Join Now/Login hidden signed-in, My Profile/photo dropdown removed signed-out); “TownHall News” homepage heading; distinct login/register/forgot images with their own tutorial videos; Marketplace catalog 48 templates + 48 plugins; still 27 migrations (`00_init`–`26_plugin_runtime`).
 
 Manual setup (developer only — Docker here is a dev database, not
 an install option for a live site):

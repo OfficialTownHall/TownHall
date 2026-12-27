@@ -2,13 +2,41 @@
 
 A no-dependency Node wizard that installs TownHall on a server.
 
-Updated December 26, 2026: this installer ships inside
-`townhall-nextjs.zip` with the current TownHall application (27
-migrations, `00_init` through `26_plugin_runtime`), the December 26
-audit/security fixes, the 18-section Full User Guide with video
-tutorials in Admin → Documentation, create-a-template/plugin docs,
-and Marketplace copy-key → upload ZIP alone → paste key →
-**Activate**. The admin panel logo is permanently the TownHall logo
+Updated December 27, 2026: this installer ships inside
+`townhall-nextjs.zip` with the current TownHall application (still 27
+migrations, `00_init` through `26_plugin_runtime` — no new migration
+on December 27), the December 26 audit/security fixes, the
+18-section Full User Guide with video tutorials in Admin →
+Documentation, create-a-template/plugin docs, and Marketplace
+copy-key → upload ZIP alone → paste key → **Activate** (the
+Marketplace catalog now lists 48 templates and 48 plugins).
+December 27 application changes in this package:
+
+- **Marketplace templates apply their full design.** Uploading a
+  template package extracts its six pages (Home, TownHall, Blog,
+  Meetings, Forums, Projects), stylesheet and its own images,
+  sanitized server-side (package JavaScript is never extracted or
+  run); **Activate** then serves the template's own information
+  architecture, navigation, section order and correct images on
+  those six public pages, with its CSS scoped to the template.
+  Every other public page keeps the template palette/layout pass,
+  and the admin panel always stays its permanent navy blue.
+  Templates uploaded before December 27 keep the palette-only
+  behaviour until the package ZIP is re-uploaded and re-activated.
+- **Session-aware top bar.** Signed in, the top bar hides
+  **Join Now** / **Login** and shows **My Profile** with your photo
+  dropdown; signed out, My Profile and the photo dropdown are
+  removed and Join Now / Login are shown.
+- The homepage news heading reads **“TownHall News”** (replacing
+  “Web Hosting Cooperative News”); vertical themes rename it for
+  their organisation.
+- **Login, register and forgot-password each have their own image
+  and tutorial video** — login, register and forgot-password
+  tutorials respectively (logo intro/outro, captions, transcript;
+  an admin-uploaded custom login image still overrides the default
+  image).
+
+The admin panel logo is permanently the TownHall logo
 from townhall.software; the wizard's logo choice changes only the
 public-site logo. The TownHall page subheader says “TownHall” once
 (default tagline: “Your Voice, Your Vote — Shape It Together.”).
@@ -19,10 +47,7 @@ through tablet and desktop widths.
 December 26, 2026 installer audit: the wizard is themed to townhall.software (navy/blue/amber, pill buttons) and uses the supplied TownHall logo in its header, footer, logo step and favicon, scaling proportionally at phone widths; fixed an undefined CSS variable, MariaDB-client TLS flag, UTF-8 request body handling, invalid logo-mode validation, honest requirement labels, and finish-screen handling if the installer restarts.
 Also in this package: Admin → Template → Theme names the default
 theme **WebHosting Cooperative (Current / Default)** with the
-supplied TownHall logo on its card; login/register/forgot-password
-show a council-meeting image whose play button opens a
-forgot-password tutorial video modal (logo intro/outro, captions,
-transcript; a custom admin login image still overrides it); and
+supplied TownHall logo on its card; and
 the Admin Overview graph has five summary statistic cards under
 it, included in the XLS export. Second December 26, 2026
 installer audit: non-text Zoom fields and non-boolean database
@@ -135,13 +160,22 @@ domain, with no port number. `INSTALLER_TOKEN` sets your own token (at least 32 
 5. **Overview**: Statistic/Timeframe/Graph Type dropdowns, five
    summary statistic cards under the graph, Download XLS, Print;
    hamburger collapses the sidebar to an icon rail. The login,
-   register and forgot-password pages show a council-meeting image
-   with a play button opening the forgot-password tutorial.
+   register and forgot-password pages each show their own image
+   with a play button opening that page's own tutorial video.
+   Signed in, the public top bar hides Join Now / Login and shows
+   My Profile with your photo dropdown; signed out it shows Join
+   Now / Login only. The homepage news heading is “TownHall News”.
 6. Footer **Support** + Admin **Documentation**: Full User Guide
    (18 sections, each with a video tutorial), including how to
-   create a template or a plugin. Marketplace: copy the API key
+   create a template or a plugin. Marketplace (48 templates and
+   48 plugins): copy the API key
    shown on screen/My Downloads, upload the package ZIP alone in
-   Admin → Templates/Plugins, paste the key, **Activate**.
+   Admin → Templates/Plugins, paste the key, **Activate**. An
+   activated template applies its full information architecture
+   and its own images on the six public pages (Home, TownHall,
+   Blog, Meetings, Forums, Projects); the admin panel stays navy
+   blue. Templates uploaded before December 27, 2026 stay
+   palette-only until re-uploaded and re-activated.
 7. Replace the demo data (or Delete All Demo Data), then back up
    database + `public/uploads/` + `.env` + `install.lock` +
    `.townhall-installed`. Full checklist: `../INSTALL.md`.

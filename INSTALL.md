@@ -15,13 +15,31 @@ The **command-line installers** instead print any generated passwords
 once when they finish; save them then, because they are scrubbed from
 `.env` after install.
 
-## This package (updated December 26, 2026)
+## This package (updated December 27, 2026)
 
 This `townhall-nextjs.zip` includes the graphical installer
 (`installer/`, served at `/install`), the command-line installers
 (`install.sh`, `install.ps1`, `install-web.sh`), and the current
 TownHall application with all 27 Prisma migrations (`00_init`
-through `26_plugin_runtime`). It includes the December 26, 2026
+through `26_plugin_runtime`; no new migration on December 27).
+December 27, 2026 application changes: an activated Marketplace
+template now applies its full information architecture — uploading
+the package extracts its six pages (Home, TownHall, Blog, Meetings,
+Forums, Projects), stylesheet and its own images, sanitized
+server-side with package JavaScript never extracted or run, and
+**Activate** serves the template's own navigation, section order
+and correct images on those six public pages (other public pages
+keep the palette/layout pass; the admin panel always stays navy
+blue; templates uploaded before December 27 keep palette-only
+behaviour until re-uploaded and re-activated, e.g. Cooperative
+Commons); the public top bar is session-aware (signed in: Join
+Now / Login hidden, My Profile + photo dropdown shown; signed
+out: My Profile/photo dropdown removed, Join Now / Login shown);
+the homepage news heading is “TownHall News”, replacing “Web
+Hosting Cooperative News”; and login, register and
+forgot-password each have a distinct image and their own tutorial
+video. The Marketplace catalog now lists 48 templates and 48
+plugins. It also includes the December 26, 2026
 audit and security fixes (plugin trust-boundary allowlisting,
 least-privilege BOARD defaults on fresh installs, capped list and
 outbound-response sizes, and the styled plugin page), the Full User
@@ -43,10 +61,10 @@ through tablet and desktop widths. December 26, 2026 installer audit: the wizard
 Also in this package: Admin → Template → Theme names the default
 theme **WebHosting Cooperative (Current / Default)** and shows the
 supplied TownHall logo on its card; the login, register and
-forgot-password pages show a council-meeting image with a play
-button that opens a forgot-password tutorial video in a modal
+forgot-password pages each show a distinct image with a play
+button that opens that page's own tutorial video in a modal
 (logo intro/outro, captions and transcript included; an
-admin-uploaded custom login image still overrides the council
+admin-uploaded custom login image still overrides the default
 image); and the Admin Overview graph has five summary statistic
 cards under it (total, average per period, peak period, latest
 period, active periods) that follow the Statistic/Timeframe/Graph
@@ -459,9 +477,12 @@ Email **is** wired: **by default, all TownHall email is delivered from the syste
    period, latest period, active periods) follow those choices,
    and **Download XLS** / **Print** export the selected statistic
    including the summary rows. The login, register and
-   forgot-password pages show a council-meeting image with a play
-   button that opens the forgot-password tutorial video in a
-   modal.
+   forgot-password pages each show their own image with a play
+   button that opens that page's own tutorial video in a modal.
+   Check the public top bar both ways: signed in it hides Join
+   Now / Login and shows My Profile with your photo dropdown;
+   signed out it shows Join Now / Login with no My Profile or
+   photo. The homepage news heading reads “TownHall News”.
 9. **Hamburger:** on desktop, the hamburger at the top of the admin
    sidebar collapses it to an icon rail (hover for labels); click again
    to expand. On phones it opens the sidebar as a slide-in menu.
@@ -469,10 +490,14 @@ Email **is** wired: **by default, all TownHall email is delivered from the syste
     guide, and Admin → **Documentation** holds the Full User Guide
     (18 sections, each with its own narrated, captioned video
     tutorial), including how to create a template or a plugin.
-    Marketplace templates/plugins: buy at the Marketplace, copy the
+    Marketplace templates/plugins (48 templates and 48 plugins):
+    buy at the Marketplace, copy the
     API key shown on screen (or in My Downloads), download the
     package ZIP alone, upload it in Admin → Templates/Plugins,
-    paste the key and choose **Activate**.
+    paste the key and choose **Activate**. An activated template
+    applies its full information architecture and its own images
+    on the six public pages; templates uploaded before
+    December 27, 2026 stay palette-only until re-uploaded.
 11. **Replace the demo data:** edit or delete the sample petitions,
     blog posts, meetings, forums and projects, or use Admin →
     General Settings → Danger Zone → **Delete All Demo Data** (type DELETE;

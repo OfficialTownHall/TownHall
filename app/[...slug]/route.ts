@@ -6,7 +6,8 @@ import { getNavLinks, applyNavigationToHtml, getFooterLinks, applyFooterToHtml }
 import { getHeaderFooterLayout, applyHeaderFooterToHtml, applyCompanyNameToHtml, isDefaultHeaderFooter } from "@/lib/header-footer";
 import { getThemeBackgrounds, applyThemeBackgroundsToHtml, isDefaultThemeBackgrounds } from "@/lib/theme-backgrounds";
 import { getVerticalTheme, applyVerticalThemeToHtml, VERTICAL_THEME_BRANDING } from "@/lib/vertical-theme";
-import { getActiveTemplate, applyTemplateToHtml } from "@/lib/template-runtime";
+import { getActiveTemplate, applyTemplateToHtml, templatePageKeyForFile } from "@/lib/template-runtime";
+import { applySessionHeaderToHtml } from "@/lib/session-header";
 import { LOGIN_IMAGE_PAGES, getLoginImage, applyLoginImageToHtml } from "@/lib/login-image";
 import { ABOUT_PAGE_FILE, getAboutContent, applyAboutPageToHtml } from "@/lib/about-page";
 import { PAGE_BACKGROUND_FILES, getPageBackgrounds, applyPageBackgroundToHtml } from "@/lib/page-backgrounds";
@@ -314,19 +315,42 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
       headerFooter?.companyName, headerFooter?.companyNameExplicit);
   }
 
-  // Activated Marketplace template (Admin > Templates): palette,
-  // layout, typography and content settings applied server-side to
-  // public pages only, after Styles/vertical so the template the
-  // admin activated is the presentation in force. The admin panel
-  // and admin sign-in never get this pass — permanent original
-  // blue. No active template (or a package without template.json)
-  // injects nothing.
+  // Activated Marketplace template (Admin > Templates), public
+  // pages only, after Styles/vertical so the template the admin
+  // activated is the presentation in force. The six pages the
+  // template package ships (index/townhall/blog/board-meetings/
+  // forum/inverted-project-management-system; root is index.html)
+  // serve the template's own document — its information
+  // architecture (navigation/hero/section order), its package
+  // images and its scoped CSS. Every other public page gets the
+  // palette/layout/typography pass. The admin panel and admin
+  // sign-in never get either pass — permanent original blue. No
+  // active template (or a package without template.json) injects
+  // nothing; a package uploaded before page extraction has no
+  // stored pages and stays palette-only until re-uploaded.
   const activeTemplate = !isAdminSurface
     ? await getActiveTemplate().catch(() => null)
     : null;
+  const templatePageKey = !isAdminSurface
+    ? templatePageKeyForFile(fileName) : null;
+  const templateIaApplied = Boolean(
+    activeTemplate && templatePageKey &&
+    activeTemplate.pages?.pages[templatePageKey]);
   if (activeTemplate) {
+    // Session-aware template header: signed in gets My Profile +
+    // the user photo dropdown (no Join Now/Login); signed out
+    // gets Join Now/Login (no My Profile, no dropdown).
+    const viewerPhoto = user ? savedProfilePhoto(user.avatar) : null;
     html = applyTemplateToHtml(
-      html, activeTemplate.definition, activeTemplate.settings);
+      html, activeTemplate.definition, activeTemplate.settings,
+      templatePageKey, activeTemplate.pages,
+      user
+        ? {
+            name: user.name,
+            avatarSrc: viewerPhoto
+              ? withBasePath(viewerPhoto) : DEFAULT_PROFILE_PHOTO,
+          }
+        : null);
   }
 
   // Admin Settings > GitHub URL: controls the public top-bar GitHub
@@ -488,6 +512,19 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
     );
   }
 
+  // Session-aware top bar (Brian 2026-12-27), painted
+  // server-side so first paint is already correct: signed in
+  // hides Join Now/Login and keeps My Profile + the user photo
+  // dropdown; signed out removes My Profile and the dropdown/
+  // photo and keeps Join Now/Login. Public pages only — admin
+  // surfaces keep their own top bar; template-IA pages built
+  // their header from the session above. Content Join Now/Login
+  // calls to action outside the account nav are untouched.
+  if (!isAdminSurface && !templateIaApplied) {
+    html = applySessionHeaderToHtml(
+      html, user ? { name: user.name } : null);
+  }
+
   // Forums > Add a New Category: visible only with the moderate
   // permission (moderate_comments) or as an admin; the API enforces
   // the same rule with 403.
@@ -577,7 +614,9 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
   // overlay; Admin > Theme gets the script for its selector cards
   // only (the script itself refuses to restyle/rewrite any admin
   // page). No other admin page loads it.
-  if (themed || rel === "admin/theme.html") {
+  // A template IA page is the template's own document: the
+  // vertical overlay must not rewrite its navigation/content.
+  if ((themed && !templateIaApplied) || rel === "admin/theme.html") {
     const verticalScript =
       `<script src="${withBasePath("/js/vertical-theme.js")}" defer></script>`;
     // Themed first paint: page hidden until the overlay's first apply,

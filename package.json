@@ -37,7 +37,8 @@
     "test:newsletter": "NODE_ENV=test tsx --test tests/newsletter.test.ts",
     "test:marketplace-licensing": "NODE_ENV=test tsx --test tests/marketplace-licensing.test.ts",
     "test:plugin-runtime": "NODE_ENV=test tsx --test tests/plugin-runtime.test.ts",
-    "test:template-runtime": "NODE_ENV=test tsx --test tests/template-runtime.test.ts"
+    "test:template-runtime": "NODE_ENV=test tsx --test tests/template-runtime.test.ts",
+    "test:session-header": "NODE_ENV=test tsx --test tests/session-header.test.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

@@ -5,7 +5,9 @@ import { ApiError } from "./api";
 import { readTextCapped } from "./fetch-body";
 import { validatePluginDefinition, type PluginDefinition } from "./plugin-runtime";
 import {
-  validateTemplateDefinition, type TemplateDefinition,
+  validateTemplateDefinition, extractTemplatePage,
+  sanitizeTemplateCss, normalizeAssetPath, TEMPLATE_PAGE_KEYS,
+  type TemplateDefinition, type TemplatePages,
 } from "./template-runtime";
 
 /**
@@ -21,9 +23,11 @@ import {
  * Security shape:
  * - Uploaded ZIPs are validated (size, entry count, zip-slip paths,
  *   symlinks, encryption, compression, manifest) and stored outside
- *   the public web root. Package code is never extracted or executed
- *   by this licensing layer; activation records the verified licence
- *   state for the installed product.
+ *   the public web root. Package JS/code is never extracted or
+ *   executed; a template's pages/CSS/images are extracted and
+ *   sanitized server-side (extractTemplatePages) so activation
+ *   can serve its information architecture. Activation records
+ *   the verified licence state for the installed product.
  * - The plaintext API key is never stored or logged. Only its
  *   SHA-256 hash and last four characters are kept, so the admin UI
  *   can show which API key is bound without revealing it.
@@ -41,6 +45,20 @@ export const MAX_PACKAGE_BYTES = 50 * 1024 * 1024;
 const MAX_ENTRIES = 2000;
 const MAX_UNCOMPRESSED_BYTES = 200 * 1024 * 1024;
 const MAX_MANIFEST_BYTES = 64 * 1024;
+// Template IA extraction caps: a page/CSS over its cap is skipped
+// (that page keeps the palette pass), an image over its cap or
+// past the total budget is left out (its <img> loses the src
+// rather than falling back to a default site image). Typical
+// packages: ~10 KB pages, ~11 KB CSS, ~450 KB of images total,
+// so the stored manifest stays around a megabyte of JSON.
+const MAX_TEMPLATE_PAGE_BYTES = 256 * 1024;
+const MAX_TEMPLATE_CSS_BYTES = 256 * 1024;
+const MAX_TEMPLATE_IMAGE_BYTES = 2 * 1024 * 1024;
+const MAX_TEMPLATE_IMAGES_TOTAL_BYTES = 4 * 1024 * 1024;
+const TEMPLATE_IMAGE_MIME: Record<string, string> = {
+  ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+  ".gif": "image/gif", ".webp": "image/webp",
+};
 
 export type ProductKind = "template" | "plugin";
 
@@ -64,6 +82,12 @@ export type ParsedPackage = {
   manifest: ProductManifest;
   pluginDefinition: PluginDefinition | null;
   templateDefinition: TemplateDefinition | null;
+  /** Template packages: the six package pages (sanitized), the
+   *  package stylesheet and the referenced package images as
+   *  data URIs, so activation applies the template's actual
+   *  information architecture and images — not just its palette.
+   *  Null for plugins and for templates without package pages. */
+  templatePages: TemplatePages | null;
   entryCount: number;
   uncompressedBytes: number;
   sha256: string;
@@ -255,6 +279,93 @@ function extractEntry(buf: Buffer, entry: ZipEntry, maxBytes: number): Buffer {
 }
 
 /**
+ * Extract a template package's information architecture: the six
+ * pages beside product.json (index/townhall/blog/meetings/
+ * forums/projects.html), assets/style.css, and the images those
+ * pages/CSS reference (assets/hero.jpg …) as data URIs. Page
+ * HTML is sanitized server-side (lib/template-runtime.ts):
+ * package JS is never extracted or run. Returns null when the
+ * package ships no usable pages (older packages keep the
+ * palette-only behaviour).
+ */
+function extractTemplatePages(
+  buf: Buffer,
+  entries: ZipEntry[],
+  prefix: string,
+): TemplatePages | null {
+  const byName = new Map<string, ZipEntry>();
+  for (const entry of entries) {
+    if (!entry.isDirectory) byName.set(entry.name, entry);
+  }
+  const readText = (entry: ZipEntry | undefined, cap: number) =>
+    entry && entry.uncompressedSize <= cap
+      ? extractEntry(buf, entry, cap).toString("utf8") : null;
+
+  const rawPages = new Map<string, string>();
+  for (const key of TEMPLATE_PAGE_KEYS) {
+    const raw = readText(
+      byName.get(`${prefix}${key}.html`), MAX_TEMPLATE_PAGE_BYTES);
+    if (raw) rawPages.set(key, raw);
+  }
+  if (!rawPages.size) return null;
+  const cssEntry = byName.get(`${prefix}assets/style.css`) ??
+    byName.get(`${prefix}style.css`);
+  const rawCss = readText(cssEntry, MAX_TEMPLATE_CSS_BYTES) ?? "";
+  const cssDir = cssEntry && cssEntry.name.includes("assets/")
+    ? "assets/" : "";
+
+  // Referenced images only: <img src> in the pages (relative to
+  // the package root) and url() in the CSS (relative to the
+  // stylesheet). Each is stored once as a data URI keyed by its
+  // package-relative path.
+  const referenced = new Set<string>();
+  for (const raw of rawPages.values()) {
+    for (const m of raw.matchAll(/<img\b[^>]*\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
+      const rel = normalizeAssetPath(m[1] ?? m[2] ?? "");
+      if (rel) referenced.add(rel);
+    }
+  }
+  for (const m of rawCss.matchAll(
+      /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\)/gi)) {
+    const target = (m[1] ?? m[2] ?? m[3] ?? "").trim();
+    const rel = normalizeAssetPath(target) ??
+      normalizeAssetPath(cssDir + target);
+    if (rel) referenced.add(rel);
+    const inCssDir = normalizeAssetPath(cssDir + target);
+    if (inCssDir) referenced.add(inCssDir);
+  }
+  const assets: Record<string, string> = {};
+  let imageBytes = 0;
+  for (const rel of referenced) {
+    const ext = path.posix.extname(rel).toLowerCase();
+    const mime = TEMPLATE_IMAGE_MIME[ext];
+    const entry = byName.get(prefix + rel);
+    if (!mime || !entry ||
+        entry.uncompressedSize > MAX_TEMPLATE_IMAGE_BYTES ||
+        imageBytes + entry.uncompressedSize >
+          MAX_TEMPLATE_IMAGES_TOTAL_BYTES) continue;
+    const data = extractEntry(buf, entry, MAX_TEMPLATE_IMAGE_BYTES);
+    imageBytes += data.length;
+    assets[rel] = `data:${mime};base64,${data.toString("base64")}`;
+  }
+
+  const pages: TemplatePages["pages"] = {};
+  for (const key of TEMPLATE_PAGE_KEYS) {
+    const raw = rawPages.get(key);
+    if (!raw) continue;
+    const page = extractTemplatePage(raw, assets);
+    if (page.html) pages[key] = page;
+  }
+  if (!Object.keys(pages).length) return null;
+  const css = sanitizeTemplateCss(rawCss, (target) => {
+    const rel = normalizeAssetPath(cssDir + target) ??
+      normalizeAssetPath(target);
+    return rel ? assets[rel] ?? null : null;
+  });
+  return { pages, css, assets };
+}
+
+/**
  * Validate an uploaded premium package ZIP and read its product.json
  * manifest. Nothing is extracted to disk here; the caller stores the
  * original ZIP in private storage. Throws ApiError(400/413).
@@ -373,10 +484,21 @@ export function parsePackageZip(buf: Buffer): ParsedPackage {
     }
     templateDefinition = validateTemplateDefinition(defJson, manifest.slug);
   }
+  // Template IA: extract + sanitize the package pages/CSS/images
+  // beside product.json so activation serves the template's own
+  // navigation/hero/section order and its correct images.
+  let templatePages: TemplatePages | null = null;
+  if (manifest.kind === "template") {
+    const manifestParts = manifestEntry.name.split("/").filter(Boolean);
+    const prefix = manifestParts.length > 1
+      ? manifestParts.slice(0, -1).join("/") + "/" : "";
+    templatePages = extractTemplatePages(buf, entries, prefix);
+  }
   return {
     manifest,
     pluginDefinition,
     templateDefinition,
+    templatePages,
     entryCount: entries.filter((e) => !e.isDirectory).length,
     uncompressedBytes,
     sha256: createHash("sha256").update(buf).digest("hex"),

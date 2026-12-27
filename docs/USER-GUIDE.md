@@ -2389,11 +2389,17 @@ marketplace.townhall.software in a new window.
    template API key cannot activate a plugin and a plugin API key
    cannot activate a template.
 5. The status shows **Active** once verified. An activated
-   template's palette, layout and content settings apply to the
-   public site (the admin panel always keeps its original blue, and
+   template applies its full information architecture — its own
+   navigation, hero, section order and images — on the six public
+   pages (Home, TownHall, Blog, Meetings, Forums, Projects), and
+   its palette, layout and content settings on the other public
+   pages (the admin panel always keeps its original navy blue, and
    only one template can be Active at a time — activating another
-   deactivates the previous one). An activated plugin's front-end
-   page inherits the active theme.
+   deactivates the previous one). Template packages are sanitized
+   on upload and their JavaScript is never run. Templates uploaded
+   before December 27, 2026 keep palette-only behaviour until the
+   package ZIP is re-uploaded and re-activated. An activated
+   plugin's front-end page inherits the active theme.
 6. **View Settings** opens each installed template's palette, layout
    and content settings, or each plugin's settings and records.
    Settings can be edited before activation and apply while the
@@ -2410,7 +2416,7 @@ is stored, never the API key itself. Uploading a newer package ZIP
 replaces the old one and you activate again with your API key.
 
 
-The Marketplace catalog currently lists **90 products — 45 templates and 45 plugins** — organized by vertical (cooperatives, non-profits, credit unions, HOAs, healthcare, education, technology, trade associations and local governments), each with its own explainer video. [Marketplace Documentation](https://marketplace.townhall.software/documentation) is organized by audience — [Buyers](https://marketplace.townhall.software/documentation#buyers), [Installers & TownHall Admins](https://marketplace.townhall.software/documentation#installers), [Sellers, Designers & Developers](https://marketplace.townhall.software/documentation#sellers) and [Marketplace Admin](https://marketplace.townhall.software/documentation#marketplace-admin) — with search, [featured tutorials](https://marketplace.townhall.software/documentation#featured-tutorials), a [19-video tutorial library](https://marketplace.townhall.software/documentation#video-library) and an [FAQ](https://marketplace.townhall.software/documentation#faq).
+The Marketplace catalog currently lists **96 products — 48 templates and 48 plugins** — organized by vertical (cooperatives, non-profits, credit unions, HOAs, healthcare, education, technology, trade associations and local governments), each with its own explainer video. [Marketplace Documentation](https://marketplace.townhall.software/documentation) is organized by audience — [Buyers](https://marketplace.townhall.software/documentation#buyers), [Installers & TownHall Admins](https://marketplace.townhall.software/documentation#installers), [Sellers, Designers & Developers](https://marketplace.townhall.software/documentation#sellers) and [Marketplace Admin](https://marketplace.townhall.software/documentation#marketplace-admin) — with search, [featured tutorials](https://marketplace.townhall.software/documentation#featured-tutorials), a [19-video tutorial library](https://marketplace.townhall.software/documentation#video-library) and an [FAQ](https://marketplace.townhall.software/documentation#faq).
 
 Watch: [My Downloads: Keys & Packages](../public/videos/marketplace-my-downloads.mp4?v=intro-v7) (1:09, [transcript](../public/videos/marketplace-my-downloads.txt)) · [Troubleshooting Activation](../public/videos/marketplace-troubleshooting-activation.mp4?v=intro-v7) (1:25, [transcript](../public/videos/marketplace-troubleshooting-activation.txt)) · [Updates, Deactivate & Delete](../public/videos/marketplace-updates-deactivate-delete.mp4?v=intro-v7) (1:20, [transcript](../public/videos/marketplace-updates-deactivate-delete.txt)).
 

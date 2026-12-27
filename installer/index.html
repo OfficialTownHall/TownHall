@@ -91,6 +91,12 @@ footer a:hover{color:var(--amber)}
 <li>On cPanel/shared hosting the MySQL database and user names are usually prefixed with your account name (for example <code>account_townhall</code>) — enter the full prefixed names exactly as cPanel shows them, and add the user to the database with <strong>All Privileges</strong> first.</li>
 <li>Optional: the <strong>MySQL/MariaDB client</strong> (<code>mysql</code>) for a full database connection test, and Zoom Server-to-Server OAuth keys if you want Zoom meetings.</li>
 </ul>
+<h3>Included in this package (December 27, 2026)</h3>
+<ul class="sub" style="margin-top:0">
+<li>Current TownHall application with 27 database migrations, the 18-section Full User Guide with video tutorials, and the Marketplace flow: copy the API key, upload the package ZIP alone in Admin → Templates/Plugins, paste the key, <strong>Activate</strong> (48 templates and 48 plugins in the catalog).</li>
+<li>An activated Marketplace template applies its full information architecture and its own images on the six public pages (Home, TownHall, Blog, Meetings, Forums, Projects); the admin panel stays navy blue. Templates uploaded before December 27, 2026 stay palette-only until re-uploaded.</li>
+<li>Session-aware top bar (Join Now / Login hidden when signed in; My Profile and photo dropdown removed when signed out), “TownHall News” homepage heading, and distinct login / register / forgot-password images, each with its own tutorial video.</li>
+</ul>
 <div id="req"><p>Checking this server…</p></div></section>
 
 <section data-step="1" class="hidden"><h2>Database</h2><p class="sub">Enter your MySQL 8 or MariaDB 10.4+ server information below — the installer tests the connection and creates the database if your user is allowed to.</p>
@@ -281,7 +287,8 @@ ${d.domain?`<p>Open your TownHall site at <a href="https://${esc(d.domain)}${esc
 <p>Restart the Node.js app in your hosting panel once so it picks up the finished installation. If your domain does not open yet, ask your host to enable the Node.js app and HTTPS for your domain.</p>
 ${(d.warnings||[]).map(w=>`<div class="msg show info"><strong>Please fix:</strong> ${esc(w)}</div>`).join('')}
 <p><strong>System email:</strong> ${collect().site.notificationFromEmail?`all TownHall email will be delivered from <strong>${esc(collect().site.notificationFromEmail)}</strong> by default, unless a settings page defines its own From. Send yourself a test email in <strong>Admin → Notifications</strong> to confirm delivery.`:`no system email address was set, so all TownHall email will be delivered from the administrator email <strong>${esc(collect().site.adminEmail)}</strong> until you set an own-domain system email and send a test email in <strong>Admin → Notifications</strong>.`}</p>
-<p><strong>Logo:</strong> you can change the public-site logo any time in <strong>Admin → Template → Logo</strong>.</p>`}
+<p><strong>Logo:</strong> you can change the public-site logo any time in <strong>Admin → Template → Logo</strong>.</p>
+<p><strong>Next steps:</strong> check the public top bar signed in and out, then explore Admin → Documentation (Full User Guide) and Admin → Templates/Plugins for Marketplace templates and plugins — an activated template applies its full design and images on the six public pages while the admin panel stays navy blue.</p>`}
 else{$('installTitle').textContent='Installation failed';showMsg(d.error||'See the log above, fix the problem, and try again.');showInstallRetry()}}
 catch(e){// Transient network/server hiccups while polling should not
 // abandon a running install: retry a few times before giving up.
