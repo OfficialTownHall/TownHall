@@ -61,7 +61,7 @@ test("activated template applies palette/layout/typography/content to public HTM
   const def = parsePackageZip(readFileSync(
     path.join(zipDir, "cooperative-commons-3.0.0.zip"))).templateDefinition!;
   const html = "<html><head><title>TownHall</title></head><body>" +
-    "<p>Your Voice, Your Vote — Shape TownHall Together.</p>" +
+    "<p>Your Voice, Your Vote — Shape It Together.</p>" +
     '<section data-newsletter-block>news</section></body></html>';
   const settings = {
     ...defaultTemplateSettings(def),

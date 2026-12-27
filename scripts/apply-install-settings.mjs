@@ -106,7 +106,7 @@ import { fileURLToPath } from "node:url";
 export const DEFAULT_SETTINGS = {
   site_name: "TownHall",
   blog_posts_per_page: "5",
-  tagline: "Your Voice, Your Vote — Shape TownHall Together.",
+  tagline: "Your Voice, Your Vote — Shape It Together.",
   github_url: "",
   maintenance_mode: "false",
   votes_required_to_pass: "50",

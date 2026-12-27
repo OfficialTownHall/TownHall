@@ -10,7 +10,12 @@ tutorials in Admin → Documentation, create-a-template/plugin docs,
 and Marketplace copy-key → upload ZIP alone → paste key →
 **Activate**. The admin panel logo is permanently the TownHall logo
 from townhall.software; the wizard's logo choice changes only the
-public-site logo.
+public-site logo. The TownHall page subheader says “TownHall” once
+(default tagline: “Your Voice, Your Vote — Shape It Together.”).
+The supplied TownHall logo is used in the public navigation, footer,
+admin panel and installer, and scales proportionally in the header so
+the logo and mobile menu button stay on one row from 320px phones
+through tablet and desktop widths.
 
 ## Install on your own domain
 

@@ -123,7 +123,7 @@ test("login image replaces the authored hero on auth pages only via the route li
 
 test("settings template defaults match seed/code defaults", () => {
   const s = read("templates/admin/settings.html");
-  assert.match(s, /id="site-tagline"[^>]*value="Your Voice, Your Vote — Shape TownHall Together\."/);
+  assert.match(s, /id="site-tagline"[^>]*value="Your Voice, Your Vote — Shape It Together\."/);
   assert.match(s, /id="votes-required"[^>]*value="50"/);
   assert.match(s, /id="petition-window"[^>]*value="30"/);
   assert.match(s, /id="blog-posts-per-page"[^>]*value="5"/);

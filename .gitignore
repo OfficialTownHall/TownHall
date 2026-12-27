@@ -38,3 +38,6 @@ public/uploads/about/*
 !public/uploads/about/.gitkeep
 public/uploads/ticket-logo/*
 !public/uploads/ticket-logo/.gitkeep
+
+# Uploaded premium Marketplace package ZIPs (private runtime storage)
+storage/

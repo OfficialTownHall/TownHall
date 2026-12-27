@@ -325,7 +325,8 @@ export function templateCss(
   return rules.join("\n");
 }
 
-const DEFAULT_TAGLINE = "Your Voice, Your Vote — Shape TownHall Together.";
+const DEFAULT_TAGLINE = "Your Voice, Your Vote — Shape It Together.";
+const LEGACY_TAGLINE = "Your Voice, Your Vote — Shape TownHall Together.";
 
 function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -355,10 +356,12 @@ export function applyTemplateToHtml(
         `<title>${inner.replace(/TownHall/g, () => escapeHtml(siteName))}</title>`);
   }
   const tagline = str(settings.tagline, 200);
-  if (tagline && tagline !== DEFAULT_TAGLINE) {
-    out = out.split(DEFAULT_TAGLINE).join(escapeHtml(tagline));
-    out = out.split(DEFAULT_TAGLINE.replace("—", "&mdash;"))
-      .join(escapeHtml(tagline));
+  if (tagline && tagline !== DEFAULT_TAGLINE && tagline !== LEGACY_TAGLINE) {
+    for (const shipped of [DEFAULT_TAGLINE, LEGACY_TAGLINE]) {
+      out = out.split(shipped).join(escapeHtml(tagline));
+      out = out.split(shipped.replace("—", "&mdash;"))
+        .join(escapeHtml(tagline));
+    }
   }
   const style =
     `<style id="th-marketplace-template">\n${templateCss(def, settings)}\n</style>`;

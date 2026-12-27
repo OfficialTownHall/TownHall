@@ -242,10 +242,13 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string[] 
       html = html.replace(/<title>([^<]*)<\/title>/i,
         (_m, inner: string) => `<title>${inner.replace(/TownHall/g, () => escHtml(siteName.trim()))}</title>`);
     }
-    const DEFAULT_TAGLINE = "Your Voice, Your Vote — Shape TownHall Together.";
-    if (tagline && tagline.trim() && tagline.trim() !== DEFAULT_TAGLINE) {
-      html = html.split(DEFAULT_TAGLINE).join(escHtml(tagline.trim()));
-      html = html.split(DEFAULT_TAGLINE.replace("—", "&mdash;")).join(escHtml(tagline.trim()));
+    const DEFAULT_TAGLINE = "Your Voice, Your Vote — Shape It Together.";
+    const LEGACY_TAGLINE = "Your Voice, Your Vote — Shape TownHall Together.";
+    if (tagline && tagline.trim() && tagline.trim() !== DEFAULT_TAGLINE && tagline.trim() !== LEGACY_TAGLINE) {
+      for (const shipped of [DEFAULT_TAGLINE, LEGACY_TAGLINE]) {
+        html = html.split(shipped).join(escHtml(tagline.trim()));
+        html = html.split(shipped.replace("—", "&mdash;")).join(escHtml(tagline.trim()));
+      }
     }
   }
 

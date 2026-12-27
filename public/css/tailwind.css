@@ -3795,12 +3795,28 @@ body.modal-open {
      per-page image is set by js/vertical-theme.js via
      --civil-subheader-image).
    ================================================================ */
-.site-logo img {
+/* Supplied TownHall logo in navigation (Brian, 2026-12-26): scale
+   proportionally on every phone width so the logo and hamburger stay
+   on one row (320px included) with no clipped or stretched artwork. */
+.site-logo {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
   max-width: min(272px, 62vw);
+}
+.site-logo img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(272px, 62vw);
+  max-height: 64px;
   object-fit: contain;
 }
 .site-footer-logo {
+  width: auto;
+  height: auto;
   max-width: min(272px, 70vw);
+  max-height: 64px;
   object-fit: contain;
 }
 @media (min-width: 1024px) {

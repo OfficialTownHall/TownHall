@@ -540,7 +540,7 @@ async function main() {
     // Demo From address so ticket/notification email works out of
     // the box in a seeded demo (change in Admin > Notifications or
     // Ticket System Settings). Real installs set their own domain.
-    notification_from_email: adminEmail, notification_from_name: "TownHall", tagline: "Your Voice, Your Vote — Shape TownHall Together.",
+    notification_from_email: adminEmail, notification_from_name: "TownHall", tagline: "Your Voice, Your Vote — Shape It Together.",
     // No GitHub URL by default: the public top-bar GitHub link is
     // hidden until an admin saves one in Admin > Settings.
     github_url: "",

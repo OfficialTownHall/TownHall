@@ -32,6 +32,14 @@ My Downloads, download the package ZIP alone, upload it in Admin →
 Templates/Plugins, paste the key, and choose **Activate**. The admin
 panel logo is permanently the TownHall logo from townhall.software;
 only the public-site logo can be changed (Admin → Template → Logo).
+The TownHall page subheader says “TownHall” once: its default
+tagline is “Your Voice, Your Vote — Shape It Together.” (fresh
+installs seed this tagline; an unchanged legacy default is treated
+as uncustomised, while a custom Admin → Settings tagline still wins).
+The supplied TownHall logo is used in the public navigation, footer,
+admin panel and installer, and scales proportionally in the header so
+the logo and mobile menu button stay on one row from 320px phones
+through tablet and desktop widths.
 Existing databases keep their stored role permissions — review
 Admin → Roles after upgrading if you want the new BOARD defaults.
 
