@@ -114,7 +114,7 @@ test("header/footer layouts inject CSS, defaults are a no-op", () => {
 
 test("login image replaces the authored hero on auth pages only via the route list", () => {
   const login = read("templates/login.html");
-  assert.match(login, /images\/login-hero\.png/);
+  assert.match(login, /images\/login-council-meeting\.jpg/);
   const out = applyLoginImageToHtml(login, "/uploads/login/custom.png");
   assert.match(out, /src="\/uploads\/login\/custom\.png"[^>]*data-login-image="custom"/);
   assert.equal(applyLoginImageToHtml(login, null), login);

@@ -4,7 +4,7 @@ import { withBasePath } from "@/lib/base-path";
  * Admin Template > Theme > Login / Register: the right-side image
  * shown on the sign-in pages (login, register, forgot password,
  * reset password and the admin sign-in — all authored with
- * images/login-hero.png).
+ * images/login-council-meeting.jpg).
  *
  * Persisted as one row in the existing SiteSetting table
  * (key "login_image", value = the uploaded image URL) — no schema
@@ -16,7 +16,7 @@ import { withBasePath } from "@/lib/base-path";
  * by app/uploads/login/[file]/route.ts.
  *
  * Application: app/[...slug]/route.ts replaces the authored
- * login-hero <img> server-side on the auth pages, after the civil
+ * login-council-meeting <img> server-side on the auth pages, after the civil
  * vertical-theme pass, so an explicitly uploaded image wins in both
  * themes. With no upload, nothing is injected and the pages keep
  * the current default image exactly (the civil overlay may still
@@ -24,7 +24,7 @@ import { withBasePath } from "@/lib/base-path";
  */
 
 export const LOGIN_IMAGE_SETTING_KEY = "login_image";
-export const DEFAULT_LOGIN_IMAGE_URL = "/images/login-hero.png";
+export const DEFAULT_LOGIN_IMAGE_URL = "/images/login-council-meeting.jpg";
 export const LOGIN_IMAGE_PAGES = new Set([
   "login.html",
   "register.html",
@@ -67,7 +67,7 @@ export async function resetLoginImage(): Promise<void> {
 }
 
 const LOGIN_HERO_IMG_RE =
-  /<img\b[^>]*\bsrc="(?:\.\.\/)?images\/login-hero\.png"[^>]*>/i;
+  /<img\b[^>]*\bsrc="(?:\.\.\/)?images\/login-(?:council-meeting\.jpg|hero\.png)(?:\?[^"]*)?"[^>]*>/i;
 
 /** Replace the authored right-side auth image (no-op without upload). */
 export function applyLoginImageToHtml(html: string, url: string | null): string {

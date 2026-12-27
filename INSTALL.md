@@ -40,6 +40,27 @@ The supplied TownHall logo is used in the public navigation, footer,
 admin panel and installer, and scales proportionally in the header so
 the logo and mobile menu button stay on one row from 320px phones
 through tablet and desktop widths. December 26, 2026 installer audit: the wizard is themed to townhall.software (navy/blue/amber, pill buttons) and uses the supplied TownHall logo in its header, footer, logo step and favicon, scaling proportionally at phone widths; fixed an undefined CSS variable, MariaDB-client TLS flag, UTF-8 request body handling, invalid logo-mode validation, honest requirement labels, and finish-screen handling if the installer restarts.
+Also in this package: Admin → Template → Theme names the default
+theme **WebHosting Cooperative (Current / Default)** and shows the
+supplied TownHall logo on its card; the login, register and
+forgot-password pages show a council-meeting image with a play
+button that opens a forgot-password tutorial video in a modal
+(logo intro/outro, captions and transcript included; an
+admin-uploaded custom login image still overrides the council
+image); and the Admin Overview graph has five summary statistic
+cards under it (total, average per period, peak period, latest
+period, active periods) that follow the Statistic/Timeframe/Graph
+Type choices and are included in the XLS export.
+Second December 26, 2026 installer audit: non-text Zoom fields and
+a non-boolean database-TLS value are now rejected at validation
+instead of crashing mid-install or silently enabling TLS, the
+database connection test rejects non-text fields with a plain
+message instead of a raw Node error, an oversized request now
+returns a clean "Request too large" (413) instead of a reset
+connection, the Disk space requirement says "Needed" (not
+"Optional") under 2 GB free, and the wizard no longer warns about
+a "NaN" app port or rejects an SVG logo whose system reports an
+empty file type.
 Existing databases keep their stored role permissions — review
 Admin → Roles after upgrading if you want the new BOARD defaults.
 
@@ -432,9 +453,15 @@ Email **is** wired: **by default, all TownHall email is delivered from the syste
    sample content/images, or choose a custom YouTube/uploaded video
    or no video — a custom choice wins over the theme video.
 7. **Admin → Notifications:** confirm the **system email** name and address — by default all TownHall email is delivered from it (the CLI installer defaults a blank system email to `notifications@yourdomain.com`; the graphical wizard makes the administrator email the system email when it is left blank — use an address on the same domain as the site), save, then **Send test email**.
-8. **Overview:** check the dashboard — use the **Statistic** and
-   **Timeframe** dropdowns above the graph, and **Download XLS** /
-   **Print** to export the selected statistic.
+8. **Overview:** check the dashboard — use the **Statistic**,
+   **Timeframe** and **Graph Type** dropdowns above the graph; the
+   five summary cards under it (total, average per period, peak
+   period, latest period, active periods) follow those choices,
+   and **Download XLS** / **Print** export the selected statistic
+   including the summary rows. The login, register and
+   forgot-password pages show a council-meeting image with a play
+   button that opens the forgot-password tutorial video in a
+   modal.
 9. **Hamburger:** on desktop, the hamburger at the top of the admin
    sidebar collapses it to an icon rail (hover for labels); click again
    to expand. On phones it opens the sidebar as a slide-in menu.

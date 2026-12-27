@@ -3942,7 +3942,7 @@
       preview._loginImageBound = true;
       function render(data) {
         if (!data) return;
-        preview.src = data.custom && data.image ? bp(data.image) : "../images/login-hero.png";
+        preview.src = data.custom && data.image ? bp(data.image) : "../images/login-council-meeting.jpg?v=20261226";
         if (status) status.textContent = data.custom
           ? "Your uploaded image is in use on the Login, Register, Forgot Password and Reset Password pages."
           : "The default Login / Register image is in use.";

@@ -184,7 +184,7 @@ $('back').classList.toggle('hidden',step===0||step===7);$('next').classList.togg
 $('installBtn').classList.toggle('hidden',step!==6);updateNextState();showMsg('')}
 function normBase(v){v=String(v||'').trim().replace(/\/+$/,'');return v==='/'?'':v}
 function panelWarnings(){const c=collect();const w=[];
-if(panelPort!==null&&c.site.port!==panelPort)w.push(`App port ${c.site.port} differs from your hosting panel's port (${panelPort}). The panel decides where the app is served — if the panel port is the one your domain forwards to, change the App port to ${panelPort}, or update the panel to match.`);
+if(panelPort!==null&&Number.isInteger(c.site.port)&&c.site.port!==panelPort)w.push(`App port ${c.site.port} differs from your hosting panel's port (${panelPort}). The panel decides where the app is served — if the panel port is the one your domain forwards to, change the App port to ${panelPort}, or update the panel to match.`);
 if(panelBasePath!==null&&normBase(c.site.basePath)!==normBase(panelBasePath))w.push(`Application path “${normBase(c.site.basePath)||'(domain root)'}” differs from your hosting panel's application path (“${normBase(panelBasePath)||'(domain root)'}”). They must match, or the site will not load at your domain — change one of them so both are the same.`);
 return w}
 function updatePanelWarn(){const w=panelWarnings();const m=$('panelWarn');
@@ -209,9 +209,12 @@ document.querySelectorAll('[name=logoMode]').forEach(r=>r.onchange=()=>{const mo
 document.querySelectorAll('[name=demoData]').forEach(r=>r.onchange=()=>$('demoWipeWrap').classList.toggle('hidden',document.querySelector('[name=demoData]:checked')?.value!=='yes'));
 $('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;
 const bad=t=>{logoData='';e.target.value='';$('logoPrev').src='install/townhall-logo.svg';showMsg(t)};
-if(!['image/png','image/jpeg','image/svg+xml','image/webp','image/gif'].includes(f.type)){bad('Logo must be a PNG, JPG, SVG, WebP or GIF image.');return}
+// Some systems report an empty type for SVG; fall back to the
+// extension (the server still screens the SVG contents).
+const typeOk=['image/png','image/jpeg','image/svg+xml','image/webp','image/gif'].includes(f.type)||(!f.type&&/\.svg$/i.test(f.name));
+if(!typeOk){bad('Logo must be a PNG, JPG, SVG, WebP or GIF image.');return}
 if(f.size>5*1024*1024){bad('Logo is larger than 5 MB.');return}
-const rd=new FileReader();rd.onload=()=>{logoData=rd.result;$('logoPrev').src=logoData;showMsg('')};rd.onerror=()=>bad('That logo file could not be read. Choose it again.');rd.readAsDataURL(f)};
+const rd=new FileReader();rd.onload=()=>{logoData=String(rd.result).replace(/^data:;base64,/,'data:image/svg+xml;base64,');$('logoPrev').src=logoData;showMsg('')};rd.onerror=()=>bad('That logo file could not be read. Choose it again.');rd.readAsDataURL(f)};
 function collect(){return{database:{mode:'external',host:$('dbHost').value.trim(),port:+$('dbPort').value,name:$('dbName').value.trim(),user:$('dbUser').value.trim(),password:$('dbPass').value,ssl:$('dbSsl').checked},
 site:{siteName:$('siteName').value.trim(),companyName:$('companyName').value.trim(),domain:$('domain').value.trim(),basePath:$('basePath').value.trim(),port:+$('port').value,adminName:$('adminName').value.trim(),adminEmail:$('adminEmail').value.trim(),adminPassword:$('adminPass').value,memberPassword:$('memberPass').value,notificationFromEmail:$('notificationFromEmail').value.trim(),notificationFromName:$('notificationFromName').value.trim()},
 logo:{mode:document.querySelector('[name=logoMode]:checked').value,dataUrl:logoData},

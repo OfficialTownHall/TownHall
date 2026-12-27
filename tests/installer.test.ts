@@ -626,3 +626,31 @@ test("installer audit: themed logo, CSS vars, MariaDB TLS, logo mode", () => {
   p.logo = { mode: "bogus", dataUrl: "" };
   assert.match(server.validate(p), /Choose a logo/);
 });
+
+// Regression (2026-12-26 second installer audit): non-text Zoom
+// fields passed validate() and crashed applySettings' .trim()
+// mid-install; a truthy non-boolean database.ssl (e.g. "false")
+// silently enabled TLS; testDatabase leaked raw Node TypeErrors
+// for non-text fields; an oversized request body reset the
+// connection with no status; Disk space showed "Optional" under
+// 2 GB free; the wizard warned about a NaN app port and rejected
+// SVG logos with an empty system file type.
+test("installer audit 2: field types, TLS boolean, 413, disk label", async () => {
+  const p: any = validPayload();
+  p.options = { ...p.options, zoomAccountId: 123, zoomClientId: 456, zoomClientSecret: 789 };
+  assert.match(server.validate(p), /text fields must be text/);
+  const q: any = validPayload();
+  q.database = { ...q.database, ssl: "false" };
+  assert.match(server.validate(q), /database TLS must be on or off/);
+  await assert.rejects(
+    server.testDatabase({ host: 123, name: "townhall", user: 456, password: 789, port: 3306 }),
+    /database fields must be text/);
+  const srv = read("installer/server.mjs");
+  assert.match(srv, /err\.statusCode = 413/, "oversized body is a clean 413");
+  assert.ok(!/req\.destroy\(\)/.test(srv), "no socket reset on oversized body");
+  assert.match(srv, /diskOk \? \{\} : \{ label: "Needed" \}/,
+    "disk space says Needed under 2 GB");
+  const html = read("installer/index.html");
+  assert.match(html, /Number\.isInteger\(c\.site\.port\)/, "no NaN port warning");
+  assert.match(html, /data:image\/svg\+xml;base64/, "empty-type SVG logo accepted");
+});

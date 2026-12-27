@@ -132,6 +132,13 @@ test("admin Theme page carries all nine thumbnail selectors, same size", () => {
     assert.match(theme, new RegExp(`data-vertical-theme-option="${option}"`), option);
   }
   assert.match(theme, /Current \/ Default/);
+  // WebHosting Cooperative (Current / Default) card carries the
+  // TownHall logo (Brian 2026-12-26), via the permanent admin logo
+  // asset, sized as a logo not a card thumbnail.
+  assert.match(theme, /WebHosting Cooperative/);
+  assert.match(theme, /data-webhosting-cooperative-logo/);
+  assert.match(theme, /\.\.\/images\/admin-logo\.svg\?v=20261226d" alt="TownHall logo — WebHosting Cooperative theme"/);
+  assert.match(theme, /img\[data-webhosting-cooperative-logo\]\{width:auto;height:2\.5rem/);
   assert.match(theme, /Civil &amp; Local Government/);
   assert.match(theme, /Non-Profit/);
   assert.match(theme, /Bright Futures Foundation/);

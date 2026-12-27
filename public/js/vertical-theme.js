@@ -1839,7 +1839,7 @@
     if (/analytics|uptime|statistics|data/.test(s)) return IMG.budget;
     if (/project|sprint|roadmap/.test(s)) return IMG.projects;
     if (/member-profile-cover|residents|community/.test(s)) return IMG.residents;
-    if (/server|nvidia|php|nextjs|future-programming|redundancy|hero-|blog-|uploads\/blog\/|about-|cooperative|globe|hex-bg|login-hero|news-|related-|laptop\.svg|question\.svg|experience-/.test(s)) {
+    if (/server|nvidia|php|nextjs|future-programming|redundancy|hero-|blog-|uploads\/blog\/|about-|cooperative|globe|hex-bg|login-council-meeting|news-|related-|laptop\.svg|question\.svg|experience-/.test(s)) {
       var h = 0;
       for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
       return ROTATE[h % ROTATE.length];

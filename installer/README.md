@@ -17,6 +17,20 @@ admin panel and installer, and scales proportionally in the header so
 the logo and mobile menu button stay on one row from 320px phones
 through tablet and desktop widths.
 December 26, 2026 installer audit: the wizard is themed to townhall.software (navy/blue/amber, pill buttons) and uses the supplied TownHall logo in its header, footer, logo step and favicon, scaling proportionally at phone widths; fixed an undefined CSS variable, MariaDB-client TLS flag, UTF-8 request body handling, invalid logo-mode validation, honest requirement labels, and finish-screen handling if the installer restarts.
+Also in this package: Admin → Template → Theme names the default
+theme **WebHosting Cooperative (Current / Default)** with the
+supplied TownHall logo on its card; login/register/forgot-password
+show a council-meeting image whose play button opens a
+forgot-password tutorial video modal (logo intro/outro, captions,
+transcript; a custom admin login image still overrides it); and
+the Admin Overview graph has five summary statistic cards under
+it, included in the XLS export. Second December 26, 2026
+installer audit: non-text Zoom fields and non-boolean database
+TLS are rejected at validation (no mid-install crash, no silent
+TLS), the connection test rejects non-text fields plainly,
+oversized requests return a clean 413 instead of a reset
+connection, Disk space says "Needed" under 2 GB free, and the
+wizard accepts an SVG logo with an empty system file type.
 
 ## Install on your own domain
 
@@ -110,7 +124,7 @@ domain, with no port number. `INSTALLER_TOKEN` sets your own token (at least 32 
 1. Sign in at `https://yourdomain.com/admin` (prefix your subpath if
    you used one).
 2. Template → **Logo** (primary/footer; admin logo is permanent),
-   **Theme** (nine themes in rows of three: Cooperative/Default, Civil & Local Government, Non-Profit, Credit Unions, Home Owners Associations, Healthcare, Education, Technology, Trade Associations — each with its own distinct colour scheme, images and demo-data presentation; admin stays TownHall blue), **Styles** (Colour Scheme + Site Font),
+   **Theme** (nine themes in rows of three: WebHosting Cooperative (Current / Default, with the TownHall logo on its card), Civil & Local Government, Non-Profit, Credit Unions, Home Owners Associations, Healthcare, Education, Technology, Trade Associations — each with its own distinct colour scheme, images and demo-data presentation; admin stays TownHall blue), **Styles** (Colour Scheme + Site Font),
    **Header & Footer** (Copyright Name).
 3. Content → **About Us**: plays the active theme's example explainer video by default; replace sample content or set a custom/no video.
 4. Admin → **Notifications**: set/confirm the same-domain system
@@ -118,8 +132,11 @@ domain, with no port number. `INSTALLER_TOKEN` sets your own token (at least 32 
    administrator email the system email), save, **Send test email**.
    By default all TownHall email is delivered from the system
    email, unless Ticket System Settings defines its own From.
-5. **Overview**: Statistic/Timeframe dropdowns, Download XLS, Print;
-   hamburger collapses the sidebar to an icon rail.
+5. **Overview**: Statistic/Timeframe/Graph Type dropdowns, five
+   summary statistic cards under the graph, Download XLS, Print;
+   hamburger collapses the sidebar to an icon rail. The login,
+   register and forgot-password pages show a council-meeting image
+   with a play button opening the forgot-password tutorial.
 6. Footer **Support** + Admin **Documentation**: Full User Guide
    (18 sections, each with a video tutorial), including how to
    create a template or a plugin. Marketplace: copy the API key

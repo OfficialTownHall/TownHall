@@ -244,7 +244,9 @@ function requirements() {
       { name: "MySQL 8 or MariaDB 10.4+ database server", ok: false, required: false, label: "Needed", detail: "Required — you will enter its host, database, username and password in the Database step" },
       { name: "Outbound internet (npm downloads)", ok: false, required: false, label: "Needed", detail: "Needed so npm can download packages during installation (not tested here)" },
       { name: "MySQL/MariaDB client (for testing external DB)", ok: !!mysql, required: false, detail: mysql ? versionOf("mysql") : "Not found — connection test falls back to a TCP check" },
-      { name: "Disk space", ok: diskOk, required: false, detail: disk },
+      // Not "Optional": under 2 GB free the build can run out of
+      // disk mid-install, so say Needed like the rows above.
+      { name: "Disk space", ok: diskOk, required: false, ...(diskOk ? {} : { label: "Needed" }), detail: disk },
       { name: "App folder writable", ok: writable, required: true, detail: ROOT },
     ],
   };
@@ -261,7 +263,15 @@ function tcpCheck(host, port, timeout = 5000) {
 }
 
 export async function testDatabase(db) {
-  if (!db || !ident(db.name)) throw new Error("Database name may contain only letters, numbers and underscores.");
+  // Type-check first: non-string host/user/password used to reach
+  // spawnSync/net and leak a raw Node TypeError to the wizard.
+  if (!db || typeof db !== "object" ||
+      [db.host, db.name, db.user, db.password].some(
+        (v) => v !== undefined && v !== null && typeof v !== "string"))
+    throw new Error("Invalid request: database fields must be text.");
+  if (db.ssl !== undefined && db.ssl !== null && typeof db.ssl !== "boolean")
+    throw new Error("Invalid request: database TLS must be on or off.");
+  if (!ident(db.name)) throw new Error("Database name may contain only letters, numbers and underscores.");
   if (db.port !== undefined && db.port !== null && db.port !== "" && !validPort(db.port))
     throw new Error("Enter a valid database port (a whole number from 1 to 65535).");
   if (STUB) return { message: `[stub] Database “${db.name}” connection OK.` };
@@ -274,7 +284,7 @@ export async function testDatabase(db) {
     // MariaDB's client has no --ssl-mode (that is MySQL syntax and
     // MariaDB rejects it); --ssl is its require-TLS switch.
     const isMaria = /mariadb/i.test(versionOf("mysql"));
-    const sslArgs = db.ssl ? (isMaria ? ["--ssl"] : ["--ssl-mode=REQUIRED"]) : [];
+    const sslArgs = db.ssl === true ? (isMaria ? ["--ssl"] : ["--ssl-mode=REQUIRED"]) : [];
     const args = ["-h", db.host, "-P", String(port), "-u", db.user,
       ...sslArgs, "-e",
       `CREATE DATABASE IF NOT EXISTS \`${db.name}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; SELECT 1;`];
@@ -305,6 +315,11 @@ export function validate(c) {
     site?.adminName, site?.adminEmail, site?.adminPassword,
     site?.memberPassword, site?.notificationFromEmail,
     site?.notificationFromName, logo?.mode, logo?.dataUrl,
+    // Zoom fields too: a non-string here used to pass validation
+    // (String() coercion below) and then crash applySettings'
+    // .trim() mid-install, after packages/migrations/seed ran.
+    c.options?.zoomAccountId, c.options?.zoomClientId,
+    c.options?.zoomClientSecret,
   ];
   if (textFields.some((v) => v !== undefined && v !== null &&
       typeof v !== "string"))
@@ -317,6 +332,10 @@ export function validate(c) {
   if (/^[\s-]/.test(db.user)) return "Database username must not start with a space or hyphen.";
   if (db.port !== undefined && db.port !== null && db.port !== "" && !validPort(db.port))
     return "Enter a valid database port (a whole number from 1 to 65535).";
+  // A truthy non-boolean (e.g. the string "false") must not
+  // silently turn database TLS on.
+  if (db.ssl !== undefined && db.ssl !== null && typeof db.ssl !== "boolean")
+    return "Invalid request: database TLS must be on or off.";
   if (!domainOk(site?.domain)) return "Enter a valid domain name, or leave it blank.";
   if (normalizeBasePath(site?.basePath) === null) return "Application path must look like /townhall/demo (letters, numbers, hyphens, underscores, slashes), or be left blank for a domain-root install.";
   if (!site?.siteName?.trim() || !site?.companyName?.trim()) return "Enter the site name and company name.";
@@ -579,7 +598,7 @@ async function install(c) {
     .filter((name) => existingEnv.has(name))
     .map((name) => existingEnv.get(name).line);
   const dbUrl = `mysql://${encodeURIComponent(db.user)}:${encodeURIComponent(db.password)}@${db.host}:${Number(db.port) || 3306}/${db.name}` +
-    (db.ssl ? "?sslaccept=strict" : "");
+    (db.ssl === true ? "?sslaccept=strict" : "");
   for (const s of [site.adminPassword, memberPassword, db.password,
     options.zoomClientSecret, zoomKey, totpKey, dbUrl,
     encodeURIComponent(db.password),
@@ -793,14 +812,22 @@ function send(res, code, body, type = "application/json", extraHeaders = {}) {
 }
 function readBody(req) {
   return new Promise((resolve, reject) => {
-    const chunks = []; let size = 0, settled = false;
+    const chunks = []; let size = 0, settled = false, tooLarge = false;
     req.on("data", (chunk) => {
       if (settled) return;
       size += chunk.length;
-      if (size > 8 * 1024 * 1024) { settled = true; reject(new Error("Request too large.")); req.destroy(); }
-      else chunks.push(chunk);
+      // Over the cap: keep draining but discard, so the wizard
+      // gets a clean 413 response. Destroying the socket here
+      // reset the connection with no status or message at all.
+      if (size > 8 * 1024 * 1024) { tooLarge = true; chunks.length = 0; }
+      else if (!tooLarge) chunks.push(chunk);
     });
     req.on("end", () => { if (settled) return; settled = true;
+      if (tooLarge) {
+        const err = new Error("Request too large (8 MB maximum — a logo file must be 5 MB or smaller).");
+        err.statusCode = 413;
+        return reject(err);
+      }
       try { resolve(JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}")); }
       catch { reject(new Error("Invalid JSON.")); } });
     req.on("error", reject);
@@ -974,7 +1001,7 @@ export async function installerHandler(req, res) {
     }
     return send(res, 404, { error: "Not found." });
   } catch (e) {
-    return send(res, 400, { error: redact(e.message || String(e)) });
+    return send(res, e.statusCode || 400, { error: redact(e.message || String(e)) });
   }
 }
 
