@@ -4122,6 +4122,7 @@ section.hex-bg[data-slider] a,section.hex-bg[data-slider] a:visited,section.hex-
 .site-topbar #brian-menu-btn,.topbar-bg #brian-menu-btn,
 section.hex-bg[data-slider] .hero-thumb,section.hex-bg[data-slider] .hero-thumb .thumb-title{color:#ffffff !important}
 .site-topbar a svg,.topbar-bg a svg,footer.site-footer a svg,footer.footer-bg a svg,section.hex-bg[data-slider] a svg{color:#ffffff !important;fill:currentColor}
+#brian-menu a{display:block !important}
 #brian-menu a,#brian-menu a:visited,#brian-menu a:focus,#brian-menu a:active,#brian-menu a *{color:#155282 !important}
 #brian-menu a:hover,#brian-menu a:hover *{color:#0e3a5c !important}
 /* Client sub-navigation links unbold + black (Brian 2026-12-19):

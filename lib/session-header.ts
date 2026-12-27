@@ -8,8 +8,11 @@
  * on window.__TH__ client toggling):
  *
  * - Signed in: "Join Now" and "Login" are removed; "My Profile"
- *   and the user photo dropdown stay (the viewer's photo is
- *   painted by lib/profile-photo.ts, the first name here).
+ *   and the "User <FirstName>" photo dropdown stay (Brian
+ *   2026-12-27; the viewer's photo is painted by
+ *   lib/profile-photo.ts, the first name here). Its options are
+ *   authored in every template: My Profile, My Tickets,
+ *   Notifications, Vote History, Account Settings, Log Out.
  * - Signed out: "My Profile" and the user dropdown/photo are
  *   removed; "Join Now" and "Login" stay.
  *
@@ -130,7 +133,7 @@ export function applySessionHeaderToHtml(
     region = region.replace(
       /(id="brian-menu-btn"[\s\S]*?<\/span>)\s*[^<]+?(\s*<span aria-hidden="true")/,
       (_m, pre: string, post: string) =>
-        `${pre}\n          ${escapeHtmlText(firstName)}${post}`,
+        `${pre}\n          User ${escapeHtmlText(firstName)}${post}`,
     );
   } else {
     // Signed out: no My Profile link, no user dropdown/photo.

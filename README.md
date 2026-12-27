@@ -80,7 +80,7 @@ keep `.env`, `public/uploads/`, `storage/` (Marketplace packages), `install.lock
 again and re-seeding wipes data. See INSTALL.md for the full
 after-installing checklist.
 
-December 27, 2026: activated Marketplace templates apply their full information architecture and own images on the six public pages (sanitized extraction; admin stays navy blue; pre-December 27 uploads palette-only until re-uploaded); session-aware top bar (Join Now/Login hidden signed-in, My Profile/photo dropdown removed signed-out); “TownHall News” homepage heading; distinct login/register/forgot images with their own tutorial videos; Marketplace catalog 48 templates + 48 plugins; still 27 migrations (`00_init`–`26_plugin_runtime`).
+December 27, 2026: activated Marketplace templates apply their full information architecture and own images on the six public pages (sanitized extraction; admin stays navy blue; pre-December 27 uploads palette-only until re-uploaded); session-aware top bar (Join Now/Login hidden signed-in; signed-in "User <FirstName>" dropdown with My Profile, My Tickets, Notifications, Vote History, Account Settings, Log Out; My Profile/dropdown removed signed-out); “TownHall News” homepage heading; distinct login/register/forgot images with their own tutorial videos; Marketplace catalog 48 templates + 48 plugins; still 27 migrations (`00_init`–`26_plugin_runtime`).
 
 Manual setup (developer only — Docker here is a dev database, not
 an install option for a live site):

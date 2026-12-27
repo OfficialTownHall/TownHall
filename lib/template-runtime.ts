@@ -906,11 +906,13 @@ function injectTemplateAuthLinks(
       `aria-label="Account menu for ${escapeAttrValue(user.name)}">` +
       `<img src="${escapeAttrValue(avatar)}" alt="" ` +
       `class="th-template-user-photo">` +
-      `${escapeHtml(firstName)} <span aria-hidden="true">\u25bc</span></button>` +
+      `User ${escapeHtml(firstName)} <span aria-hidden="true">\u25bc</span></button>` +
       `<div class="th-template-user-dropdown" hidden>` +
       `<a href="member-profile.html">My Profile</a>` +
-      `<a href="account-settings.html">Account Settings</a>` +
       `<a href="my-tickets.html">My Tickets</a>` +
+      `<a href="notifications.html">Notifications</a>` +
+      `<a href="vote-history.html">Vote History</a>` +
+      `<a href="account-settings.html">Account Settings</a>` +
       `<a href="login.html" data-th-logout>Log Out</a>` +
       `</div></li>`;
   } else {
