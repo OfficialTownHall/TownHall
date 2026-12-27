@@ -13,7 +13,7 @@ const FIXTURE =
   '<div class="relative" id="brian-menu-wrap">' +
   '<button type="button" id="brian-menu-btn">' +
   '<span class="flex h-9 w-9 rounded-full"><img src="images/avatar-default.svg" alt=""></span>' +
-  "\n          Brian\n          " +
+  "\n          User Brian\n          " +
   '<span aria-hidden="true" class="text-xs">▼</span></button>' +
   '<div id="brian-menu"><a href="account-settings.html">Account Settings</a>' +
   '<a href="login.html">Log Out</a></div></div>' + SEP +
@@ -38,8 +38,8 @@ test("signed in: Join Now/Login hidden, My Profile + photo dropdown shown", () =
   assert.ok(nav.includes("My Profile"), nav);
   assert.ok(nav.includes('id="brian-menu-wrap"'), nav);
   assert.ok(nav.includes("avatar-default.svg"), nav); // photo slot
-  assert.ok(nav.includes("Jane"), nav); // first name painted
-  assert.ok(!/\n\s*Brian\s*\n/.test(nav), nav);
+  assert.ok(nav.includes("User Jane"), nav); // "User <first name>"
+  assert.ok(!nav.includes("User Brian"), nav);
   assert.ok(nav.includes("Log Out"), nav);
   // No dangling separators: GitHub | My Profile [dropdown]
   assert.equal((nav.match(/text-white\/40/g) ?? []).length, 1, nav);
@@ -79,6 +79,12 @@ test("every shipped public template top bar follows the session", () => {
     assert.ok(!signedIn.includes("Join Now"), file);
     assert.ok(signedIn.includes("My Profile"), file);
     assert.ok(signedIn.includes('id="brian-menu-wrap"'), file);
+    assert.ok(signedIn.includes("User Jane"), file);
+    for (const option of ["My Profile", "My Tickets", "Notifications",
+      "Vote History", "Account Settings", "Log Out"]) {
+      assert.ok(signedIn.includes(">" + option + "</a>"),
+        file + " missing dropdown option " + option);
+    }
     const signedOutHtml = applySessionHeaderToHtml(html, null);
     const signedOut = accountNav(signedOutHtml);
     assert.ok(!signedOut.includes("My Profile"), file);

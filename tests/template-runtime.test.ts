@@ -497,9 +497,14 @@ test("template IA header is session-aware", () => {
   assert.match(signedIn, /class="th-template-auth th-template-user-menu"/);
   assert.match(signedIn,
     /<img src="\/uploads\/avatar\/jane\.jpg" alt="" class="th-template-user-photo">/);
-  assert.match(signedIn, /Jane <span aria-hidden="true">/);
+  assert.match(signedIn, /User Jane <span aria-hidden="true">/);
   assert.match(signedIn, /href="account-settings\.html">Account Settings<\/a>/);
   assert.match(signedIn, /href="login\.html" data-th-logout>Log Out<\/a>/);
+  for (const option of ["My Tickets", "Notifications", "Vote History",
+    "Account Settings"]) {
+    assert.ok(signedIn.includes(">" + option + "</a>"),
+      "missing dropdown option " + option);
+  }
   // Template images are still the package data URIs.
   for (const img of signedIn.match(/<img\b[^>]*>/g) ?? []) {
     if (img.includes("th-template-user-photo")) continue;
