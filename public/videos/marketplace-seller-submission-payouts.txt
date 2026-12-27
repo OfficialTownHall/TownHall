@@ -1,0 +1,11 @@
+Seller Submission & Payouts — TownHall Marketplace tutorial
+
+Apply to sell. Open Sell on the Marketplace and complete the seller sign-up: who you are, whether you build templates, plugins or both, and the vertical you serve. Every application is reviewed.
+
+Submit your product. Submit the package ZIP built with the Template and Plugin API, plus screenshots, a description, your price, and the vertical it serves. Never put an API key inside the package.
+
+Review and listing. TownHall checks quality, compatibility and licensing, then publishes your product page with ratings and reviews in front of member organizations already running TownHall.
+
+Keep seventy percent. You set the price and keep seventy percent of every sale; the Marketplace keeps thirty percent for the storefront, checkout, licensing and delivery. Licenses are single-site with one year of updates for buyers.
+
+Payouts. Seller Payouts in Marketplace Admin is the ledger from paid live orders only — test and demo orders are excluded. Payouts are settled monthly outside the Marketplace; no automated transfer is configured, so keep your payout details current and support your buyers.

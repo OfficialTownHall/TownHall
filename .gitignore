@@ -41,3 +41,10 @@ public/uploads/ticket-logo/*
 
 # Uploaded premium Marketplace package ZIPs (private runtime storage)
 storage/
+
+# Binary staging for GitHub pushes (never commit)
+.temp-*/
+*.b64
+*.b64.*
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*
