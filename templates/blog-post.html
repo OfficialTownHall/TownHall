@@ -50,6 +50,7 @@ section.hex-bg[data-slider] a,section.hex-bg[data-slider] a:visited,section.hex-
 .site-topbar #brian-menu-btn,.topbar-bg #brian-menu-btn,
 section.hex-bg[data-slider] .hero-thumb,section.hex-bg[data-slider] .hero-thumb .thumb-title{color:#ffffff !important}
 .site-topbar a svg,.topbar-bg a svg,footer.site-footer a svg,footer.footer-bg a svg,section.hex-bg[data-slider] a svg{color:#ffffff !important;fill:currentColor}
+#brian-menu a{display:block !important}
 #brian-menu a,#brian-menu a:visited,#brian-menu a:focus,#brian-menu a:active,#brian-menu a *{color:#155282 !important}
 #brian-menu a:hover,#brian-menu a:hover *{color:#0e3a5c !important}
 /* Client sub-navigation links unbold + black (Brian 2026-12-19):
@@ -173,15 +174,18 @@ footer.site-footer a *,footer.footer-bg a *{font-weight:400 !important}
         My Profile
       </a>
       <div class="relative" id="brian-menu-wrap">
-        <button type="button" id="brian-menu-btn" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 focus:outline-none">
+        <button type="button" id="brian-menu-btn" aria-haspopup="true" aria-controls="brian-menu" aria-label="User Brian account menu" aria-expanded="false" class="flex items-center gap-2 focus:outline-none">
           <span class="flex h-9 w-9 items-center justify-center rounded-full bg-white/25" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" class="h-6 w-6" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg></span>
-          Brian
+          User Brian
           <span aria-hidden="true" class="text-xs">▼</span>
         </button>
-        <div id="brian-menu" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
-          <a href="account-settings.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
-          <a href="my-tickets.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">My Tickets</a>
-          <a href="login.html" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
+        <div id="brian-menu" role="menu" aria-label="User account" class="absolute right-0 top-full z-50 mt-2 hidden w-56 rounded-lg border border-[#155282] bg-white py-2 text-brand-dark shadow-xl">
+          <a href="member-profile.html" role="menuitem" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">My Profile</a>
+          <a href="my-tickets.html" role="menuitem" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">My Tickets</a>
+          <a href="notifications.html" role="menuitem" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Notifications</a>
+          <a href="vote-history.html" role="menuitem" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Vote History</a>
+          <a href="account-settings.html" role="menuitem" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Account Settings</a>
+          <a href="login.html" role="menuitem" class="block cursor-pointer px-4 py-2 text-brand-dark hover:bg-[#dbe9f3] hover:text-brand-dark">Log Out</a>
         </div>
       </div>
     <span class="hidden text-white/40 sm:inline">|</span>
