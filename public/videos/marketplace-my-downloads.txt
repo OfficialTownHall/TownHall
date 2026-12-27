@@ -1,0 +1,11 @@
+My Downloads: Keys & Packages — TownHall Marketplace tutorial
+
+Where it is. Sign in to the Marketplace and open My Downloads. Every template and plugin you purchased is listed there with its API key and package.
+
+Copy your API key. Choose Copy next to the API key whenever you need it. The key is shown on screen to copy — it is never inside the downloaded ZIP, and there is no key file to lose.
+
+Re-download the package. Choose Download to get the package ZIP on its own, any time — for a reinstall, an update, or a new server. Upload it in your TownHall admin, paste the key, and Activate.
+
+Guest checkout. Checked out as a guest? Register later with the same e-mail address you used at checkout and your purchases appear in My Downloads automatically.
+
+Good to know. Each key activates the one template or plugin it was issued for, on one TownHall site. TEST keys from sandbox purchases are labelled TEST and involve no real charge.

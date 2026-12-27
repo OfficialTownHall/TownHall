@@ -1,0 +1,11 @@
+Troubleshooting Activation — TownHall Marketplace tutorial
+
+Read the error first. When activation fails, TownHall shows the Marketplace's reason. Read it before retrying — most errors name the exact problem, such as the wrong product or a refunded purchase.
+
+Wrong product or kind. A key only activates the exact template or plugin it was issued for. A template key cannot activate a plugin. Check you uploaded under TEMPLATES for a template and PLUGINS for a plugin, and pasted that product's key with no extra spaces.
+
+Already activated elsewhere. One API key activates one TownHall site. If it was activated on another site, buy another copy for this site, or deactivate it on the old site first and paste the key here again to re-verify.
+
+Revoked, refunded or TEST. A revoked or refunded purchase no longer verifies — contact the Marketplace about the order. A TEST key only comes from a Stripe Test or Sandbox purchase and activates as a test activation.
+
+Marketplace unreachable. If the Marketplace cannot be reached, activation waits — TownHall never activates without verification. Check your site can reach the internet, wait a few minutes, and choose Activate again.

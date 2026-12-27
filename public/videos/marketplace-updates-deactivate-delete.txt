@@ -1,0 +1,11 @@
+Updates, Deactivate & Delete — TownHall Marketplace tutorial
+
+Get the update. When a new version is released, open My Downloads in the Marketplace and re-download the package ZIP. Your API key stays the same — updates are included for the license period shown on the product page.
+
+Upload the new version. In your TownHall admin, open TEMPLATES or PLUGINS and upload the newer ZIP. Uploading a newer package replaces the old one; then paste your API key and choose Activate again to verify.
+
+Deactivate. Deactivate switches the template or plugin off on your site. It is local to your TownHall: only a hashed copy of the key is kept, and nothing is deleted from your Marketplace account.
+
+Re-activate. To turn it back on, paste the full API key from My Downloads and choose Activate. TownHall re-verifies the key with the Marketplace every time, so a refunded or revoked key will not re-activate.
+
+Delete. Deleting removes the uploaded package from your TownHall. Your purchase and API key remain in My Downloads, so you can re-download, re-upload and Activate again later — on the same site the key was issued for.

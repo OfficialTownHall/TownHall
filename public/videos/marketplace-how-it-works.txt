@@ -1,0 +1,11 @@
+Marketplace: How It Works
+
+The TownHall Marketplace lives at marketplace.townhall.software. Your TownHall stays on your own domain, and the Marketplace is the central store for premium templates and plugins.
+
+Browse by your vertical, then choose Premium Templates or Premium Plugins. Open View Details to see screenshots, what is included, requirements, reviews, and the price before you buy.
+
+When you purchase, your personal API key is shown on screen for you to copy, and you download the template or plugin package ZIP on its own. That key is your official proof of purchase, tied to your order and buyer email.
+
+Your purchases are listed under My Downloads in the Marketplace, where you can copy each API key again and re-download its package ZIP whenever you need it.
+
+Designers and developers can also sell in the Marketplace and keep seventy percent of every sale. Buy once, upload the package in your own TownHall admin panel, paste in your copied key, and choose Activate to turn it on.

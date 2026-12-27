@@ -1,0 +1,11 @@
+Install a Marketplace Plugin
+
+Start at marketplace.townhall.software and purchase your plugin. At the end of checkout, copy the API key shown on screen, then download the plugin package ZIP on its own.
+
+Now sign in to the admin panel of the TownHall installed on your own domain. In the sidebar, open the Plugins section and choose Upload Plugin.
+
+Upload the ZIP file you downloaded from the Marketplace, then paste in the API key you copied at checkout.
+
+TownHall checks the key against the central Marketplace to verify the plugin was officially purchased. A key only activates the plugin it was issued for.
+
+Once verified, choose Activate to turn the plugin on. Lost your download? My Downloads in the Marketplace lets you copy your key and re-download the package.
