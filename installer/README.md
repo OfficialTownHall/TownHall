@@ -24,8 +24,9 @@ December 27 application changes in this package:
   Templates uploaded before December 27 keep the palette-only
   behaviour until the package ZIP is re-uploaded and re-activated.
 - **Session-aware top bar.** Signed in, the top bar hides
-  **Join Now** / **Login** and shows **My Profile** with your photo
-  dropdown; signed out, My Profile and the photo dropdown are
+  **Join Now** / **Login** and shows the **“User <FirstName>”** dropdown
+  (My Profile, My Tickets, Notifications, Vote History,
+  Account Settings, Log Out); signed out, My Profile and the photo dropdown are
   removed and Join Now / Login are shown.
 - The homepage news heading reads **“TownHall News”** (replacing
   “Web Hosting Cooperative News”); vertical themes rename it for
