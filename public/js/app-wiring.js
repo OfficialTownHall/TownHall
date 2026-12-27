@@ -843,13 +843,16 @@
       }
     });
     if (btn && user) {
-      // Replace the hard-coded first name with the signed-in user's.
+      // "User Brian" dropdown (Brian 2026-12-27): replace the
+      // hard-coded name with the signed-in user's first name.
       Array.prototype.slice.call(btn.childNodes).forEach(function (n) {
         if (n.nodeType === 3 && n.textContent.trim()) {
-          n.textContent = " " + String(user.name || "Member").split(" ")[0] + " ";
+          n.textContent = " User " +
+            String(user.name || "Member").split(" ")[0] + " ";
         }
       });
-      btn.setAttribute("aria-label", "Account menu for " + (user.name || "member"));
+      btn.setAttribute("aria-label",
+        "User " + (user.name || "member") + " account menu");
     }
     if (menu) {
       var links = $$("a", menu);
@@ -867,17 +870,26 @@
         return a;
       }
       if (user) {
-        addMenuLink("My Profile", profileHrefFor(user), logout);
-        /* My Tickets (Brian 2026-12-19): authored in the template
-           dropdown on every client page; add it here too for any
-           page whose template predates it, never twice. */
-        var myTickets = links.filter(function (a) {
-          return a.textContent.trim() === "My Tickets";
-        })[0];
-        if (myTickets) myTickets.href = bp("/my-tickets.html");
-        else addMenuLink("My Tickets", bp("/my-tickets.html"), logout);
-        var notif = addMenuLink("Notifications", "/notifications.html", logout);
-        addMenuLink("Vote History", "/vote-history.html", logout);
+        /* Dropdown options are authored in every template (Brian
+           2026-12-27): My Profile, My Tickets, Notifications,
+           Vote History, Account Settings, Log Out. Reuse the
+           authored link (refreshing its href for the base path /
+           profile URL); add it only for a page whose template
+           predates it, never twice. */
+        function ensureMenuLink(text, href) {
+          var existing = links.filter(function (a) {
+            return a.textContent.trim() === text;
+          })[0];
+          if (existing) { existing.href = href; return existing; }
+          return addMenuLink(text, href, logout);
+        }
+        ensureMenuLink("My Profile", profileHrefFor(user));
+        ensureMenuLink("My Tickets", bp("/my-tickets.html"));
+        var notif = ensureMenuLink(
+          "Notifications", bp("/notifications.html"));
+        ensureMenuLink("Vote History", bp("/vote-history.html"));
+        ensureMenuLink(
+          "Account Settings", bp("/account-settings.html"));
         if (["ADMIN", "BOARD", "MODERATOR"].indexOf(user.role) !== -1) {
           addMenuLink("Admin Dashboard", bp("/admin/index.html"), logout);
         }

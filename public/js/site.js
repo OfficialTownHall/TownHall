@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
     a.addEventListener("click", (e) => e.preventDefault());
   });
 
-  /* ---------- Top-bar "Brian" dropdown ---------- */
+  /* ---------- Top-bar "User Brian" dropdown ---------- */
   const brianBtn = document.getElementById("brian-menu-btn");
   const brianMenu = document.getElementById("brian-menu");
   if (brianBtn && brianMenu) {
@@ -25,7 +25,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") brianMenu.classList.add("hidden");
+      if (e.key === "Escape") {
+        brianMenu.classList.add("hidden");
+        brianBtn.setAttribute("aria-expanded", "false");
+      }
     });
   }
 
