@@ -35,7 +35,7 @@ test("login image applies to login/register/forgot/reset/admin-login", () => {
   for (const page of ["login.html", "register.html", "forgot-password.html", "reset-password.html", "admin-login.html"]) {
     assert.ok(LOGIN_IMAGE_PAGES.has(page), page);
     const html = readFileSync(path.join(process.cwd(), "templates", page), "utf8");
-    assert.match(html, /src="images\/login-council-meeting\.jpg\?v=20261226"/, page);
+    assert.match(html, /src="images\/(?:login-council-meeting\.jpg\?v=20261226|(?:login-member-welcome|register-join-community|forgot-password-help)\.jpg\?v=20261227)"/, page);
   }
 });
 
@@ -49,13 +49,18 @@ test("admin Theme page carries the Login / Register section", () => {
   assert.match(theme, /Reset to Default Image/);
 });
 
-test("login/register/forgot carry council image and forgot-password tutorial modal", () => {
-  for (const page of ["login.html", "register.html", "forgot-password.html"]) {
+test("login/register/forgot carry distinct images and relevant tutorial modals", () => {
+  const expected: Record<string, [string, string]> = {
+    "login.html": ["login-member-welcome\\.jpg", "login-tutorial\\.mp4"],
+    "register.html": ["register-join-community\\.jpg", "register-tutorial\\.mp4"],
+    "forgot-password.html": ["forgot-password-help\\.jpg", "forgot-password-tutorial\\.mp4"],
+  };
+  for (const [page, [img, video]] of Object.entries(expected)) {
     const html = readFileSync(path.join(process.cwd(), "templates", page), "utf8");
-    assert.match(html, /login-council-meeting\.jpg/, page);
+    assert.match(html, new RegExp(img), page);
     assert.match(html, /id="forgot-tutorial-play"/, page);
     assert.match(html, /id="forgot-tutorial-modal"/, page);
-    assert.match(html, /videos\/forgot-password-tutorial\.mp4/, page);
+    assert.match(html, new RegExp(`videos/${video}`), page);
     assert.match(html, /js\/forgot-password-tutorial\.js/, page);
     assert.doesNotMatch(html, /explainer-play/, page);
   }

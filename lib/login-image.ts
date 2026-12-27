@@ -4,7 +4,9 @@ import { withBasePath } from "@/lib/base-path";
  * Admin Template > Theme > Login / Register: the right-side image
  * shown on the sign-in pages (login, register, forgot password,
  * reset password and the admin sign-in — all authored with
- * images/login-council-meeting.jpg).
+ * distinct per-page images: login-member-welcome.jpg,
+ * register-join-community.jpg, forgot-password-help.jpg; reset/admin
+ * keep login-council-meeting.jpg).
  *
  * Persisted as one row in the existing SiteSetting table
  * (key "login_image", value = the uploaded image URL) — no schema
@@ -16,7 +18,7 @@ import { withBasePath } from "@/lib/base-path";
  * by app/uploads/login/[file]/route.ts.
  *
  * Application: app/[...slug]/route.ts replaces the authored
- * login-council-meeting <img> server-side on the auth pages, after the civil
+ * authored auth <img> server-side on the auth pages, after the civil
  * vertical-theme pass, so an explicitly uploaded image wins in both
  * themes. With no upload, nothing is injected and the pages keep
  * the current default image exactly (the civil overlay may still
@@ -67,7 +69,7 @@ export async function resetLoginImage(): Promise<void> {
 }
 
 const LOGIN_HERO_IMG_RE =
-  /<img\b[^>]*\bsrc="(?:\.\.\/)?images\/login-(?:council-meeting\.jpg|hero\.png)(?:\?[^"]*)?"[^>]*>/i;
+  /<img\b[^>]*\bsrc="(?:\.\.\/)?images\/(?:login-(?:council-meeting\.jpg|hero\.png|member-welcome\.jpg)|register-join-community\.jpg|forgot-password-help\.jpg)(?:\?[^"]*)?"[^>]*>/i;
 
 /** Replace the authored right-side auth image (no-op without upload). */
 export function applyLoginImageToHtml(html: string, url: string | null): string {
