@@ -39,7 +39,7 @@ as uncustomised, while a custom Admin → Settings tagline still wins).
 The supplied TownHall logo is used in the public navigation, footer,
 admin panel and installer, and scales proportionally in the header so
 the logo and mobile menu button stay on one row from 320px phones
-through tablet and desktop widths.
+through tablet and desktop widths. December 26, 2026 installer audit: the wizard is themed to townhall.software (navy/blue/amber, pill buttons) and uses the supplied TownHall logo in its header, footer, logo step and favicon, scaling proportionally at phone widths; fixed an undefined CSS variable, MariaDB-client TLS flag, UTF-8 request body handling, invalid logo-mode validation, honest requirement labels, and finish-screen handling if the installer restarts.
 Existing databases keep their stored role permissions — review
 Admin → Roles after upgrading if you want the new BOARD defaults.
 

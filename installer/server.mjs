@@ -37,7 +37,8 @@ const TOKEN = process.env.INSTALLER_TOKEN && process.env.INSTALLER_TOKEN.length 
 // to it on the same host keep working; exposing it requires an
 // explicit INSTALLER_HOST=0.0.0.0 behind an HTTPS proxy.
 const HOST = process.env.INSTALLER_HOST || "127.0.0.1";
-const PORT = Number(process.env.INSTALLER_PORT || process.env.PORT || 3000);
+const PORT = validPort(process.env.INSTALLER_PORT || process.env.PORT || 3000)
+  ? Number(process.env.INSTALLER_PORT || process.env.PORT || 3000) : 3000;
 const LOCK = path.join(ROOT, "install.lock");
 const CLI_LOCK = path.join(ROOT, ".townhall-installed");
 // Cross-process install lock, shared with install.sh/install.ps1:
@@ -129,7 +130,7 @@ function log(line) {
   if (job.log.length > 400) job.log.splice(0, job.log.length - 400);
 }
 function which(cmd) {
-  const r = spawnSync(process.platform === "win32" ? "where" : "which", [cmd], { encoding: "utf8" });
+  const r = spawnSync(process.platform === "win32" ? "where" : "which", [cmd], { encoding: "utf8", timeout: 8000 });
   return r.status === 0 ? (r.stdout || "").trim().split(/\r?\n/)[0] : "";
 }
 function versionOf(cmd, args = ["--version"]) {
@@ -219,10 +220,12 @@ export function nodeVersionOk(version) {
 
 function requirements() {
   const npm = which("npm"), mysql = which("mysql");
-  let disk = "unknown";
+  let disk = "unknown", diskOk = false;
   try {
     const s = fs.statfsSync(ROOT);
-    disk = `${(Number(s.bavail) * Number(s.bsize) / 1e9).toFixed(1)} GB free`;
+    const gb = Number(s.bavail) * Number(s.bsize) / 1e9;
+    disk = `${gb.toFixed(1)} GB free (2 GB or more recommended)`;
+    diskOk = gb >= 2;
   } catch { /* older Node */ }
   let writable = false;
   try { fs.accessSync(ROOT, fs.constants.W_OK); writable = true; } catch { /* no */ }
@@ -238,10 +241,10 @@ function requirements() {
     items: [
       { name: "Node.js 18.18+ (not 19.0–19.7)", ok: nodeVersionOk(process.versions.node), required: true, detail: `Node ${process.versions.node}` },
       { name: "npm", ok: !!npm, required: true, detail: npm ? versionOf("npm") : "npm not found in PATH" },
-      { name: "MySQL 8 or MariaDB 10.4+ database server", ok: false, required: false, detail: "Required — you will enter its host, database, username and password in the Database step" },
-      { name: "Outbound internet (npm downloads)", ok: true, required: false, detail: "Needed so npm can download packages during installation" },
+      { name: "MySQL 8 or MariaDB 10.4+ database server", ok: false, required: false, label: "Needed", detail: "Required — you will enter its host, database, username and password in the Database step" },
+      { name: "Outbound internet (npm downloads)", ok: false, required: false, label: "Needed", detail: "Needed so npm can download packages during installation (not tested here)" },
       { name: "MySQL/MariaDB client (for testing external DB)", ok: !!mysql, required: false, detail: mysql ? versionOf("mysql") : "Not found — connection test falls back to a TCP check" },
-      { name: "Disk space", ok: true, required: false, detail: disk },
+      { name: "Disk space", ok: diskOk, required: false, detail: disk },
       { name: "App folder writable", ok: writable, required: true, detail: ROOT },
     ],
   };
@@ -268,11 +271,17 @@ export async function testDatabase(db) {
   const port = Number(db.port) || 3306;
   if (which("mysql")) {
     // Password goes via MYSQL_PWD, never on the command line / in logs.
-    const env = { MYSQL_PWD: db.password };
+    // MariaDB's client has no --ssl-mode (that is MySQL syntax and
+    // MariaDB rejects it); --ssl is its require-TLS switch.
+    const isMaria = /mariadb/i.test(versionOf("mysql"));
+    const sslArgs = db.ssl ? (isMaria ? ["--ssl"] : ["--ssl-mode=REQUIRED"]) : [];
     const args = ["-h", db.host, "-P", String(port), "-u", db.user,
-      ...(db.ssl ? ["--ssl-mode=REQUIRED"] : []), "-e",
+      ...sslArgs, "-e",
       `CREATE DATABASE IF NOT EXISTS \`${db.name}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; SELECT 1;`];
-    const r = spawnSync("mysql", args, { encoding: "utf8", env: { ...process.env, ...env }, timeout: 15000 });
+    const childEnv = { ...process.env, MYSQL_PWD: db.password };
+    for (const k of Object.keys(childEnv))
+      if (/^(INSTALLER_TOKEN|DATABASE_URL|SMTP_PASS|.*_ENCRYPTION_KEY)$/.test(k)) delete childEnv[k];
+    const r = spawnSync("mysql", args, { encoding: "utf8", env: childEnv, timeout: 15000 });
     if (r.status !== 0) {
       const err = redact((r.stderr || r.stdout || "Database connection failed").trim().split(/\r?\n/)[0]);
       throw new Error(`Could not connect / create the database: ${err}`);
@@ -327,11 +336,12 @@ export function validate(c) {
   if (Buffer.byteLength(site.adminPassword, "utf8") > 72) return "Administrator password must be 72 bytes or fewer.";
   if (site.memberPassword && site.memberPassword.length < 8) return "Member password must be at least 8 characters, or leave it blank.";
   if (site.memberPassword && Buffer.byteLength(site.memberPassword, "utf8") > 72) return "Member password must be 72 bytes or fewer.";
-  if (site.siteName.length > 200 ||
-      site.adminName.length > 120 || site.adminEmail.length > 254)
+  if (site.siteName.trim().length > 200 ||
+      site.adminName.trim().length > 120 || site.adminEmail.length > 254)
     return "Site/admin name or email is too long.";
   if (!validPort(site.port)) return "Enter a valid app port (a whole number from 1 to 65535).";
-  if (logo?.mode === "upload" && !logo.dataUrl) return "Choose a logo file, or select the TownHall logo.";
+  if (!["upload", "townhall"].includes(logo?.mode)) return "Choose a logo: upload your own, or select the TownHall logo.";
+  if (logo.mode === "upload" && !logo.dataUrl) return "Choose a logo file, or select the TownHall logo.";
   const headers = ["logo-left", "centered-logo", "stacked", "logo-right"];
   const footers = ["standard", "columns", "centered", "minimal"];
   if (!headers.includes(c.layout?.header)) return "Choose a header layout.";
@@ -783,13 +793,16 @@ function send(res, code, body, type = "application/json", extraHeaders = {}) {
 }
 function readBody(req) {
   return new Promise((resolve, reject) => {
-    let data = "", size = 0;
+    const chunks = []; let size = 0, settled = false;
     req.on("data", (chunk) => {
+      if (settled) return;
       size += chunk.length;
-      if (size > 8 * 1024 * 1024) { reject(new Error("Request too large.")); req.destroy(); }
-      else data += chunk;
+      if (size > 8 * 1024 * 1024) { settled = true; reject(new Error("Request too large.")); req.destroy(); }
+      else chunks.push(chunk);
     });
-    req.on("end", () => { try { resolve(JSON.parse(data || "{}")); } catch { reject(new Error("Invalid JSON.")); } });
+    req.on("end", () => { if (settled) return; settled = true;
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}")); }
+      catch { reject(new Error("Invalid JSON.")); } });
     req.on("error", reject);
   });
 }
@@ -877,17 +890,21 @@ export async function installerHandler(req, res) {
         });
         return res.end();
       }
-      if (!authed) return send(res, 401, "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>TownHall Installer</title><meta name=\"theme-color\" content=\"#0d1b2e\"><style>body{margin:0;font-family:Poppins,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#f4f8fc;color:#16283c}.topbar{background:#0d1b2e;color:#cfe3f5;font-size:14px;padding:9px 22px}header{background:#fff;border-bottom:4px solid #80b0dc;padding:14px 22px}header img{height:54px;display:block}.hero{background:linear-gradient(115deg,#0d1b2e,#155282);color:#fff;padding:44px 22px 56px}.hero h1{margin:0;font-size:34px}.card{max-width:680px;margin:-32px auto 48px;background:#fff;border:1px solid #dbe7f3;border-radius:24px;padding:28px;box-shadow:0 24px 60px rgba(13,27,46,.14);line-height:1.65}code{background:#eaf4fc;padding:1px 5px;border-radius:5px}a{color:#155282}</style></head><body><div class=\"topbar\">Democratic governance for member organizations</div><header><img src=\"install/townhall-logo.svg\" alt=\"TownHall\"></header><section class=\"hero\"><h1>TownHall Installer</h1></section><main class=\"card\"><p>Open the full private installation link for your domain: <code>https://yourdomain.com/install?token=…</code> (with your own domain and the private token for your installation).</p></main></body></html>", "text/html");
-      if (isInstalled()) return send(res, 200, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TownHall is already installed</title><meta name="theme-color" content="#0d1b2e"><style>body{margin:0;font-family:Poppins,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#f4f8fc;color:#16283c}.topbar{background:#0d1b2e;color:#cfe3f5;font-size:14px;padding:9px 22px}header{background:#fff;border-bottom:4px solid #80b0dc;padding:14px 22px}header img{height:54px;display:block}.hero{background:linear-gradient(115deg,#0d1b2e,#155282);color:#fff;padding:44px 22px 56px}.hero h1{margin:0;font-size:34px}.card{max-width:680px;margin:-32px auto 48px;background:#fff;border:1px solid #dbe7f3;border-radius:24px;padding:28px;box-shadow:0 24px 60px rgba(13,27,46,.14);line-height:1.65}code{background:#eaf4fc;padding:1px 5px;border-radius:5px}a{color:#155282}</style></head><body><div class="topbar">Democratic governance for member organizations</div><header><img src="install/townhall-logo.svg" alt="TownHall"></header><section class="hero"><h1>TownHall is already installed</h1></section><main class="card"><p>The installer is locked (an install marker — <code>install.lock</code> or <code>.townhall-installed</code> — exists) so it cannot be run again by accident. Delete both <code>install.lock</code> and <code>.townhall-installed</code> on the server only if you really want to reinstall.</p></main></body></html>`, "text/html");
+      if (!authed) return send(res, 401, "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>TownHall Installer</title><meta name=\"theme-color\" content=\"#0d1b2e\"><style>body{margin:0;font-family:Poppins,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#f4f8fc;color:#16283c}.topbar{background:#0d1b2e;color:#cfe3f5;font-size:14px;padding:9px 22px}header{background:#fff;border-bottom:4px solid #80b0dc;padding:14px 22px}header img{width:min(230px,78vw);height:auto;max-height:54px;display:block}.hero{background:linear-gradient(115deg,#0d1b2e,#155282);color:#fff;padding:44px 22px 56px}.hero h1{margin:0;font-size:34px}.card{max-width:680px;margin:-32px auto 48px;background:#fff;border:1px solid #dbe7f3;border-radius:24px;padding:28px;box-shadow:0 24px 60px rgba(13,27,46,.14);line-height:1.65}code{background:#eaf4fc;padding:1px 5px;border-radius:5px}a{color:#155282}</style></head><body><div class=\"topbar\">Democratic governance for member organizations</div><header><img src=\"install/townhall-logo.svg\" alt=\"TownHall\"></header><section class=\"hero\"><h1>TownHall Installer</h1></section><main class=\"card\"><p>Open the full private installation link for your domain: <code>https://yourdomain.com/install?token=…</code> (with your own domain and the private token for your installation).</p></main></body></html>", "text/html");
+      if (isInstalled()) return send(res, 200, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TownHall is already installed</title><meta name="theme-color" content="#0d1b2e"><style>body{margin:0;font-family:Poppins,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#f4f8fc;color:#16283c}.topbar{background:#0d1b2e;color:#cfe3f5;font-size:14px;padding:9px 22px}header{background:#fff;border-bottom:4px solid #80b0dc;padding:14px 22px}header img{width:min(230px,78vw);height:auto;max-height:54px;display:block}.hero{background:linear-gradient(115deg,#0d1b2e,#155282);color:#fff;padding:44px 22px 56px}.hero h1{margin:0;font-size:34px}.card{max-width:680px;margin:-32px auto 48px;background:#fff;border:1px solid #dbe7f3;border-radius:24px;padding:28px;box-shadow:0 24px 60px rgba(13,27,46,.14);line-height:1.65}code{background:#eaf4fc;padding:1px 5px;border-radius:5px}a{color:#155282}</style></head><body><div class="topbar">Democratic governance for member organizations</div><header><img src="install/townhall-logo.svg" alt="TownHall"></header><section class="hero"><h1>TownHall is already installed</h1></section><main class="card"><p>The installer is locked (an install marker — <code>install.lock</code> or <code>.townhall-installed</code> — exists) so it cannot be run again by accident. Delete both <code>install.lock</code> and <code>.townhall-installed</code> on the server only if you really want to reinstall.</p></main></body></html>`, "text/html");
       return send(res, 200, fs.readFileSync(path.join(HERE, "index.html"), "utf8"), "text/html; charset=utf-8");
     }
     if (url.pathname === "/install/townhall-logo.svg" || url.pathname === "/townhall-logo.svg" ||
         url.pathname === "/install/temp-logo.svg" || url.pathname === "/temp-logo.svg") {
-      return send(res, 200, fs.readFileSync(path.join(HERE, "assets", "temp-logo.svg"), "utf8"), "image/svg+xml");
+      return send(res, 200, fs.readFileSync(path.join(HERE, "assets", "townhall-logo.svg"), "utf8"), "image/svg+xml");
     }
     if (!authed) return send(res, 401, { error: "Invalid installer token. Open the full private link: https://yourdomain.com/install?token=… with your own domain." });
-    if ((url.pathname === "/install/api/requirements" || url.pathname === "/api/requirements")) return send(res, 200, requirements());
+    if ((url.pathname === "/install/api/requirements" || url.pathname === "/api/requirements")) {
+      if (req.method !== "GET") return send(res, 405, { error: "Method not allowed." });
+      return send(res, 200, requirements());
+    }
     if ((url.pathname === "/install/api/status" || url.pathname === "/api/status")) {
+      if (req.method !== "GET") return send(res, 405, { error: "Method not allowed." });
       // After a restart on an installed site there is no finish
       // screen to show: do not disclose log/admin email to a holder
       // of a stale token.

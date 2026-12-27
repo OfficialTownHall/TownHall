@@ -600,3 +600,29 @@ test("validPort: integer 1-65535 only", () => {
   assert.equal(server.validPort(0), false);
   assert.equal(server.validPort(65536), false);
 });
+
+// Regression (2026-12-26 installer audit): undefined --muted CSS
+// variable, fixed-height logo overflowing phone widths, MariaDB
+// client rejecting MySQL --ssl-mode, chunk-split UTF-8 corruption
+// in readBody, invalid logo mode silently using the default, and
+// the wizard treating a restarted installer's installed/idle
+// status as failure. Installer logo asset is the supplied
+// TownHall logo under its real name (temp-logo.svg renamed).
+test("installer audit: themed logo, CSS vars, MariaDB TLS, logo mode", () => {
+  const html = read("installer/index.html");
+  assert.ok(!/var\(--muted\)/.test(html), "no undefined --muted variable");
+  assert.match(html, /\.logo img\{width:min\(230px,56vw\)/,
+    "header logo scales proportionally on phones");
+  assert.match(html, /d\.state==='installed'/, "restarted installer finish handled");
+  assert.match(html, /install\/townhall-logo\.svg/, "supplied logo in wizard");
+  const srv = read("installer/server.mjs");
+  assert.match(srv, /assets", "townhall-logo\.svg"/, "renamed logo asset served");
+  assert.match(srv, /isMaria \? \["--ssl"\]/, "MariaDB TLS flag, not --ssl-mode");
+  assert.match(srv, /Buffer\.concat\(chunks\)/, "UTF-8-safe request body");
+  const logo = readFileSync("installer/assets/townhall-logo.svg");
+  const appLogo = readFileSync("public/images/app-logo.svg");
+  assert.ok(logo.equals(appLogo), "installer logo is the supplied TownHall logo");
+  const p: any = validPayload();
+  p.logo = { mode: "bogus", dataUrl: "" };
+  assert.match(server.validate(p), /Choose a logo/);
+});

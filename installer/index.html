@@ -13,7 +13,7 @@ a{color:var(--deep)}
 .topbar a:hover{color:var(--amber)}
 header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:4px solid var(--sky)}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-top:14px;padding-bottom:14px}
-.logo img{height:54px;display:block}
+.logo{min-width:0}.logo img{width:min(230px,56vw);height:auto;max-height:54px;display:block}
 .installer-pill{background:var(--amber);color:#231600;font-weight:700;padding:9px 20px;border-radius:999px;box-shadow:0 10px 24px rgba(245,158,11,.35);white-space:nowrap}
 .hero{background:linear-gradient(115deg,#0d1b2e,#155282);color:#fff;padding:52px 0 64px}
 .eyebrow{color:#ffd27a;text-transform:uppercase;letter-spacing:.13em;font-size:13px;font-weight:700;margin:0 0 10px}
@@ -49,10 +49,10 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(245,158,11,.45);b
 .nav-row{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
 .msg{border-radius:13px;padding:13px 15px;margin:16px 0;line-height:1.55;display:none}.msg.show{display:block}
 .msg.ok{background:#e7f6ee;color:var(--ok)}.msg.bad{background:#fdecea;color:var(--bad)}.msg.info{background:#eaf4fc;color:var(--deep)}
-table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #dbe7f3;text-align:left;vertical-align:top}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #dbe7f3;text-align:left;vertical-align:top;overflow-wrap:anywhere}
 th{color:var(--navy)}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}.pill.ok{background:#d9f0e3;color:var(--ok)}.pill.bad{background:#fdecea;color:var(--bad)}.pill.warn{background:#fff1d6;color:#8a5a00}
-.logoPrev{max-width:280px;max-height:130px;border:2px dashed var(--sky);border-radius:18px;padding:14px;background:#fff}
+.logoPrev{max-width:min(280px,100%);width:auto;height:auto;max-height:130px;border:2px dashed var(--sky);border-radius:18px;padding:14px;background:#fff}
 .progress{height:14px;background:#dbe9f3;border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--amber));transition:width .4s}
 pre{background:var(--navy);color:#d7e9f8;border-radius:18px;padding:16px;overflow:auto;max-height:340px;white-space:pre-wrap;font-size:13px;line-height:1.55}
 code{background:#eaf4fc;padding:1px 5px;border-radius:5px}.hidden{display:none!important}
@@ -66,11 +66,11 @@ code{background:#eaf4fc;padding:1px 5px;border-radius:5px}.hidden{display:none!i
 footer{background:linear-gradient(180deg,#10263f,var(--navy));color:#cfe3f5;padding:40px 0 30px}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
 .footer-logo{background:#fff;border-radius:16px;padding:10px 16px;display:inline-block}
-.footer-logo img{height:44px;display:block}
+.footer-logo img{width:min(188px,62vw);height:auto;max-height:44px;display:block}
 footer p{margin:0;line-height:1.65;max-width:460px}
 footer a{color:#fff;font-weight:600;text-decoration:none}
 footer a:hover{color:var(--amber)}
-@media(max-width:700px){.grid,.choice{grid-template-columns:1fr}.card{padding:20px}.logo img{height:42px}.hero{padding:38px 0 56px}}
+@media(max-width:700px){.grid,.choice{grid-template-columns:1fr}.card{padding:20px}.logo img{width:min(180px,56vw)}.installer-pill{padding:7px 14px;font-size:14px}.hero{padding:38px 0 56px}}
 @media(prefers-reduced-motion:reduce){.btn,.choice label{transition:none}.btn:hover,.choice label:hover{transform:none}}
 </style></head><body>
 <div class="topbar"><div class="wrap"><span>Democratic governance for member organizations</span><a href="https://townhall.software" target="_blank" rel="noreferrer">townhall.software</a></div></div>
@@ -95,11 +95,11 @@ footer a:hover{color:var(--amber)}
 
 <section data-step="1" class="hidden"><h2>Database</h2><p class="sub">Enter your MySQL 8 or MariaDB 10.4+ server information below — the installer tests the connection and creates the database if your user is allowed to.</p>
 <div id="externalDb" class="grid">
-<div><label>Database host</label><input id="dbHost" value="127.0.0.1" autocomplete="off"></div>
-<div><label>Database port</label><input id="dbPort" type="number" value="3306" min="1" max="65535"></div>
-<div><label>Database name</label><input id="dbName" value="townhall" autocomplete="off"></div>
-<div><label>Database username</label><input id="dbUser" value="townhall" autocomplete="off"></div>
-<div class="full"><label>Database password</label><input id="dbPass" type="password" autocomplete="new-password"></div>
+<div><label for="dbHost">Database host</label><input id="dbHost" value="127.0.0.1" autocomplete="off"></div>
+<div><label for="dbPort">Database port</label><input id="dbPort" type="number" value="3306" min="1" max="65535"></div>
+<div><label for="dbName">Database name</label><input id="dbName" value="townhall" autocomplete="off"></div>
+<div><label for="dbUser">Database username</label><input id="dbUser" value="townhall" autocomplete="off"></div>
+<div class="full"><label for="dbPass">Database password</label><input id="dbPass" type="password" autocomplete="new-password"></div>
 <div class="full"><label class="check"><input type="checkbox" id="dbSsl" checked> Require TLS (SSL) to the database — recommended, especially when the database is on another server. Untick only if your database server does not offer TLS.</label></div>
 </div>
 <p style="margin-top:18px"><button class="btn secondary" id="testDb" type="button">Test connection</button></p>
@@ -107,18 +107,18 @@ footer a:hover{color:var(--amber)}
 
 <section data-step="2" class="hidden"><h2>Your site</h2><p class="sub">These answers set up your TownHall site and its first administrator account.</p>
 <div class="grid">
-<div><label>Site name</label><input id="siteName" value="TownHall"></div>
-<div><label>Company / copyright name <span>(80 characters or fewer)</span></label><input id="companyName" value="TownHall" maxlength="80"></div>
-<div><label>Domain <span>(no https://)</span></label><input id="domain" placeholder="yourdomain.com"></div>
-<div><label>Application path <span>(optional subpath, e.g. /townhall/demo — leave blank for domain root)</span></label><input id="basePath" placeholder="/townhall/demo"></div>
-<div><label>App port</label><input id="port" type="number" value="3000" min="1" max="65535"></div>
-<div><label>Administrator name</label><input id="adminName" placeholder="Your name"></div>
-<div><label>Administrator email</label><input id="adminEmail" type="email" placeholder="you@example.org"></div>
-<div><label>Administrator password <span>(8+ characters)</span></label><input id="adminPass" type="password" autocomplete="new-password"></div>
-<div><label>Member / demo password <span>(optional, 8+)</span></label><input id="memberPass" type="password" autocomplete="new-password" placeholder="Leave blank to generate"></div>
-<div><label>System email address <span>(optional)</span></label><input id="notificationFromEmail" type="email" placeholder="notifications@yourdomain.com"></div>
-<div><label>System email name <span>(optional)</span></label><input id="notificationFromName" placeholder="TownHall" maxlength="80"></div>
-<p class="full" style="color:var(--muted);margin:0;line-height:1.55"><strong>By default, all TownHall email is delivered from this system email address</strong> — notifications, broadcasts, password resets and test emails always, and ticket/form emails and the newsletter reply too, unless Ticket System Settings defines its own From address. Use an address on your <strong>own domain</strong> (for example <code>notifications@yourdomain.com</code>): mail sent from another domain is likely to be rejected or filed as spam by SPF/DKIM/DMARC checks, and many hosts refuse it outright. You can set or change it later, and send a test email, in <strong>Admin → Notifications</strong>. Leave it blank and the administrator email above becomes the system email until you set an own-domain address there.</p>
+<div><label for="siteName">Site name</label><input id="siteName" value="TownHall"></div>
+<div><label for="companyName">Company / copyright name <span>(80 characters or fewer)</span></label><input id="companyName" value="TownHall" maxlength="80"></div>
+<div><label for="domain">Domain <span>(no https://)</span></label><input id="domain" placeholder="yourdomain.com"></div>
+<div><label for="basePath">Application path <span>(optional subpath, e.g. /townhall/demo — leave blank for domain root)</span></label><input id="basePath" placeholder="/townhall/demo"></div>
+<div><label for="port">App port</label><input id="port" type="number" value="3000" min="1" max="65535"></div>
+<div><label for="adminName">Administrator name</label><input id="adminName" placeholder="Your name"></div>
+<div><label for="adminEmail">Administrator email</label><input id="adminEmail" type="email" placeholder="you@example.org"></div>
+<div><label for="adminPass">Administrator password <span>(8+ characters)</span></label><input id="adminPass" type="password" autocomplete="new-password"></div>
+<div><label for="memberPass">Member / demo password <span>(optional, 8+)</span></label><input id="memberPass" type="password" autocomplete="new-password" placeholder="Leave blank to generate"></div>
+<div><label for="notificationFromEmail">System email address <span>(optional)</span></label><input id="notificationFromEmail" type="email" placeholder="notifications@yourdomain.com"></div>
+<div><label for="notificationFromName">System email name <span>(optional)</span></label><input id="notificationFromName" placeholder="TownHall" maxlength="80"></div>
+<p class="full" style="color:var(--mut);margin:0;line-height:1.55"><strong>By default, all TownHall email is delivered from this system email address</strong> — notifications, broadcasts, password resets and test emails always, and ticket/form emails and the newsletter reply too, unless Ticket System Settings defines its own From address. Use an address on your <strong>own domain</strong> (for example <code>notifications@yourdomain.com</code>): mail sent from another domain is likely to be rejected or filed as spam by SPF/DKIM/DMARC checks, and many hosts refuse it outright. You can set or change it later, and send a test email, in <strong>Admin → Notifications</strong>. Leave it blank and the administrator email above becomes the system email until you set an own-domain address there.</p>
 <div class="msg full" id="panelWarn"></div>
 </div></section>
 
@@ -127,7 +127,7 @@ footer a:hover{color:var(--amber)}
 <label><input type="radio" name="logoMode" value="upload"> Upload my logo<small>PNG, JPG, SVG, WebP or GIF, up to 5 MB.</small></label>
 <label><input type="radio" name="logoMode" value="townhall" checked> Use the TownHall logo<small>The promotional townhall.software logo shown below. You can change it later in Admin → Template → Logo.</small></label>
 </div>
-<div id="logoUpload" class="hidden" style="margin-top:18px"><label>Logo file</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif"></div>
+<div id="logoUpload" class="hidden" style="margin-top:18px"><label for="logoFile">Logo file</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif"></div>
 <p style="margin-top:18px"><img class="logoPrev" id="logoPrev" src="install/townhall-logo.svg" alt="Logo preview"></p></section>
 
 <section data-step="4" class="hidden"><h2>Header and footer layout</h2><p class="sub">Choose how the site header and footer are arranged. These are the same layouts as Admin → Template → Header &amp; Footer, and you can change them there later.</p>
@@ -150,11 +150,11 @@ footer a:hover{color:var(--amber)}
 <label><input type="radio" name="demoData" value="no"> No, start empty<small>No sample content — just your administrator account, the default settings (including ticket/newsletter settings and role permissions) and an empty site ready for real content.</small></label>
 </div></div>
 <div class="full hidden" id="demoWipeWrap"><label class="check"><input type="checkbox" id="confirmDemoWipe"> I understand demo data replaces existing TownHall data in this database — content, users, site settings (theme/About/styles reset), policies and the stored Mailchimp API key are deleted; user-created tickets, forum categories and Zoom settings are kept. Back up first.</label></div>
-<p class="full" style="color:var(--muted);margin:0;line-height:1.55"><strong>Production build:</strong> the installer always runs <code>npm run build</code> at the end so the site can start with <code>npm start</code>. This step is required and cannot be skipped.</p>
-<p class="full" style="color:var(--muted);margin:0;line-height:1.55"><strong>Zoom (optional):</strong> enter all three Server-to-Server OAuth keys, or leave all three blank. The client secret is stored encrypted.</p>
-<div><label>Zoom account ID <span>(optional)</span></label><input id="zoomAccount" autocomplete="off"></div>
-<div><label>Zoom client ID <span>(optional)</span></label><input id="zoomClient" autocomplete="off"></div>
-<div class="full"><label>Zoom client secret <span>(optional, stored encrypted)</span></label><input id="zoomSecret" type="password" autocomplete="new-password"></div>
+<p class="full" style="color:var(--mut);margin:0;line-height:1.55"><strong>Production build:</strong> the installer always runs <code>npm run build</code> at the end so the site can start with <code>npm start</code>. This step is required and cannot be skipped.</p>
+<p class="full" style="color:var(--mut);margin:0;line-height:1.55"><strong>Zoom (optional):</strong> enter all three Server-to-Server OAuth keys, or leave all three blank. The client secret is stored encrypted.</p>
+<div><label for="zoomAccount">Zoom account ID <span>(optional)</span></label><input id="zoomAccount" autocomplete="off"></div>
+<div><label for="zoomClient">Zoom client ID <span>(optional)</span></label><input id="zoomClient" autocomplete="off"></div>
+<div class="full"><label for="zoomSecret">Zoom client secret <span>(optional, stored encrypted)</span></label><input id="zoomSecret" type="password" autocomplete="new-password"></div>
 </div></section>
 
 <section data-step="6" class="hidden"><h2>Review and install</h2><p class="sub">Check everything, then start the installation. Passwords are never shown here or written to the install log.</p>
@@ -200,15 +200,18 @@ if(panelBasePath&&!$('basePath').value)$('basePath').value=panelBasePath;
 updatePanelWarn();
 const requiredFailed=d.items.some(i=>i.required&&!i.ok);
 requirementsOk=!d.locked&&!requiredFailed;updateNextState();
-$('req').innerHTML='<table><tr><th>Requirement</th><th>Status</th><th>Detail</th></tr>'+d.items.map(i=>`<tr><td>${esc(i.name)}</td><td><span class="pill ${i.ok?'ok':i.required?'bad':'warn'}">${i.ok?'OK':i.required?'Missing':'Optional'}</span></td><td>${esc(i.detail)}</td></tr>`).join('')+'</table>'+(d.locked?'<div class="msg show bad">TownHall is already installed (an install marker — install.lock or .townhall-installed — exists). Remove both markers on the server only if you really want to run the installer again.</div>':'')+(requiredFailed?'<div class="msg show bad">A required server requirement above is missing, so installation cannot continue. Fix it on the server, then reload this page.</div>':'');
+$('req').innerHTML='<table><tr><th>Requirement</th><th>Status</th><th>Detail</th></tr>'+d.items.map(i=>`<tr><td>${esc(i.name)}</td><td><span class="pill ${i.ok?'ok':i.required?'bad':'warn'}">${i.label||(i.ok?'OK':i.required?'Missing':'Optional')}</span></td><td>${esc(i.detail)}</td></tr>`).join('')+'</table>'+(d.locked?'<div class="msg show bad">TownHall is already installed (an install marker — install.lock or .townhall-installed — exists). Remove both markers on the server only if you really want to run the installer again.</div>':'')+(requiredFailed?'<div class="msg show bad">A required server requirement above is missing, so installation cannot continue. Fix it on the server, then reload this page.</div>':'');
 }catch(e){requirementsOk=false;updateNextState();$('req').innerHTML='';showMsg(e.message)}}
 $('testDb').onclick=async()=>{const m=$('dbMsg');m.className='msg show info';m.textContent='Testing…';
 try{const d=await api('install/api/test-db',{method:'POST',body:JSON.stringify(collect().database)});m.className='msg show ok';m.textContent=d.message}
 catch(e){m.className='msg show bad';m.textContent=e.message}};
-document.querySelectorAll('[name=logoMode]').forEach(r=>r.onchange=()=>$('logoUpload').classList.toggle('hidden',document.querySelector('[name=logoMode]:checked').value!=='upload'));
+document.querySelectorAll('[name=logoMode]').forEach(r=>r.onchange=()=>{const mode=document.querySelector('[name=logoMode]:checked').value;$('logoUpload').classList.toggle('hidden',mode!=='upload');$('logoPrev').src=(mode==='upload'&&logoData)?logoData:'install/townhall-logo.svg'});
 document.querySelectorAll('[name=demoData]').forEach(r=>r.onchange=()=>$('demoWipeWrap').classList.toggle('hidden',document.querySelector('[name=demoData]:checked')?.value!=='yes'));
-$('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){showMsg('Logo is larger than 5 MB.');return}
-const rd=new FileReader();rd.onload=()=>{logoData=rd.result;$('logoPrev').src=logoData};rd.readAsDataURL(f)};
+$('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;
+const bad=t=>{logoData='';e.target.value='';$('logoPrev').src='install/townhall-logo.svg';showMsg(t)};
+if(!['image/png','image/jpeg','image/svg+xml','image/webp','image/gif'].includes(f.type)){bad('Logo must be a PNG, JPG, SVG, WebP or GIF image.');return}
+if(f.size>5*1024*1024){bad('Logo is larger than 5 MB.');return}
+const rd=new FileReader();rd.onload=()=>{logoData=rd.result;$('logoPrev').src=logoData;showMsg('')};rd.onerror=()=>bad('That logo file could not be read. Choose it again.');rd.readAsDataURL(f)};
 function collect(){return{database:{mode:'external',host:$('dbHost').value.trim(),port:+$('dbPort').value,name:$('dbName').value.trim(),user:$('dbUser').value.trim(),password:$('dbPass').value,ssl:$('dbSsl').checked},
 site:{siteName:$('siteName').value.trim(),companyName:$('companyName').value.trim(),domain:$('domain').value.trim(),basePath:$('basePath').value.trim(),port:+$('port').value,adminName:$('adminName').value.trim(),adminEmail:$('adminEmail').value.trim(),adminPassword:$('adminPass').value,memberPassword:$('memberPass').value,notificationFromEmail:$('notificationFromEmail').value.trim(),notificationFromName:$('notificationFromName').value.trim()},
 logo:{mode:document.querySelector('[name=logoMode]:checked').value,dataUrl:logoData},
@@ -267,9 +270,11 @@ $('installBtn').onclick=()=>startInstall();
 async function poll(failures=0){try{const d=await api('install/api/status');showMsg('');
 $('bar').style.width=d.percent+'%';$('stepNow').textContent=d.current||'';$('log').textContent=d.log.join('\n');$('log').scrollTop=1e9;
 if(d.state==='running'){setTimeout(()=>poll(0),1200);return}
+if(d.state==='installed'){$('bar').style.width='100%';$('installTitle').textContent='TownHall is installed 🎉';$('installSub').textContent='The installer is locked so it cannot be run again.';$('stepNow').textContent='Installed';const f=$('finish');f.classList.remove('hidden');f.innerHTML='<p>Open your TownHall domain and sign in with the administrator email and password you chose. Restart the Node.js app in your hosting panel once if the site does not open yet.</p>';return}
+if(d.state==='idle'){$('installTitle').textContent='Installation status unknown';showMsg('The installer restarted and has no record of this installation. Check whether your TownHall site opens; if it does not, go back to review and try installing again.');showInstallRetry();return}
 if(d.state==='done'){$('installTitle').textContent='TownHall is installed 🎉';$('installSub').textContent='The installer is now locked so it cannot be run again.';
 $('finish').classList.remove('hidden');$('finish').innerHTML=`<div class="msg show ok">Sign in as <strong>${esc(d.adminEmail)}</strong> with the administrator password you chose.</div>
-<p>Open your TownHall site at <a href="https://${esc(d.domain||'yourdomain.com')}${esc(d.basePath||'')}"><strong>https://${esc(d.domain||'yourdomain.com')}${esc(d.basePath||'')}</strong></a> and sign in. Administrator panel: <a href="https://${esc(d.domain||'yourdomain.com')}${esc(d.basePath||'')}/admin">https://${esc(d.domain||'yourdomain.com')}${esc(d.basePath||'')}/admin</a>.</p>
+${d.domain?`<p>Open your TownHall site at <a href="https://${esc(d.domain)}${esc(d.basePath||'')}"><strong>https://${esc(d.domain)}${esc(d.basePath||'')}</strong></a> and sign in. Administrator panel: <a href="https://${esc(d.domain)}${esc(d.basePath||'')}/admin">https://${esc(d.domain)}${esc(d.basePath||'')}/admin</a>.</p>`:'<p>Open your TownHall domain (with your application path, if you used one) and sign in; the administrator panel is at <code>/admin</code> under that address.</p>'}
 <p>Restart the Node.js app in your hosting panel once so it picks up the finished installation. If your domain does not open yet, ask your host to enable the Node.js app and HTTPS for your domain.</p>
 ${(d.warnings||[]).map(w=>`<div class="msg show info"><strong>Please fix:</strong> ${esc(w)}</div>`).join('')}
 <p><strong>System email:</strong> ${collect().site.notificationFromEmail?`all TownHall email will be delivered from <strong>${esc(collect().site.notificationFromEmail)}</strong> by default, unless a settings page defines its own From. Send yourself a test email in <strong>Admin → Notifications</strong> to confirm delivery.`:`no system email address was set, so all TownHall email will be delivered from the administrator email <strong>${esc(collect().site.adminEmail)}</strong> until you set an own-domain system email and send a test email in <strong>Admin → Notifications</strong>.`}</p>
