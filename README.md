@@ -80,7 +80,7 @@ keep `.env`, `public/uploads/`, `storage/` (Marketplace packages), `install.lock
 again and re-seeding wipes data. See INSTALL.md for the full
 after-installing checklist.
 
-December 27, 2026: activated Marketplace templates apply their full information architecture and own images on the six public pages (sanitized extraction; admin stays navy blue; pre-December 27 uploads palette-only until re-uploaded); session-aware top bar (Join Now/Login hidden signed-in; signed-in "User <FirstName>" dropdown with My Profile, My Tickets, Notifications, Vote History, Account Settings, Log Out; My Profile/dropdown removed signed-out); “TownHall News” homepage heading; distinct login/register/forgot images with their own tutorial videos; Marketplace catalog 48 templates + 48 plugins; still 27 migrations (`00_init`–`26_plugin_runtime`).
+December 27, 2026: activated Marketplace templates apply their full information architecture and own images on the six public pages (sanitized extraction; admin stays navy blue; pre-December 27 uploads palette-only until re-uploaded); session-aware top bar (Join Now/Login hidden signed-in; signed-in "User <FirstName>" dropdown with My Profile, My Tickets, Notifications, Vote History, Account Settings, Log Out; My Profile/dropdown removed signed-out); “TownHall News” homepage heading; distinct login/register/forgot images with their own tutorial videos; Marketplace catalog 96 products (48 templates + 48 plugins); still 27 migrations (`00_init`–`26_plugin_runtime`). Later December 27 Marketplace update (copy reflected here; no app code or migration change in this package): all 48 template explainer videos remade (modern full-bleed photos, website screenshot once full-frame at the beginning, logo intro before/outro after, no closed captions on template videos with transcripts kept, plugin videos keep captions); template product pages show 8 lightbox screenshot thumbnails (Featured/Home/TownHall/Blog/Meetings/Forums/Projects/Mobile), a Demo icon in the hero Demo button, one orange Write a Review button, smooth reviews anchor and larger demo Back/Buy Now buttons with a cart icon; Marketplace top-bar GitHub link removed and both Marketplace GitHub repositories are private; sandbox purchase → API key → upload → Activate verified for a plugin (Board Election Manager) and templates (Cooperative Commons, Association Pro), template ZIPs are 18 files including 6 pages/style/photos, and wrong-kind keys are rejected.
 
 Manual setup (developer only — Docker here is a dev database, not
 an install option for a live site):
@@ -1126,6 +1126,15 @@ in a new window. Traditional licensing only:
    is never faked. **Deactivate** switches a product off; paste the
    API key again to re-activate (re-verified). Re-uploading a product
    replaces the package and requires activation again.
+
+Browsing the Marketplace (December 27, 2026): the catalog lists 96
+products — 48 templates and 48 plugins. Each template page shows
+eight lightbox screenshot thumbnails (Featured, Home, TownHall,
+Blog, Meetings, Forums, Projects, Mobile), a hero **Demo** button
+and one **Write a Review** button. Template explainer videos have
+no closed captions (transcripts are kept); plugin videos keep
+captions. A template package ZIP holds 18 files (six pages,
+stylesheet and photos).
 
 Existing databases need migrations `25_marketplace_licensing` and `26_plugin_runtime`
 (`npx prisma migrate deploy`, then `npx prisma generate` and rebuild/restart). Demo verification is opt-in only

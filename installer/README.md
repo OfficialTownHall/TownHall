@@ -36,6 +36,23 @@ December 27 application changes in this package:
   tutorials respectively (logo intro/outro, captions, transcript;
   an admin-uploaded custom login image still overrides the default
   image).
+- **Marketplace browsing (later December 27 update).** The catalog
+  lists **96 products — 48 templates and 48 plugins**. Each template
+  page shows eight screenshot thumbnails you can open larger
+  (Featured, Home, TownHall, Blog, Meetings, Forums, Projects and
+  Mobile), a **Demo** button, and one **Write a Review** button, so
+  you can look a template over before you buy. All 48 template
+  explainer videos were remade with full-screen photos and the
+  website screenshot shown full-frame at the start, with the TownHall
+  logo intro before and outro after; template videos have **no
+  closed captions** (the written transcript is still there), while
+  plugin videos keep their captions. The buy → copy API key →
+  upload package ZIP → paste key → **Activate** flow was checked
+  end to end in sandbox testing for a plugin and for templates;
+  a template package ZIP holds 18 files (its six pages, stylesheet
+  and photos), and an API key for the wrong kind of product (a
+  template key used for a plugin, or the other way round) is
+  rejected.
 
 The admin panel logo is permanently the TownHall logo
 from townhall.software; the wizard's logo choice changes only the

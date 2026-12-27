@@ -903,7 +903,7 @@ test("My Tickets pages: dropdown link, member-only pages, client wiring", () => 
     if (!page.includes('id="brian-menu"')) continue;
     dropdownPages++;
     assert.match(page,
-      /<a href="my-tickets\.html" class="block cursor-pointer[^"]*">My Tickets<\/a>/,
+      /<a href="my-tickets\.html"(?: role="menuitem")? class="block cursor-pointer[^"]*">My Tickets<\/a>/,
       `${name} user dropdown has My Tickets`);
   }
   assert.ok(dropdownPages >= 30, "all client pages carry the dropdown");
@@ -927,7 +927,7 @@ test("My Tickets pages: dropdown link, member-only pages, client wiring", () => 
   assert.match(detailPage, /Reopen Ticket/);
   const wiring = readFileSync(
     join(process.cwd(), "public/js/app-wiring.js"), "utf8");
-  assert.match(wiring, /addMenuLink\("My Tickets"/);
+  assert.match(wiring, /ensureMenuLink\("My Tickets"/);
   assert.match(wiring, /addMobile\("My Tickets"/);
   assert.match(wiring, /function wireMyTicketsPage\(\)/);
   assert.match(wiring, /function wireMyTicketPage\(\)/);

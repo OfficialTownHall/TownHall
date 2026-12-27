@@ -38,8 +38,21 @@ out: My Profile/photo dropdown removed, Join Now / Login shown);
 the homepage news heading is “TownHall News”, replacing “Web
 Hosting Cooperative News”; and login, register and
 forgot-password each have a distinct image and their own tutorial
-video. The Marketplace catalog now lists 48 templates and 48
-plugins. It also includes the December 26, 2026
+video. The Marketplace catalog now lists 96 products — 48 templates
+and 48 plugins. Later on December 27, Marketplace browsing was
+polished: each template page shows eight screenshot thumbnails you
+can open larger (Featured, Home, TownHall, Blog, Meetings, Forums,
+Projects and Mobile), a **Demo** button and one **Write a Review**
+button; all 48 template explainer videos were remade with
+full-screen photos, the website screenshot shown full-frame at the
+start and the TownHall logo intro before and outro after — template
+videos have no closed captions (the written transcript is still
+there), while plugin videos keep their captions. The buy → copy API
+key → upload package ZIP → paste key → **Activate** flow was
+checked end to end in sandbox testing for a plugin and for
+templates; a template package ZIP holds 18 files (its six pages,
+stylesheet and photos), and an API key for the wrong kind of
+product is rejected. It also includes the December 26, 2026
 audit and security fixes (plugin trust-boundary allowlisting,
 least-privilege BOARD defaults on fresh installs, capped list and
 outbound-response sizes, and the styled plugin page), the Full User
