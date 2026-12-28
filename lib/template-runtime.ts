@@ -469,7 +469,7 @@ function sanitizeStyleAttr(raw: string): string | null {
     const value = decl.slice(i + 1).trim();
     if (!/^[a-z][a-z-]*$/.test(prop) || !value) continue;
     if (prop === "position" || prop === "behavior" ||
-        /url\s*\(|expression\s*\(|javascript:|[<>{}]|@import/i.test(value)) {
+        /url\s*\(|(?:image-set|cross-fade|element|paint)\s*\(|expression\s*\(|javascript:|[<>{}]|@import/i.test(value)) {
       continue;
     }
     kept.push(`${prop}:${value}`);
@@ -554,9 +554,16 @@ function sanitizeTemplateAttrs(
       const style = sanitizeStyleAttr(value);
       if (!style) continue;
       value = style;
+    } else if (name === "autocomplete" &&
+        /(?:current-password|new-password|one-time-code)/i.test(value)) {
+      // Template forms are demo forms on the site's own domain;
+      // never let one solicit browser-autofilled credentials.
+      continue;
     } else if (name === "type" && tag === "input" &&
-        !/^(?:text|email|search|number|tel|url|date|time|checkbox|radio|hidden|submit|button|password)$/i
+        !/^(?:text|email|search|number|tel|url|date|time|checkbox|radio|hidden|submit|button)$/i
           .test(value)) {
+      // No password inputs either (see above): the six template
+      // pages have no legitimate credential field.
       value = "text";
     } else if (name === "type" && tag === "button" &&
         !/^(?:button|submit|reset)$/i.test(value)) {
@@ -659,6 +666,44 @@ export function extractTemplatePage(
 }
 
 /**
+ * image-set()/cross-fade() can load a remote image from a bare
+ * string (background:image-set("https://…")) without any url()
+ * for the url() pass below to drop, and element()/paint() can
+ * reference page content. Keep such a function only when every
+ * quoted target inside it is an inlined data:image; otherwise
+ * replace the whole function with `none`.
+ */
+function stripRemoteCssImageFunctions(css: string): string {
+  const fnRe = /(?:-webkit-)?(?:image-set|cross-fade|element|paint)\s*\(/gi;
+  let out = "";
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = fnRe.exec(css)) !== null) {
+    let depth = 1;
+    let quote = "";
+    let i = fnRe.lastIndex;
+    for (; i < css.length && depth > 0; i++) {
+      const c = css[i];
+      if (quote) { if (c === quote && css[i - 1] !== "\\") quote = ""; }
+      else if (c === '"' || c === "'") quote = c;
+      else if (c === "(") depth++;
+      else if (c === ")") depth--;
+    }
+    const inner = css.slice(fnRe.lastIndex, depth === 0 ? i - 1 : i);
+    const quoted = [...inner.matchAll(/"([^"]*)"|'([^']*)'/g)]
+      .map((q) => q[1] ?? q[2] ?? "");
+    const dataOnly = quoted.length > 0 &&
+      quoted.every((q) => DATA_IMAGE_RE.test(q.trim())) &&
+      !/(?:https?|\/\/)/i.test(inner.replace(/data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+/gi, ""));
+    out += css.slice(last, m.index) +
+      (dataOnly ? css.slice(m.index, i) : "none");
+    last = i;
+    fnRe.lastIndex = i;
+  }
+  return out + css.slice(last);
+}
+
+/**
  * Strip anything executable/loadable from package CSS and inline
  * referenced package images as data URIs. `resolveAsset` maps a
  * CSS url() target to a data URI (or null to drop it to `none`).
@@ -668,7 +713,14 @@ export function sanitizeTemplateCss(
   css: string,
   resolveAsset?: (target: string) => string | null,
 ): string {
-  let out = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  // The scoped CSS is embedded in a <style> element, whose raw-text
+  // content ends at the first "</style" — even inside a CSS string
+  // (content:"</style><script>…"). Escape the "<" of any style
+  // end-tag (or comment opener) so package CSS can never break
+  // out of the style element into markup/script. In a CSS string
+  // "\/" still renders as "/", so legitimate content is unchanged.
+  let out = css.replace(/<(?=[a-zA-Z/!])/g, "<\\");
+  out = out.replace(/\/\*[\s\S]*?\*\//g, "");
   out = out.replace(/@import\b[^;{]*(?:;|$)/gi, "");
   out = out.replace(
     /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\)/gi,
@@ -685,6 +737,7 @@ export function sanitizeTemplateCss(
     /(?<![a-z-])(?:expression\s*\(|javascript:|vbscript:|behavior\s*:|-moz-binding\s*:)[^;}]*/gi,
     "",
   );
+  out = stripRemoteCssImageFunctions(out);
   return out.trim();
 }
 

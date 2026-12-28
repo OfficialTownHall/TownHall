@@ -4,7 +4,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { parsePackageZip, verifyApiKey } from "../lib/marketplace-licensing";
 import {
-  applyTemplateToHtml, defaultTemplateSettings, scopeTemplateCss,
+  applyTemplateToHtml, defaultTemplateSettings, sanitizeTemplateCss,
+  sanitizeTemplateHtml, scopeTemplateCss,
   templateCss, templatePageKeyForFile, validateTemplatePages,
   validateTemplateSettings, TEMPLATE_PAGE_KEYS,
 } from "../lib/template-runtime";
@@ -510,4 +511,37 @@ test("template IA header is session-aware", () => {
     if (img.includes("th-template-user-photo")) continue;
     assert.match(img, /src="data:image\//, img);
   }
+});
+
+test("template CSS cannot break out of the style element or load remote images", () => {
+  // Stored-XSS regression (2026-12-27 audit): the scoped CSS is
+  // embedded in <style>, whose raw text ends at "</style" even
+  // inside a CSS string.
+  const breakout = 'a{content:"</style><script>alert(1)</script>"}';
+  for (const css of [sanitizeTemplateCss(breakout), scopeTemplateCss(breakout)]) {
+    assert.ok(!css.toLowerCase().includes("</style"), css);
+    assert.ok(!css.toLowerCase().includes("<script"), css);
+  }
+  // image-set() with a bare string loads remote images without url().
+  const remote = sanitizeTemplateCss(
+    'a{background:image-set("https://evil.example/t.png" 1x)}');
+  assert.ok(!remote.includes("evil.example"), remote);
+  // Inlined package images in image-set() still work.
+  const local = sanitizeTemplateCss(
+    'a{background:image-set("data:image/png;base64,iVBORw0KGgo=" 1x)}');
+  assert.ok(local.includes("data:image/png;base64,"), local);
+  // Same remote-load guard for inline style attributes.
+  const inline = sanitizeTemplateHtml(
+    '<div style="background-image:image-set(&quot;https://evil.example/t.png&quot;)">x</div>');
+  assert.ok(!inline.includes("evil.example"), inline);
+});
+
+test("template forms cannot solicit credentials", () => {
+  const html = sanitizeTemplateHtml(
+    '<form><input type="password" name="pw" autocomplete="current-password">' +
+    '<input type="email" name="email" autocomplete="email"></form>');
+  assert.ok(!html.includes('type="password"'), html);
+  assert.ok(!html.includes("current-password"), html);
+  assert.ok(html.includes('type="email"'), html);
+  assert.ok(html.includes('autocomplete="email"'), html);
 });
