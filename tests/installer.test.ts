@@ -614,7 +614,7 @@ test("installer audit: themed logo, CSS vars, MariaDB TLS, logo mode", () => {
   assert.match(html, /\.logo img\{width:min\(230px,56vw\)/,
     "header logo scales proportionally on phones");
   assert.match(html, /d\.state==='installed'/, "restarted installer finish handled");
-  assert.match(html, /install\/townhall-logo\.svg/, "supplied logo in wizard");
+  assert.match(html, /install\/townhall-logo\.svg\?v=20261230/, "supplied logo in wizard, cache-busted");
   const srv = read("installer/server.mjs");
   assert.match(srv, /assets", "townhall-logo\.svg"/, "renamed logo asset served");
   assert.match(srv, /isMaria \? \["--ssl"\]/, "MariaDB TLS flag, not --ssl-mode");

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TownHall Installer</title><meta name="theme-color" content="#0d1b2e"><link rel="icon" href="install/townhall-logo.svg" type="image/svg+xml">
+<title>TownHall Installer</title><meta name="theme-color" content="#0d1b2e"><link rel="icon" href="install/townhall-logo.svg?v=20261230" type="image/svg+xml">
 <style>
 /* Themed to match townhall.software: navy #0d1b2e, brand blue #2e7cc0,
    deep #155282, sky #80b0dc, amber #f59e0b, Poppins, pill buttons. */
@@ -74,7 +74,7 @@ footer a:hover{color:var(--amber)}
 @media(prefers-reduced-motion:reduce){.btn,.choice label{transition:none}.btn:hover,.choice label:hover{transform:none}}
 </style></head><body>
 <div class="topbar"><div class="wrap"><span>Democratic governance for member organizations</span><a href="https://townhall.software" target="_blank" rel="noreferrer">townhall.software</a></div></div>
-<header><div class="wrap nav"><a class="logo" href="https://townhall.software" target="_blank" rel="noreferrer" aria-label="TownHall"><img src="install/townhall-logo.svg" alt="TownHall"></a><span class="installer-pill">Installer</span></div></header>
+<header><div class="wrap nav"><a class="logo" href="https://townhall.software" target="_blank" rel="noreferrer" aria-label="TownHall"><img src="install/townhall-logo.svg?v=20261230" alt="TownHall"></a><span class="installer-pill">Installer</span></div></header>
 <section class="hero"><div class="wrap"><p class="eyebrow">TownHall Installation</p><h1>TownHall Installer</h1><p class="lede">Install TownHall on this server in a few guided steps.</p></div></section>
 <main class="wrap"><div class="card">
 <ol class="steps" id="steps"></ol>
@@ -135,7 +135,7 @@ footer a:hover{color:var(--amber)}
 <label><input type="radio" name="logoMode" value="townhall" checked> Use the TownHall logo<small>The promotional townhall.software logo shown below. You can change it later in Admin → Template → Logo.</small></label>
 </div>
 <div id="logoUpload" class="hidden" style="margin-top:18px"><label for="logoFile">Logo file</label><input id="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif"></div>
-<p style="margin-top:18px"><img class="logoPrev" id="logoPrev" src="install/townhall-logo.svg" alt="Logo preview"></p></section>
+<p style="margin-top:18px"><img class="logoPrev" id="logoPrev" src="install/townhall-logo.svg?v=20261230" alt="Logo preview"></p></section>
 
 <section data-step="4" class="hidden"><h2>Header and footer layout</h2><p class="sub">Choose how the site header and footer are arranged. These are the same layouts as Admin → Template → Header &amp; Footer, and you can change them there later.</p>
 <h3>Header layout</h3><div class="choice">
@@ -175,7 +175,7 @@ footer a:hover{color:var(--amber)}
 <button class="btn amber hidden" id="installBtn">Install TownHall</button>
 <button class="btn" id="next">Continue</button></div>
 </div></main>
-<footer><div class="wrap"><a class="footer-logo" href="https://townhall.software" target="_blank" rel="noreferrer" aria-label="TownHall"><img src="install/townhall-logo.svg" alt="TownHall"></a><p>TownHall — member governance, petitions, secure voting, meetings, forums, projects and blogs. <a href="https://townhall.software" target="_blank" rel="noreferrer">townhall.software</a></p></div></footer>
+<footer><div class="wrap"><a class="footer-logo" href="https://townhall.software" target="_blank" rel="noreferrer" aria-label="TownHall"><img src="install/townhall-logo.svg?v=20261230" alt="TownHall"></a><p>TownHall — member governance, petitions, secure voting, meetings, forums, projects and blogs. <a href="https://townhall.software" target="_blank" rel="noreferrer">townhall.software</a></p></div></footer>
 <script>
 const token=''; // HttpOnly cookie set by installer; token stripped from URL
 const names=['Welcome','Database','Your site','Logo','Layout','Options','Review','Install'];
@@ -212,10 +212,10 @@ $('req').innerHTML='<table><tr><th>Requirement</th><th>Status</th><th>Detail</th
 $('testDb').onclick=async()=>{const m=$('dbMsg');m.className='msg show info';m.textContent='Testing…';
 try{const d=await api('install/api/test-db',{method:'POST',body:JSON.stringify(collect().database)});m.className='msg show ok';m.textContent=d.message}
 catch(e){m.className='msg show bad';m.textContent=e.message}};
-document.querySelectorAll('[name=logoMode]').forEach(r=>r.onchange=()=>{const mode=document.querySelector('[name=logoMode]:checked').value;$('logoUpload').classList.toggle('hidden',mode!=='upload');$('logoPrev').src=(mode==='upload'&&logoData)?logoData:'install/townhall-logo.svg'});
+document.querySelectorAll('[name=logoMode]').forEach(r=>r.onchange=()=>{const mode=document.querySelector('[name=logoMode]:checked').value;$('logoUpload').classList.toggle('hidden',mode!=='upload');$('logoPrev').src=(mode==='upload'&&logoData)?logoData:'install/townhall-logo.svg?v=20261230'});
 document.querySelectorAll('[name=demoData]').forEach(r=>r.onchange=()=>$('demoWipeWrap').classList.toggle('hidden',document.querySelector('[name=demoData]:checked')?.value!=='yes'));
 $('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;
-const bad=t=>{logoData='';e.target.value='';$('logoPrev').src='install/townhall-logo.svg';showMsg(t)};
+const bad=t=>{logoData='';e.target.value='';$('logoPrev').src='install/townhall-logo.svg?v=20261230';showMsg(t)};
 // Some systems report an empty type for SVG; fall back to the
 // extension (the server still screens the SVG contents).
 const typeOk=['image/png','image/jpeg','image/svg+xml','image/webp','image/gif'].includes(f.type)||(!f.type&&/\.svg$/i.test(f.name));

@@ -26,6 +26,10 @@ test("default logos are the promotional townhall.software logos", () => {
   assert.equal(md5("public/images/favicon.svg"), "98d8acba10fa224214b7c3ec1adddf35");
   // Dedicated admin-panel logo: same townhall.software promo logo.
   assert.equal(md5("public/images/admin-logo.svg"), "98d8acba10fa224214b7c3ec1adddf35");
+  // Legacy JPG fallbacks are TownHall renders, not WebHosting.coop
+  // artwork (2026-12-30 default-theme logo integration).
+  assert.equal(md5("public/images/logo-header.jpg"), "28e2550971175ba57a6097310df1b483");
+  assert.equal(md5("public/images/logo-footer.jpg"), "057e8c17636391c5a58a7c8f0ff66aa2");
   assert.ok(isDefaultStyles(DEFAULT_STYLES));
   assert.ok(isDefaultStyles(sanitizeStyles(null)));
   assert.ok(isDefaultStyles(sanitizeStyles({ logoUrl: null, footerLogoUrl: null })));

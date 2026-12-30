@@ -17,6 +17,8 @@ once when they finish; save them then, because they are scrubbed from
 
 ## This package (updated December 27, 2026)
 
+December 30, 2026 default-theme logo integration: the WebHosting Cooperative (Current / Default) theme uses the supplied TownHall logo in the public header, lightened footer variant, favicon, auth pages, Admin Theme card and permanent navy admin panel; switching to another theme and back restores it. The legacy logo-header.jpg/logo-footer.jpg fallbacks were re-rendered as TownHall artwork (no WebHosting.coop logo remains in the app). The installer wizard (header, footer, logo-step preview and favicon) uses the same supplied TownHall logo, cache-busted, and choosing "Use the TownHall logo" installs it as the default public logo.
+
 This `townhall-nextjs.zip` includes the graphical installer
 (`installer/`, served at `/install`), the command-line installers
 (`install.sh`, `install.ps1`, `install-web.sh`), and the current
