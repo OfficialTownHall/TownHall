@@ -1,12 +1,16 @@
 import { prisma } from "@/lib/prisma";
 import { handle, json } from "@/lib/api";
-import { requireAdmin } from "@/lib/auth";
+import { hasPermission, requireAdmin } from "@/lib/auth";
 import { petitionOut, petitionInclude, meetingOut } from "@/lib/serialize";
 import { adminChartData, overviewTimeframeChartData, parseOverviewStatistic, parseOverviewTimeframe } from "@/lib/chart-data";
 import { openTicketOverviewRecords } from "@/lib/tickets";
 
 export const GET = handle(async (req: Request) => {
   const me = await requireAdmin(req, "view_reports");
+  // Audit details/IPs are manage_settings data (mirrors
+  // /api/admin/security/audit): a view_reports-only role gets the
+  // same stripped recent-activity shape as the topbar bell.
+  const canSeeAuditDetails = await hasPermission(me, "manage_settings");
   const params = new URL(req.url).searchParams;
   const timeframe = parseOverviewTimeframe(params.get("timeframe"));
   const statistic = parseOverviewStatistic(params.get("statistic"));
@@ -39,7 +43,15 @@ export const GET = handle(async (req: Request) => {
        reply yet (internal notes never count — lib/tickets.ts). */
     openTicketOverviewRecords(),
     prisma.category.findMany({ orderBy: { sortOrder: "asc" }, include: { petitions: { include: { votes: { select: { choice: true } } } } } }),
-    prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 20, include: { user: { select: { id: true, name: true } } } }),
+    canSeeAuditDetails
+      ? prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 20, include: { user: { select: { id: true, name: true } } } })
+      : prisma.auditLog.findMany({
+          orderBy: { createdAt: "desc" }, take: 20,
+          select: {
+            id: true, action: true, target: true, createdAt: true,
+            user: { select: { id: true, name: true } },
+          },
+        }),
     prisma.meeting.findMany({ where: { startsAt: { gte: new Date() }, status: "SCHEDULED" }, include: { rsvps: true }, orderBy: { startsAt: "asc" }, take: 5 }),
     /* Card total is every scheduled future meeting, not the 5 listed. */
     prisma.meeting.count({ where: { startsAt: { gte: new Date() }, status: "SCHEDULED" } }),

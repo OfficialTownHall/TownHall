@@ -2,8 +2,8 @@ import { handle, json, ApiError, readBody } from "@/lib/api";
 import { requireAdmin, audit } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
-  defaultSettings, validateRecordData, validateSettings,
-  type PluginDefinition,
+  defaultSettings, validatePluginDefinition, validateRecordData,
+  validateSettings,
 } from "@/lib/plugin-runtime";
 
 const db = prisma as never as {
@@ -25,8 +25,12 @@ async function load(idRaw: string) {
   const row = await db.installedProduct.findUnique({ where: { id } });
   if (!row || row.kind !== "PLUGIN") throw new ApiError(404, "Plugin not found");
   const manifest = (row.manifest || {}) as Record<string, unknown>;
-  const def = manifest.pluginDefinition as PluginDefinition | null;
-  if (!def) throw new ApiError(400, "This plugin package has no plugin.json definition");
+  if (!manifest.pluginDefinition)
+    throw new ApiError(400, "This plugin package has no plugin.json definition");
+  // Re-validate on read: a hand-edited manifest row must not feed
+  // unvalidated field keys/types into the admin UI.
+  const def = validatePluginDefinition(
+    manifest.pluginDefinition, String(row.slug));
   return { row, def, id };
 }
 

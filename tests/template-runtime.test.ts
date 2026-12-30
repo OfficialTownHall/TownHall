@@ -545,3 +545,51 @@ test("template forms cannot solicit credentials", () => {
   assert.ok(html.includes('type="email"'), html);
   assert.ok(html.includes('autocomplete="email"'), html);
 });
+
+test("CSS identifier escapes cannot disguise remote loads (2026-12-30)", () => {
+  // Escaped url()/image-set()/@font-face are the real tokens to a
+  // browser; the sanitizer must see through the escapes.
+  for (const css of [
+    "a{background:u\\72l(https://evil.example/t.png)}",
+    "a{background:\\75rl(https://evil.example/t.png)}",
+    "a{background:ur\\l(https://evil.example/t.png)}",
+    'a{background:image\\-set("https://evil.example/t.png" 1x)}',
+    'a{background:\\69mage-set("https://evil.example/t.png" 1x)}',
+    "@\\66ont-face{font-family:X;src:u\\72l(https://evil.example/f.woff2)}",
+    // One embedded src must not wave a second remote src through.
+    '@font-face{font-family:X;src:url("data:font/woff2;base64,d09GMg==") format("woff2"),url(https://evil.example/f.woff2)}',
+    '@font-face{font-family:X;src:url("data:font/woff2;base64,d09GMg==");src:url(https://evil.example/f.woff2)}',
+  ]) {
+    const clean = sanitizeTemplateCss(css);
+    assert.ok(!clean.includes("evil.example"), css + " -> " + clean);
+    const scoped = scopeTemplateCss(css);
+    assert.ok(!scoped.includes("evil.example"), css + " -> " + scoped);
+  }
+  // Embedded data:font and local() fonts still work.
+  const embedded = scopeTemplateCss(
+    '@font-face{font-family:X;src:local("Segoe UI"),url("data:font/woff2;base64,d09GMg==") format("woff2")}h1{font-family:X}');
+  assert.ok(embedded.includes("@font-face"), embedded);
+  assert.ok(embedded.includes("data:font/woff2"), embedded);
+  // Quoted content escapes and punctuation class escapes are
+  // preserved verbatim (legitimate templates render unchanged).
+  const legit = scopeTemplateCss(
+    'a::before{content:"\\201C"}.w-1\\/2{width:50%}');
+  assert.ok(legit.includes('content:"\\201C"'), legit);
+  assert.ok(legit.includes(".th-template-root .w-1\\/2"), legit);
+  // Inline style attributes get the same escape treatment.
+  const inline = sanitizeTemplateHtml(
+    '<div style="background:u\\72l(https://evil.example/t.png);color:red">x</div>');
+  assert.ok(!inline.includes("evil.example"), inline);
+  assert.ok(inline.includes("color:red"), inline);
+});
+
+test("template CSS sibling combinators cannot escape the root", () => {
+  const scoped = scopeTemplateCss(
+    "body~.host{color:red}:root+.host{color:red}~.host{color:red}" +
+    "body>.card{color:blue}body .card{color:green}.a~.b{color:pink}");
+  assert.ok(!scoped.includes(".host"), scoped);
+  assert.ok(scoped.includes(".th-template-root>.card{color:blue}"), scoped);
+  assert.ok(scoped.includes(".th-template-root .card{color:green}"), scoped);
+  // Sibling combinators INSIDE the template stay scoped and work.
+  assert.ok(scoped.includes(".th-template-root .a~.b{color:pink}"), scoped);
+});

@@ -432,6 +432,11 @@ scrub_seed_passwords_on_exit() {
   # dry-run changes nothing, and a successful install has already
   # scrubbed (SEED_PASSWORDS_SCRUBBED), so both are no-ops here.
   local rc=$?
+  # If we died mid-npm-ci with .env stashed outside the app root,
+  # put it back before scrubbing so it is never stranded in /tmp.
+  if [ -n "${ENV_STASH:-}" ] && [ -f "$ENV_STASH" ] && [ ! -f .env ]; then
+    mv "$ENV_STASH" .env 2>/dev/null && chmod 600 .env || true
+  fi
   if [ "$DRY_RUN" = 0 ]; then scrub_seed_passwords || true; fi
   release_install_lock
   exit "$rc"
@@ -906,11 +911,26 @@ say "Installing dependencies"
 if [ ! -f package-lock.json ]; then
   die "package-lock.json is missing, so packages cannot be installed exactly as tested. Restore it from the TownHall download and re-run."
 fi
-# Dependency lifecycle scripts must not inherit installer secrets.
+# Dependency lifecycle scripts must not inherit installer secrets —
+# neither from the environment (stripped below) nor by reading the
+# .env file, which is moved outside the app root for the npm ci
+# and restored immediately after, success or failure.
+ENV_STASH=""
+if [ "$DRY_RUN" = 0 ] && [ -f .env ]; then
+  ENV_STASH="$(mktemp "${TMPDIR:-/tmp}/townhall-env.XXXXXX")"
+  chmod 600 "$ENV_STASH"
+  mv .env "$ENV_STASH"
+fi
+NPM_CI_RC=0
 run env -u DATABASE_URL -u TOWNHALL_DB_PASSWORD -u SMTP_PASS \
   -u SEED_ADMIN_PASSWORD -u SEED_MEMBER_PASSWORD -u INSTALLER_TOKEN \
   -u ZOOM_CONFIG_ENCRYPTION_KEY -u TOTP_ENCRYPTION_KEY \
-  -u MAILCHIMP_CONFIG_ENCRYPTION_KEY npm ci --include=dev
+  -u MAILCHIMP_CONFIG_ENCRYPTION_KEY npm ci --include=dev || NPM_CI_RC=$?
+if [ -n "$ENV_STASH" ]; then
+  mv "$ENV_STASH" .env
+  chmod 600 .env
+fi
+[ "$NPM_CI_RC" = 0 ] || exit "$NPM_CI_RC"
 
 say "Applying database migrations (prisma migrate deploy)"
 # Existing databases recorded migrations 0-9 under unpadded names;

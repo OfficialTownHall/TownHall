@@ -6960,28 +6960,28 @@
   /* Activated plugin settings/records (declarative plugin.json). */
   function pluginFieldInput(field, value, prefix) {
     var id = prefix + "-" + field.key;
-    var label = '<label class="block text-sm font-semibold text-slate-700" for="' + id + '">' +
+    var label = '<label class="block text-sm font-semibold text-slate-700" for="' + esc(id) + '">' +
       esc(field.label) + (field.required ? " *" : "") + "</label>";
     var cls = 'class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"';
     if (field.type === "checkbox") {
       return '<label class="flex items-center gap-2 text-sm font-semibold text-slate-700">' +
-        '<input id="' + id + '" data-plugin-field="' + esc(field.key) + '" type="checkbox"' +
+        '<input id="' + esc(id) + '" data-plugin-field="' + esc(field.key) + '" type="checkbox"' +
         (value ? " checked" : "") + "> " + esc(field.label) + "</label>";
     }
     if (field.type === "select") {
-      return "<div>" + label + '<select id="' + id + '" data-plugin-field="' + esc(field.key) + '" ' + cls + ">" +
+      return "<div>" + label + '<select id="' + esc(id) + '" data-plugin-field="' + esc(field.key) + '" ' + cls + ">" +
         (field.options || []).map(function (o) {
           return '<option value="' + esc(o) + '"' + (o === value ? " selected" : "") + ">" + esc(o) + "</option>";
         }).join("") + "</select></div>";
     }
     if (field.type === "textarea") {
-      return "<div>" + label + '<textarea id="' + id + '" data-plugin-field="' + esc(field.key) +
+      return "<div>" + label + '<textarea id="' + esc(id) + '" data-plugin-field="' + esc(field.key) +
         '" rows="3" ' + cls + ">" + esc(value == null ? "" : value) + "</textarea></div>";
     }
     var type = field.type === "date" ? "date" : field.type === "email" ? "email"
       : field.type === "url" ? "url" : field.type === "color" ? "color"
       : (field.type === "number" || field.type === "money") ? "number" : "text";
-    return "<div>" + label + '<input id="' + id + '" data-plugin-field="' + esc(field.key) +
+    return "<div>" + label + '<input id="' + esc(id) + '" data-plugin-field="' + esc(field.key) +
       '" type="' + type + '" value="' + esc(value == null ? "" : value) + '" ' + cls + "></div>";
   }
   function readPluginFields(container) {
@@ -7005,13 +7005,13 @@
         var v = r.data ? r.data[f.key] : "";
         return '<td class="px-3 py-2">' + esc(v === true ? "Yes" : v === false ? "No" : v == null ? "" : v) + "</td>";
       }).join("") + '<td class="px-3 py-2 text-slate-500">' + esc(r.source) +
-        '</td><td class="px-3 py-2"><button type="button" data-plugin-delete="' + r.id +
+        '</td><td class="px-3 py-2"><button type="button" data-plugin-delete="' + esc(r.id) +
         '" class="font-semibold text-red-600 hover:underline">Delete</button></td></tr>';
     }).join("");
     var addFields = def.fields.map(function (f) {
       return pluginFieldInput(f, "", "pr-" + product.id);
     }).join("");
-    return '<article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" data-plugin-admin="' + product.id + '">' +
+    return '<article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" data-plugin-admin="' + esc(product.id) + '">' +
       '<h3 class="text-base font-semibold text-navy">' + esc(product.name) + " settings</h3>" +
       '<p class="mt-1 text-sm text-slate-500">' + esc(def.purpose) +
       (product.status === "ACTIVE"

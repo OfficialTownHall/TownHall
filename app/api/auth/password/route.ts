@@ -24,6 +24,10 @@ export const POST = handle(async (req: Request) => {
     },
     data: { revokedAt: new Date() },
   }).catch(() => ({ count: 0 }));
+  // Recovery codes are password-equivalent bypasses; a password
+  // change (often after a compromise) invalidates them too.
+  await prisma.recoveryCode.deleteMany({ where: { userId: me.id } })
+    .catch(() => undefined);
   // Outstanding reset links must not survive a password change.
   await prisma.passwordResetToken.updateMany({
     where: { userId: me.id, usedAt: null }, data: { usedAt: new Date() },

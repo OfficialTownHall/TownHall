@@ -14,6 +14,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import crypto from "node:crypto";
 import net from "node:net";
 import { spawn, spawnSync } from "node:child_process";
@@ -29,9 +30,23 @@ const ROOT = (DEV_OR_TEST && process.env.INSTALLER_ROOT)
   ? path.resolve(process.env.INSTALLER_ROOT)
   : path.resolve(HERE, "..");
 const STUB = DEV_OR_TEST && process.env.INSTALLER_STUB === "1"; // test mode: no real commands
-const TOKEN = process.env.INSTALLER_TOKEN && process.env.INSTALLER_TOKEN.length >= 32
+let TOKEN = process.env.INSTALLER_TOKEN && process.env.INSTALLER_TOKEN.length >= 32
   ? process.env.INSTALLER_TOKEN
   : crypto.randomBytes(24).toString("hex");
+// After a successful install the token is rotated in memory
+// (2026-12-30 audit): deleting the install markers in the same
+// process must not resurrect the old private link. The retired
+// token is honoured ONLY for the status poll of the just-finished
+// install (the wizard's finish screen), never for installing
+// again. An INSTALLER_TOKEN from the environment returns on
+// restart by design — that is the operator re-arming the wizard,
+// and the markers still block it until they are deleted.
+let RETIRED_TOKEN = "";
+export function rotateInstallerToken() {
+  RETIRED_TOKEN = TOKEN;
+  TOKEN = crypto.randomBytes(24).toString("hex");
+  return TOKEN;
+}
 // Standalone installer is plain HTTP: loopback by default so the
 // token/secrets are never exposed on the network. Panels that proxy
 // to it on the same host keep working; exposing it requires an
@@ -388,6 +403,37 @@ export function validate(c) {
 }
 
 const LOGO_TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/svg+xml": "svg", "image/webp": "webp", "image/gif": "gif" };
+/** SVG logo screening — mirrors lib/svg-check.ts exactly
+ *  (2026-12-30 audit: namespaced tags, <listener>, any DOCTYPE,
+ *  CDATA, processing instructions and &tab;/&newline; entities
+ *  were missing here). Reject, never scrub. */
+export function svgLogoOk(buf) {
+  const raw = buf.toString("utf8");
+  if (!/<svg[\s>]/i.test(raw.slice(0, 4096))) return false;
+  const text = raw
+    .replace(/&#x([0-9a-fA-F]+);?/g, (_m, h) => {
+      const n = parseInt(h, 16);
+      return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "";
+    })
+    .replace(/&#(\d+);?/g, (_m, d) => {
+      const n = parseInt(d, 10);
+      return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "";
+    })
+    .replace(/&colon;/gi, ":").replace(/&sol;/gi, "/")
+    .replace(/&tab;/gi, "\t").replace(/&newline;/gi, "\n");
+  if (/<\s*(?:[A-Za-z_][\w.-]*:)?(script|style|foreignObject|iframe|object|embed|form|a[\s>]|animate|set|handler|listener)/i.test(text)) return false;
+  if (/\son\w+\s*=/i.test(text)) return false;
+  if (/(javascript|vbscript|data)\s*:/i.test(text)) return false;
+  if (/@import|url\s*\(/i.test(text)) return false;
+  if (/<!ENTITY|<!DOCTYPE|<!\[CDATA|<!ATTLIST|<!ELEMENT/i.test(text)) return false;
+  if (/<\?xml-stylesheet/i.test(text)) return false;
+  for (const m of text.matchAll(/(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)) {
+    const v = (m[1] ?? m[2] ?? m[3] ?? "").trim();
+    if (v && !v.startsWith("#")) return false;
+  }
+  return true;
+}
+
 export function saveLogo(logo) {
   const dir = path.join(ROOT, "public", "uploads", "logo");
   fs.mkdirSync(dir, { recursive: true });
@@ -397,22 +443,7 @@ export function saveLogo(logo) {
     let buf = Buffer.from(m[2], "base64");
     if (buf.length > 5 * 1024 * 1024) throw new Error("Logo is larger than 5 MB.");
     if (m[1] === "image/svg+xml") {
-      // Entity-decode a copy for screening (&#106;avascript: etc.).
-      const text = buf.toString("utf8")
-        .replace(/&#x([0-9a-fA-F]+);?/g, (_x, h) => String.fromCodePoint(Math.min(parseInt(h, 16) || 0, 0x10ffff)))
-        .replace(/&#(\d+);?/g, (_x, d) => String.fromCodePoint(Math.min(parseInt(d, 10) || 0, 0x10ffff)))
-        .replace(/&colon;/gi, ":").replace(/&sol;/gi, "/");
-      // Reject (do not try to scrub) anything executable or external:
-      // unquoted event handlers and foreignObject bypass naive scrubbing.
-      if (!/<svg[\s>]/i.test(text.slice(0, 4096)) ||
-          /<\s*(script|style|foreignObject|iframe|object|embed|form|a[\s>]|animate|set|handler)/i.test(text) ||
-          [...text.matchAll(/(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)]
-            .some((x) => { const v = (x[1] ?? x[2] ?? x[3] ?? "").trim(); return v && !v.startsWith("#"); }) ||
-          /@import|url\s*\(/i.test(text) ||
-          /\son\w+\s*=/i.test(text) ||
-          /(javascript|vbscript|data)\s*:/i.test(text) ||
-          /(?:href|src|xlink:href)\s*=\s*(?:["']\s*)?(?:https?:)?\/\//i.test(text) ||
-          /<!ENTITY|<!DOCTYPE[^>]*\[/i.test(text)) {
+      if (!svgLogoOk(buf)) {
         throw new Error("That SVG logo contains scripts or external links and was rejected. Use a clean SVG, PNG or JPG.");
       }
     } else {
@@ -578,6 +609,44 @@ function scrubSeedPasswords() {
   } catch { /* .env may not have been written yet */ }
 }
 
+/** Move an existing .env OUTSIDE the app root while npm ci runs
+ *  (2026-12-30 audit): the new .env is already written only after
+ *  npm ci, but on a reinstall the OLD .env sat in the root where
+ *  dependency lifecycle scripts could read its secrets. Returns a
+ *  restore function: call with true once the new .env is written
+ *  (the stashed copy is deleted), or false to put the old .env
+ *  back (npm ci failed). Exported for tests with an explicit root. */
+export function hideExistingEnv(root = ROOT) {
+  const envPath = path.join(root, ".env");
+  if (!fs.existsSync(envPath)) return () => {};
+  const stash = path.join(os.tmpdir(),
+    `townhall-env-${crypto.randomBytes(12).toString("hex")}`);
+  try {
+    fs.renameSync(envPath, stash);
+  } catch {
+    // Cross-device tmpdir: copy with owner-only mode, then remove.
+    fs.copyFileSync(envPath, stash);
+    try { fs.chmodSync(stash, 0o600); } catch { /* windows */ }
+    fs.unlinkSync(envPath);
+  }
+  let settled = false;
+  return (discard) => {
+    if (settled) return;
+    settled = true;
+    try {
+      if (discard) fs.unlinkSync(stash);
+      else {
+        try { fs.renameSync(stash, envPath); }
+        catch {
+          fs.copyFileSync(stash, envPath);
+          try { fs.chmodSync(envPath, 0o600); } catch { /* windows */ }
+          fs.unlinkSync(stash);
+        }
+      }
+    } catch { /* best effort: never mask the install result */ }
+  };
+}
+
 async function install(c) {
   if (!acquireInstallLock())
     throw new Error("Another TownHall installation is already running on this server (.townhall-installing exists). Wait for it to finish; if it crashed more than 2 hours ago the lock is treated as stale, or delete .townhall-installing on the server and try again.");
@@ -636,11 +705,25 @@ async function install(c) {
     // the panel runs this process with NODE_ENV=production.
     if (!fs.existsSync(path.join(ROOT, "package-lock.json")))
       throw new Error("package-lock.json is missing, so packages cannot be installed exactly as tested. Restore it from the TownHall download and run the installer again.");
-    await run("npm", ["ci", "--include=dev"]);
-    // .env is written only now: dependency lifecycle scripts during
-    // npm ci must not be able to read the secrets it contains.
-    fs.writeFileSync(path.join(ROOT, ".env"), envContent, { mode: 0o600 });
-    try { fs.chmodSync(path.join(ROOT, ".env"), 0o600); } catch { /* windows */ }
+    // Hide any existing .env outside the app root for the whole
+    // npm ci, and write the new .env only after it: dependency
+    // lifecycle scripts must not read either file's secrets. On
+    // failure the old .env goes back exactly where it was.
+    const restoreEnv = hideExistingEnv();
+    try {
+      await run("npm", ["ci", "--include=dev"]);
+    } catch (e) {
+      restoreEnv(false);
+      throw e;
+    }
+    try {
+      fs.writeFileSync(path.join(ROOT, ".env"), envContent, { mode: 0o600 });
+      try { fs.chmodSync(path.join(ROOT, ".env"), 0o600); } catch { /* windows */ }
+    } catch (e) {
+      restoreEnv(false);
+      throw e;
+    }
+    restoreEnv(true);
 
     step(55, "Creating database tables (Prisma migrations)");
     // Existing databases recorded migrations 0-9 under unpadded names;
@@ -677,6 +760,8 @@ async function install(c) {
     job.adminEmail = site.adminEmail.toLowerCase(); job.port = Number(site.port); job.domain = site.domain || ""; job.basePath = normalizeBasePath(site.basePath) || "";
     for (const warning of job.warnings) log(`WARNING: ${warning}`);
     log("Installation complete. Installer locked (install.lock + .townhall-installed).");
+    // Retire the private link that ran this install.
+    rotateInstallerToken();
   } finally {
     scrubSeedPasswords();
   }
@@ -835,12 +920,13 @@ function readBody(req) {
 }
 
 const authAttempts = new Map();
-function tokenMatches(candidate) {
-  if (!candidate) return false;
+function tokenMatches(candidate, against = TOKEN) {
+  if (!candidate || !against) return false;
   const a = Buffer.from(String(candidate));
-  const b = Buffer.from(TOKEN);
+  const b = Buffer.from(against);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
+export { tokenMatches };
 
 function cookieToken(req) {
   const match = /(?:^|;\s*)th_installer=([^;]+)/.exec(req.headers.cookie || "");
@@ -861,7 +947,17 @@ export async function installerHandler(req, res) {
   // cookie; APIs require the cookie/header so the token does not
   // ride in API URLs (proxy/browser logs).
   const isApi = url.pathname.startsWith("/install/api/") || url.pathname.startsWith("/api/");
-  const authed = tokenMatches(req.headers["x-installer-token"]) ||
+  const isStatusPath = url.pathname === "/install/api/status" || url.pathname === "/api/status";
+  // The retired (pre-rotation) token may only read the status of
+  // the install it just completed — the wizard finish screen —
+  // and only while the markers say installed. It can never start
+  // another install, even if the markers are deleted.
+  const retiredStatusAuth = isStatusPath && isInstalled() &&
+    job.state === "done" &&
+    (tokenMatches(req.headers["x-installer-token"], RETIRED_TOKEN) ||
+     tokenMatches(cookieToken(req), RETIRED_TOKEN));
+  const authed = retiredStatusAuth ||
+    tokenMatches(req.headers["x-installer-token"]) ||
     tokenMatches(cookieToken(req)) || (!isApi && tokenMatches(queryToken));
   if (authAttempts.size > 1000) {
     const now = Date.now();

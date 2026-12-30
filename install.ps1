@@ -791,8 +791,19 @@ foreach ($k in @('DATABASE_URL','TOWNHALL_DB_PASSWORD','SMTP_PASS','SEED_ADMIN_P
   $savedSecretEnv[$k] = [Environment]::GetEnvironmentVariable($k)
   [Environment]::SetEnvironmentVariable($k, $null)
 }
+# Move .env outside the app root for the npm ci as well:
+# dependency lifecycle scripts must not read its secrets from
+# disk. Restored in the finally, success or failure.
+$envStash = $null
+if (-not $DryRun -and (Test-Path .env)) {
+  $envStash = Join-Path ([IO.Path]::GetTempPath()) ('townhall-env-' + [Guid]::NewGuid().ToString('N'))
+  Move-Item -LiteralPath .env -Destination $envStash
+}
 try { Run @('npm','ci','--include=dev') }
 finally {
+  if ($envStash -and (Test-Path $envStash)) {
+    Move-Item -LiteralPath $envStash -Destination .env -Force
+  }
   foreach ($k in $savedSecretEnv.Keys) {
     if ($savedSecretEnv[$k]) { [Environment]::SetEnvironmentVariable($k, $savedSecretEnv[$k]) }
   }

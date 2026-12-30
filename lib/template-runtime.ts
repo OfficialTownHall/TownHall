@@ -425,7 +425,7 @@ function escapeAttrValue(s: string): string {
 export function normalizeAssetPath(raw: string): string | null {
   const p = decodeAttrEntities(raw).trim().replace(/^\.\//, "")
     .split(/[?#]/)[0];
-  if (!p || p.length > 256 || p.startsWith("/") ||
+  if (!p || p.length > 256 || p.startsWith("/") || p.includes("\\") ||
       /^[a-z][a-z0-9+.-]*:/i.test(p) ||
       p.split("/").some((seg) => seg === ".." || seg === "")) return null;
   return p;
@@ -460,9 +460,65 @@ function sanitizeTemplateSrc(
   return null;
 }
 
+/**
+ * Decode CSS identifier escapes OUTSIDE quoted strings
+ * (2026-12-30 audit): `u\72l(https://…)`, `image\-set("https://…")`
+ * and `@\66ont-face` are the url()/image-set()/@font-face tokens to
+ * a browser, but slip past the literal regexes below. Decoding the
+ * escapes that form identifier characters makes those checks see
+ * the real token. Escapes of punctuation (`.w-1\/2`, `Segoe\ UI`)
+ * and everything inside quoted strings (`content:"\201C"`) are
+ * preserved verbatim, so legitimate templates render unchanged.
+ */
+export function decodeCssEscapesUnquoted(css: string): string {
+  let out = "";
+  let quote = "";
+  for (let i = 0; i < css.length; i++) {
+    const c = css[i];
+    if (quote) {
+      out += c;
+      if (c === "\\" && i + 1 < css.length) out += css[++i];
+      else if (c === quote) quote = "";
+      continue;
+    }
+    if (c === '"' || c === "'") { quote = c; out += c; continue; }
+    if (c !== "\\" || i + 1 >= css.length) { out += c; continue; }
+    const rest = css.slice(i + 1);
+    const hex = /^[0-9a-fA-F]{1,6}/.exec(rest);
+    if (hex) {
+      const cp = parseInt(hex[0], 16);
+      let consumed = 1 + hex[0].length;
+      // One whitespace terminator after a hex escape is part of it.
+      if (css[i + consumed] === "\r" && css[i + consumed + 1] === "\n") consumed += 2;
+      else if (/[ \t\n\f\r]/.test(css[i + consumed] ?? "")) consumed += 1;
+      const decoded = cp > 0 && cp <= 0x10ffff
+        ? String.fromCodePoint(cp) : "\uFFFD";
+      if (/[A-Za-z0-9_-]/.test(decoded) || cp >= 0x80) {
+        out += decoded;
+        i += consumed - 1;
+      } else {
+        // Punctuation escape (e.g. url\28 is one identifier, not a
+        // function token): keep it exactly as authored.
+        out += css.slice(i, i + consumed);
+        i += consumed - 1;
+      }
+      continue;
+    }
+    const next = rest[0];
+    if (/[A-Za-z0-9_-]/.test(next) || next.charCodeAt(0) >= 0x80) {
+      out += next;
+      i += 1;
+    } else {
+      out += c + next;
+      i += 1;
+    }
+  }
+  return out;
+}
+
 function sanitizeStyleAttr(raw: string): string | null {
   const kept: string[] = [];
-  for (const decl of decodeAttrEntities(raw).split(";")) {
+  for (const decl of decodeCssEscapesUnquoted(decodeAttrEntities(raw)).split(";")) {
     const i = decl.indexOf(":");
     if (i < 0) continue;
     const prop = decl.slice(0, i).trim().toLowerCase();
@@ -703,6 +759,32 @@ function stripRemoteCssImageFunctions(css: string): string {
   return out + css.slice(last);
 }
 
+const DATA_FONT_RE =
+  /^data:(?:font\/(?:woff2?|ttf|otf|sfnt)|application\/(?:x-font-[a-z0-9-]+|font-[a-z0-9-]+|vnd\.ms-fontobject));base64,[A-Za-z0-9+/=]+$/i;
+
+/** Every src in an @font-face block must be an embedded data:font
+ *  or a local() system font (2026-12-30 audit: one data src must
+ *  not wave a second remote src through). */
+function fontFaceSrcOk(block: string): boolean {
+  let sawSrc = false;
+  for (const decl of splitTopLevel(block, ";")) {
+    const i = decl.indexOf(":");
+    if (i < 0 || decl.slice(0, i).trim().toLowerCase() !== "src") continue;
+    sawSrc = true;
+    for (const item of splitTopLevel(decl.slice(i + 1), ",")) {
+      const m = /^\s*(?:url\(\s*"([^"]+)"\s*\)|local\(\s*(?:"[^"]*"|'[^']*'|[A-Za-z0-9 _-]+)\s*\))(?:\s+(?:format|tech)\([^)]*\))*\s*$/i
+        .exec(item);
+      if (!m || (m[1] !== undefined && !DATA_FONT_RE.test(m[1]))) return false;
+    }
+  }
+  return sawSrc;
+}
+
+function stripNonDataFontFaces(css: string): string {
+  return css.replace(/@font-face\b[^{]*\{([^{}]*)\}/gi,
+    (whole, block: string) => fontFaceSrcOk(block) ? whole : "");
+}
+
 /**
  * Strip anything executable/loadable from package CSS and inline
  * referenced package images as data URIs. `resolveAsset` maps a
@@ -721,12 +803,17 @@ export function sanitizeTemplateCss(
   // "\/" still renders as "/", so legitimate content is unchanged.
   let out = css.replace(/<(?=[a-zA-Z/!])/g, "<\\");
   out = out.replace(/\/\*[\s\S]*?\*\//g, "");
+  // Identifier escapes must not disguise url()/image-set()/
+  // @import/@font-face from the checks below (u\72l(…)). Quoted
+  // strings keep their escapes (content:"\201C" still renders).
+  out = decodeCssEscapesUnquoted(out);
   out = out.replace(/@import\b[^;{]*(?:;|$)/gi, "");
   out = out.replace(
     /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)]*))\)/gi,
     (_whole, dq: string, sq: string, bare: string) => {
       const target = (dq ?? sq ?? bare ?? "").trim();
-      if (DATA_IMAGE_RE.test(target)) return `url("${target}")`;
+      if (DATA_IMAGE_RE.test(target) || DATA_FONT_RE.test(target))
+        return `url("${target}")`;
       if (target.startsWith("#")) return `url("${target}")`;
       const dataUri = resolveAsset ? resolveAsset(target) : null;
       return dataUri && DATA_IMAGE_RE.test(dataUri)
@@ -738,6 +825,7 @@ export function sanitizeTemplateCss(
     "",
   );
   out = stripRemoteCssImageFunctions(out);
+  out = stripNonDataFontFaces(out);
   return out.trim();
 }
 
@@ -766,6 +854,11 @@ const TEMPLATE_ROOT = ".th-template-root";
 function scopeSelector(selector: string): string {
   const s = selector.trim();
   if (!s) return s;
+  // A leading sibling combinator would scope to
+  // `.th-template-root ~ .x` — elements OUTSIDE the template
+  // (2026-12-30 audit). Drop such selectors; templates style
+  // their own subtree, never the host page around it.
+  if (/^[+~]/.test(s)) return "";
   if (s === "*") return `${TEMPLATE_ROOT},${TEMPLATE_ROOT} *`;
   const starPseudo = /^\*(::[a-z-]+)$/i.exec(s);
   if (starPseudo) {
@@ -781,6 +874,9 @@ function scopeSelector(selector: string): string {
       .exec(s);
   if (lead) {
     const rest = lead[2];
+    // body ~ .x / :root + .x map to `.th-template-root ~ .x`,
+    // escaping the template subtree into the host page. Drop.
+    if (/^\s*[+~]/.test(rest)) return "";
     const restTrimmed = rest.replace(/^\s*[>+~]\s*/, "").trim();
     if (restTrimmed && /^(?:html|body|:root)\b/.test(restTrimmed)) {
       return scopeSelector(restTrimmed); // html body .x -> root .x
@@ -836,8 +932,7 @@ function scopeCssBlock(
         const kfName = prelude.slice(at[0].length).trim();
         const renamed = keyframes.get(kfName) ?? kfName;
         rules.push(`@${name} ${renamed}{${block.trim()}}`);
-      } else if (name === "font-face" &&
-          /url\(\s*"data:/.test(block)) {
+      } else if (name === "font-face" && fontFaceSrcOk(block)) {
         rules.push(`${prelude}{${block.trim()}}`);
       }
       continue; // every other at-rule is dropped

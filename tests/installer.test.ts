@@ -6,7 +6,8 @@
  *  Prisma client is faked in memory; no database is touched. */
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -653,4 +654,43 @@ test("installer audit 2: field types, TLS boolean, 413, disk label", async () =>
   const html = read("installer/index.html");
   assert.match(html, /Number\.isInteger\(c\.site\.port\)/, "no NaN port warning");
   assert.match(html, /data:image\/svg\+xml;base64/, "empty-type SVG logo accepted");
+});
+
+test("installer SVG screening matches lib/svg-check (2026-12-30)", () => {
+  const ok = (svg: string) => server.svgLogoOk(Buffer.from(svg));
+  assert.equal(ok('<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/></svg>'), true);
+  for (const bad of [
+    '<svg><x:script>alert(1)</x:script></svg>',
+    '<svg><listener event="load"/></svg>',
+    '<!DOCTYPE svg><svg><rect/></svg>',
+    '<svg><![CDATA[alert(1)]]></svg>',
+    '<?xml-stylesheet href="evil.css"?><svg><rect/></svg>',
+    '<svg><a href="java&tab;script:alert(1)"><rect/></a></svg>',
+    '<svg><image href="https://evil.example/x.png"/></svg>',
+    '<svg onload="alert(1)"><rect/></svg>',
+  ]) assert.equal(ok(bad), false, bad);
+});
+
+test("hideExistingEnv moves .env out and restores/discards it", () => {
+  const root = mkdtempSync(path.join(tmpdir(), "th-installer-test-"));
+  writeFileSync(path.join(root, ".env"), "SECRET=1\n");
+  const restore = server.hideExistingEnv(root);
+  assert.equal(existsSync(path.join(root, ".env")), false);
+  restore(false);
+  assert.equal(readFileSync(path.join(root, ".env"), "utf8"), "SECRET=1\n");
+  const discard = server.hideExistingEnv(root);
+  discard(true);
+  assert.equal(existsSync(path.join(root, ".env")), false);
+  // No .env: a no-op restore.
+  server.hideExistingEnv(root)(false);
+});
+
+test("installer token rotation retires the old private link", () => {
+  const first = server.rotateInstallerToken();
+  assert.equal(server.tokenMatches(first), true);
+  const second = server.rotateInstallerToken();
+  assert.notEqual(first, second);
+  // The retired token no longer authenticates as the live token.
+  assert.equal(server.tokenMatches(first), false);
+  assert.equal(server.tokenMatches(second), true);
 });

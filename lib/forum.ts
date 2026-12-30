@@ -32,17 +32,27 @@ export type ForumCategoryRow = {
 // Public listing: hidden (moderated-away) threads never count or show;
 // pinned threads lead their category, then newest first. Only approved
 // replies count toward the displayed post totals.
+// Cap the expanded thread list per category (2026-12-30 audit):
+// the forums page renders these as plain links, and an unbounded
+// include let one category return every thread ever posted.
+// Counts stay exact: threadCount uses _count, postCount uses a
+// separate approved-reply aggregate (see listForumCategories).
+export const FORUM_CATEGORY_THREAD_CAP = 200;
 const categoryInclude = {
   _count: { select: { threads: { where: { hidden: false } } } },
   threads: {
     where: { hidden: false },
+    take: FORUM_CATEGORY_THREAD_CAP,
     select: { id: true, title: true, pinned: true, locked: true, createdAt: true, author: { select: { name: true, settings: { select: { showRealName: true } } } }, _count: { select: { replies: { where: { status: "APPROVED" as const } } } } },
     orderBy: [{ pinned: "desc" }, { createdAt: "desc" }, { id: "desc" }] as never,
   },
 };
 
-export function forumCategoryOut(c: ForumCategoryRow) {
-  const replyCount = c.threads.reduce((n, t) => n + t._count.replies, 0);
+export function forumCategoryOut(
+  c: ForumCategoryRow, approvedReplyCount?: number,
+) {
+  const replyCount = approvedReplyCount ??
+    c.threads.reduce((n, t) => n + t._count.replies, 0);
   return {
     id: c.id,
     name: c.name,
@@ -68,18 +78,32 @@ export function forumCategoryOut(c: ForumCategoryRow) {
   };
 }
 
+async function approvedReplyCount(categoryId: number): Promise<number> {
+  return prisma.forumReply.count({
+    where: {
+      status: "APPROVED",
+      thread: { categoryId, hidden: false },
+    },
+  }).catch(() => 0);
+}
+
 export async function listForumCategories() {
   const rows = await prisma.forumCategory.findMany({
     include: categoryInclude,
     orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
   });
+  const replyCounts = await Promise.all(
+    rows.map((r) => approvedReplyCount(r.id)));
   const rank = (s: string) => {
     const i = (FORUM_SECTIONS as readonly string[]).indexOf(s);
     return i === -1 ? FORUM_SECTIONS.length : i;
   };
   return rows
-    .sort((a, b) => rank(a.section) - rank(b.section) || a.sortOrder - b.sortOrder || a.id - b.id)
-    .map((c) => forumCategoryOut(c as ForumCategoryRow));
+    .map((c, i) => ({ c, replies: replyCounts[i] }))
+    .sort((a, b) => rank(a.c.section) - rank(b.c.section) ||
+      a.c.sortOrder - b.c.sortOrder || a.c.id - b.c.id)
+    .map(({ c, replies }) =>
+      forumCategoryOut(c as ForumCategoryRow, replies));
 }
 
 export async function forumCategoryById(id: number) {
@@ -87,7 +111,10 @@ export async function forumCategoryById(id: number) {
     where: { id },
     include: categoryInclude,
   });
-  return row ? forumCategoryOut(row as ForumCategoryRow) : null;
+  return row
+    ? forumCategoryOut(row as ForumCategoryRow,
+        await approvedReplyCount(row.id))
+    : null;
 }
 
 /** Forum thread page (forum-thread.html) detail. Replies are returned

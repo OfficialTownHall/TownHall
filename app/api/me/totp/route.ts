@@ -74,6 +74,16 @@ export const POST = handle(async (req: Request) => {
       create: { userId: me.id, twoFactorEnabled: true },
       update: { twoFactorEnabled: true },
     }).catch(() => undefined);
+    // Sessions opened before the second factor existed do not
+    // survive enabling it (mirrors disable below): only the
+    // session that just proved possession of the authenticator
+    // stays signed in.
+    const current = await getSession(req).catch(() => null);
+    await prisma.loginSession.updateMany({
+      where: { userId: me.id, revokedAt: null,
+        ...(current ? { id: { not: current.id } } : {}) },
+      data: { revokedAt: new Date() },
+    }).catch(() => undefined);
     await audit(me.id, "account.totp_enabled", `user:${me.id}`, undefined, req);
     return json({ ok: true, twoFactorEnabled: true });
   }
@@ -94,6 +104,10 @@ export const POST = handle(async (req: Request) => {
       create: { userId: me.id, twoFactorEnabled: false },
       update: { twoFactorEnabled: false },
     }).catch(() => undefined);
+    // Recovery codes bypass the second factor, so they must not
+    // outlive it (re-enrolling generates a fresh set).
+    await prisma.recoveryCode.deleteMany({ where: { userId: me.id } })
+      .catch(() => undefined);
     // Other sessions do not survive losing the second factor.
     const current = await getSession(req).catch(() => null);
     await prisma.loginSession.updateMany({

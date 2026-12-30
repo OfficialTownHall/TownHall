@@ -139,6 +139,7 @@ export function validateManifest(raw: unknown): ProductManifest {
     }
     const p = v.trim();
     if (p.length > 256 || p.startsWith("/") || /^[a-zA-Z]:/.test(p) ||
+        p.includes("\\") ||
         p.split("/").some((seg) => seg === ".." || seg === "")) {
       throw new ApiError(400, `product.json ${field} must be a safe relative path inside the package`);
     }
@@ -164,6 +165,7 @@ export function validateManifest(raw: unknown): ProductManifest {
 
 type ZipEntry = {
   name: string;
+  crc: number;
   flags: number;
   method: number;
   compressedSize: number;
@@ -241,7 +243,8 @@ function parseCentralDirectory(buf: Buffer): ZipEntry[] {
     }
     const name = buf.subarray(nameStart, nameStart + nameLen).toString("utf8");
     entries.push({
-      name, flags, method, compressedSize, uncompressedSize,
+      name, crc: buf.readUInt32LE(at + 16), flags, method,
+      compressedSize, uncompressedSize,
       externalAttrs, localOffset, isDirectory: name.endsWith("/"),
     });
     at = nameStart + nameLen + extraLen + commentLen;
@@ -249,16 +252,55 @@ function parseCentralDirectory(buf: Buffer): ZipEntry[] {
   return entries;
 }
 
-function extractEntry(buf: Buffer, entry: ZipEntry, maxBytes: number): Buffer {
+const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+function crc32(buf: Buffer): number {
+  let c = 0xffffffff;
+  for (const b of buf) c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+/** The local header must agree with the central directory
+ *  (2026-12-30 audit): a package whose local filename/method
+ *  differs from the central entry could show one file to the
+ *  validator and another to a later unzipper. Sizes/CRC in the
+ *  local header may be zero when a data descriptor is used
+ *  (flag bit 3), so those are only compared when present. */
+function assertLocalHeaderMatches(buf: Buffer, entry: ZipEntry): number {
   const at = entry.localOffset;
   if (at + 30 > buf.length || buf.readUInt32LE(at) !== 0x04034b50) {
     throw new ApiError(400, "That file is not a valid ZIP package");
   }
+  const localFlags = buf.readUInt16LE(at + 6);
+  const localMethod = buf.readUInt16LE(at + 8);
+  const localCrc = buf.readUInt32LE(at + 14);
+  const localCompressed = buf.readUInt32LE(at + 18);
+  const localUncompressed = buf.readUInt32LE(at + 22);
   const nameLen = buf.readUInt16LE(at + 26);
   const extraLen = buf.readUInt16LE(at + 28);
+  const localName = buf.subarray(at + 30, at + 30 + nameLen).toString("utf8");
+  const hasDescriptor = (entry.flags & 0x8) !== 0;
+  if (localName !== entry.name || localMethod !== entry.method ||
+      localFlags !== entry.flags ||
+      (!hasDescriptor && (localCrc !== entry.crc ||
+        localCompressed !== entry.compressedSize ||
+        localUncompressed !== entry.uncompressedSize))) {
+    throw new ApiError(400,
+      `Package ZIP entry headers disagree for ${entry.name.slice(0, 80)}; re-zip the package normally`);
+  }
   const dataStart = at + 30 + nameLen + extraLen;
+  if (dataStart + entry.compressedSize > buf.length) {
+    throw new ApiError(400, "That file is not a valid ZIP package");
+  }
+  return dataStart;
+}
+
+function extractEntry(buf: Buffer, entry: ZipEntry, maxBytes: number): Buffer {
+  const dataStart = assertLocalHeaderMatches(buf, entry);
   const dataEnd = dataStart + entry.compressedSize;
-  if (dataEnd > buf.length) throw new ApiError(400, "That file is not a valid ZIP package");
   const data = buf.subarray(dataStart, dataEnd);
   let out: Buffer;
   if (entry.method === 0) {
@@ -272,7 +314,8 @@ function extractEntry(buf: Buffer, entry: ZipEntry, maxBytes: number): Buffer {
   } else {
     throw new ApiError(400, `Unsupported compression in package ZIP (${entry.name})`);
   }
-  if (out.length !== entry.uncompressedSize || out.length > maxBytes) {
+  if (out.length !== entry.uncompressedSize || out.length > maxBytes ||
+      crc32(out) !== entry.crc) {
     throw new ApiError(400, `Could not read ${entry.name} from the package ZIP`);
   }
   return out;
@@ -376,6 +419,18 @@ export function parsePackageZip(buf: Buffer): ParsedPackage {
     throw new ApiError(413, "Package ZIP must be 50 MB or smaller");
   }
   const entries = parseCentralDirectory(buf);
+  // Duplicate entry names: which copy a later unzipper keeps is
+  // implementation-defined, so the validated manifest/pages might
+  // not be the ones installed. Reject outright.
+  const seenNames = new Set<string>();
+  for (const entry of entries) {
+    if (seenNames.has(entry.name)) {
+      throw new ApiError(400,
+        `Package ZIP contains a duplicate file entry: ${entry.name.slice(0, 80)}`);
+    }
+    seenNames.add(entry.name);
+    assertLocalHeaderMatches(buf, entry);
+  }
   let uncompressedBytes = 0;
   const manifests: ZipEntry[] = [];
   const pluginDefs: ZipEntry[] = [];

@@ -272,3 +272,38 @@ test("Template & Plugin API manifest fields (apiVersion/entrypoint/hooks)", () =
     hooks: { onActivate: "/etc/passwd" },
   }), /hooks\.onActivate/);
 });
+
+test("rejects duplicate entries, header mismatch, bad CRC, backslash manifest paths", () => {
+  // Duplicate names: which copy wins is unzipper-defined.
+  assert.throws(() => parsePackageZip(makeZip([
+    { name: "product.json", data: manifest("template") },
+    { name: "css/site.css", data: "body{}" },
+    { name: "css/site.css", data: "body{color:red}" },
+  ])), /duplicate file entry/);
+  // Local filename differing from the central directory.
+  const mismatch = makeZip([
+    { name: "product.json", data: manifest("template") },
+  ]);
+  mismatch[30] = "x".charCodeAt(0); // first local filename byte
+  assert.throws(() => parsePackageZip(mismatch), /headers disagree/);
+  // Corrupted stored data: CRC no longer matches the directory.
+  const corrupt = makeZip([
+    { name: "product.json", data: manifest("template") },
+  ]);
+  corrupt[30 + "product.json".length + 2] ^= 0xff;
+  assert.throws(() => parsePackageZip(corrupt), /Could not read product\.json/);
+  // Manifest entrypoint/hooks: backslash traversal is rejected.
+  assert.throws(() => validateManifest({
+    slug: "ok-slug", kind: "plugin", version: "1.0.0",
+    entrypoint: "..\\..\\evil.js",
+  }), /safe relative path/);
+  assert.throws(() => validateManifest({
+    slug: "ok-slug", kind: "plugin", version: "1.0.0",
+    hooks: { onActivate: "hooks\\activate.js" },
+  }), /safe relative path/);
+  // A normal package still parses.
+  assert.equal(parsePackageZip(makeZip([
+    { name: "product.json", data: manifest("template") },
+    { name: "css/site.css", data: "body{}" },
+  ])).entryCount, 2);
+});
